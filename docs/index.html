@@ -1,87 +1,404 @@
-<!DOCTYPE html>
-<html>
-
+<!doctype html>
+<html lang="en">
 <head>
-    <title>Http Server Boxed</title>
-    <link rel="stylesheet" href="css/common.css">
-    <link rel="stylesheet" href="css/style.css">
-    <!--color schemes-->
-    <link rel="stylesheet" href="css/colors/common_dark.css">
-    <link rel="stylesheet" href="css/colors/common_light.css">
-    <!--favicon -->
-    <link rel="shortcut icon" href="icon.png" type="image/x-icon">
-    <!--update every 2 seconds-->
-    <!--  <meta http-equiv="refresh" content="2">-->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HSB – A small, explicit HTTP &amp; WebSocket server for C#</title>
+  <meta name="description" content="HSB (Http Server Boxed) is a lightweight C# framework for HTTP APIs, WebSocket, streaming and embedded servers. Small, explicit, close to the protocol.">
+  <meta name="author" content="Lorenzo Concas">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#020617" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HSB">
+  <meta property="og:title" content="HSB – A small, explicit HTTP &amp; WebSocket server for C#">
+  <meta property="og:description" content="Attribute-based controllers, minimal API mappings, WebSocket, streaming, TLS and security hardening in a lightweight C# library.">
+  <meta property="og:url" content="https://lorenzoconcas.github.io/HSB/">
+  <meta property="og:image" content="https://lorenzoconcas.github.io/HSB/icon.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://lorenzoconcas.github.io/HSB/">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    try {
+      var t = localStorage.theme;
+      if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+    } catch (e) {}
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc; --text: #0f172a; --muted: #475569; --accent: #7c3aed;
+      --surface: #ffffff; --surface-2: #f1f5f9; --border: #e2e8f0; --code-bg: #0f172a; --code-fg: #e2e8f0;
+      --dot: rgba(124, 58, 237, .13);
+      --k: #c4b5fd; --s: #86efac; --c: #64748b; --n: #fdba74; --t: #7dd3fc;
+    }
+    html.dark {
+      --bg: #020617; --text: #f1f5f9; --muted: #94a3b8; --accent: #a78bfa;
+      --surface: #0f172a; --surface-2: #1e293b80; --border: #1e293b; --code-bg: #0b1224;
+      --dot: rgba(167, 139, 250, .14);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; color-scheme: light; }
+    html.dark { color-scheme: dark; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; transition: background-color .3s, color .3s; }
+    a { color: var(--accent); }
+    ::selection { background: #7c3aed; color: #fff; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    h1, h2, h3 { font-family: "Plus Jakarta Sans", Inter, sans-serif; letter-spacing: -.02em; line-height: 1.15; margin: 0; }
+    code, pre { font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    .i { width: 1em; height: 1em; fill: currentColor; flex: none; }
+
+    /* header */
+    header.nav { position: fixed; inset: 0 0 auto; z-index: 20; height: 68px; background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+    .nav .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font: 800 1.2rem "Plus Jakarta Sans", sans-serif; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; }
+    .links { display: flex; align-items: center; gap: 4px; }
+    .links a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: .92rem; padding: 8px 12px; border-radius: 10px; }
+    .links a:hover { color: var(--text); background: var(--surface-2); }
+    .icon-btn { cursor: pointer; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; margin-left: 6px; font-size: 20px; }
+    .icon-btn:hover { color: var(--text); }
+    .moon { display: block; } .sun { display: none; }
+    .dark .moon { display: none; } .dark .sun { display: block; }
+    @media (max-width: 720px) { .links .hide-s { display: none; } }
+
+    /* hero */
+    .hero { position: relative; overflow: hidden; padding: 128px 0 80px; text-align: center; background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px); background-size: 36px 36px; }
+    .hero::before { content: ""; position: absolute; left: 50%; top: 40px; width: 36rem; max-width: 100%; height: 16rem; transform: translateX(-50%); background: color-mix(in srgb, var(--accent) 20%, transparent); filter: blur(80px); border-radius: 50%; pointer-events: none; }
+    .hero .wrap { position: relative; max-width: 860px; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: .78rem; font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .05); }
+    .pill i { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
+    .hero img.logo { width: 96px; height: 96px; border-radius: 24px; margin: 26px 0 8px; box-shadow: 0 16px 44px color-mix(in srgb, var(--accent) 40%, transparent); }
+    .hero h1 { font-size: clamp(2.2rem, 6vw, 3.9rem); font-weight: 800; margin: 12px 0 18px; }
+    .grad { background: linear-gradient(90deg, #7c3aed, #4f46e5 60%, #0ea5e9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    html.dark .grad { background-image: linear-gradient(90deg, #c4b5fd, #a5b4fc 60%, #7dd3fc); }
+    .hero p.lead { font-size: 1.12rem; color: var(--muted); max-width: 640px; margin: 0 auto 30px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 14px; font-weight: 600; font-size: .95rem; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); transition: transform .15s; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #fff; border-color: transparent; box-shadow: 0 10px 26px rgb(99 70 229 / .35); }
+    .btn svg.gh { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .install { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 600px; margin: 28px auto 0; padding: 12px 14px 12px 18px; border-radius: 14px; background: var(--code-bg); color: #e2e8f0; font-size: .82rem; text-align: left; overflow: hidden; }
+    .install code { white-space: normal; word-break: break-word; line-height: 1.5; }
+    .install b { color: var(--t); font-weight: 500; }
+
+    /* code blocks */
+    .code { border-radius: 18px; background: var(--code-bg); color: #e2e8f0; border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border)); overflow: hidden; text-align: left; box-shadow: 0 20px 50px rgb(2 6 23 / .18); min-width: 0; }
+    .code .bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid rgb(255 255 255 / .08); font-size: .76rem; color: #94a3b8; }
+    .dots { display: flex; gap: 6px; } .dots i { width: 10px; height: 10px; border-radius: 50%; background: #334155; }
+    .copy { cursor: pointer; border: 0; background: rgb(255 255 255 / .08); color: #cbd5e1; border-radius: 8px; padding: 4px 10px; font: 500 .74rem Inter, sans-serif; flex: none; }
+    .copy:hover { background: rgb(255 255 255 / .16); }
+    .code pre { margin: 0; padding: 18px 20px; overflow: auto; font-size: .82rem; line-height: 1.7; tab-size: 4; }
+    .k { color: var(--k); } .s { color: var(--s); } .c { color: var(--c); font-style: italic; } .n { color: var(--n); } .t { color: var(--t); }
+
+    /* sections */
+    section { padding: 76px 0; }
+    .eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+    section > .wrap > h2 { font-size: clamp(1.7rem, 3.6vw, 2.4rem); font-weight: 800; margin: 8px 0 10px; }
+    .sub { color: var(--muted); max-width: 640px; margin: 0 0 36px; }
+    .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 22px; transition: transform .2s, border-color .2s; }
+    .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+    .card .ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #7c3aed, #4f46e5); margin-bottom: 14px; font-size: 24px; }
+    .card h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .card p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .card code, .sub code, li code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; font-size: .86em; }
+    .alt { background: color-mix(in srgb, var(--surface-2) 60%, transparent); border-block: 1px solid var(--border); }
+
+    /* tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tab { cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--muted); padding: 8px 16px; border-radius: 999px; font: 600 .88rem Inter, sans-serif; }
+    .tab[aria-selected="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .panel[hidden] { display: none; }
+    .two { display: grid; gap: 28px; grid-template-columns: 1fr 1.3fr; align-items: start; }
+    @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+    .two h3 { margin-bottom: 8px; font-size: 1.25rem; }
+    .two ul { padding-left: 18px; color: var(--muted); margin: 0; } .two li { margin: 8px 0; }
+
+    /* stats */
+    .stats { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 16px; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px; }
+    .stat b { display: block; font: 800 1.9rem "Plus Jakarta Sans", sans-serif; color: var(--accent); }
+    .stat span { color: var(--muted); font-size: .88rem; }
+    .note { color: var(--muted); font-size: .84rem; margin: 0; }
+
+    /* doc links */
+    .doc { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--text); }
+    .doc b { font: 700 1rem "Plus Jakarta Sans", sans-serif; }
+    .doc span { color: var(--muted); font-size: .88rem; }
+
+    footer { border-top: 1px solid var(--border); padding: 32px 0; color: var(--muted); font-size: .86rem; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: space-between; align-items: center; }
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--accent); }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  </style>
 </head>
-
 <body>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="icon.png" alt="" width="34" height="34">HSB</a>
+      <nav class="links" aria-label="Main">
+        <a class="hide-s" href="#features">Features</a>
+        <a class="hide-s" href="#quickstart">Quick start</a>
+        <a class="hide-s" href="#docs">Docs</a>
+        <a href="https://github.com/lorenzoconcas/HSB" target="_blank" rel="noopener">GitHub</a>
+        <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">
+          <svg class="i moon" viewBox="0 -960 960 960"><path d="M480-120q-150 0-255-105T120-480q0-135 79.5-229T408-830q20-5 34-1t22 15q8 10 7.5 25t-8.5 35q-9 23-14 47t-5 49q0 90 63 153t153 63q25 0 48.5-4.5T754-461q22-8 38-7t26 9q10 8 13 23t-2 36q-27 121-121 200.5T480-120Zm0-60q109 0 190-67.5T771-406q-25 11-53.5 16.5T660-384q-115 0-195.5-80.5T384-660q0-24 5-51.5t18-62.5q-98 27-162.5 109.5T180-480q0 125 87.5 212.5T480-180Zm-4-297Z"/></svg>
+          <svg class="i sun" viewBox="0 -960 960 960"><path d="M579-380.76q41-40.77 41-99Q620-538 579.24-579q-40.77-41-99-41Q422-620 381-579.24q-41 40.77-41 99Q340-422 380.76-381q40.77 41 99 41Q538-340 579-380.76ZM338.5-338.5Q280-397 280-480t58.5-141.5Q397-680 480-680t141.5 58.5Q680-563 680-480t-58.5 141.5Q563-280 480-280t-141.5-58.5ZM70-450q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32Q57.25-510 70-510h100q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H70Zm720 0q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h100q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H790ZM458.5-768.63Q450-777.25 450-790v-100q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v100q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Zm0 720Q450-57.25 450-70v-100q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v100q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63ZM240-678l-57-56q-9-9-8.63-21.6.37-12.61 8.53-21.5 8.89-8.9 21.5-8.9 12.6 0 21.6 9l56 57q8 9 8 21t-8 20.5q-8 8.5-20.5 8.5t-21.5-8Zm494 495-56-57q-8-9-8-21.38 0-12.37 8.5-20.62 8.5-9 20.5-9t21 9l57 56q9 9 8.63 21.6-.37 12.61-8.53 21.5-8.89 8.9-21.5 8.9-12.6 0-21.6-9Zm-56-495q-9-9-9-21t9-21l56-57q9-9 21.6-8.63 12.61.37 21.5 8.53 8.9 8.89 8.9 21.5 0 12.6-9 21.6l-57 56q-8 8-20.36 8-12.37 0-21.64-8ZM182.9-182.9q-8.9-8.89-8.9-21.5 0-12.6 9-21.6l57-56q8.8-9 20.9-9 12.1 0 20.71 9 9.39 9 9.39 21t-9 21l-56 57q-9 9-21.6 8.63-12.61-.37-21.5-8.53ZM480-480Z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
 
-    <div id="actionbar" class="font_cascadia">
-        <div class="actionbar_item">
-            <a href="https://github.com/lorenzoconcas/HSB">
-                <img src="./assets/github.svg" alt="github">
-                <span>Explore on GitHub</span>
-            </a>
+  <main id="top">
+    <div class="hero">
+      <div class="wrap">
+        <span class="pill"><i></i>v0.0.22 · .NET 10 · pre-1.0</span>
+        <div><img class="logo" src="icon.png" alt="HSB logo" width="96" height="96"></div>
+        <h1>A small, explicit <span class="grad">HTTP &amp; WebSocket</span> server for C#</h1>
+        <p class="lead">HSB (Http Server Boxed) is a lightweight framework for APIs, real-time WebSocket, streaming and embedded servers. It doesn't hide the HTTP lifecycle: you stay close to the protocol.</p>
+        <div class="cta">
+          <a class="btn primary" href="#quickstart">Get started</a>
+          <a class="btn" href="https://github.com/lorenzoconcas/HSB" target="_blank" rel="noopener">
+            <svg class="gh" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+            View on GitHub</a>
         </div>
-        <div class="separator"></div>
-        <div class="actionbar_item">
-            <a href="./html/index.html">
-                <img src="./assets/book.png" alt="documentation">
-                <span>Documentation</span>
-            </a>
+        <div class="install"><code><b>$</b> git clone https://github.com/lorenzoconcas/HSB.git &amp;&amp; cd HSB &amp;&amp; dotnet build HSB.sln</code><button class="copy" type="button" data-copy="git clone https://github.com/lorenzoconcas/HSB.git && cd HSB && dotnet build HSB.sln">Copy</button></div>
+
+        <div class="code" style="margin-top:40px">
+          <div class="bar"><div class="dots"><i></i><i></i><i></i></div><span>Program.cs</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre data-lang="cs">using HSB;
+
+Configuration config = new() { Port = 8080 };
+
+config.Get("/", (Request req, Response res) =>
+{
+    res.Send("Hello from HSB");
+});
+
+config.Get("/json", (Request req, Response res) =>
+{
+    res.Json(new { message = "ok", timestamp = DateTime.UtcNow });
+});
+
+new Server(config).Start();</pre>
         </div>
+      </div>
     </div>
 
-    <div id="container">
-        <div class="subcontainer">
-            <img class="icon" src="icon.png" alt="banner">
-            <span class="font_cascadia" role="title">Http Server Boxed<sup>&reg;</sup></span>
-
-            <a href="https://github.com/lorenzoconcas/HSB/releases/download/v0.0.10/HSB_v0.0.10_Release.zip"
-                class="button">
-                <img src="./assets/downloadIcon.png" alt="download">
-                <span class="font_cascadia">
-                    Download Library
-                </span>
-            </a>
-
-            <a href="./downloads.html" class="font_cascadia hflex">
-                Other downloads available here
-                <img id="moreArrow" class="invert" src="assets/arrow.svg" />
-            </a>
+    <section id="features">
+      <div class="wrap">
+        <div class="eyebrow">Features</div>
+        <h2>Everything a small server needs</h2>
+        <p class="sub">No heavy stack, no magic. HSB gives you routing, real-time communication and hardening while keeping requests, responses, sockets and headers visible.</p>
+        <div class="grid">
+          <div class="card"><div class="ico"><svg class="i" viewBox="0 -960 960 960"><path d="M510-600v-210q0-12.75 8.63-21.38Q527.25-840 540-840h270q12.75 0 21.38 8.62Q840-822.75 840-810v210q0 12.75-8.62 21.37Q822.75-570 810-570H540q-12.75 0-21.37-8.63Q510-587.25 510-600ZM120-480v-330q0-12.75 8.63-21.38Q137.25-840 150-840h270q12.75 0 21.38 8.62Q450-822.75 450-810v330q0 12.75-8.62 21.37Q432.75-450 420-450H150q-12.75 0-21.37-8.63Q120-467.25 120-480Zm390 330v-330q0-12.75 8.63-21.38Q527.25-510 540-510h270q12.75 0 21.38 8.62Q840-492.75 840-480v330q0 12.75-8.62 21.37Q822.75-120 810-120H540q-12.75 0-21.37-8.63Q510-137.25 510-150Zm-390 0v-210q0-12.75 8.63-21.38Q137.25-390 150-390h270q12.75 0 21.38 8.62Q450-372.75 450-360v210q0 12.75-8.62 21.37Q432.75-120 420-120H150q-12.75 0-21.37-8.63Q120-137.25 120-150Zm60-360h210v-270H180v270Zm390 330h210v-270H570v270Zm0-450h210v-150H570v150ZM180-180h210v-150H180v150Zm210-330Zm180-120Zm0 180ZM390-330Z"/></svg></div><h3>Two routing styles</h3><p>Attribute-based controllers (<code>[Controller]</code>, <code>[Get]</code>, <code>[Post]</code>…) or Express-style minimal mappings with <code>config.Get(...)</code>.</p></div>
+          <div class="card"><div class="ico"><svg class="i" viewBox="0 -960 960 960"><path d="m194-281 98 98q9 9 9 21t-9 21q-9 9-21 9t-21-9L101-290q-5-5-7-10t-2-11q0-6 2-11t7-10l150-150q9-9 21-9t21 9q9 9 9 21t-9 21l-99 99h616q13 0 21.5 8.5T840-311q0 13-8.5 21.5T810-281H194Zm572-337H150q-13 0-21.5-8.5T120-648q0-13 8.5-21.5T150-678h616l-99-99q-9-9-9-21t9-21q9-9 21-9t21 9l150 150q5 5 7 10t2 11q0 6-2 11t-7 10L710-478q-9 9-21 9t-21-9q-9-9-9-21t9-21l98-98Z"/></svg></div><h3>WebSocket</h3><p>Endpoints with <code>OnOpen</code>, <code>OnMessage</code>, <code>OnClose</code>, async support and per-endpoint broadcast.</p></div>
+          <div class="card"><div class="ico"><svg class="i" viewBox="0 -960 960 960"><path d="M95-445q-15-15-15-35t15-35q15-15 35-15t35 15q15 15 15 35t-15 35q-15 15-35 15t-35-15Zm87 219 130-130q9-9 21-8.5t21 9.5q9 9 9 21.5t-9 21.5L224-182q-9 9-21 8.5t-21-9.5q-9-9-9-21.5t9-21.5Zm130-381L182-736q-9-9-8.5-21t9.5-21q9-9 21.5-9t21.5 9l129 129q9 9 9 21t-9 21q-9 9-21.5 9t-21.5-9ZM445-95q-15-15-15-35t15-35q15-15 35-15t35 15q15 15 15 35t-15 35q-15 15-35 15t-35-15Zm0-700q-15-15-15-35t15-35q15-15 35-15t35 15q15 15 15 35t-15 35q-15 15-35 15t-35-15Zm161 145 129-129q9-9 21-8.5t21 9.5q9 9 9 21.5t-9 21.5L648-606q-9 9-21 8.5t-21-9.5q-9-9-9-21.5t9-21.5Zm129 466L605-313q-9-9-8.5-21t9.5-21q9-9 21.5-9t21.5 9l129 129q9 9 9 21t-9 21q-9 9-21.5 9t-21.5-9Zm60-261q-15-15-15-35t15-35q15-15 35-15t35 15q15 15 15 35t-15 35q-15 15-35 15t-35-15Z"/></svg></div><h3>Streaming</h3><p>Chunked responses and NDJSON with <code>InitStream</code>, <code>AddStreamChunk</code> and <code>EndStream</code>.</p></div>
+          <div class="card"><div class="ico"><svg class="i" viewBox="0 -960 960 960"><path d="M470.12-85q-4.56-1-9.12-3-139-47-220-168.5t-81-266.61V-719q0-19.26 10.88-34.66Q181.75-769.07 199-776l260-97q11-4 21-4t21 4l260 97q17.25 6.93 28.13 22.34Q800-738.26 800-719v195.89Q800-378 719-256.5T499-88q-4.56 2-9.12 3T480-84q-5.32 0-9.88-1Zm9.88-58q115-38 187.5-143.5T740-523v-196l-260-98-260 98v196q0 131 72.5 236.5T480-143Zm0-337Z"/></svg></div><h3>Security hardening</h3><p>Opt-in security headers, request validation, per-IP rate limiting, anti-Slowloris timeouts, CORS and IP filters.</p></div>
+          <div class="card"><div class="ico"><svg class="i" viewBox="0 -960 960 960"><path d="M220-80q-24.75 0-42.37-17.63Q160-115.25 160-140v-434q0-24.75 17.63-42.38Q195.25-634 220-634h70v-96q0-78.85 55.61-134.42Q401.21-920 480.11-920q78.89 0 134.39 55.58Q670-808.85 670-730v96h70q24.75 0 42.38 17.62Q800-598.75 800-574v434q0 24.75-17.62 42.37Q764.75-80 740-80H220Zm0-60h520v-434H220v434Zm314.5-162.03Q557-324.06 557-355q0-30-22.67-54.5t-54.5-24.5q-31.83 0-54.33 24.5t-22.5 55q0 30.5 22.67 52.5t54.5 22q31.83 0 54.33-22.03ZM350-634h260v-96q0-54.17-37.88-92.08-37.88-37.92-92-37.92T388-822.08q-38 37.91-38 92.08v96ZM220-140v-434 434Z"/></svg></div><h3>TLS &amp; authentication</h3><p><code>.p12</code> certificates, dual-port or single-port HTTPS, Bearer / Basic / API key auth with <code>[RequireAuth]</code>.</p></div>
+          <div class="card"><div class="ico"><svg class="i" viewBox="0 -960 960 960"><path d="M151-386q-12-8.94-11.5-23.47T152.08-433q8.3-6 18.11-6 9.81 0 17.81 6l292 227 292-227q8.32-6 18.16-6t18.09 5.97q12 8.95 12.38 23.49Q821-395 809-386L517-159q-16.5 13-36.75 13T443-159L151-386Zm292 75L181-515q-23-17.88-23-46.94T181-609l262-204q16.5-13 36.75-13T517-813l262 204q23 17.88 23 46.94T779-515L517-311q-16.5 13-36.75 13T443-311Zm37-47 262-204-262-204-262 204 262 204Zm0-204Z"/></svg></div><h3>Middleware &amp; modules</h3><p>A compiled middleware pipeline (<code>config.Use</code>) plus modules for interceptors, services and global hooks.</p></div>
+          <div class="card"><div class="ico"><svg class="i" viewBox="0 -960 960 960"><path d="M349-250h262q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H349q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Zm0-170h262q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H349q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5ZM220-80q-24 0-42-18t-18-42v-680q0-24 18-42t42-18h336q12.44 0 23.72 5T599-862l183 183q8 8 13 19.28 5 11.28 5 23.72v496q0 24-18 42t-42 18H220Zm331-584v-156H220v680h520v-494H581q-12.75 0-21.37-8.63Q551-651.25 551-664ZM220-820v186-186 680-680Z"/></svg></div><h3>OpenAPI 3.2</h3><p>Generate API documentation from attributes, including the new HTTP <code>QUERY</code> method (RFC 10008).</p></div>
+          <div class="card"><div class="ico"><svg class="i" viewBox="0 -960 960 960"><path d="M140-160q-24 0-42-18.5T80-220v-520q0-23 18-41.5t42-18.5h256q12.44 0 23.72 5t19.37 13.09L481-740h339q23 0 41.5 18.5T880-680v460q0 23-18.5 41.5T820-160H140Zm0-60h680v-460H456l-60-60H140v520Zm0 0v-520 520Z"/></svg></div><h3>Static files</h3><p>Serve a folder or embedded resources when no route matches. Great for single-page apps and dashboards.</p></div>
         </div>
-        <div id="codeExample">
-            <img src="./assets/code_example.png">
+      </div>
+    </section>
 
-            <a class="whiteLink hflex" href="https://github.com/lorenzoconcas/HSB/tree/main/Examples">
-                See more examples here
-
-            </a>
-
+    <section id="quickstart" class="alt">
+      <div class="wrap">
+        <div class="eyebrow">Quick start</div>
+        <h2>Pick your style</h2>
+        <p class="sub">Minimal endpoints for prototypes, controllers for organized APIs, WebSocket and streaming for real-time.</p>
+        <div class="tabs" role="tablist" aria-label="Examples">
+          <button class="tab" role="tab" aria-selected="true" data-tab="min">Minimal API</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="ctl">Controllers</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="ws">WebSocket</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="str">Streaming</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="mw">Middleware &amp; TLS</button>
         </div>
-    </div>
-    <div class="footer">
-        <span>HSB-#</span>
-        <span>&bull;</span>
-        <span>&copy; 2021-2023 Lorenzo L. Concas</span>
-        <span>&bull;</span>
-        <span><a class="whiteLink" href="https://github.com/lorenzoconcas/HSB/LICENSE.md">License: GPLv3</a></span>
-        <span>&bull;</span>
-        <span>Version 0.0.10 Stable | 0.0.11 Alpha</span>
-    </div>
-    <!--centered icon-->
 
+        <div class="panel two" data-panel="min">
+          <div><h3>Express-style mappings</h3><ul><li>Helpers for <code>Get</code>, <code>Post</code>, <code>Put</code>, <code>Delete</code>, <code>Patch</code>, <code>Head</code>, <code>Options</code>, <code>Trace</code>, <code>Connect</code> and <code>Query</code>.</li><li>Resolution order: minimal mapping → controller → static files → 404.</li><li>Perfect for small endpoints and prototypes.</li></ul></div>
+          <div class="code"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><span>Minimal API</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre data-lang="cs">config.Get("/health", (Request req, Response res) =>
+{
+    res.Json(new { status = "ok", uptime = Environment.TickCount64 });
+});
 
-    <script>
-        let actionbarLinkableItems = document.querySelectorAll(".actionbar_item");
-        //we make those divs clickable links without converting them into <a>
-        for (let e in actionbarLinkableItems) {
-            let itm = actionbarLinkableItems[e];
-            itm.onclick = function (e) {
-                window.location.href = itm.getAttribute("attr-href");
-            }
-        }
-    </script>
+config.Post("/auth/login", (Request req, Response res) =>
+{
+    if (!req.Body.Contains("admin"))
+    {
+        res.Json(new { error = "invalid_credentials" }, 401);
+        return;
+    }
+    res.Json(new { accessToken = Guid.NewGuid(), expiresIn = 3600 });
+});</pre></div>
+        </div>
+
+        <div class="panel two" data-panel="ctl" hidden>
+          <div><h3>Attribute-based controllers</h3><ul><li>Plain C# classes: no base class to inherit.</li><li>Route parameters with <code>:name</code>, typed through <code>[NamedParameter]</code>.</li><li><code>Request</code> and <code>Response</code> injected as parameters or fields.</li><li>Several routes per controller, <code>[Ws]</code> for WebSocket.</li></ul></div>
+          <div class="code"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><span>UserController.cs</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre data-lang="cs">[Controller("/users")]
+public class UserController
+{
+    private Response res = null!;
+
+    [Get("/:id")]
+    private void GetById([NamedParameter("id", true)] int id)
+    {
+        res.Json(new { id });
+    }
+
+    [Post("/")]
+    private void Create(Request req, Response res)
+    {
+        res.Json(new { created = true, body = req.Body });
+    }
+}</pre></div>
+        </div>
+
+        <div class="panel two" data-panel="ws" hidden>
+          <div><h3>Real-time with WebSocket</h3><ul><li>Lifecycle hooks: <code>OnOpen</code>, <code>OnMessage</code>, <code>OnClose</code>, <code>OnError</code>.</li><li>Text and binary frames, sync and async handlers.</li><li><code>Broadcast</code> and <code>BroadcastExceptSelf</code> per endpoint.</li><li>Hardening: allowed origins, subprotocols and per-IP connection caps.</li></ul></div>
+          <div class="code"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><span>Chat</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre data-lang="cs">config.WebSocket("/chat", socket =>
+{
+    socket.OnOpen(() => socket.Broadcast("new client connected"));
+
+    socket.OnMessage(msg =>
+    {
+        // send to everyone on this route except the sender
+        socket.BroadcastExceptSelf(msg.Text);
+    });
+
+    socket.OnClose(() => socket.Broadcast("client disconnected"));
+});</pre></div>
+        </div>
+
+        <div class="panel two" data-panel="str" hidden>
+          <div><h3>Chunked streaming</h3><ul><li>One JSON object per line with <code>application/x-ndjson</code>.</li><li>Ideal for real-time logs, progressive exports and long-running jobs.</li><li>The client can update UI or dashboards while the server is still working.</li></ul></div>
+          <div class="code"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><span>NDJSON stream</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre data-lang="cs">config.Get("/stream", async (Request req, Response res) =>
+{
+    await res.InitStream("application/x-ndjson");
+
+    for (int i = 0; i &lt; 10; i++)
+    {
+        var payload = JsonSerializer.Serialize(new { type = "event", index = i });
+        await res.AddStreamChunk(payload + "\n");
+        await Task.Delay(250);
+    }
+
+    await res.EndStream();
+});</pre></div>
+        </div>
+
+        <div class="panel two" data-panel="mw" hidden>
+          <div><h3>Middleware, security &amp; TLS</h3><ul><li>Middlewares run in registration order and can short-circuit by not calling <code>next()</code>.</li><li>Security options are fully opt-in: headers, validation and rate limiting.</li><li>Native .NET TLS is the recommended path, with automatic HTTP → HTTPS upgrade.</li></ul></div>
+          <div class="code"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><span>Pipeline &amp; hardening</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre data-lang="cs">config.Use(async (ctx, next) =>
+{
+    ctx.Response.SetHeader("X-Trace", "hsb");
+    await next();
+});
+
+config.Security.Headers.Enabled = true;
+config.Security.RateLimit.Enabled = true;
+config.Security.RateLimit.PermitLimit = 240;
+config.Security.Validation.Enabled = true;
+
+config.SslSettings = new SslConfiguration("certificate.p12", "password")
+{
+    PortMode = SSL_PORT_MODE.DUAL_PORT,
+    SslPort = 8443,
+    UpgradeUnsecureRequests = true
+};</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="performance">
+      <div class="wrap">
+        <div class="eyebrow">Performance</div>
+        <h2>Light, and measured</h2>
+        <p class="sub">Results from the stress-test project in <code>Experiments/StressTest</code> (health check, JSON, large payload, slow endpoint, NDJSON streaming, WebSocket broadcast).</p>
+        <div class="stats">
+          <div class="stat"><b>~18k</b><span>requests/s on a minimal endpoint</span></div>
+          <div class="stat"><b>~8k</b><span>requests/s with medium JSON</span></div>
+          <div class="stat"><b>Slowloris</b><span>slow connections closed by timeouts and limits</span></div>
+        </div>
+        <p class="note">Indicative numbers: they depend on machine, .NET runtime, OS, payload and tooling, and are not a production throughput guarantee.</p>
+      </div>
+    </section>
+
+    <section id="docs" class="alt">
+      <div class="wrap">
+        <div class="eyebrow">Documentation</div>
+        <h2>Learn more</h2>
+        <p class="sub">The authored docs live in the repository. HSB is still pre-1.0: check the versions file before upgrading.</p>
+        <div class="grid">
+          <a class="card doc" href="https://github.com/lorenzoconcas/HSB/blob/main/Documentation/Library.md"><b>Library</b><span>Core API: Configuration, Server, routing.</span></a>
+          <a class="card doc" href="https://github.com/lorenzoconcas/HSB/blob/main/Documentation/Configuration.md"><b>Configuration</b><span>Every server option explained.</span></a>
+          <a class="card doc" href="https://github.com/lorenzoconcas/HSB/blob/main/Documentation/Request.md"><b>Request</b><span>Body, parameters, cookies, uploads.</span></a>
+          <a class="card doc" href="https://github.com/lorenzoconcas/HSB/blob/main/Documentation/Response.md"><b>Response</b><span>Send, JSON, files, redirects, streaming.</span></a>
+          <a class="card doc" href="https://github.com/lorenzoconcas/HSB/blob/main/Documentation/WebSockets.md"><b>WebSockets</b><span>Connections, lifecycle and broadcast.</span></a>
+          <a class="card doc" href="https://github.com/lorenzoconcas/HSB/blob/main/Documentation/SSL.md"><b>SSL / TLS</b><span>Certificates and HTTPS setup.</span></a>
+          <a class="card doc" href="https://github.com/lorenzoconcas/HSB/blob/main/Documentation/Session.md"><b>Sessions</b><span>Session handling.</span></a>
+          <a class="card doc" href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md"><b>Versions &amp; migrations</b><span>Changelog and breaking changes.</span></a>
+          <a class="card doc" href="https://github.com/lorenzoconcas/HSB/tree/main/Examples"><b>Examples</b><span>HelloWorld, controllers, SSL, auth, streaming…</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2021–<span id="year">2026</span> Lorenzo Concas · <a href="https://github.com/lorenzoconcas/HSB/blob/main/LICENSE.md">GPLv3</a></span>
+      <span><a href="https://github.com/lorenzoconcas/HSB">GitHub</a> · <a href="https://lorenzoconcas.github.io/">lorenzoconcas.github.io</a></span>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('theme').addEventListener('click', function () {
+      var d = document.documentElement.classList.toggle('dark');
+      try { localStorage.theme = d ? 'dark' : 'light'; } catch (e) {}
+    });
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    var tabs = document.querySelectorAll('.tab');
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        tabs.forEach(function (x) { x.setAttribute('aria-selected', x === t); });
+        document.querySelectorAll('.panel').forEach(function (p) { p.hidden = p.dataset.panel !== t.dataset.tab; });
+      });
+    });
+
+    document.querySelectorAll('.copy').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var text = b.hasAttribute('data-copy-pre') ? b.closest('.code').querySelector('pre').textContent : b.dataset.copy;
+        var done = function () { b.textContent = 'Copied!'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); };
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { b.textContent = 'Failed'; });
+        else b.textContent = 'Unsupported';
+      });
+    });
+
+    // tiny C# highlighter (operates on already-escaped HTML text)
+    var KW = 'using|new|var|await|async|public|private|protected|class|return|if|for|int|string|null|true|false|static|void|namespace';
+    var re = new RegExp('(//.*)|("(?:[^"\\\\]|\\\\.)*")|\\b(' + KW + ')\\b|\\b(\\d+)\\b|\\b([A-Z][A-Za-z0-9_]*)\\b', 'g');
+    document.querySelectorAll('pre[data-lang="cs"]').forEach(function (pre) {
+      pre.innerHTML = pre.innerHTML.replace(re, function (m, c, s, k, n, t) {
+        if (c) return '<span class="c">' + c + '</span>';
+        if (s) return '<span class="s">' + s + '</span>';
+        if (k) return '<span class="k">' + k + '</span>';
+        if (n) return '<span class="n">' + n + '</span>';
+        return '<span class="t">' + t + '</span>';
+      });
+    });
+  </script>
 </body>
-
 </html>

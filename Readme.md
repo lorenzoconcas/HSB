@@ -512,17 +512,12 @@ For local development you can use `UseDebugCertificate`, which creates/loads a t
 
 `Experiments/StressTest` contains a stress test project with realistic endpoints: healthcheck, fake login, medium JSON, large payload, slow endpoint, NDJSON streaming, and WebSocket broadcast.
 
-Observed results from recent project tests:
+`./Scripts/benchmark.sh` runs a reproducible k6 benchmark against it and records the environment next to the result.
+On an Apple M1 Pro, `GET /health` with 64 virtual users and one connection per request reaches about 2,400-2,600 requests/s
+(median latency 9 ms, p95 30 ms). HSB closes every connection after the response (no HTTP/1.1 keep-alive yet), which is the main limit.
+See [Documentation/Benchmark.md](./Documentation/Benchmark.md) for method, raw results and caveats.
 
-| Scenario | Approximate result |
-|----------|--------------------|
-| Minimal endpoint | around 18k req/s |
-| Medium JSON | around 8k req/s |
-| Concurrency stress | stable in recent tests |
-| Slowloris resilience | slow connections closed through timeouts/limits |
-| Connection storm | improved stability with timeouts and concurrent handling |
-
-These numbers are indicative and depend on machine, .NET runtime, operating system, socket configuration, payload, logging, and benchmarking tools. They are not a production throughput guarantee.
+These numbers depend on machine, .NET runtime, operating system, socket configuration, payload and tooling. They are not a production throughput guarantee.
 
 ## Hardening
 

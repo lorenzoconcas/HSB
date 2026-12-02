@@ -1,7 +1,8 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.3.0 (in progress)
+## 0.3.0
+Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
 ### Added
 - `config.Http.Versions` (`HttpVersions`, JSON key `versions`): the protocol versions the server speaks. `Http11` is the default; add `Http2` to enable HTTP/2. HTTP/1.1 cannot be disabled.
 - HPACK (RFC 7541) header compression codec, internal for now: decoder with dynamic table, size limits and strict Huffman padding, and an encoder that never indexes secrets. Verified against all the RFC appendix C examples.
@@ -10,9 +11,16 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 - Developer guide page "HTTP/2".
 ### Changed
 - Internal: `Response` no longer talks to the socket or the TLS stream; it writes through an `IResponseTransport`. This is the groundwork for HTTP/2, where several responses share one connection. No behaviour change (the 338 existing tests pass unchanged; the benchmark stays within noise of 0.2.0).
+### Fixed
+- With the listening address set to "any", the HTTPS listener of a `DUAL_PORT` server accepted IPv6 clients only (IPv4 connections to the HTTPS port were refused); it is now dual-stack like the HTTP listener.
+### Known limitations
+- HTTP/2 is off by default; enable it with `config.Http.Versions`.
+- Request bodies over HTTP/2 are buffered completely before the handler runs (bounded by `MaxBodySizeBytes` for the connection). Streaming a request body to the handler as it arrives is not available on HTTP/2.
+- WebSocket upgrades are HTTP/1.1 only (RFC 8441 is not implemented). Server push, priorities and `CONNECT` are not supported.
+- The experimental HSB TLS handler has no ALPN, so it serves HTTP/1.1 only.
 
 ## 0.2.0
-Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
+Previous version (tag `v0.2.0`).
 ### Focus
 - The public API is now what an application is meant to use: 63 internal types stopped being public (146 public types became 83), members got consistent names and the generated API reference lists only what you can rely on. This is the release that lets 1.0 freeze the API. The custom TLS stack moved to the end of the roadmap, right before 1.0.
 ### Breaking changes

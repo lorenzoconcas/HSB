@@ -4,7 +4,8 @@
 
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.3.0 (in corso)
+## 0.3.0
+Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
 ### Added
 - `config.Http.Versions` (`HttpVersions`, chiave JSON `versions`): le versioni del protocollo che il server parla. Il default e' `Http11`; aggiungi `Http2` per abilitare HTTP/2. HTTP/1.1 non si puo' disattivare.
 - Codec di compressione degli header HPACK (RFC 7541), per ora interno: decoder con tabella dinamica, limiti di dimensione e controllo rigoroso del padding Huffman, ed encoder che non indicizza mai i segreti. Verificato con tutti gli esempi dell'appendice C della RFC.
@@ -13,9 +14,16 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 - Pagina "HTTP/2" nella guida sviluppatori.
 ### Changed
 - Interno: `Response` non parla piu' direttamente con il socket o con lo stream TLS, ma scrive tramite un `IResponseTransport`. E' la base per HTTP/2, dove piu' risposte condividono una connessione. Nessun cambio di comportamento (i 338 test esistenti passano invariati; il benchmark resta nel rumore rispetto alla 0.2.0).
+### Fixed
+- Con indirizzo di ascolto "qualsiasi", il listener HTTPS di un server `DUAL_PORT` accettava solo client IPv6 (le connessioni IPv4 alla porta HTTPS venivano rifiutate); ora e' dual-stack come il listener HTTP.
+### Known limitations
+- HTTP/2 e' disattivato di default; si abilita con `config.Http.Versions`.
+- Su HTTP/2 il body delle richieste e' bufferizzato per intero prima dell'handler (limitato da `MaxBodySizeBytes` per connessione). Non e' possibile leggere il body in streaming mentre arriva.
+- Gli upgrade WebSocket restano solo HTTP/1.1 (RFC 8441 non implementata). Server push, priorita' e `CONNECT` non sono supportati.
+- Il gestore TLS sperimentale di HSB non ha ALPN, quindi serve solo HTTP/1.1.
 
 ## 0.2.0
-Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
+Versione precedente (tag `v0.2.0`).
 ### Focus
 - L'API pubblica e' ora quella che un'applicazione deve usare: 63 tipi interni non sono piu' pubblici (da 146 a 83 tipi pubblici), i membri hanno nomi coerenti e il riferimento API generato elenca solo cio' su cui si puo' contare. E' la release che permette alla 1.0 di congelare l'API. Lo stack TLS personalizzato e' passato in fondo alla roadmap, subito prima della 1.0.
 ### Breaking changes

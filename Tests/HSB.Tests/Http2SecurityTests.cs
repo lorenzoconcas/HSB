@@ -319,6 +319,30 @@ public sealed class Http2SecurityTests
     }
 
     [Fact]
+    public async Task RandomFrames_NeverBreakTheServer()
+    {
+        var server = Start();
+        var random = new Random(12345); // fixed seed: a failure must be reproducible
+        for (var round = 0; round < 60; round++)
+        {
+            using var client = await RawH2Client.ConnectAsync(server.Port);
+            for (var i = 0; i < 40; i++)
+            {
+                var payload = new byte[random.Next(0, 64)];
+                random.NextBytes(payload);
+                await client.SendAsync((byte) random.Next(0, 12), (byte) random.Next(0, 256), random.Next(0, 6), payload);
+            }
+        }
+
+        // the server is alive and still speaks HTTP/2
+        using var check = await RawH2Client.ConnectAsync(server.Port);
+        await check.SendHeadersAsync(1, RawH2Client.GetRequest());
+        var data = await check.ReadUntilAsync(Http2FrameType.Data);
+        Assert.NotNull(data);
+        Assert.Equal("hello", Encoding.UTF8.GetString(data!.Value.Payload));
+    }
+
+    [Fact]
     public async Task OverTls_AlpnNegotiatesHttp2()
     {
         var sslPort = TestServer.GetFreePort();

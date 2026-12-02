@@ -70,11 +70,9 @@ public sealed class FuzzTests
 
     private async Task<string> SendLatin1Async(string request)
     {
-        using var client = new System.Net.Sockets.TcpClient();
-        await client.ConnectAsync(System.Net.IPAddress.Loopback, Server.Port);
-        var stream = client.GetStream();
-        await stream.WriteAsync(Encoding.UTF8.GetBytes(request));
-        return await TestServer.ReadToEndAsync(stream, 300);
+        using var client = await HttpTestClient.ConnectAsync(Server.Port);
+        await client.SendAsync(request);
+        return (await client.ReadReplyAsync(300))?.Text ?? "";
     }
 
     private static string Escape(string s) => s.Replace("\r", "\\r").Replace("\n", "\\n").Replace("\0", "\\0");

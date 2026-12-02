@@ -5,6 +5,7 @@ internal sealed class RequestBodyStream : Stream
     private readonly ITransportConnection transport;
     private readonly long contentLength;
     private ReadOnlyMemory<byte> bufferedPrefix;
+    private readonly ReadOnlyMemory<byte> bytesBeyondTheBody;
     private long remainingBytes;
     private long position;
     private bool disposed;
@@ -13,11 +14,21 @@ internal sealed class RequestBodyStream : Stream
     {
         this.transport = transport;
         this.contentLength = Math.Max(0, contentLength);
+        // Bytes that arrived together with the head but are past this body: the start of the next request.
+        bytesBeyondTheBody = bufferedPrefix.Length > Math.Max(0, contentLength)
+            ? bufferedPrefix[(int)Math.Max(0, contentLength)..]
+            : ReadOnlyMemory<byte>.Empty;
         this.bufferedPrefix = bufferedPrefix.Length > contentLength
             ? bufferedPrefix[..(int)contentLength]
             : bufferedPrefix;
         remainingBytes = Math.Max(0, contentLength - this.bufferedPrefix.Length);
     }
+
+    /// <summary>True once the whole declared body has been consumed.</summary>
+    public bool IsComplete => remainingBytes <= 0 && bufferedPrefix.IsEmpty;
+
+    /// <summary>Bytes read from the transport that follow this body (pipelined next request).</summary>
+    public ReadOnlyMemory<byte> Remaining => bytesBeyondTheBody;
 
     public override bool CanRead => !disposed;
     public override bool CanSeek => false;

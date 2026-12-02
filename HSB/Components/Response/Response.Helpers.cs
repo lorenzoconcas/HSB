@@ -39,7 +39,7 @@ public partial class Response
             new Dictionary<string, string>() {{"Location", route}}
         );
 
-        Send(Encoding.UTF8.GetBytes(response));
+        SendInternal(Encoding.UTF8.GetBytes(response), disconnect: true, throwOnError: false);
     }
 
     #endregion

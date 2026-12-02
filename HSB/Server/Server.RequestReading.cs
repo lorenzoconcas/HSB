@@ -64,7 +64,10 @@ public partial class Server
             var hasRequestBody = headInfo.HasChunkedTransferEncoding || headInfo.ContentLength is > 0;
             if (!hasRequestBody)
             {
-                return new RequestEnvelope(requestReadResult.HeaderBytes, [], null, null);
+                return new RequestEnvelope(requestReadResult.HeaderBytes, [], null, null)
+                {
+                    Leftover = LeftoverOf(requestReadResult.BodyStream)
+                };
             }
 
             if (headInfo.IsMultipartUpload)
@@ -93,7 +96,13 @@ public partial class Server
                         return null;
                     }
 
-                    return new RequestEnvelope(requestReadResult.HeaderBytes, [], null, uploadLease, multipartFormData);
+                    // The multipart parser stops at the closing boundary: consume what is left of the declared body
+                    // so the next request on this connection starts exactly at its first byte.
+                    await DrainBodyAsync(requestReadResult.BodyStream);
+                    return new RequestEnvelope(requestReadResult.HeaderBytes, [], null, uploadLease, multipartFormData)
+                    {
+                        Leftover = LeftoverOf(requestReadResult.BodyStream)
+                    };
                 }
                 catch
                 {
@@ -103,7 +112,12 @@ public partial class Server
             }
 
             var bodyBytes = await ReadRequestBodyIntoMemoryAsync(requestReadResult.BodyStream, headInfo, transport);
-            return bodyBytes == null ? null : new RequestEnvelope(requestReadResult.HeaderBytes, bodyBytes, null, null);
+            return bodyBytes == null
+                ? null
+                : new RequestEnvelope(requestReadResult.HeaderBytes, bodyBytes, null, null)
+                {
+                    Leftover = LeftoverOf(requestReadResult.BodyStream)
+                };
         }
     }
 
@@ -404,6 +418,35 @@ public partial class Server
         }
     }
 
+    /// <summary>
+    /// Bytes already read from the transport that belong to the next request, or null when the body was not
+    /// consumed completely (the connection cannot be reused safely).
+    /// </summary>
+    private static byte[]? LeftoverOf(Stream bodyStream)
+    {
+        return bodyStream switch
+        {
+            RequestBodyStream { IsComplete: true } fixedLength => fixedLength.Remaining.ToArray(),
+            ChunkedRequestBodyStream { IsComplete: true } chunked => chunked.Remaining.ToArray(),
+            _ => null
+        };
+    }
+
+    private static async Task DrainBodyAsync(Stream bodyStream)
+    {
+        var buffer = new byte[16 * 1024];
+        try
+        {
+            while (await bodyStream.ReadAsync(buffer) > 0)
+            {
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestRejectedException or IOException or SocketException)
+        {
+            // Leftover stays null for an incomplete body, which makes the caller close the connection.
+        }
+    }
+
     private sealed class RequestEnvelope(
         byte[] headerBytes,
         byte[] bodyBytes,
@@ -411,6 +454,7 @@ public partial class Server
         SemaphoreLease? uploadLease,
         MultiPartFormData? multipartFormData = null) : IDisposable
     {
+        public byte[]? Leftover { get; init; }
         public byte[] HeaderBytes { get; } = headerBytes;
         public byte[] BodyBytes { get; } = bodyBytes;
         public string? BodyTempFilePath { get; } = bodyTempFilePath;

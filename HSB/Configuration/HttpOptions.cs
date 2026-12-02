@@ -17,6 +17,12 @@ public sealed class HttpOptions
     /// <summary>Maximum number of simultaneously open client connections; extra ones are closed immediately.</summary>
     public int MaxConcurrentConnections { get; set; } = 4096;
 
+    /// <summary>HTTP/1.1 persistent connections: several requests are served over one connection.</summary>
+    public bool EnableKeepAlive { get; set; } = true;
+
+    /// <summary>Requests served on one persistent connection before it is closed (0 = unlimited).</summary>
+    public int MaxRequestsPerConnection { get; set; } = 1000;
+
     public static HttpOptions FromJson(JsonElement json, int legacyRequestMaxSize = 0)
     {
         var options = new HttpOptions();
@@ -70,6 +76,16 @@ public sealed class HttpOptions
             options.MaxConcurrentConnections = maxConnectionsElement.GetInt32();
         }
 
+        if (TryGetProperty(json, "enableKeepAlive", out var enableKeepAliveElement))
+        {
+            options.EnableKeepAlive = enableKeepAliveElement.GetBoolean();
+        }
+
+        if (TryGetProperty(json, "maxRequestsPerConnection", out var maxRequestsPerConnectionElement))
+        {
+            options.MaxRequestsPerConnection = maxRequestsPerConnectionElement.GetInt32();
+        }
+
         if (TryGetProperty(json, "readBufferSize", out var readBufferSizeElement))
         {
             options.ReadBufferSizeBytes = SizeUtils.ClampToInt(
@@ -102,6 +118,7 @@ public sealed class HttpOptions
         BodyReadTimeoutSeconds = Math.Max(HeaderReadTimeoutSeconds, BodyReadTimeoutSeconds);
         ReadBufferSizeBytes = Math.Max(1024, ReadBufferSizeBytes);
         MaxConcurrentConnections = Math.Max(1, MaxConcurrentConnections);
+        MaxRequestsPerConnection = Math.Max(0, MaxRequestsPerConnection);
     }
 
     private static bool TryGetProperty(JsonElement json, string camelName, out JsonElement value)

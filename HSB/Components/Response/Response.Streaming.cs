@@ -34,7 +34,7 @@ public partial class Response
         {
             {"Transfer-Encoding", "chunked"},
             {"Content-Type", mimeType},
-            {"Connection", "keep-alive"}
+            {"Connection", KeepAlive ? "keep-alive" : "close"}
         };
 
         if (customHeaders != null)
@@ -66,10 +66,17 @@ public partial class Response
     /// </summary>
     public async Task EndStream()
     {
-        if (streamClosed)
+        if (streamClosed || responseCompleted)
             return;
 
         await WriteRaw(Encoding.UTF8.GetBytes("0\r\n\r\n"));
+        // A write error inside WriteRaw sets streamClosed itself; only a clean terminating chunk completes the response.
+        if (!streamClosed && KeepAlive)
+        {
+            responseCompleted = true;
+            return;
+        }
+
         streamClosed = true;
     }
 
@@ -79,7 +86,7 @@ public partial class Response
     /// </summary>
     private async Task WriteRaw(ReadOnlyMemory<byte> data)
     {
-        if (streamClosed)
+        if (streamClosed || responseCompleted)
             return;
         try
         {

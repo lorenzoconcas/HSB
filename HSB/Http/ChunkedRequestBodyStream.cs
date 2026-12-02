@@ -35,6 +35,12 @@ internal sealed class ChunkedRequestBodyStream : Stream
         transportReadBuffer = pool.Rent(8 * 1024);
     }
 
+    /// <summary>True once the terminating chunk and trailers have been consumed.</summary>
+    public bool IsComplete => completed;
+
+    /// <summary>Bytes read from the transport that follow the chunked body (pipelined next request).</summary>
+    public ReadOnlyMemory<byte> Remaining => completed ? pendingBuffer.AsMemory(pendingOffset, pendingCount) : ReadOnlyMemory<byte>.Empty;
+
     public override bool CanRead => !disposed;
     public override bool CanSeek => false;
     public override bool CanWrite => false;

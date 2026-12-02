@@ -105,9 +105,17 @@ public partial class Response
 
         headers += $"Last-Modified: {currentTime}{NewLine}";
 
+        // 1xx and 204 must not carry Content-Length; every other response declares its length (redirects included:
+        // without it a client on a persistent connection would wait for a body that never comes).
+        var allowsContentLength = responseCode is >= 200 and not 204;
+        if (allowsContentLength && responseCode is >= 300 and <= 399 && !hasTransferEncodingHeader)
+        {
+            headers += $"Content-Length: {size}{NewLine}";
+        }
+
         if (responseCode is < 300 or > 399)
         {
-            if (!hasTransferEncodingHeader)
+            if (allowsContentLength && !hasTransferEncodingHeader)
             {
                 headers += $"Content-Length: {size}{NewLine}";
             }
@@ -185,7 +193,9 @@ public partial class Response
             !hasConnectionHeader)
 
         {
-            headers += $"Connection: Close{NewLine}";
+            headers += KeepAlive
+                ? request.Protocol == HttpProtocol.HTTP1_0 ? $"Connection: keep-alive{NewLine}" : string.Empty
+                : $"Connection: Close{NewLine}";
         }
 
         //}
@@ -246,7 +256,12 @@ public partial class Response
             ArrayPool<byte>.Shared.Return(buffer);
         }
 
-        SafeCloseSslStream();
+        if (streamClosed)
+        {
+            return;
+        }
+
+        FinishResponse(SafeCloseSslStream);
     }
 
     private void SafeCloseSocket()

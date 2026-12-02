@@ -35,6 +35,30 @@ public partial class Response(
     private readonly List<string> responseCookies = [];
     private volatile bool streamClosed;
 
+    /// <summary>
+    /// Set by the server before the handler runs: the client and the server policy allow this connection to carry
+    /// more requests after this response. The response then declares its framing instead of closing the socket.
+    /// </summary>
+    internal bool KeepAlive { get; set; }
+
+    private volatile bool responseCompleted;
+    private volatile bool rawBytesSent;
+
+    /// <summary>True when one complete, correctly framed response was written and the connection may serve the next request.</summary>
+    internal bool CanReuseConnection => KeepAlive && responseCompleted && !rawBytesSent && !streamClosed;
+
+    /// <summary>Called when a response is fully written: keep the connection open or close it.</summary>
+    private void FinishResponse(Action close)
+    {
+        if (KeepAlive && !rawBytesSent)
+        {
+            responseCompleted = true;
+            return;
+        }
+
+        close();
+    }
+
     private Cors? cors;
 
 
@@ -47,11 +71,15 @@ public partial class Response(
     /// <param name="disconnect"></param>
     public void Send(byte[] data, bool disconnect = true)
     {
+        // Raw bytes: HSB cannot know whether they form a complete, framed HTTP response, so the connection
+        // is not reused after them.
+        rawBytesSent = true;
         SendInternal(data.AsMemory(), disconnect, throwOnError: false);
     }
 
     internal void SendOrThrow(byte[] data, bool disconnect = true)
     {
+        rawBytesSent = true;
         SendInternal(data.AsMemory(), disconnect, throwOnError: true);
     }
 
@@ -72,13 +100,13 @@ public partial class Response(
                 }
 
                 if (disconnect)
-                    SafeCloseSocket();
+                    FinishResponse(SafeCloseSocket);
             }
             else if (sslStream != null)
             {
                 sslStream.Write(data.Span);
                 if (disconnect)
-                    SafeCloseSslStream();
+                    FinishResponse(SafeCloseSslStream);
             }
             else
             {
@@ -96,7 +124,7 @@ public partial class Response(
 
                 if (disconnect)
                 {
-                    SafeCloseSocket();
+                    FinishResponse(SafeCloseSocket);
                 }
             }
         }
@@ -282,7 +310,8 @@ public partial class Response(
                 Send(str, mimeType: mime, statusCode: statusCode, customHeaders: customHeaders);
                 break;
             case byte[] bytes:
-                Send(bytes);
+                // Embedded resources arrive as bytes: they need a status line and headers like any other response.
+                SendFile(bytes, MimeTypeUtils.GetMimeType(Path.GetExtension(fileName)) ?? mime, statusCode, customHeaders);
                 break;
             case FilePart filePart:
                 SendFile(filePart, statusCode, customHeaders);
@@ -316,7 +345,7 @@ public partial class Response(
         // after the headers of a response that declares an empty body.
         var resp = GetHeaders(statusCode, 0, MimeTypeUtils.TEXT_PLAIN);
 
-        Send(Encoding.UTF8.GetBytes(resp));
+        SendInternal(Encoding.UTF8.GetBytes(resp), disconnect: true, throwOnError: false);
     }
 
     /// <summary>

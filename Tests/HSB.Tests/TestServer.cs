@@ -28,14 +28,16 @@ internal sealed class TestServer
         return new TestServer(port);
     }
 
-    /// <summary>Sends raw bytes and returns the whole response text (the server closes after one response).</summary>
+    /// <summary>
+    /// Sends raw bytes and returns the first response (head + body). The response is delimited the way a real
+    /// client does it (Content-Length, chunked, or end of stream), so it works on persistent connections too.
+    /// </summary>
     public async Task<string> SendRawAsync(string request, int timeoutMs = 5000)
     {
-        using var client = new TcpClient();
-        await client.ConnectAsync(IPAddress.Loopback, Port);
-        var stream = client.GetStream();
-        await stream.WriteAsync(Encoding.ASCII.GetBytes(request));
-        return await ReadToEndAsync(stream, timeoutMs);
+        using var client = await HttpTestClient.ConnectAsync(Port);
+        await client.SendAsync(request);
+        var reply = await client.ReadReplyAsync(timeoutMs);
+        return reply?.Text ?? "";
     }
 
     public static async Task<string> ReadToEndAsync(NetworkStream stream, int timeoutMs)
@@ -98,4 +100,160 @@ internal sealed class TestServer
 
         throw new InvalidOperationException($"Test server did not start on port {port}");
     }
+}
+
+
+internal sealed record HttpReply(int Status, string Head, string Body, IReadOnlyDictionary<string, string> Headers, bool TimedOut)
+{
+    public string Text => Head + "\r\n\r\n" + Body + (TimedOut ? "[[client-timeout]]" : "");
+    public string? Header(string name) => Headers.TryGetValue(name, out var v) ? v : null;
+}
+
+/// <summary>A tiny HTTP/1.1 client that can reuse one connection for several requests and reads replies by their framing.</summary>
+internal sealed class HttpTestClient : IDisposable
+{
+    private readonly TcpClient tcp = new();
+    private NetworkStream stream = null!;
+    private readonly List<byte> buffer = [];
+
+    public static async Task<HttpTestClient> ConnectAsync(int port)
+    {
+        var client = new HttpTestClient();
+        await client.tcp.ConnectAsync(IPAddress.Loopback, port);
+        client.stream = client.tcp.GetStream();
+        return client;
+    }
+
+    public async Task SendAsync(string raw) => await stream.WriteAsync(Encoding.UTF8.GetBytes(raw));
+
+    public async Task SendAsync(byte[] raw) => await stream.WriteAsync(raw);
+
+    /// <summary>Reads one reply, or null if the connection ended before a single byte arrived.</summary>
+    public async Task<HttpReply?> ReadReplyAsync(int timeoutMs = 5000)
+    {
+        using var cts = new CancellationTokenSource(timeoutMs);
+        var timedOut = false;
+
+        async Task<bool> FillAsync()
+        {
+            var chunk = new byte[16 * 1024];
+            try
+            {
+                var read = await stream.ReadAsync(chunk, cts.Token);
+                if (read <= 0) return false;
+                buffer.AddRange(chunk.AsSpan(0, read).ToArray());
+                return true;
+            }
+            catch (OperationCanceledException)
+            {
+                timedOut = true;
+                return false;
+            }
+            catch (IOException)
+            {
+                return false;
+            }
+        }
+
+        int headEnd;
+        while ((headEnd = IndexOf("\r\n\r\n")) < 0)
+        {
+            if (!await FillAsync())
+            {
+                if (buffer.Count == 0 && !timedOut) return null;
+                var partial = Encoding.UTF8.GetString(buffer.ToArray());
+                buffer.Clear();
+                return new HttpReply(TestServer.StatusOf(partial), partial, "", new Dictionary<string, string>(), timedOut);
+            }
+        }
+
+        var head = Encoding.UTF8.GetString(buffer.GetRange(0, headEnd).ToArray());
+        buffer.RemoveRange(0, headEnd + 4);
+
+        var lines = head.Split("\r\n");
+        var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var line in lines.Skip(1))
+        {
+            var i = line.IndexOf(':');
+            if (i > 0) headers[line[..i].Trim()] = line[(i + 1)..].Trim();
+        }
+
+        var status = TestServer.StatusOf(head);
+        byte[] body;
+        if (status is >= 100 and < 200 or 204 or 304)
+        {
+            body = [];
+        }
+        else if (headers.TryGetValue("Transfer-Encoding", out var te) && te.Contains("chunked", StringComparison.OrdinalIgnoreCase))
+        {
+            var decoded = new List<byte>();
+            while (true)
+            {
+                int lineEnd;
+                while ((lineEnd = IndexOf("\r\n")) < 0) { if (!await FillAsync()) goto done; }
+                var size = Convert.ToInt32(Encoding.ASCII.GetString(buffer.GetRange(0, lineEnd).ToArray()).Split(';')[0].Trim(), 16);
+                buffer.RemoveRange(0, lineEnd + 2);
+                while (buffer.Count < size + 2) { if (!await FillAsync()) goto done; }
+                decoded.AddRange(buffer.GetRange(0, size));
+                buffer.RemoveRange(0, size + 2);
+                if (size == 0) { break; }
+            }
+            done:
+            body = decoded.ToArray();
+        }
+        else if (headers.TryGetValue("Content-Length", out var cl) && int.TryParse(cl, out var length))
+        {
+            while (buffer.Count < length) { if (!await FillAsync()) break; }
+            var take = Math.Min(length, buffer.Count);
+            body = buffer.GetRange(0, take).ToArray();
+            buffer.RemoveRange(0, take);
+        }
+        else
+        {
+            while (await FillAsync()) { }
+            body = buffer.ToArray();
+            buffer.Clear();
+        }
+
+        return new HttpReply(status, head, Encoding.UTF8.GetString(body), headers, timedOut);
+    }
+
+    /// <summary>True when the server closes (or has closed) the connection within the given time.</summary>
+    public async Task<bool> ServerClosesWithinAsync(int ms)
+    {
+        if (buffer.Count > 0) return false;
+        using var cts = new CancellationTokenSource(ms);
+        var one = new byte[1];
+        try
+        {
+            return await stream.ReadAsync(one, cts.Token) == 0;
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
+        catch (IOException)
+        {
+            return true;
+        }
+    }
+
+    private int IndexOf(string marker)
+    {
+        var m = Encoding.ASCII.GetBytes(marker);
+        for (var i = 0; i + m.Length <= buffer.Count; i++)
+        {
+            var match = true;
+            for (var j = 0; j < m.Length; j++)
+            {
+                if (buffer[i + j] != m[j]) { match = false; break; }
+            }
+
+            if (match) return i;
+        }
+
+        return -1;
+    }
+
+    public void Dispose() => tcp.Dispose();
 }

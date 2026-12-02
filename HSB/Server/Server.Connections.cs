@@ -162,41 +162,103 @@ public partial class Server
 
         try
         {
-            using var transport = TransportConnectionFactory.Create(socket, sslStream, hsbTls);
-            envelope = await ReadRequestEnvelopeAsync(transport);
-            if (envelope == null)
+            using var rawTransport = TransportConnectionFactory.Create(socket, sslStream, hsbTls);
+            var transport = new PushbackTransportConnection(rawTransport);
+            var served = 0;
+
+            // One iteration per request: with keep-alive the same connection (and TLS session) serves several.
+            while (true)
             {
-                return;
+                if (served > 0 &&
+                    !await transport.WaitForDataAsync(TimeSpan.FromSeconds(_config.Http.KeepAliveTimeoutSeconds)))
+                {
+                    return; // the peer closed the idle connection, or it stayed idle for too long
+                }
+
+                envelope = await ReadRequestEnvelopeAsync(transport);
+                if (envelope == null)
+                {
+                    return;
+                }
+
+                req = new Request(
+                    envelope.HeaderBytes,
+                    envelope.BodyBytes,
+                    envelope.BodyTempFilePath,
+                    socket,
+                    _config,
+                    sslMode,
+                    envelope.MultipartFormData);
+                Response res = new(socket, req, _config, sslStream, hsbTls);
+                served++;
+                // Reusable only if the request body was consumed completely (Leftover != null) and nothing about the
+                // request, the response or the server policy asks for the connection to be closed.
+                res.KeepAlive = req.IsValidRequest && envelope.Leftover != null && ShouldKeepAlive(req, served);
+
+                foreach (var cookie in req.ResponseCookies)
+                {
+                    res.AddCookie(cookie.ToString());
+                }
+
+                if (!req.IsValidRequest)
+                {
+                    new Error(res, _config, req.InvalidReason, req.InvalidStatusCode).Throw();
+                    return;
+                }
+
+                await ProcessRequestAsync(req, res);
+
+                if (!res.CanReuseConnection)
+                {
+                    return;
+                }
+
+                // Hand the bytes that already belong to the next (pipelined) request back to the transport.
+                transport.Unread(envelope.Leftover);
+                req.Dispose();
+                envelope.Dispose();
+                req = null;
+                envelope = null;
             }
-
-            req = new Request(
-                envelope.HeaderBytes,
-                envelope.BodyBytes,
-                envelope.BodyTempFilePath,
-                socket,
-                _config,
-                sslMode,
-                envelope.MultipartFormData);
-            Response res = new(socket, req, _config, sslStream, hsbTls);
-
-            foreach (var cookie in req.ResponseCookies)
-            {
-                res.AddCookie(cookie.ToString());
-            }
-
-            if (!req.IsValidRequest)
-            {
-                new Error(res, _config, req.InvalidReason, req.InvalidStatusCode).Throw();
-                return;
-            }
-
-            await ProcessRequestAsync(req, res);
         }
         finally
         {
             req?.Dispose();
             envelope?.Dispose();
         }
+    }
+
+    /// <summary>Decides whether the connection stays open after this request (RFC 9112 section 9.3).</summary>
+    private bool ShouldKeepAlive(Request req, int requestsServedOnConnection)
+    {
+        var http = _config.Http;
+        if (!http.EnableKeepAlive)
+        {
+            return false;
+        }
+
+        if (http.MaxRequestsPerConnection > 0 && requestsServedOnConnection >= http.MaxRequestsPerConnection)
+        {
+            return false;
+        }
+
+        // WebSocket upgrades take over the connection; HEAD would need a body-less answer that HSB does not build yet.
+        if (req.IsWebSocket() || req.Method == HttpMethod.Head)
+        {
+            return false;
+        }
+
+        var tokens = req.Headers.TryGetValue("Connection", out var connection)
+            ? connection.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            : [];
+
+        if (tokens.Contains("close", StringComparer.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        return req.Protocol == HttpProtocol.HTTP1_1 ||
+               (req.Protocol == HttpProtocol.HTTP1_0 && tokens.Contains("keep-alive", StringComparer.OrdinalIgnoreCase));
     }
 
     private static void CloseTransport(Socket socket, SslStream? sslStream)

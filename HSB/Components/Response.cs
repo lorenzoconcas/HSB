@@ -276,14 +276,7 @@ public partial class Response(
     /// <param name="mimeType">MimeType of the file</param>
     /// <param name="statusCode">Response status code</param>
     /// <param name="customHeaders"></param> 
-    public void SendFile(string absPath, string? mimeType = null, int statusCode = HttpCodes.OK,
-        Dictionary<string, string>? customHeaders = null)
-    {
-        var mime = mimeType ??
-                   MimeTypeUtils.GetMimeType(Path.GetExtension(absPath)) ?? MimeTypeUtils.APPLICATION_OCTET;
-        using var stream = new FileStream(absPath, FileMode.Open, FileAccess.Read, FileShare.Read, 64 * 1024, FileOptions.SequentialScan);
-        SendStream(stream, stream.Length, mime, statusCode, customHeaders);
-    }
+    // SendFile(string, ...) lives in Response.Files.cs (validators, conditional requests and byte ranges).
 
     /// <summary>
     /// Sends data to the client

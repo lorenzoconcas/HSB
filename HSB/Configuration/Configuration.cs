@@ -49,6 +49,9 @@ public class Configuration
     /// </summary>
     public string StaticFolderPath;
 
+    /// <summary>Optional <c>Cache-Control</c> value for files served by <see cref="Response.SendFile(string,string?,int,Dictionary{string,string}?)"/>, for example <c>public, max-age=3600</c>.</summary>
+    public string? StaticCacheControl;
+
     /// <summary>
     /// Holds all debug information and routines
     /// </summary>

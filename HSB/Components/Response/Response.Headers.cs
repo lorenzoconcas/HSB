@@ -103,11 +103,14 @@ public partial class Response
         else
             headers += $"Server: HSB-#/{Assembly.GetExecutingAssembly().GetName().Version} ({GetOsInfo()})" + NewLine;
 
-        headers += $"Last-Modified: {currentTime}{NewLine}";
+        if (!mergedHeaders.ContainsKey("Last-Modified"))
+        {
+            headers += $"Last-Modified: {currentTime}{NewLine}";
+        }
 
         // 1xx and 204 must not carry Content-Length; every other response declares its length (redirects included:
         // without it a client on a persistent connection would wait for a body that never comes).
-        var allowsContentLength = responseCode is >= 200 and not 204;
+        var allowsContentLength = responseCode is >= 200 and not 204 and not 304;
         if (allowsContentLength && responseCode is >= 300 and <= 399 && !hasTransferEncodingHeader)
         {
             headers += $"Content-Length: {size}{NewLine}";
@@ -126,7 +129,8 @@ public partial class Response
             }
         }
 
-        if (responseCode is >= 300 and <= 399 && !mergedHeaders.ContainsKey("Location"))
+        // Only the redirecting 3xx codes need a Location; 304 Not Modified (and 300, 305) are not redirects.
+        if (responseCode is 301 or 302 or 303 or 307 or 308 && !mergedHeaders.ContainsKey("Location"))
         {
             throw new InvalidRedirectRoute();
         }
@@ -234,19 +238,23 @@ public partial class Response
     private void SendStream(Stream stream, long length, string mimeType, int statusCode,
         Dictionary<string, string>? customHeaders = null)
     {
+        // "length" is what the response declares and sends: the whole stream, or the requested byte range.
+        long remaining = length;
         var headers = GetHeaders(statusCode, length, mimeType, customHeaders);
         SendInternal(Encoding.UTF8.GetBytes(headers), disconnect: false, throwOnError: false);
 
         var buffer = ArrayPool<byte>.Shared.Rent(64 * 1024);
         try
         {
-            while (!streamClosed)
+            while (!streamClosed && remaining > 0)
             {
-                var read = stream.Read(buffer, 0, 64 * 1024);
+                var read = stream.Read(buffer, 0, (int) Math.Min(buffer.Length, remaining));
                 if (read <= 0)
                 {
                     break;
                 }
+
+                remaining -= read;
 
                 if (!OmitBody)
                 {

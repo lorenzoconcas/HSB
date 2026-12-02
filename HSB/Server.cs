@@ -98,8 +98,6 @@ public partial class Server : IDisposable
 
         if (_config.ListeningMode != IpMode.Any) return;
         _listener.DualMode = true;
-        if (_config.SslSettings.IsEnabled() && _sslListener != null)
-            _sslListener!.DualMode = true;
     }
 
     /// <summary>
@@ -136,6 +134,12 @@ public partial class Server : IDisposable
                 sslConf.CheckCertificateRevocation,
                 sslConf.ClientCertificateRequired
             );
+            if ((_config.Http.Versions & HttpVersions.Http2) != 0)
+            {
+                _tlsConnection.ApplicationProtocols.Add(SslApplicationProtocol.Http2);
+            }
+
+            _tlsConnection.ApplicationProtocols.Add(SslApplicationProtocol.Http11);
         }
 
 
@@ -149,6 +153,11 @@ public partial class Server : IDisposable
 
         _sslListener = new Socket(_ipAddress!.AddressFamily,
             SocketType.Stream, ProtocolType.Tcp);
+        // like the plain listener, the HTTPS one must accept IPv4 clients when it listens on "any" address
+        if (_config.ListeningMode == IpMode.Any)
+        {
+            _sslListener.DualMode = true;
+        }
 
         if (_sslListener != null) return;
         _config.Debug.ERROR("Cannot create SSL listener");

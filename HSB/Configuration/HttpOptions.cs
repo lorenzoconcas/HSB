@@ -10,7 +10,7 @@ public enum HttpVersions
     /// <summary>HTTP/1.0 and HTTP/1.1 (they are always served together).</summary>
     Http11 = 1,
 
-    /// <summary>HTTP/2. Not implemented yet: planned for 0.3.</summary>
+    /// <summary>HTTP/2 (RFC 9113): multiplexed requests on one connection. Over TLS it is negotiated with ALPN; in cleartext it needs <see cref="HttpOptions.AllowCleartextHttp2"/>.</summary>
     Http2 = 2
 }
 
@@ -19,9 +19,17 @@ public sealed class HttpOptions
     private HttpVersions versions = HttpVersions.Http11;
 
     /// <summary>
+    /// Accept HTTP/2 without TLS ("h2c with prior knowledge": the client starts with the HTTP/2 preface). Browsers never
+    /// do; it is for tests, tools and a trusted proxy in front of the server. Off by default.
+    /// </summary>
+    public bool AllowCleartextHttp2 { get; set; }
+
+    /// <summary>HTTP/2 limits and tuning.</summary>
+    public Http2Options Http2 { get; set; } = new();
+
+    /// <summary>
     /// Protocol versions the server accepts. Over TLS the version is negotiated with ALPN, so clients that do not
-    /// speak a version simply use another one. Only <see cref="HttpVersions.Http11"/> is available today:
-    /// asking for <see cref="HttpVersions.Http2"/> throws <see cref="NotSupportedException"/>.
+    /// speak a version simply use another one. HTTP/1.1 is always on.
     /// </summary>
     public HttpVersions Versions
     {
@@ -31,11 +39,6 @@ public sealed class HttpOptions
             if ((value & HttpVersions.Http11) == 0)
             {
                 throw new ArgumentException("HTTP/1.1 cannot be disabled: it is the fallback every client understands", nameof(value));
-            }
-
-            if ((value & HttpVersions.Http2) != 0)
-            {
-                throw new NotSupportedException("HTTP/2 is not implemented yet (planned for 0.3)");
             }
 
             versions = value;
@@ -147,6 +150,16 @@ public sealed class HttpOptions
             }
 
             options.Versions = parsed;
+        }
+
+        if (TryGetProperty(json, "allowCleartextHttp2", out var h2cElement))
+        {
+            options.AllowCleartextHttp2 = h2cElement.GetBoolean();
+        }
+
+        if (TryGetProperty(json, "http2", out var http2Element) && http2Element.ValueKind == JsonValueKind.Object)
+        {
+            options.Http2 = Http2Options.FromJson(http2Element);
         }
 
         if (TryGetProperty(json, "enableKeepAlive", out var enableKeepAliveElement))

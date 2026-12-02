@@ -25,7 +25,7 @@ Without it HSB only prints start-up information, and the details of a handler ex
 | **`413 Payload Too Large`** | The body exceeds `Http.MaxBodySizeBytes` (64 MB). For uploads raise it together with `Upload.MaxFileSizeBytes` |
 | **`414` / `431`** | Request line over 8 KB, or headers over 64 KB / 100 fields. Raise `Http.MaxRequestLineSizeBytes`, `MaxHeaderSizeBytes`, `MaxHeaders` if you really need it |
 | **`501`** on a POST | `Transfer-Encoding` other than plain `chunked` (for example `gzip, chunked`) is not supported |
-| **`505`** | HTTP/2 prior knowledge or another version. HSB speaks HTTP/1.0 and 1.1 |
+| **`505`** | An HTTP version HSB does not speak. It speaks HTTP/1.0 and 1.1, and HTTP/2 when [enabled](http2.md) |
 | **`403` with a CORS message** | The `Origin` is not in `GlobalCors.AllowedOrigins`, or the method / header is not allowed ([CORS](cors.md)) |
 | **WebSocket handshake `403`** | The browser's `Origin` is not accepted. Configure `AllowedOrigins`, or serve the page from the same origin ([WebSockets](websockets.md#which-origins-may-connect)) |
 | **WebSocket `401`** | The endpoint has `[RequireAuth]`; browsers cannot send an `Authorization` header on a WebSocket |

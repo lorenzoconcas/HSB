@@ -13,7 +13,8 @@ description: What HSB accepts, what it refuses and with which status, the limits
 |---|---|
 | HTTP/1.1 | Yes: persistent connections, pipelining, chunked transfer, `Expect: 100-continue`, `HEAD`, ranges, conditional requests |
 | HTTP/1.0 | Yes; the connection closes after the response unless the client sends `Connection: keep-alive` |
-| HTTP/2, HTTP/3 | **No** (planned: 0.3 and 0.4). A client that insists gets `505` |
+| HTTP/2 | **Yes, opt-in** (`config.Http.Versions`, see [HTTP/2](../guides/http2.md)): ALPN over TLS, h2c with prior knowledge if allowed |
+| HTTP/3 | **No** (planned for 0.4) |
 | WebSocket (RFC 6455) | Yes, version 13, text and binary, fragmentation, ping/pong, close codes |
 | Methods | `GET POST PUT DELETE PATCH HEAD OPTIONS TRACE CONNECT` and `QUERY` ([RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.html)); anything else `400` |
 | TLS | TLS 1.2 and 1.3 through .NET (`SslHandler.Native`); see [TLS](../guides/tls.md) |
@@ -76,7 +77,7 @@ bytes that arrive early are kept for the next request. The connection is closed 
 
 ## Not supported
 
-* HTTP/2, HTTP/3, h2c upgrade, server push
+* HTTP/3, the HTTP/1.1 `Upgrade: h2c` mechanism, server push, HTTP/2 priorities and `CONNECT`
 * Request `Transfer-Encoding` other than `chunked`; request `Content-Encoding` is passed through undecoded
 * Trailer fields (they are read and ignored)
 * Multiple byte ranges in one request (the whole file is sent)

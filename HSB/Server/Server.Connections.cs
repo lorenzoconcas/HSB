@@ -185,6 +185,11 @@ public partial class Server
         {
             using var rawTransport = TransportConnectionFactory.Create(socket, sslStream, hsbTls);
             var transport = new PushbackTransportConnection(rawTransport);
+            if (await TryServeHttp2Async(transport, socket, sslStream, hsbTls, sslMode))
+            {
+                return;
+            }
+
             var served = 0;
 
             // One iteration per request: with keep-alive the same connection (and TLS session) serves several.

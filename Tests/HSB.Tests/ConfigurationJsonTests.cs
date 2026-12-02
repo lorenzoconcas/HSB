@@ -1,4 +1,4 @@
-using HSB.Constants.TLS;
+﻿using HSB.Constants.TLS;
 using Xunit;
 
 namespace HSB.Tests;
@@ -116,11 +116,12 @@ public sealed class HttpVersionsOptionTests
     }
 
     [Fact]
-    public void Http2_IsRefusedUntilImplemented_AndHttp11CannotBeDisabled()
+    public void Http11_CannotBeDisabled_AndHttp2CanBeEnabled()
     {
         var options = new HttpOptions();
-        Assert.Throws<NotSupportedException>(() => options.Versions = HttpVersions.Http11 | HttpVersions.Http2);
         Assert.Throws<ArgumentException>(() => options.Versions = HttpVersions.Http2);
+        options.Versions = HttpVersions.Http11 | HttpVersions.Http2;
+        Assert.True(options.Versions.HasFlag(HttpVersions.Http2));
     }
 
     [Fact]

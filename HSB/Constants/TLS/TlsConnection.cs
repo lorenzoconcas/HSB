@@ -25,6 +25,9 @@ internal class TlsConnection
         _clientCertificateRequired = clientCertificateRequired;
     }
 
+    /// <summary>Application protocols offered with ALPN, in order of preference (empty: no ALPN).</summary>
+    public List<SslApplicationProtocol> ApplicationProtocols { get; } = [];
+
     /// <summary>
     /// Establishes an SSL connection on the given socket.
     /// </summary>
@@ -38,12 +41,16 @@ internal class TlsConnection
 
         try
         {
-            sslStream.AuthenticateAsServer(
-                _serverCertificate,
-                _clientCertificateRequired,
-                _sslProtocols,
-                _checkCertificateRevocation
-            );
+            sslStream.AuthenticateAsServer(new SslServerAuthenticationOptions
+            {
+                ServerCertificate = _serverCertificate,
+                ClientCertificateRequired = _clientCertificateRequired,
+                EnabledSslProtocols = _sslProtocols,
+                CertificateRevocationCheckMode = _checkCertificateRevocation
+                    ? X509RevocationMode.Online
+                    : X509RevocationMode.NoCheck,
+                ApplicationProtocols = ApplicationProtocols.Count > 0 ? ApplicationProtocols : null
+            });
             return sslStream;
         }
         catch (Exception)

@@ -88,7 +88,7 @@ internal sealed class TestServer
         return parts.Length > 1 && int.TryParse(parts[1], out var code) ? code : 0;
     }
 
-    private static int GetFreePort()
+    public static int GetFreePort()
     {
         var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();

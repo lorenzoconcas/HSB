@@ -27,11 +27,11 @@ With a certificate you must still decide where certificate renewal happens. The 
 
 `SslHandler.Hsb` is HSB's own TLS 1.2 implementation, written to study the protocol. It is **not finished** (it does not verify record MACs, it uses
 RSA key exchange and has had no review) and must not be used on a real network. To use it at all you must set
-`AllowExperimentalHsbTls = true`, otherwise the `Server` constructor throws. A complete, production-grade implementation is planned for 0.2.
+`AllowExperimentalHsbTls = true`, otherwise the `Server` constructor throws. A complete implementation is planned for just before 1.0.
 
 ## Recommendations
 
 * For a public service, put HSB behind a reverse proxy (nginx, Caddy, a cloud load balancer) that handles certificates, renewal and TLS
   settings, and speak plain HTTP to HSB on a private interface. See [Hosting](hosting.md).
 * If HSB terminates TLS, keep `UpgradeUnsecureRequests` on and add the [HSTS header](security.md#hsts).
-* HTTP/2 and HTTP/3 are not supported yet (planned for 0.3 and 0.4); browsers use HTTP/1.1 with your server.
+* HTTP/2 is available over TLS (see [HTTP/2](http2.md)); HTTP/3 is planned for 0.4.

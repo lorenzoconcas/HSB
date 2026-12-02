@@ -3,8 +3,11 @@ This file documents the evolution of the HSB framework. Recent versions are desc
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
 ## 0.3.0 (in progress)
 ### Added
-- `config.Http.Versions` (`HttpVersions`, JSON key `versions`): the protocol versions the server speaks. Only `Http11` (the default) is available; asking for `Http2` throws `NotSupportedException` until HTTP/2 lands in this release line. HTTP/1.1 cannot be disabled.
+- `config.Http.Versions` (`HttpVersions`, JSON key `versions`): the protocol versions the server speaks. `Http11` is the default; add `Http2` to enable HTTP/2. HTTP/1.1 cannot be disabled.
 - HPACK (RFC 7541) header compression codec, internal for now: decoder with dynamic table, size limits and strict Huffman padding, and an encoder that never indexes secrets. Verified against all the RFC appendix C examples.
+- **HTTP/2** (RFC 9113), opt-in with `config.Http.Versions = HttpVersions.Http11 | HttpVersions.Http2`: ALPN negotiation over TLS (native handler), cleartext "prior knowledge" with `config.Http.AllowCleartextHttp2`, stream multiplexing, HPACK, flow control in both directions, trailers, HEAD, streaming responses and cancellation by the client. Requests are bridged to the existing pipeline, so limits, routing, middleware, compression, ranges and static files behave as over HTTP/1.1. Request bodies are buffered completely before the handler runs; WebSocket stays on HTTP/1.1.
+- `config.Http.Http2` (`Http2Options`): concurrency, flow-control windows, frame and header-block sizes, and the abuse limits (Rapid Reset, control-frame floods, CONTINUATION flood) that close a connection with `GOAWAY ENHANCE_YOUR_CALM`.
+- Developer guide page "HTTP/2".
 ### Changed
 - Internal: `Response` no longer talks to the socket or the TLS stream; it writes through an `IResponseTransport`. This is the groundwork for HTTP/2, where several responses share one connection. No behaviour change (the 338 existing tests pass unchanged; the benchmark stays within noise of 0.2.0).
 

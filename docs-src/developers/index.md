@@ -40,7 +40,7 @@ HSB (*HttpServerBoxed*) implements HTTP/1.1 and WebSocket directly on top of soc
 | It is a good fit for | It is not a fit for |
 |---|---|
 | Embedded servers and tools that ship an HTTP endpoint | Large applications that need a full ecosystem (identity, data, templating) |
-| Small and medium JSON APIs, WebSocket and streaming services | HTTP/2 or HTTP/3 today (planned for 0.3 and 0.4) |
+| Small and medium JSON APIs, WebSocket and streaming services | HTTP/3 today (planned for 0.4) |
 | Learning how a web server works, with readable code | Workloads that need a vendor-supported runtime |
 
 > [!NOTE]

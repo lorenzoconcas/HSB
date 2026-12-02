@@ -6,8 +6,11 @@ This file documents the evolution of the HSB framework. Recent versions are desc
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
 ## 0.3.0 (in corso)
 ### Added
-- `config.Http.Versions` (`HttpVersions`, chiave JSON `versions`): le versioni del protocollo che il server parla. E' disponibile solo `Http11` (default); chiedere `Http2` lancia `NotSupportedException` finche' HTTP/2 non arriva in questa serie. HTTP/1.1 non si puo' disattivare.
+- `config.Http.Versions` (`HttpVersions`, chiave JSON `versions`): le versioni del protocollo che il server parla. Il default e' `Http11`; aggiungi `Http2` per abilitare HTTP/2. HTTP/1.1 non si puo' disattivare.
 - Codec di compressione degli header HPACK (RFC 7541), per ora interno: decoder con tabella dinamica, limiti di dimensione e controllo rigoroso del padding Huffman, ed encoder che non indicizza mai i segreti. Verificato con tutti gli esempi dell'appendice C della RFC.
+- **HTTP/2** (RFC 9113), da attivare con `config.Http.Versions = HttpVersions.Http11 | HttpVersions.Http2`: negoziazione ALPN su TLS (gestore nativo), "prior knowledge" in chiaro con `config.Http.AllowCleartextHttp2`, multiplexing degli stream, HPACK, controllo di flusso nei due sensi, trailer, HEAD, risposte in streaming e annullamento da parte del client. Le richieste passano dalla pipeline esistente, quindi limiti, routing, middleware, compressione, range e file statici si comportano come su HTTP/1.1. Il body della richiesta e' bufferizzato per intero prima dell'handler; i WebSocket restano su HTTP/1.1.
+- `config.Http.Http2` (`Http2Options`): concorrenza, finestre di controllo di flusso, dimensioni di frame e blocchi di header, e i limiti anti-abuso (Rapid Reset, flood di frame di controllo, flood di CONTINUATION) che chiudono la connessione con `GOAWAY ENHANCE_YOUR_CALM`.
+- Pagina "HTTP/2" nella guida sviluppatori.
 ### Changed
 - Interno: `Response` non parla piu' direttamente con il socket o con lo stream TLS, ma scrive tramite un `IResponseTransport`. E' la base per HTTP/2, dove piu' risposte condividono una connessione. Nessun cambio di comportamento (i 338 test esistenti passano invariati; il benchmark resta nel rumore rispetto alla 0.2.0).
 

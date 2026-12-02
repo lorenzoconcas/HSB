@@ -35,7 +35,7 @@
 <aside class="sidebar" id="sidebar" aria-label="Documentation">
 <nav>
 <p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
-<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
 <p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html" aria-current="page">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
 <p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
 <p class="group">API reference</p><ul><li><a href="../api/index.html">All types</a></li></ul>
@@ -63,8 +63,12 @@
 <td>Yes; the connection closes after the response unless the client sends <code>Connection: keep-alive</code></td>
 </tr>
 <tr>
-<td>HTTP/2, HTTP/3</td>
-<td><strong>No</strong> (planned: 0.3 and 0.4). A client that insists gets <code>505</code></td>
+<td>HTTP/2</td>
+<td><strong>Yes, opt-in</strong> (<code>config.Http.Versions</code>, see <a href="../guides/http2.html">HTTP/2</a>): ALPN over TLS, h2c with prior knowledge if allowed</td>
+</tr>
+<tr>
+<td>HTTP/3</td>
+<td><strong>No</strong> (planned for 0.4)</td>
 </tr>
 <tr>
 <td>WebSocket (RFC 6455)</td>
@@ -227,7 +231,7 @@ bytes that arrive early are kept for the next request. The connection is closed 
 </ul>
 <h2 id="not-supported">Not supported</h2>
 <ul>
-<li>HTTP/2, HTTP/3, h2c upgrade, server push</li>
+<li>HTTP/3, the HTTP/1.1 <code>Upgrade: h2c</code> mechanism, server push, HTTP/2 priorities and <code>CONNECT</code></li>
 <li>Request <code>Transfer-Encoding</code> other than <code>chunked</code>; request <code>Content-Encoding</code> is passed through undecoded</li>
 <li>Trailer fields (they are read and ignored)</li>
 <li>Multiple byte ranges in one request (the whole file is sent)</li>

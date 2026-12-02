@@ -275,7 +275,13 @@ public sealed class ServerSecurityTests : IDisposable
         using var second = new TcpClient();
         await first.ConnectAsync(IPAddress.Loopback, capped.Port);
         await second.ConnectAsync(IPAddress.Loopback, capped.Port);
-        await Task.Delay(300); // let the accept loop register both idle connections
+        // let the accept loop register both idle connections (polled: a loaded CI machine can take longer than any fixed delay)
+        for (var i = 0; i < 100 && capped.Server.OpenConnections < 2; i++)
+        {
+            await Task.Delay(50);
+        }
+
+        Assert.Equal(2, capped.Server.OpenConnections);
 
         using var third = new TcpClient();
         await third.ConnectAsync(IPAddress.Loopback, capped.Port);

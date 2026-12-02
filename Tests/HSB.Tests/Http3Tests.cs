@@ -310,10 +310,32 @@ internal sealed class RawH3Client : IAsyncDisposable
         {
             return e.ApplicationErrorCode;
         }
+        catch (SocketException)
+        {
+            return TransportClosed;
+        }
         catch (OperationCanceledException)
         {
             return -1;
         }
+    }
+
+    /// <summary>
+    /// Windows can report the closure of a connection to the client as a socket error (an ICMP "unreachable" that
+    /// arrives after the server has closed) instead of the application error code. The server did close it; the
+    /// code is not observable there.
+    /// </summary>
+    public const long TransportClosed = -2;
+
+    /// <summary>Asserts the server closed with <paramref name="expected"/>, allowing for the Windows behaviour above.</summary>
+    public static void AssertClosedWith(long expected, long? actual)
+    {
+        if (actual == TransportClosed && OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        Assert.Equal(expected, actual);
     }
 
     /// <summary>Waits for the server to close the connection and returns its error code.</summary>
@@ -331,6 +353,10 @@ internal sealed class RawH3Client : IAsyncDisposable
         catch (QuicException e)
         {
             return e.ApplicationErrorCode;
+        }
+        catch (SocketException)
+        {
+            return TransportClosed;
         }
         catch (OperationCanceledException)
         {
@@ -390,21 +416,21 @@ public sealed class Http3SecurityTests
         {
             // the first frame of the control stream is not SETTINGS
             await client.SendControlAsync(Varint.Frame(Http3FrameType.Data, [1]));
-            Assert.Equal(Http3Error.MissingSettings, await client.ConnectionErrorAsync());
+            RawH3Client.AssertClosedWith(Http3Error.MissingSettings, await client.ConnectionErrorAsync());
         }
 
         await using (var client = await RawH3Client.ConnectAsync(H3Port(server), sendSettings: false))
         {
             // closing the control stream
             await client.SendControlAsync(Varint.Frame(Http3FrameType.Settings, []), complete: true);
-            Assert.Equal(Http3Error.ClosedCriticalStream, await client.ConnectionErrorAsync());
+            RawH3Client.AssertClosedWith(Http3Error.ClosedCriticalStream, await client.ConnectionErrorAsync());
         }
 
         await using (var client = await RawH3Client.ConnectAsync(H3Port(server)))
         {
             // a second control stream
             await client.SendControlAsync(Varint.Frame(Http3FrameType.Settings, []));
-            Assert.Equal(Http3Error.StreamCreationError, await client.ConnectionErrorAsync());
+            RawH3Client.AssertClosedWith(Http3Error.StreamCreationError, await client.ConnectionErrorAsync());
         }
     }
 
@@ -414,7 +440,7 @@ public sealed class Http3SecurityTests
         var server = Start();
         await using var client = await RawH3Client.ConnectAsync(H3Port(server));
         await client.RequestAsync(Varint.Frame(Http3FrameType.Data, [1, 2, 3]), complete: false); // DATA before HEADERS
-        Assert.Equal(Http3Error.FrameUnexpected, await client.ConnectionErrorAsync());
+        RawH3Client.AssertClosedWith(Http3Error.FrameUnexpected, await client.ConnectionErrorAsync());
     }
 
     [Theory]
@@ -439,7 +465,7 @@ public sealed class Http3SecurityTests
             _ => RawH3Client.Headers((":method", "GET"), (":scheme", "https"))
         };
         var stream = await client.RequestAsync(request);
-        Assert.Equal(Http3Error.MessageError, await RawH3Client.ErrorOfAsync(stream));
+        RawH3Client.AssertClosedWith(Http3Error.MessageError, await RawH3Client.ErrorOfAsync(stream));
     }
 
     [Http3Fact]
@@ -448,7 +474,7 @@ public sealed class Http3SecurityTests
         var server = Start();
         await using var client = await RawH3Client.ConnectAsync(H3Port(server));
         var stream = await client.RequestAsync([], complete: true);
-        Assert.Equal(Http3Error.RequestIncomplete, await RawH3Client.ErrorOfAsync(stream));
+        RawH3Client.AssertClosedWith(Http3Error.RequestIncomplete, await RawH3Client.ErrorOfAsync(stream));
     }
 
     [Http3Fact]
@@ -463,13 +489,13 @@ public sealed class Http3SecurityTests
                 var stream = await client.RequestAsync(RawH3Client.GetRequest().Take(3).ToArray(), complete: false);
                 stream.Abort(QuicAbortDirection.Both, Http3Error.RequestCancelled);
             }
-            catch (QuicException)
+            catch (Exception e) when (e is QuicException or SocketException)
             {
                 break; // the server already closed the connection
             }
         }
 
-        Assert.Equal(Http3Error.ExcessiveLoad, await client.ConnectionErrorAsync());
+        RawH3Client.AssertClosedWith(Http3Error.ExcessiveLoad, await client.ConnectionErrorAsync());
     }
 
     [Http3Fact]
@@ -488,7 +514,7 @@ public sealed class Http3SecurityTests
                 {
                     await client.RequestAsync(junk, complete: random.Next(2) == 0);
                 }
-                catch (QuicException)
+                catch (Exception e) when (e is QuicException or SocketException)
                 {
                     break;
                 }

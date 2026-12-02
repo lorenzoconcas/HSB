@@ -4,8 +4,13 @@
 
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.4.0
+## 0.4.1
 Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
+### Fixed
+- Solo suite di test (nessuna modifica alla libreria): i test di protocollo HTTP/3 accettano l'errore di socket che Windows riporta al posto del codice di errore QUIC quando il server chiude una connessione, e il test del limite di connessioni attende la registrazione delle connessioni invece di usare un ritardo fisso.
+
+## 0.4.0
+Versione precedente (tag `v0.4.0`).
 ### Added
 - **HTTP/3** (RFC 9114) su QUIC, da attivare con `HttpVersions.Http3`: il server ascolta sulla porta HTTPS via UDP (`server.Http3Port` dice quale). Servono TLS e il supporto QUIC di .NET: Linux con `libmsquic`, Windows 11 / Server 2022 o successivi. macOS non e' supportato da .NET; su una piattaforma senza QUIC il server scrive un avviso e parte senza HTTP/3.
 - Compressione degli header QPACK (RFC 9204) con la sola tabella statica e nessuna tabella dinamica (capacita' annunciata a 0), riusando il coder Huffman di HPACK.

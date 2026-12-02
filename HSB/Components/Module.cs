@@ -48,12 +48,13 @@ public enum ModuleType
     Service, //Swagger/OpenApi, File List Page, Index Page
 }
 
-public class InternalModule(Type type, ModuleType moduleType, MethodInfo method, ModuleInfo info)
+public class InternalModule(Type type, ModuleType moduleType, MethodInfo method, ModuleInfo info, uint priority = 0)
     : ModuleInfo(info.name, info.author, info.description)
 {
     public readonly Type type = type;
     public readonly ModuleType moduleType = moduleType;
     public readonly MethodInfo method = method;
+    public readonly uint priority = priority;
 }
 
 public class ModuleManager
@@ -71,11 +72,13 @@ public class ModuleManager
             var method = ClassUtils.GetClassMethods<ModuleInvokeMethod>(cls);
             if (method.Count == 0)
             {
-                break;
+                // A module without an invoke method is skipped; it must never stop the remaining modules
+                // (Filter, Authentication, ...) from being registered.
+                continue;
             }
 
             var attr = cls.GetCustomAttribute<Module>()!;
-            _modules.Add(new InternalModule(cls, attr.type, method[0], attr.info));
+            _modules.Add(new InternalModule(cls, attr.type, method[0], attr.info, attr.priority));
         }
     }
 
@@ -85,6 +88,7 @@ public class ModuleManager
         return _modules
             .Where(cls => cls.moduleType == type)
             .Where(cls => include.Contains(cls.type.FullName ?? cls.name))
+            .OrderByDescending(cls => cls.priority) // higher priority first (stable for equal priorities)
             .ToList();
     }
 }

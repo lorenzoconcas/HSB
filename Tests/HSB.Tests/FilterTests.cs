@@ -1,0 +1,70 @@
+using System.Reflection;
+using HSB.Constants;
+using Xunit;
+
+namespace HSB.Tests;
+
+/// <summary>The ban list works from the current directory, so these tests must not run in parallel.</summary>
+[Collection("ip-filter-files")]
+public sealed class IpFilterTests : IDisposable
+{
+    private const string BanFile = "./banned_ips.txt";
+    private const string AllowFile = "./allowed_ips.txt";
+
+    public IpFilterTests()
+    {
+        File.Delete(BanFile);
+        File.Delete(AllowFile);
+    }
+
+    public void Dispose()
+    {
+        File.Delete(BanFile);
+        File.Delete(AllowFile);
+    }
+
+    private static TestServer StartWith(BLOCK_MODE mode) => TestServer.Start(config =>
+    {
+        typeof(Configuration).GetField(nameof(Configuration.BlockMode), BindingFlags.Instance | BindingFlags.Public)!
+            .SetValue(config, mode);
+        config.Get("/ping", (Request req, Response res) => res.Send("pong"));
+    });
+
+    private static Task<string> Ping(TestServer s) =>
+        s.SendRawAsync("GET /ping HTTP/1.1\r\nHost: x\r\n\r\n", timeoutMs: 2000);
+
+    [Fact]
+    public async Task BanList_BlocksListedIp_EvenWithoutAnAllowFile()
+    {
+        File.WriteAllText(BanFile, "127.0.0.1\n::ffff:127.0.0.1\n::1\n");
+        var server = StartWith(BLOCK_MODE.BANLIST);
+
+        Assert.NotEqual(200, TestServer.StatusOf(await Ping(server)));
+    }
+
+    [Fact]
+    public async Task BanList_AllowsUnlistedIp()
+    {
+        File.WriteAllText(BanFile, "10.9.9.9\n");
+        var server = StartWith(BLOCK_MODE.BANLIST);
+
+        Assert.Equal(200, TestServer.StatusOf(await Ping(server)));
+    }
+
+    [Fact]
+    public async Task BanList_WithoutAnyFile_DoesNotFail()
+    {
+        var server = StartWith(BLOCK_MODE.BANLIST);
+
+        Assert.Equal(200, TestServer.StatusOf(await Ping(server)));
+    }
+
+    [Fact]
+    public async Task AllowList_BlocksUnlistedIp()
+    {
+        File.WriteAllText(AllowFile, "10.9.9.9\n");
+        var server = StartWith(BLOCK_MODE.OKLIST);
+
+        Assert.NotEqual(200, TestServer.StatusOf(await Ping(server)));
+    }
+}

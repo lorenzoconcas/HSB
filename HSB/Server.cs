@@ -332,10 +332,14 @@ public class Server
                 case ModuleExitCode.Reject: return false;
                 case ModuleExitCode.Error:
                     Terminal.Info($"An error occured with module {m.name}");
-                    return true;
+                    break;
                 default:
                 case ModuleExitCode.Success:
-                case ModuleExitCode.Continue: return true;
+                case ModuleExitCode.Continue:
+                    // Keep going: every module of this type gets its say, only Reject stops the chain.
+                    // (This used to "return true" here, so only the first module of each type ever ran and
+                    // the IP filter was never executed.)
+                    break;
             }
         }
 

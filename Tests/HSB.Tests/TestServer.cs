@@ -133,7 +133,8 @@ internal sealed class HttpTestClient : IDisposable
     public async Task SendAsync(byte[] raw) => await stream.WriteAsync(raw);
 
     /// <summary>Reads one reply, or null if the connection ended before a single byte arrived.</summary>
-    public async Task<HttpReply?> ReadReplyAsync(int timeoutMs = 5000)
+    /// <param name="headResponse">The reply answers a HEAD request: its Content-Length describes a body that is not sent.</param>
+    public async Task<HttpReply?> ReadReplyAsync(int timeoutMs = 5000, bool headResponse = false)
     {
         using var cts = new CancellationTokenSource(timeoutMs);
         var timedOut = false;
@@ -184,7 +185,7 @@ internal sealed class HttpTestClient : IDisposable
 
         var status = TestServer.StatusOf(head);
         byte[] body;
-        if (status is >= 100 and < 200 or 204 or 304)
+        if (headResponse || status is >= 100 and < 200 or 204 or 304)
         {
             body = [];
         }

@@ -11,6 +11,19 @@ public static class OpenApiBuilder
 {
     
 
+    private static void MergeInto(PathItem target, PathItem source)
+    {
+        target.Get ??= source.Get;
+        target.Post ??= source.Post;
+        target.Put ??= source.Put;
+        target.Delete ??= source.Delete;
+        target.Patch ??= source.Patch;
+        target.Options ??= source.Options;
+        target.Head ??= source.Head;
+        target.Trace ??= source.Trace;
+        target.Query ??= source.Query;
+    }
+
     private static Dictionary<string, PathItem> GetPaths(List<Map> routes)
     {
         var paths = new Dictionary<string, PathItem>();
@@ -50,7 +63,17 @@ public static class OpenApiBuilder
                 pathItem.Query?.Tags = [suggestedTag];
 
 
-                paths.Add(PathUtils.JoinPath(route.Path, group.Key), pathItem);
+                // Minimal routes produce one map per registration, so GET /users and POST /users arrive separately:
+                // their operations belong to the same path item (a duplicate key used to crash server start-up).
+                var fullPath = PathUtils.JoinPath(route.Path, group.Key);
+                if (paths.TryGetValue(fullPath, out var existing))
+                {
+                    MergeInto(existing, pathItem);
+                }
+                else
+                {
+                    paths.Add(fullPath, pathItem);
+                }
             }
         }
         

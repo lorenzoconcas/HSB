@@ -248,7 +248,10 @@ public partial class Response
                     break;
                 }
 
-                SendInternal(buffer.AsMemory(0, read), disconnect: false, throwOnError: false);
+                if (!OmitBody)
+                {
+                    SendInternal(buffer.AsMemory(0, read), disconnect: false, throwOnError: false);
+                }
             }
         }
         finally

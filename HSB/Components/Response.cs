@@ -50,6 +50,9 @@ public partial class Response(
     /// <summary>Keep-alive unless the server started shutting down after the request was accepted.</summary>
     private bool EffectiveKeepAlive => KeepAlive && !config.ShuttingDown;
 
+    /// <summary>A HEAD response carries the headers of the GET response but never its body (RFC 9110 section 9.3.2).</summary>
+    private bool OmitBody => request.Method == HSB.Constants.HttpMethod.Head;
+
     /// <summary>Called when a response is fully written: keep the connection open or close it.</summary>
     private void FinishResponse(Action close)
     {
@@ -92,7 +95,11 @@ public partial class Response(
         {
             if (_tlsHandler != null)
             {
-                if (MemoryMarshal.TryGetArray(data, out var segment) && segment.Array != null)
+                if (data.IsEmpty)
+                {
+                    // nothing to write (empty body, HEAD): only the end-of-response handling below applies
+                }
+                else if (MemoryMarshal.TryGetArray(data, out var segment) && segment.Array != null)
                 {
                     _tlsHandler.Write(segment.Array, segment.Offset, segment.Count);
                 }
@@ -107,7 +114,10 @@ public partial class Response(
             }
             else if (sslStream != null)
             {
-                sslStream.Write(data.Span);
+                if (!data.IsEmpty)
+                {
+                    sslStream.Write(data.Span);
+                }
                 if (disconnect)
                     FinishResponse(SafeCloseSslStream);
             }
@@ -214,7 +224,7 @@ public partial class Response(
         byte[] bodyBytes = Encoding.UTF8.GetBytes(data);
         var resp = GetHeaders(statusCode, bodyBytes.Length, mime, customHeaders);
         SendInternal(Encoding.UTF8.GetBytes(resp), disconnect: false, throwOnError: false);
-        SendInternal(bodyBytes, disconnect: true, throwOnError: false);
+        SendInternal(OmitBody ? ReadOnlyMemory<byte>.Empty : bodyBytes, disconnect: true, throwOnError: false);
     }
 
     /// <summary>
@@ -288,7 +298,7 @@ public partial class Response(
         var mime = mimeType;
         var headers = GetHeaders(statusCode, data.Length, mime, customHeaders);
         SendInternal(Encoding.UTF8.GetBytes(headers), disconnect: false, throwOnError: false);
-        SendInternal(data, disconnect: true, throwOnError: false);
+        SendInternal(OmitBody ? ReadOnlyMemory<byte>.Empty : data, disconnect: true, throwOnError: false);
     }
 
     /// <summary>

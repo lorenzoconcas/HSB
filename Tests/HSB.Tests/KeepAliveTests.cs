@@ -168,14 +168,16 @@ public sealed class KeepAliveTests
     }
 
     [Fact]
-    public async Task HeadRequests_CloseTheConnection()
+    public async Task HeadRequests_KeepTheConnectionOpen()
     {
         using var client = await HttpTestClient.ConnectAsync(Server.Port);
 
         await client.SendAsync("HEAD /ping HTTP/1.1\r\nHost: x\r\n\r\n");
-        await client.ReadReplyAsync();
+        var head = await client.ReadReplyAsync(headResponse: true);
+        Assert.Equal(200, head!.Status);
 
-        Assert.True(await client.ServerClosesWithinAsync(2000));
+        await client.SendAsync(Get);
+        Assert.Equal("pong", (await client.ReadReplyAsync())!.Body);
     }
 
     [Fact]

@@ -26,9 +26,16 @@ namespace HSB;
 // Request dispatch: modules, minimal routes, controllers, static files and route mapping.
 public partial class Server
 {
+    /// <summary>Finds the route for the request; a HEAD request without its own route is served by the GET route.</summary>
     private object? GetInstance(Request req)
     {
-        if (!_routesByMethod.TryGetValue(req.Method, out var candidateControllers))
+        return GetInstance(req, req.Method) ??
+               (req.Method == HttpMethod.Head ? GetInstance(req, HttpMethod.Get) : null);
+    }
+
+    private object? GetInstance(Request req, HttpMethod method)
+    {
+        if (!_routesByMethod.TryGetValue(method, out var candidateControllers))
         {
             return null;
         }
@@ -53,7 +60,7 @@ public partial class Server
             {
                 foreach (var subRoute in map.SubRoutes)
                 {
-                    if (subRoute.HttpMethod == req.Method && subRoute.Path == "/")
+                    if (subRoute.HttpMethod == method && subRoute.Path == "/")
                     {
                         return (map.Class, subRoute);
                     }
@@ -64,7 +71,7 @@ public partial class Server
 
             foreach (var route in map.SubRoutes)
             {
-                if (route.HttpMethod != req.Method)
+                if (route.HttpMethod != method)
                 {
                     continue;
                 }

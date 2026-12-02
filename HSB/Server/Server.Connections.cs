@@ -265,8 +265,8 @@ public partial class Server
             return false;
         }
 
-        // WebSocket upgrades take over the connection; HEAD would need a body-less answer that HSB does not build yet.
-        if (req.IsWebSocket() || req.Method == HttpMethod.Head)
+        // WebSocket upgrades take over the connection.
+        if (req.IsWebSocket())
         {
             return false;
         }

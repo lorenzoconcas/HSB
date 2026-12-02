@@ -55,6 +55,11 @@ public partial class Response
     {
         byte[] chunkBytes = Encoding.UTF8.GetBytes(data);
         byte[] sizeBytes = Encoding.ASCII.GetBytes($"{chunkBytes.Length:X}\r\n");
+        if (OmitBody)
+        {
+            return; // HEAD: the headers already told the client everything
+        }
+
         await WriteRaw(sizeBytes);
         await WriteRaw(chunkBytes);
         await WriteRaw("\r\n"u8.ToArray());
@@ -69,7 +74,10 @@ public partial class Response
         if (streamClosed || responseCompleted)
             return;
 
-        await WriteRaw(Encoding.UTF8.GetBytes("0\r\n\r\n"));
+        if (!OmitBody)
+        {
+            await WriteRaw(Encoding.UTF8.GetBytes("0\r\n\r\n"));
+        }
         // A write error inside WriteRaw sets streamClosed itself; only a clean terminating chunk completes the response.
         if (!streamClosed && EffectiveKeepAlive)
         {

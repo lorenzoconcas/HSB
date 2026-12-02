@@ -73,3 +73,28 @@ public sealed class OpenApiTests
         Assert.Contains("swagger", response, StringComparison.OrdinalIgnoreCase);
     }
 }
+
+public sealed class SamePathDifferentMethodsTests
+{
+    [Fact]
+    public async Task GetAndPostOnTheSamePath_StartAndAreBothDocumented()
+    {
+        // A very common REST layout; registering it used to throw "An item with the same key has already been added".
+        var server = TestServer.Start(config =>
+        {
+            config.Get("/things", (Request req, Response res) => res.Send("list"));
+            config.Post("/things", (Request req, Response res) => res.Send("created"));
+            config.Head("/things", (Request req, Response res) => res.SendCode(200));
+        });
+
+        Assert.Contains("list", await server.SendRawAsync("GET /things HTTP/1.1\r\nHost: x\r\n\r\n"));
+        Assert.Contains("created", await server.SendRawAsync("POST /things HTTP/1.1\r\nHost: x\r\nContent-Length: 0\r\n\r\n"));
+
+        var openapi = await server.SendRawAsync("GET /openapi.json HTTP/1.1\r\nHost: x\r\n\r\n");
+        using var doc = System.Text.Json.JsonDocument.Parse(openapi.Split("\r\n\r\n", 2)[1]);
+        var item = doc.RootElement.GetProperty("paths").GetProperty("/things");
+        Assert.True(item.TryGetProperty("get", out _));
+        Assert.True(item.TryGetProperty("post", out _));
+        Assert.True(item.TryGetProperty("head", out _));
+    }
+}

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HSB for developers · HSB developers</title>
-<meta name="description" content="Guides, reference and recommendations for building applications with HSB.">
+<meta name="description" content="Guides, reference and recommendations for building, securing and running applications with HSB.">
 <link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/index.html">
 <meta property="og:title" content="HSB for developers · HSB developers">
-<meta property="og:description" content="Guides, reference and recommendations for building applications with HSB.">
+<meta property="og:description" content="Guides, reference and recommendations for building, securing and running applications with HSB.">
 <meta property="og:type" content="article">
 <link rel="icon" type="image/png" href="../icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,25 +34,74 @@
 <div class="layout">
 <aside class="sidebar" id="sidebar" aria-label="Documentation">
 <nav>
-<p class="group">Start here</p><ul><li><a href="index.html" aria-current="page">HSB for developers</a></li><li><a href="quickstart.html">Quick start</a></li></ul>
+<p class="group">Start here</p><ul><li><a href="index.html" aria-current="page">HSB for developers</a></li><li><a href="quickstart.html">Quick start</a></li><li><a href="concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="guides/configuration.html">Configuration</a></li><li><a href="guides/routing.html">Routing</a></li><li><a href="guides/requests.html">Requests</a></li><li><a href="guides/responses.html">Responses</a></li><li><a href="guides/middleware.html">Middleware</a></li><li><a href="guides/modules.html">Modules</a></li><li><a href="guides/websockets.html">WebSockets</a></li><li><a href="guides/streaming.html">Streaming responses</a></li><li><a href="guides/uploads.html">Uploads</a></li><li><a href="guides/static-files.html">Static files and compression</a></li><li><a href="guides/sessions.html">Sessions</a></li><li><a href="guides/authentication.html">Authentication and authorization</a></li><li><a href="guides/cors.html">CORS</a></li><li><a href="guides/security.html">Security</a></li><li><a href="guides/tls.html">TLS and HTTPS</a></li><li><a href="guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="guides/testing.html">Testing your application</a></li><li><a href="guides/hosting.html">Hosting and deployment</a></li><li><a href="guides/performance.html">Performance tuning</a></li><li><a href="guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="reference/configuration.html">Configuration reference</a></li><li><a href="reference/http-behavior.html">HTTP behaviour</a></li><li><a href="reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="recommendations/production-checklist.html">Production checklist</a></li><li><a href="recommendations/recipes.html">Recipes</a></li></ul>
 <p class="group">API reference</p><ul><li><a href="api/index.html">All types</a></li></ul>
 </nav>
 </aside>
 <main>
 <article>
 <p class="crumbs"><a href="index.html">Developers</a> › Start here</p>
+<h1>HSB for developers</h1>
+<div class="hero">
 <h1 id="hsb-for-developers">HSB for developers</h1>
-<p>Everything you need to build, secure and run applications on HSB.</p>
+<p>A small, explicit HTTP and WebSocket server for C#. These pages explain how it works, how to build on it, what each setting does and
+what we recommend for production.</p>
+<div class="cta">
+<a class="btn primary" href="quickstart.html">Quick start</a>
+<a class="btn" href="concepts.html">How HSB works</a>
+<a class="btn" href="api/index.html">API reference</a>
+</div>
+</div>
+<h2 id="where-to-go">Where to go</h2>
 <div class="cards">
 <a class="card" href="quickstart.html"><b>Quick start</b><span>A running server in five minutes.</span></a>
-<a class="card" href="api/index.html"><b>API reference</b><span>Every public type, generated from the code.</span></a>
+<a class="card" href="guides/routing.html"><b>Routing</b><span>Minimal routes, controllers and route parameters.</span></a>
+<a class="card" href="guides/websockets.html"><b>WebSockets</b><span>Endpoints, broadcast, limits and origin checks.</span></a>
+<a class="card" href="guides/authentication.html"><b>Authentication</b><span>Bearer, Basic, API keys, roles.</span></a>
+<a class="card" href="guides/security.html"><b>Security</b><span>What is on by default and what to turn on.</span></a>
+<a class="card" href="reference/configuration.html"><b>Configuration reference</b><span>Every option with its default value.</span></a>
+<a class="card" href="reference/http-behavior.html"><b>HTTP behaviour</b><span>Limits, status codes, keep-alive, what is not supported.</span></a>
+<a class="card" href="recommendations/production-checklist.html"><b>Production checklist</b><span>Before you put it on the internet.</span></a>
+</div>
+<h2 id="what-hsb-is-and-is-not">What HSB is, and is not</h2>
+<p>HSB (<em>HttpServerBoxed</em>) implements HTTP/1.1 and WebSocket directly on top of sockets. It does not hide the protocol: you receive a
+<code>Request</code> and a <code>Response</code>, and decide what to do with them.</p>
+<table>
+<thead>
+<tr>
+<th>It is a good fit for</th>
+<th>It is not a fit for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Embedded servers and tools that ship an HTTP endpoint</td>
+<td>Large applications that need a full ecosystem (identity, data, templating)</td>
+</tr>
+<tr>
+<td>Small and medium JSON APIs, WebSocket and streaming services</td>
+<td>HTTP/2 or HTTP/3 today (planned for 0.3 and 0.4)</td>
+</tr>
+<tr>
+<td>Learning how a web server works, with readable code</td>
+<td>Workloads that need a vendor-supported runtime</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-alert markdown-alert-note">
+<p class="markdown-alert-title"><svg viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p>
+<p>HSB is <strong>pre-1.0</strong>. Public APIs can still change between minor versions: pin a tagged release and read the
+<a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">changelog</a> before upgrading.</p>
 </div>
 
 <p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/index.md" rel="noopener">Edit this page on GitHub</a></p>
 <nav class="pager" aria-label="Previous and next page"><span></span><a class="next" href="quickstart.html"><small>Next</small>Quick start</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#where-to-go">Where to go</a></li><li class="l2"><a href="#what-hsb-is-and-is-not">What HSB is, and is not</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.1.1 · GPL-3.0</span>

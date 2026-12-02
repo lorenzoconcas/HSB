@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebSockets · HSB developers</title>
+<meta name="description" content="WebSocket endpoints, broadcast, authentication, origin checks and the limits that protect a connection.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/guides/websockets.html">
+<meta property="og:title" content="WebSockets · HSB developers">
+<meta property="og:description" content="WebSocket endpoints, broadcast, authentication, origin checks and the limits that protect a connection.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html" aria-current="page">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › Guides</p>
+<h1 id="websockets">WebSockets</h1>
+<p>An endpoint is a path plus a handler that registers callbacks on the new <code>WebSocketConnection</code>.</p>
+<h2 id="a-minimal-endpoint">A minimal endpoint</h2>
+<pre data-lang="C#"><code>config.<span class="tok-t">WebSocket</span>(<span class="tok-s">&quot;/echo&quot;</span>, socket =&gt;
+{
+    socket.<span class="tok-t">OnOpen</span>(() =&gt; socket.<span class="tok-t">Send</span>(<span class="tok-s">&quot;connected&quot;</span>));
+    socket.<span class="tok-t">OnMessage</span>(message =&gt; socket.<span class="tok-t">Send</span>(message.<span class="tok-t">IsText</span> ? <span class="tok-s">&quot;echo: &quot;</span> + message.<span class="tok-t">Text</span> : <span class="tok-s">&quot;binary frame&quot;</span>));
+    socket.<span class="tok-t">OnClose</span>(() =&gt; <span class="tok-t">Console</span>.<span class="tok-t">WriteLine</span>(<span class="tok-s">$&quot;{socket.Id} left&quot;</span>));
+});
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Callback</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OnOpen</code></td>
+<td>After the handshake has been accepted</td>
+</tr>
+<tr>
+<td><code>OnMessage</code></td>
+<td>For every complete text or binary message (fragments are reassembled for you)</td>
+</tr>
+<tr>
+<td><code>OnClose</code></td>
+<td>Once, when the connection ends for any reason</td>
+</tr>
+<tr>
+<td><code>OnError</code></td>
+<td>When the runtime intercepts an error on the connection</td>
+</tr>
+</tbody>
+</table>
+<p>Every callback exists as an <code>Action</code> and as an <code>async</code> <code>Func&lt;Task&gt;</code>; <code>Send</code> has an <code>async</code> twin, <code>SendAsync</code>.</p>
+<h2 id="in-a-controller">In a controller</h2>
+<p><code>[Ws]</code> works like <code>[Get]</code>. The route is the controller prefix plus the path (<code>/realtime/chat</code>).</p>
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/realtime&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">ChatController</span>
+{
+    [<span class="tok-a">Ws</span>(<span class="tok-s">&quot;/chat&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Chat</span>(<span class="tok-t">WebSocketConnection</span> socket)
+    {
+        socket.<span class="tok-t">OnMessage</span>(message =&gt;
+        {
+            <span class="tok-c">// tell everyone else on this endpoint</span>
+            socket.<span class="tok-t">BroadcastExceptSelf</span>(<span class="tok-s">$&quot;{socket.RemoteIp}: {message.Text}&quot;</span>);
+        });
+    }
+}
+</code></pre>
+<p><code>Broadcast(...)</code> sends to every connection on the same endpoint, <code>BroadcastExceptSelf(...)</code> to everyone else.</p>
+<div class="markdown-alert markdown-alert-tip">
+<p class="markdown-alert-title"><svg viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path></svg>Tip</p>
+<p><code>socket.Request</code> and <code>socket.Response</code> give you the handshake request: its headers, query string and cookies.
+<code>socket.Query</code> and <code>socket.Headers</code> are shortcuts.</p>
+</div>
+<h2 id="authentication">Authentication</h2>
+<p><code>[RequireAuth]</code> is enforced <strong>during the handshake</strong>: an anonymous client gets <code>401</code> (or <code>403</code> for a missing role) instead of a socket.</p>
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/realtime&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">PrivateFeedController</span>
+{
+    <span class="tok-c">// [RequireAuth] is checked during the handshake: an anonymous client gets 401 instead of a socket</span>
+    [<span class="tok-a">Ws</span>(<span class="tok-s">&quot;/private&quot;</span>)]
+    [<span class="tok-a">RequireAuth</span>(<span class="tok-t">AuthType</span>.<span class="tok-t">Bearer</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Feed</span>(<span class="tok-t">WebSocketConnection</span> socket) =&gt; socket.<span class="tok-t">OnOpen</span>(() =&gt; socket.<span class="tok-t">Send</span>(<span class="tok-s">&quot;welcome&quot;</span>));
+}
+</code></pre>
+<p>Browsers cannot set an <code>Authorization</code> header on a WebSocket. For browser clients authenticate with a cookie, or enable a
+<a href="authentication.html#custom-validation">custom validator</a> that reads a short-lived, single-use token from the query string
+(<code>socket.Query</code> / <code>req.Parameters</code>); do not put long-lived secrets in a URL, it ends up in logs.</p>
+<h2 id="which-origins-may-connect">Which origins may connect</h2>
+<p>Browsers always send an <code>Origin</code> header with a WebSocket handshake, and a page on <em>any</em> site can open a socket to your server using the
+visitor's cookies (cross-site WebSocket hijacking). HSB closes that door by default:</p>
+<ul>
+<li>With no <code>AllowedOrigins</code> and no global <a href="cors.html">CORS</a> policy, a browser handshake is accepted only from <strong>the same origin</strong>
+(the <code>Origin</code> host and port equal the <code>Host</code> header).</li>
+<li><code>AllowedOrigins</code> lists the origins allowed; <code>ValidateOriginWithCors</code> (default on) also applies <code>GlobalCors</code>.</li>
+<li>Clients that send no <code>Origin</code> (native apps, scripts) are not affected by the origin policy.</li>
+</ul>
+<pre data-lang="C#"><code><span class="tok-c">// browsers may only connect from these origins (a request without an Origin header, such as a native client, is fine)</span>
+config.<span class="tok-t">WebSocketOptions</span>.<span class="tok-t">AllowedOrigins</span> = [<span class="tok-s">&quot;https://app.example.com&quot;</span>];
+
+<span class="tok-c">// protect each connection from floods and cap the number of sockets</span>
+config.<span class="tok-t">WebSocketOptions</span>.<span class="tok-t">MaxMessagesPerSecond</span> = <span class="tok-n">50</span>;
+config.<span class="tok-t">WebSocketOptions</span>.<span class="tok-t">MaxConnectionsPerIp</span> = <span class="tok-n">20</span>;
+</code></pre>
+<p><code>AllowAnyOrigin = true</code> restores &quot;everyone&quot;, which is only reasonable for sockets that do not use cookies or any ambient authority.</p>
+<h2 id="limits">Limits</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Effect when exceeded</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MaxFramePayloadBytes</code> / <code>MaxMessagePayloadBytes</code></td>
+<td>64 KB / 256 KB</td>
+<td>Close <code>1009</code></td>
+</tr>
+<tr>
+<td><code>MaxMessagesPerSecond</code></td>
+<td>200</td>
+<td>Close <code>1008</code></td>
+</tr>
+<tr>
+<td><code>MaxControlFramesPerSecond</code></td>
+<td>20</td>
+<td>Close <code>1008</code> (ping floods)</td>
+</tr>
+<tr>
+<td><code>MaxConnectionsPerEndpoint</code> / <code>MaxConnectionsTotal</code></td>
+<td>1000 / 10000</td>
+<td>Handshake refused (<code>429</code> / <code>503</code>)</td>
+</tr>
+<tr>
+<td><code>MaxConnectionsPerIp</code></td>
+<td>unlimited</td>
+<td>Handshake refused (<code>429</code>)</td>
+</tr>
+<tr>
+<td><code>IdleTimeoutMilliseconds</code>, <code>HeartbeatIntervalMilliseconds</code></td>
+<td>60 s, 15 s</td>
+<td>The server pings idle clients and closes silent ones</td>
+</tr>
+</tbody>
+</table>
+<p>Protocol errors close with <code>1002</code> (unmasked client frame, bad opcode, ...) and invalid UTF-8 in a text message with <code>1007</code>.
+The handshake must be a <code>GET</code> with <code>Sec-WebSocket-Version: 13</code>.</p>
+<h2 id="advice">Advice</h2>
+<ul>
+<li><strong>Send from one place.</strong> <code>Send</code> writes to the socket directly and blocks until the data is accepted; a client that never reads
+can stall <code>Broadcast</code>. Keep messages small and cap <code>MaxConnectionsPerEndpoint</code>.</li>
+<li><strong>Do not trust messages.</strong> Validate the size and shape of what arrives, as for any request body.</li>
+<li><strong>Prefer <code>async</code> callbacks</strong> when you call into slow services, so the connection loop is not held up.</li>
+<li><strong>Behind a proxy</strong>, forward the <code>Upgrade</code> and <code>Connection</code> headers and raise the proxy's read timeout above <code>HeartbeatIntervalMilliseconds</code>,
+see <a href="hosting.html">Hosting</a>.</li>
+</ul>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/guides/websockets.md" rel="noopener">Edit this page on GitHub</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/modules.html"><small>Previous</small>Modules</a><a class="next" href="../guides/streaming.html"><small>Next</small>Streaming responses</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#a-minimal-endpoint">A minimal endpoint</a></li><li class="l2"><a href="#in-a-controller">In a controller</a></li><li class="l2"><a href="#authentication">Authentication</a></li><li class="l2"><a href="#which-origins-may-connect">Which origins may connect</a></li><li class="l2"><a href="#limits">Limits</a></li><li class="l2"><a href="#advice">Advice</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

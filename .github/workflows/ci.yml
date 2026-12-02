@@ -35,6 +35,11 @@ jobs:
       - name: Build
         run: dotnet build Tests/HSB.Tests/HSB.Tests.csproj --configuration Release --no-restore
 
+      # the developer documentation is generated: it must be committed up to date and have no broken links
+      - name: Documentation is up to date
+        if: matrix.os == 'ubuntu-latest'
+        run: dotnet run --project Tools/DocsBuilder --configuration Release -- --check
+
       - name: Test
         # --blame-hang names the test that never finishes instead of leaving the job silent until the timeout
         run: dotnet test Tests/HSB.Tests/HSB.Tests.csproj --configuration Release --no-build --verbosity normal --blame-hang-timeout 4m --blame-hang-dump-type none

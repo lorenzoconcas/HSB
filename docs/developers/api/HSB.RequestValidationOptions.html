@@ -34,7 +34,10 @@
 <div class="layout">
 <aside class="sidebar" id="sidebar" aria-label="Documentation">
 <nav>
-<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li></ul>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
 <p class="group">API reference</p><ul><li><a href="../api/index.html" aria-current="page">All types</a></li></ul>
 </nav>
 </aside>
@@ -50,16 +53,16 @@
 </tbody></table>
 <h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>string[] AllowedHosts { get; set; }</code></td><td></td></tr>
+<tr><td><code>string[] AllowedHosts { get; set; }</code></td><td>Host header values accepted (port ignored). Empty accepts any host; others get 403.</td></tr>
 <tr><td><code>bool Enabled { get; set; }</code></td><td>On by default: bounded path/query/cookie sizes and refusal of backslash or encoded traversal paths.</td></tr>
-<tr><td><code>int MaxCookieCount { get; set; }</code></td><td></td></tr>
-<tr><td><code>int MaxCookieLengthBytes { get; set; }</code></td><td></td></tr>
-<tr><td><code>int MaxPathLength { get; set; }</code></td><td></td></tr>
-<tr><td><code>int MaxQueryParameterCount { get; set; }</code></td><td></td></tr>
-<tr><td><code>int MaxQueryStringLength { get; set; }</code></td><td></td></tr>
-<tr><td><code>bool RejectBackslashInPath { get; set; }</code></td><td></td></tr>
-<tr><td><code>bool RejectEncodedPathTraversal { get; set; }</code></td><td></td></tr>
-<tr><td><code>bool RequireHostHeaderForHttp11 { get; set; }</code></td><td></td></tr>
+<tr><td><code>int MaxCookieCount { get; set; }</code></td><td>Largest number of cookies in one request; more get 400.</td></tr>
+<tr><td><code>int MaxCookieLengthBytes { get; set; }</code></td><td>Longest single cookie, in bytes; longer cookies are ignored.</td></tr>
+<tr><td><code>int MaxPathLength { get; set; }</code></td><td>Longest request path, in characters; longer gets 414. 0 disables the check.</td></tr>
+<tr><td><code>int MaxQueryParameterCount { get; set; }</code></td><td>Largest number of query parameters; more get 400.</td></tr>
+<tr><td><code>int MaxQueryStringLength { get; set; }</code></td><td>Longest query string, in characters; longer gets 414. 0 disables the check.</td></tr>
+<tr><td><code>bool RejectBackslashInPath { get; set; }</code></td><td>Refuse request paths containing a backslash.</td></tr>
+<tr><td><code>bool RejectEncodedPathTraversal { get; set; }</code></td><td>Refuse paths that contain &quot;..&quot; segments, also when percent-encoded.</td></tr>
+<tr><td><code>bool RequireHostHeaderForHttp11 { get; set; }</code></td><td>Refuse HTTP/1.1 requests without a Host header.</td></tr>
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>

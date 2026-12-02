@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipes · HSB developers</title>
+<meta name="description" content="Small, tested solutions to common needs: JSON errors, client IP behind a proxy, progress over WebSocket.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/recommendations/recipes.html">
+<meta property="og:title" content="Recipes · HSB developers">
+<meta property="og:description" content="Small, tested solutions to common needs: JSON errors, client IP behind a proxy, progress over WebSocket.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html" aria-current="page">Recipes</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › Recommendations</p>
+<h1 id="recipes">Recipes</h1>
+<p>Every recipe below is compiled and exercised by the test suite of the repository.</p>
+<h2 id="one-json-error-format-for-every-failure">One JSON error format for every failure</h2>
+<p>An unhandled exception becomes a <code>500</code> page. A middleware can turn it into JSON with an id that you also write to your logs, without leaking
+the exception to the client:</p>
+<pre data-lang="C#"><code><span class="tok-c">// one place that turns any unhandled exception into a JSON error, with an id to find it in the logs</span>
+config.<span class="tok-t">Use</span>(<span class="tok-k">async</span> (<span class="tok-t">RequestContext</span> ctx, <span class="tok-t">MiddlewareNext</span> next) =&gt;
+{
+    <span class="tok-k">try</span>
+    {
+        <span class="tok-k">await</span> next();
+    }
+    <span class="tok-k">catch</span> (<span class="tok-t">Exception</span> e)
+    {
+        <span class="tok-k">var</span> id = <span class="tok-t">Guid</span>.<span class="tok-t">NewGuid</span>().<span class="tok-t">ToString</span>(<span class="tok-s">&quot;N&quot;</span>)[..<span class="tok-n">8</span>];
+        log(<span class="tok-k">new</span> <span class="tok-t">InvalidOperationException</span>(<span class="tok-s">$&quot;error {id} on {ctx.Request.Url}&quot;</span>, e));
+        ctx.<span class="tok-t">Response</span>.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;internal_error&quot;</span>, id }, <span class="tok-n">500</span>);
+    }
+});
+</code></pre>
+<p>For expected failures (not found, invalid input) return the status yourself with <code>res.Json(new { error = &quot;...&quot; }, 404)</code> so that clients see the same shape.</p>
+<h2 id="the-real-client-ip-behind-a-proxy">The real client IP behind a proxy</h2>
+<p>HSB's <code>ClientIp</code> is the proxy. Read <code>X-Forwarded-For</code> only when the request really comes from a proxy you operate, and keep the result
+in the request items:</p>
+<pre data-lang="C#"><code><span class="tok-k">var</span> trustedProxies = <span class="tok-k">new</span> <span class="tok-t">HashSet</span>&lt;<span class="tok-k">string</span>&gt; { <span class="tok-s">&quot;127.0.0.1&quot;</span>, <span class="tok-s">&quot;::1&quot;</span>, <span class="tok-s">&quot;::ffff:127.0.0.1&quot;</span> };
+
+config.<span class="tok-t">Use</span>(<span class="tok-k">async</span> (<span class="tok-t">RequestContext</span> ctx, <span class="tok-t">MiddlewareNext</span> next) =&gt;
+{
+    <span class="tok-k">var</span> request = ctx.<span class="tok-t">Request</span>;
+    <span class="tok-k">var</span> clientIp = request.<span class="tok-t">ClientIp</span>;
+
+    <span class="tok-c">// X-Forwarded-For is only meaningful when it comes from a proxy you run</span>
+    <span class="tok-k">if</span> (trustedProxies.<span class="tok-t">Contains</span>(clientIp) &amp;&amp; request.<span class="tok-t">Headers</span>.<span class="tok-t">TryGetValue</span>(<span class="tok-s">&quot;X-Forwarded-For&quot;</span>, <span class="tok-k">out</span> <span class="tok-k">var</span> forwarded))
+    {
+        clientIp = forwarded.<span class="tok-t">Split</span>(<span class="tok-s">&#39;,&#39;</span>)[<span class="tok-n">0</span>].<span class="tok-t">Trim</span>();   <span class="tok-c">// the first entry is the original client</span>
+    }
+
+    request.<span class="tok-t">SetItem</span>(<span class="tok-s">&quot;client-ip&quot;</span>, clientIp);
+    <span class="tok-k">await</span> next();
+});
+
+config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/ip&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    req.<span class="tok-t">TryGetItem</span>&lt;<span class="tok-k">string</span>&gt;(<span class="tok-s">&quot;client-ip&quot;</span>, <span class="tok-k">out</span> <span class="tok-k">var</span> ip);
+    res.<span class="tok-t">Send</span>(ip ?? req.<span class="tok-t">ClientIp</span>);
+});
+</code></pre>
+<p>Use the value from <code>Items</code> in your code. Note that HSB's own rate limiter and IP filter keep using the TCP address.</p>
+<h2 id="progress-and-notifications-over-websocket">Progress and notifications over WebSocket</h2>
+<p><code>config.WebSocket(...)</code> returns the endpoint, and the endpoint can broadcast from anywhere (a background job, a timer, another request):</p>
+<pre data-lang="C#"><code><span class="tok-c">// every connected client receives what the job reports, from outside any connection</span>
+<span class="tok-k">var</span> feed = config.<span class="tok-t">WebSocket</span>(<span class="tok-s">&quot;/progress&quot;</span>, socket =&gt; socket.<span class="tok-t">OnOpen</span>(() =&gt; socket.<span class="tok-t">Send</span>(<span class="tok-s">&quot;subscribed&quot;</span>)));
+
+config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/jobs&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    _ = <span class="tok-t">Task</span>.<span class="tok-t">Run</span>(<span class="tok-k">async</span> () =&gt;
+    {
+        <span class="tok-k">for</span> (<span class="tok-k">var</span> percent = <span class="tok-n">25</span>; percent &lt;= <span class="tok-n">100</span>; percent += <span class="tok-n">25</span>)
+        {
+            <span class="tok-k">await</span> <span class="tok-t">Task</span>.<span class="tok-t">Delay</span>(<span class="tok-n">50</span>);
+            <span class="tok-k">await</span> feed.<span class="tok-t">BroadcastAsync</span>(<span class="tok-s">$&quot;{{\&quot;progress\&quot;:{percent}}}&quot;</span>);
+        }
+    });
+
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { started = <span class="tok-k">true</span> }, <span class="tok-n">202</span>);
+});
+</code></pre>
+<h2 id="protect-a-download">Protect a download</h2>
+<p>Put <code>[RequireAuth]</code> on a controller method and send the file with <code>SendFile</code>: the <code>ETag</code>, <code>Range</code> and conditional-request handling of
+<a href="../guides/static-files.html">static files</a> apply to it too, so large downloads can resume.</p>
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/files&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">DownloadsController</span>
+{
+    <span class="tok-c">// the folder is an example: tests point it at a temporary directory</span>
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">string</span> <span class="tok-t">ReportsFolder</span> = <span class="tok-s">&quot;/var/reports&quot;</span>;
+
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/reports/:name&quot;</span>)]
+    [<span class="tok-a">RequireAuth</span>(<span class="tok-t">AuthType</span>.<span class="tok-t">Bearer</span>, <span class="tok-t">Roles</span> = [<span class="tok-s">&quot;finance&quot;</span>])]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Report</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">var</span> name = <span class="tok-t">Path</span>.<span class="tok-t">GetFileName</span>(req.<span class="tok-t">Parameters</span>[<span class="tok-s">&quot;name&quot;</span>]);        <span class="tok-c">// never use the raw value as a path</span>
+        <span class="tok-k">var</span> path = <span class="tok-t">Path</span>.<span class="tok-t">Combine</span>(<span class="tok-t">ReportsFolder</span>, name);
+        <span class="tok-k">if</span> (!<span class="tok-t">File</span>.<span class="tok-t">Exists</span>(path)) { res.E404(); <span class="tok-k">return</span>; }
+
+        res.<span class="tok-t">SendFile</span>(path);                                          <span class="tok-c">// ETag, Range and 304 come for free</span>
+    }
+}
+</code></pre>
+<h2 id="checklist-for-new-code">Checklist for new code</h2>
+<ul>
+<li>Does every path through the handler send exactly one response?</li>
+<li>Is every value taken from the request validated before it is used in a path, a query, an HTML page or a header?</li>
+<li>Is the route protected, and does it need a role?</li>
+<li>What is the biggest body it accepts, and is that limit configured?</li>
+</ul>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/recommendations/recipes.md" rel="noopener">Edit this page on GitHub</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../recommendations/production-checklist.html"><small>Previous</small>Production checklist</a><span></span></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#one-json-error-format-for-every-failure">One JSON error format for every failure</a></li><li class="l2"><a href="#the-real-client-ip-behind-a-proxy">The real client IP behind a proxy</a></li><li class="l2"><a href="#progress-and-notifications-over-websocket">Progress and notifications over WebSocket</a></li><li class="l2"><a href="#protect-a-download">Protect a download</a></li><li class="l2"><a href="#checklist-for-new-code">Checklist for new code</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

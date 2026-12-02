@@ -4,8 +4,11 @@ namespace HSB;
 
 public sealed class SecurityOptions
 {
+    /// <summary>Security headers added to every response.</summary>
     public ResponseSecurityHeadersOptions Headers { get; set; } = new();
+    /// <summary>Request validation rules (host, path, query, cookies).</summary>
     public RequestValidationOptions Validation { get; set; } = new();
+    /// <summary>Per-client-IP request rate limiting.</summary>
     public RateLimitOptions RateLimit { get; set; } = new();
 
     public static SecurityOptions FromJson(JsonElement json)
@@ -49,19 +52,33 @@ public sealed class ResponseSecurityHeadersOptions
 {
     /// <summary>On by default: nosniff, frame denial and a strict referrer policy on every response.</summary>
     public bool Enabled { get; set; } = true;
+    /// <summary>Send X-Content-Type-Options: nosniff.</summary>
     public bool AddContentTypeOptionsHeader { get; set; } = true;
+    /// <summary>Send X-Frame-Options, so pages cannot be embedded in frames of other sites.</summary>
     public bool AddFrameOptionsHeader { get; set; } = true;
+    /// <summary>Value of X-Frame-Options (DENY or SAMEORIGIN).</summary>
     public string FrameOptionsValue { get; set; } = "DENY";
+    /// <summary>Send Referrer-Policy.</summary>
     public bool AddReferrerPolicyHeader { get; set; } = true;
+    /// <summary>Value of Referrer-Policy.</summary>
     public string ReferrerPolicyValue { get; set; } = "no-referrer";
+    /// <summary>Send Permissions-Policy.</summary>
     public bool AddPermissionsPolicyHeader { get; set; }
+    /// <summary>Value of Permissions-Policy.</summary>
     public string PermissionsPolicyValue { get; set; } = "geolocation=(), microphone=(), camera=()";
+    /// <summary>Send Cross-Origin-Opener-Policy.</summary>
     public bool AddCrossOriginOpenerPolicyHeader { get; set; }
+    /// <summary>Value of Cross-Origin-Opener-Policy.</summary>
     public string CrossOriginOpenerPolicyValue { get; set; } = "same-origin";
+    /// <summary>Send Cross-Origin-Resource-Policy.</summary>
     public bool AddCrossOriginResourcePolicyHeader { get; set; }
+    /// <summary>Value of Cross-Origin-Resource-Policy.</summary>
     public string CrossOriginResourcePolicyValue { get; set; } = "same-origin";
+    /// <summary>Send Strict-Transport-Security. Enable only when the whole site works over HTTPS.</summary>
     public bool AddStrictTransportSecurityHeader { get; set; }
+    /// <summary>Value of Strict-Transport-Security.</summary>
     public string StrictTransportSecurityValue { get; set; } = "max-age=31536000; includeSubDomains";
+    /// <summary>Extra headers added with the security headers.</summary>
     public Dictionary<string, string> CustomHeaders { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     public static ResponseSecurityHeadersOptions FromJson(JsonElement json)
@@ -185,14 +202,23 @@ public sealed class RequestValidationOptions
 {
     /// <summary>On by default: bounded path/query/cookie sizes and refusal of backslash or encoded traversal paths.</summary>
     public bool Enabled { get; set; } = true;
+    /// <summary>Refuse HTTP/1.1 requests without a Host header.</summary>
     public bool RequireHostHeaderForHttp11 { get; set; } = true;
+    /// <summary>Refuse request paths containing a backslash.</summary>
     public bool RejectBackslashInPath { get; set; } = true;
+    /// <summary>Refuse paths that contain ".." segments, also when percent-encoded.</summary>
     public bool RejectEncodedPathTraversal { get; set; } = true;
+    /// <summary>Longest request path, in characters; longer gets 414. 0 disables the check.</summary>
     public int MaxPathLength { get; set; } = 2048;
+    /// <summary>Longest query string, in characters; longer gets 414. 0 disables the check.</summary>
     public int MaxQueryStringLength { get; set; } = 4096;
+    /// <summary>Largest number of query parameters; more get 400.</summary>
     public int MaxQueryParameterCount { get; set; } = 128;
+    /// <summary>Largest number of cookies in one request; more get 400.</summary>
     public int MaxCookieCount { get; set; } = 64;
+    /// <summary>Longest single cookie, in bytes; longer cookies are ignored.</summary>
     public int MaxCookieLengthBytes { get; set; } = 4096;
+    /// <summary>Host header values accepted (port ignored). Empty accepts any host; others get 403.</summary>
     public string[] AllowedHosts { get; set; } = [];
 
     public static RequestValidationOptions FromJson(JsonElement json)
@@ -281,13 +307,21 @@ public sealed class RequestValidationOptions
 public sealed class RateLimitOptions
 {
     public bool Enabled { get; set; }
+    /// <summary>Requests allowed per refill period, per client IP.</summary>
     public int PermitLimit { get; set; } = 120;
+    /// <summary>Size of the token bucket: how many requests a client may make in a burst.</summary>
     public int BurstLimit { get; set; } = 120;
+    /// <summary>Seconds over which PermitLimit tokens are refilled.</summary>
     public int RefillPeriodSeconds { get; set; } = 60;
+    /// <summary>Seconds a client stays blocked after exceeding the limit. 0 only rejects the excess requests.</summary>
     public int BlockDurationSeconds { get; set; }
+    /// <summary>Send Retry-After and X-RateLimit-* headers.</summary>
     public bool AddResponseHeaders { get; set; } = true;
+    /// <summary>Count WebSocket handshakes against the limit.</summary>
     public bool ApplyToWebSocketHandshake { get; set; } = true;
+    /// <summary>Largest number of client IPs tracked at once.</summary>
     public int MaxTrackedClients { get; set; } = 10000;
+    /// <summary>Client IPs that are never limited.</summary>
     public string[] IgnoredIps { get; set; } = [];
 
     public static RateLimitOptions FromJson(JsonElement json)

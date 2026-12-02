@@ -5,11 +5,17 @@ namespace HSB;
 
 public sealed class UploadOptions
 {
+    /// <summary>How many multipart uploads can be received at the same time; more get 429.</summary>
     public int MaxConcurrentUploads { get; set; } = 10;
+    /// <summary>Folder where uploaded data is stored while a request is processed. Files are deleted when the request ends.</summary>
     public string TempPath { get; set; } = "./temp";
+    /// <summary>Largest single uploaded file, in bytes (the whole request must still fit Http.MaxBodySizeBytes).</summary>
     public long MaxFileSizeBytes { get; set; } = 2L * 1024L * 1024L * 1024L;
+    /// <summary>Largest text field of a multipart form, in bytes.</summary>
     public long MaxFormFieldSizeBytes { get; set; } = 1024L * 1024L;
+    /// <summary>Seconds allowed for receiving an upload.</summary>
     public int TimeoutSeconds { get; set; } = 300;
+    /// <summary>Refuse parts whose declared Content-Type is not a valid media type.</summary>
     public bool RejectInvalidMimeType { get; set; } = true;
 
     /// <summary>Maximum number of parts (fields + files) in one multipart request.</summary>

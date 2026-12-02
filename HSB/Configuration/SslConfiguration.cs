@@ -32,11 +32,14 @@ public class SslConfiguration
 
     //TODO -> add support for loading certificates from store
 
+    /// <summary>Port for HTTPS when PortMode is DUAL_PORT.</summary>
     public ushort SslPort = 8443;
 
+    /// <summary>DUAL_PORT: HTTP on Port and HTTPS on SslPort. SINGLE_PORT: HTTPS only, on Port.</summary>
     public SSL_PORT_MODE
         PortMode = SSL_PORT_MODE.DUAL_PORT; //by default we use two ports, one for HTTP and one for HTTPS
 
+    /// <summary>Redirect plain HTTP requests to the HTTPS address.</summary>
     public bool UpgradeUnsecureRequests = true;
 
     public SslHandler SslHandler = SslHandler.Native;
@@ -59,8 +62,11 @@ public class SslConfiguration
     [JsonIgnore] private byte[]? CertificateBytes;
     private string? CertificatePassword;
     private List<TLSVersion> TLSVersions;
+    /// <summary>Check whether the certificate has been revoked.</summary>
     public bool CheckCertificateRevocation = true;
+    /// <summary>Validate the certificate a client presents.</summary>
     public bool ValidateClientCertificate = true;
+    /// <summary>Require clients to present a certificate.</summary>
     public bool ClientCertificateRequired = false;
 
 

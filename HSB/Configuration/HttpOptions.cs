@@ -5,13 +5,21 @@ namespace HSB;
 
 public sealed class HttpOptions
 {
+    /// <summary>Largest request body accepted, in bytes. Larger bodies get 413 before they are read (also while reading a chunked body). The whole body is buffered in memory or, for multipart uploads, in a temporary file.</summary>
     public long MaxBodySizeBytes { get; set; } = 64L * 1024L * 1024L;
+    /// <summary>Largest number of header fields in one request head; more get 431.</summary>
     public int MaxHeaders { get; set; } = 100;
+    /// <summary>Largest size of the whole request head (request line and headers), in bytes; larger gets 431.</summary>
     public int MaxHeaderSizeBytes { get; set; } = 64 * Configuration.KILOBYTE;
+    /// <summary>Longest request line (method, target and version), in bytes; longer gets 414.</summary>
     public int MaxRequestLineSizeBytes { get; set; } = 8 * Configuration.KILOBYTE;
+    /// <summary>Seconds an idle persistent connection waits for the next request before it is closed.</summary>
     public int KeepAliveTimeoutSeconds { get; set; } = 30;
+    /// <summary>Total seconds the client has to send the complete request head (a deadline for the whole head, not per read); late gets 408.</summary>
     public int HeaderReadTimeoutSeconds { get; set; } = 15;
+    /// <summary>Seconds allowed between reads while a request body is being received.</summary>
     public int BodyReadTimeoutSeconds { get; set; } = 300;
+    /// <summary>Size of the buffer used to read from a connection, in bytes.</summary>
     public int ReadBufferSizeBytes { get; set; } = 16 * Configuration.KILOBYTE;
 
     /// <summary>Maximum number of simultaneously open client connections; extra ones are closed immediately.</summary>

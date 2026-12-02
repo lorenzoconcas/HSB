@@ -19,8 +19,8 @@ The groups of options:
 | Property | What it controls | Reference |
 |---|---|---|
 | `Port`, `Address`, `ListeningMode` | Where the server listens | [Configuration reference](../reference/configuration.md) |
-| `Http` | Limits, timeouts, keep-alive | [HTTP options](../reference/configuration.md#httpoptions) |
-| `Upload` | Multipart limits and the temp folder | [Upload options](../reference/configuration.md#uploadoptions) |
+| `Http` | Limits, timeouts, keep-alive | [HTTP options](../reference/configuration.md#http) |
+| `Upload` | Multipart limits and the temp folder | [Upload options](../reference/configuration.md#upload) |
 | `Security` | Response headers, request validation, rate limiting | [Security](security.md) |
 | `WebSocketOptions` | WebSocket limits and origin policy | [WebSockets](websockets.md) |
 | `Compression` | gzip / Brotli | [Static files](static-files.md) |

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Versions and upgrading · HSB developers</title>
+<meta name="description" content="What changed between releases, and what to check when you upgrade.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/reference/upgrading.html">
+<meta property="og:title" content="Versions and upgrading · HSB developers">
+<meta property="og:description" content="What changed between releases, and what to check when you upgrade.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html" aria-current="page">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › Reference</p>
+<h1 id="versions-and-upgrading">Versions and upgrading</h1>
+<p>The complete history is in the <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">changelog</a> (an
+<a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Italian translation</a> is kept next to it). HSB is pre-1.0: read the
+&quot;Breaking changes&quot; of each version you cross.</p>
+<h2 id="coming-from-0.0.22-or-earlier">Coming from 0.0.22 or earlier</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Security defaults</td>
+<td>Response security headers and request validation are <strong>on</strong>. Pages embedded in <code>iframe</code>s need <code>Security.Headers.AddFrameOptionsHeader = false</code> or a different value</td>
+</tr>
+<tr>
+<td>Request parsing</td>
+<td>Stricter: requests that were tolerated (missing <code>Host</code> on HTTP/1.1, odd <code>Transfer-Encoding</code>, <code>Content-Length: +5</code>) now get <code>400</code> / <code>501</code> / <code>505</code></td>
+</tr>
+<tr>
+<td>WebSockets</td>
+<td>Same-origin only for browsers unless <code>AllowedOrigins</code> / <code>GlobalCors</code> / <code>AllowAnyOrigin</code>; <code>[RequireAuth]</code> now protects <code>[Ws]</code> endpoints; per-connection message limits</td>
+</tr>
+<tr>
+<td>IP filter</td>
+<td>It now really runs (before, it never executed), and an allow list without its file refuses everyone</td>
+</tr>
+<tr>
+<td>Sessions</td>
+<td>Created by the first <code>req.GetSession()</code> instead of on every request</td>
+</tr>
+<tr>
+<td>Connections</td>
+<td>HTTP/1.1 keep-alive is on; <code>Response.Send(byte[])</code> (raw bytes) closes the connection</td>
+</tr>
+<tr>
+<td>Headers</td>
+<td><code>SetHeader</code>, <code>AddCookie</code>, <code>Redirect</code> throw <code>ArgumentException</code> for values with CR/LF/NUL</td>
+</tr>
+<tr>
+<td>Errors</td>
+<td><code>5xx</code> pages no longer include exception text; enable the debugger to see it</td>
+</tr>
+<tr>
+<td>Experimental TLS</td>
+<td><code>SslHandler.Hsb</code> requires <code>AllowExperimentalHsbTls = true</code></td>
+</tr>
+<tr>
+<td>Configuration files</td>
+<td>Keys are optional and case-insensitive; a bad file throws <code>InvalidDataException</code> instead of ending the process</td>
+</tr>
+</tbody>
+</table>
+<h2 id="checklist-for-any-upgrade">Checklist for any upgrade</h2>
+<ol>
+<li>Read the &quot;Breaking changes&quot; of every version in between.</li>
+<li>Run your tests against the new version, including tests with raw requests if you depend on edge-case parsing.</li>
+<li>Check the <code>Set-Cookie</code> and caching headers your clients see (sessions, <code>ETag</code>, <code>Cache-Control</code>).</li>
+<li>Re-run your benchmark: connection handling is where releases change the most.</li>
+</ol>
+<h2 id="distribution">Distribution</h2>
+<p>HSB is not published on NuGet. Use a tagged release from GitHub (<a href="https://github.com/lorenzoconcas/HSB/tags">releases and tags</a>): reference
+<code>HSB/HSB.csproj</code> from your checkout, or the <code>HSB.dll</code> produced by the tag build.</p>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/reference/upgrading.md" rel="noopener">Edit this page on GitHub</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../reference/http-behavior.html"><small>Previous</small>HTTP behaviour</a><span></span></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#coming-from-0.0.22-or-earlier">Coming from 0.0.22 or earlier</a></li><li class="l2"><a href="#checklist-for-any-upgrade">Checklist for any upgrade</a></li><li class="l2"><a href="#distribution">Distribution</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

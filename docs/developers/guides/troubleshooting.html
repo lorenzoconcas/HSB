@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting · HSB developers</title>
+<meta name="description" content="Symptoms, causes and fixes for the problems people meet most often.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/guides/troubleshooting.html">
+<meta property="og:title" content="Troubleshooting · HSB developers">
+<meta property="og:description" content="Symptoms, causes and fixes for the problems people meet most often.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html" aria-current="page">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › Guides</p>
+<h1 id="troubleshooting">Troubleshooting</h1>
+<h2 id="see-what-the-server-logs">See what the server logs</h2>
+<pre data-lang="C#"><code>config.<span class="tok-t">Debug</span>.enabled = <span class="tok-k">true</span>;     <span class="tok-c">// log requests, routes, rejections and errors to the console</span>
+</code></pre>
+<p>Without it HSB only prints start-up information, and the details of a handler exception are not sent to the client (a <code>500</code> page with a generic message).</p>
+<h2 id="symptoms">Symptoms</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The client gets an <strong>empty reply</strong> or &quot;connection closed&quot;</td>
+<td>The handler returned without sending a response, or a module returned <code>Reject</code> without sending one. Every path through a handler must call a <code>Send*</code> method</td>
+</tr>
+<tr>
+<td><strong><code>400 Missing Host header</code></strong></td>
+<td>An HTTP/1.1 request without <code>Host</code>. Every real client sends it; add it to hand-written requests</td>
+</tr>
+<tr>
+<td><strong><code>400</code></strong> on a request that &quot;looks fine&quot;</td>
+<td>The parser is strict: spaces before <code>:</code>, obsolete line folding, <code>Content-Length: +5</code>, a non-numeric <code>Content-Length</code>, both <code>Content-Length</code> and <code>Transfer-Encoding</code>, control characters. See <a href="../reference/http-behavior.html">HTTP behaviour</a></td>
+</tr>
+<tr>
+<td><strong><code>413 Payload Too Large</code></strong></td>
+<td>The body exceeds <code>Http.MaxBodySizeBytes</code> (64 MB). For uploads raise it together with <code>Upload.MaxFileSizeBytes</code></td>
+</tr>
+<tr>
+<td><strong><code>414</code> / <code>431</code></strong></td>
+<td>Request line over 8 KB, or headers over 64 KB / 100 fields. Raise <code>Http.MaxRequestLineSizeBytes</code>, <code>MaxHeaderSizeBytes</code>, <code>MaxHeaders</code> if you really need it</td>
+</tr>
+<tr>
+<td><strong><code>501</code></strong> on a POST</td>
+<td><code>Transfer-Encoding</code> other than plain <code>chunked</code> (for example <code>gzip, chunked</code>) is not supported</td>
+</tr>
+<tr>
+<td><strong><code>505</code></strong></td>
+<td>HTTP/2 prior knowledge or another version. HSB speaks HTTP/1.0 and 1.1</td>
+</tr>
+<tr>
+<td><strong><code>403</code> with a CORS message</strong></td>
+<td>The <code>Origin</code> is not in <code>GlobalCors.AllowedOrigins</code>, or the method / header is not allowed (<a href="cors.html">CORS</a>)</td>
+</tr>
+<tr>
+<td><strong>WebSocket handshake <code>403</code></strong></td>
+<td>The browser's <code>Origin</code> is not accepted. Configure <code>AllowedOrigins</code>, or serve the page from the same origin (<a href="websockets.html#which-origins-may-connect">WebSockets</a>)</td>
+</tr>
+<tr>
+<td><strong>WebSocket <code>401</code></strong></td>
+<td>The endpoint has <code>[RequireAuth]</code>; browsers cannot send an <code>Authorization</code> header on a WebSocket</td>
+</tr>
+<tr>
+<td><strong><code>429</code></strong></td>
+<td>Rate limit (the <code>Retry-After</code> header says when to try again), too many concurrent uploads, or a WebSocket connection cap</td>
+</tr>
+<tr>
+<td><strong><code>404</code> for a file that exists</strong></td>
+<td><code>StaticFolderPath</code> is relative to the working directory of the process, or the path contains <code>..</code></td>
+</tr>
+<tr>
+<td><strong><code>address already in use</code></strong></td>
+<td>Another process holds the port. <code>Port = 0</code> picks a random one</td>
+</tr>
+<tr>
+<td><strong>The session cookie is missing</strong></td>
+<td><code>req.GetSession()</code> was called after the response was sent, or never called (<a href="sessions.html">Sessions</a>)</td>
+</tr>
+<tr>
+<td><strong><code>res.Json(&quot;text&quot;)</code> does not compile</strong></td>
+<td>Two overloads match a string. Use <code>res.Send(text, &quot;application/json&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>A route works with curl but not from the browser</strong></td>
+<td>CORS (the browser blocks the response), mixed content (an <code>https</code> page calling <code>http</code>), or a service worker</td>
+</tr>
+<tr>
+<td><strong><code>Request.ClientIp</code> is always the same address</strong></td>
+<td>You are behind a reverse proxy (<a href="hosting.html">Hosting</a>)</td>
+</tr>
+<tr>
+<td><strong>Streaming arrives all at once</strong></td>
+<td>A proxy buffers the response; turn buffering off for the route</td>
+</tr>
+<tr>
+<td><strong><code>A stopped server cannot be started again</code></strong></td>
+<td>A stopped <code>Server</code> cannot be restarted. Create a new instance</td>
+</tr>
+<tr>
+<td><strong>A module does not run</strong></td>
+<td>Modules outside the <code>HSB.Modules</code> namespace must be added to <code>EnabledModules</code> (<a href="modules.html">Modules</a>)</td>
+</tr>
+<tr>
+<td><strong>Authentication works in one test and not in another</strong></td>
+<td>The authentication registry is process-wide and shared by parallel tests</td>
+</tr>
+</tbody>
+</table>
+<h2 id="reporting-a-problem">Reporting a problem</h2>
+<p>Include the HSB version (<code>Server</code> logs it at start), the request as sent (<code>curl -v</code> output), the response headers and what the server logged with
+<code>Debug.enabled = true</code>. Security issues should be reported privately, see <a href="https://github.com/lorenzoconcas/HSB/blob/main/SECURITY.md"><code>SECURITY.md</code></a>.</p>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/guides/troubleshooting.md" rel="noopener">Edit this page on GitHub</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/performance.html"><small>Previous</small>Performance tuning</a><span></span></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#see-what-the-server-logs">See what the server logs</a></li><li class="l2"><a href="#symptoms">Symptoms</a></li><li class="l2"><a href="#reporting-a-problem">Reporting a problem</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

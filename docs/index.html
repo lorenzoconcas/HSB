@@ -146,6 +146,7 @@
         <a class="hide-s" href="#features">Features</a>
         <a class="hide-s" href="#quickstart">Quick start</a>
         <a class="hide-s" href="#docs">Docs</a>
+        <a class="hide-s" href="developers/index.html">Developers</a>
         <a href="https://github.com/lorenzoconcas/HSB" target="_blank" rel="noopener">GitHub</a>
         <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">
           <svg class="i moon" viewBox="0 -960 960 960"><path d="M480-120q-150 0-255-105T120-480q0-135 79.5-229T408-830q20-5 34-1t22 15q8 10 7.5 25t-8.5 35q-9 23-14 47t-5 49q0 90 63 153t153 63q25 0 48.5-4.5T754-461q22-8 38-7t26 9q10 8 13 23t-2 36q-27 121-121 200.5T480-120Zm0-60q109 0 190-67.5T771-406q-25 11-53.5 16.5T660-384q-115 0-195.5-80.5T384-660q0-24 5-51.5t18-62.5q-98 27-162.5 109.5T180-480q0 125 87.5 212.5T480-180Zm-4-297Z"/></svg>
@@ -340,15 +341,16 @@ config.SslSettings = new SslConfiguration("certificate.p12", "password")
       <div class="wrap">
         <div class="eyebrow">Documentation</div>
         <h2>Learn more</h2>
-        <p class="sub">The authored docs live in the repository. HSB is still pre-1.0: check the versions file before upgrading.</p>
+        <p class="sub">The developer documentation has guides, a generated configuration reference, HTTP behaviour, recommendations for production and the API reference. HSB is still pre-1.0: check the versions file before upgrading.</p>
         <div class="grid">
-          <a class="card doc" href="https://github.com/lorenzoconcas/HSB/blob/main/Documentation/Library.md"><b>Library</b><span>Core API: Configuration, Server, routing.</span></a>
-          <a class="card doc" href="https://github.com/lorenzoconcas/HSB/blob/main/Documentation/Configuration.md"><b>Configuration</b><span>Every server option explained.</span></a>
-          <a class="card doc" href="https://github.com/lorenzoconcas/HSB/blob/main/Documentation/Request.md"><b>Request</b><span>Body, parameters, cookies, uploads.</span></a>
-          <a class="card doc" href="https://github.com/lorenzoconcas/HSB/blob/main/Documentation/Response.md"><b>Response</b><span>Send, JSON, files, redirects, streaming.</span></a>
-          <a class="card doc" href="https://github.com/lorenzoconcas/HSB/blob/main/Documentation/WebSockets.md"><b>WebSockets</b><span>Connections, lifecycle and broadcast.</span></a>
-          <a class="card doc" href="https://github.com/lorenzoconcas/HSB/blob/main/Documentation/SSL.md"><b>SSL / TLS</b><span>Certificates and HTTPS setup.</span></a>
-          <a class="card doc" href="https://github.com/lorenzoconcas/HSB/blob/main/Documentation/Session.md"><b>Sessions</b><span>Session handling.</span></a>
+          <a class="card doc" href="developers/index.html"><b>Developer documentation</b><span>Start here: guides, reference and recommendations.</span></a>
+          <a class="card doc" href="developers/quickstart.html"><b>Quick start</b><span>A running server in five minutes.</span></a>
+          <a class="card doc" href="developers/guides/routing.html"><b>Routing</b><span>Minimal routes, controllers and route parameters.</span></a>
+          <a class="card doc" href="developers/guides/websockets.html"><b>WebSockets</b><span>Endpoints, broadcast, origins and limits.</span></a>
+          <a class="card doc" href="developers/guides/security.html"><b>Security</b><span>What is on by default and what to turn on.</span></a>
+          <a class="card doc" href="developers/reference/configuration.html"><b>Configuration reference</b><span>Every option with its default value.</span></a>
+          <a class="card doc" href="developers/recommendations/production-checklist.html"><b>Production checklist</b><span>Before the internet sees your server.</span></a>
+          <a class="card doc" href="developers/api/index.html"><b>API reference</b><span>Every public type, generated from the code.</span></a>
           <a class="card doc" href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md"><b>Versions &amp; migrations</b><span>Changelog and breaking changes.</span></a>
           <a class="card doc" href="https://github.com/lorenzoconcas/HSB/tree/main/Examples"><b>Examples</b><span>HelloWorld, controllers, SSL, auth, streaming…</span></a>
         </div>

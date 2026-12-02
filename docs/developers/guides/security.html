@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security · HSB developers</title>
+<meta name="description" content="What HSB protects by default, what you have to turn on, and what stays your responsibility.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/guides/security.html">
+<meta property="og:title" content="Security · HSB developers">
+<meta property="og:description" content="What HSB protects by default, what you have to turn on, and what stays your responsibility.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html" aria-current="page">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › Guides</p>
+<h1 id="security">Security</h1>
+<h2 id="on-by-default">On by default</h2>
+<table>
+<thead>
+<tr>
+<th>Protection</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Strict request parser</td>
+<td>Rejects malformed heads, <code>Transfer-Encoding</code> tricks, duplicate <code>Content-Length</code>, bare line feeds, invalid versions; see <a href="../reference/http-behavior.html">HTTP behaviour</a></td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>Head 64 KB, 100 headers, body 64 MB, 4096 concurrent connections, 15 s to send the headers, 1000 requests per connection</td>
+</tr>
+<tr>
+<td>Slow-client defence</td>
+<td>The header deadline is a total time; idle persistent connections are closed after 30 s</td>
+</tr>
+<tr>
+<td>Response headers</td>
+<td><code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, <code>Referrer-Policy: no-referrer</code></td>
+</tr>
+<tr>
+<td>Request validation</td>
+<td>Path ≤ 2048 characters, query ≤ 4096 characters and 128 parameters, ≤ 64 cookies, no backslash or encoded <code>..</code> in the path</td>
+</tr>
+<tr>
+<td>Safe static files</td>
+<td>Resolved inside the folder; no directory listing</td>
+</tr>
+<tr>
+<td>Safe errors</td>
+<td><code>5xx</code> pages show no exception text unless the debugger is enabled; messages are HTML-encoded</td>
+</tr>
+<tr>
+<td>Header injection</td>
+<td>A header value containing a line break throws instead of being sent</td>
+</tr>
+<tr>
+<td>Cross-site WebSocket hijacking</td>
+<td>Same-origin only unless you configure origins</td>
+</tr>
+<tr>
+<td>Sessions</td>
+<td>Random 128-bit ids, <code>HttpOnly</code>, <code>SameSite=Lax</code>, bounded store</td>
+</tr>
+</tbody>
+</table>
+<h2 id="turn-on-what-your-deployment-needs">Turn on what your deployment needs</h2>
+<pre data-lang="C#"><code><span class="tok-c">// already on: nosniff, X-Frame-Options, Referrer-Policy and request validation. Tighten them:</span>
+config.<span class="tok-t">Security</span>.<span class="tok-t">Headers</span>.<span class="tok-t">AddStrictTransportSecurityHeader</span> = <span class="tok-k">true</span>;     <span class="tok-c">// only if the whole site is HTTPS</span>
+config.<span class="tok-t">Security</span>.<span class="tok-t">Headers</span>.<span class="tok-t">AddPermissionsPolicyHeader</span> = <span class="tok-k">true</span>;
+config.<span class="tok-t">Security</span>.<span class="tok-t">Validation</span>.<span class="tok-t">AllowedHosts</span> = [<span class="tok-s">&quot;api.example.com&quot;</span>];     <span class="tok-c">// refuse any other Host header</span>
+
+<span class="tok-c">// opt in to per-IP throttling</span>
+config.<span class="tok-t">Security</span>.<span class="tok-t">RateLimit</span>.<span class="tok-t">Enabled</span> = <span class="tok-k">true</span>;
+config.<span class="tok-t">Security</span>.<span class="tok-t">RateLimit</span>.<span class="tok-t">PermitLimit</span> = <span class="tok-n">120</span>;       <span class="tok-c">// requests per refill period...</span>
+config.<span class="tok-t">Security</span>.<span class="tok-t">RateLimit</span>.<span class="tok-t">BurstLimit</span> = <span class="tok-n">200</span>;        <span class="tok-c">// ...with room for short bursts</span>
+config.<span class="tok-t">Security</span>.<span class="tok-t">RateLimit</span>.<span class="tok-t">RefillPeriodSeconds</span> = <span class="tok-n">60</span>;
+config.<span class="tok-t">Security</span>.<span class="tok-t">RateLimit</span>.<span class="tok-t">AddResponseHeaders</span> = <span class="tok-k">true</span>;
+
+<span class="tok-c">// limits that bound memory and time per connection</span>
+config.<span class="tok-t">Http</span>.<span class="tok-t">MaxBodySizeBytes</span> = <span class="tok-n">5</span> * <span class="tok-t">Configuration</span>.MEGABYTE;
+config.<span class="tok-t">Http</span>.<span class="tok-t">MaxConcurrentConnections</span> = <span class="tok-n">2000</span>;
+</code></pre>
+<h3 id="rate-limiting">Rate limiting</h3>
+<p>A token bucket per client IP: <code>PermitLimit</code> requests refill every <code>RefillPeriodSeconds</code>, with <code>BurstLimit</code> as the bucket size. Over the limit the
+answer is <code>429</code> with <code>Retry-After</code> and, when <code>AddResponseHeaders</code> is on, <code>X-RateLimit-*</code> headers. It is <strong>off</strong> by default because the right
+numbers depend on your application, and the key is the TCP peer address: behind a reverse proxy every user shares the proxy's address,
+so rate limit at the proxy as well, or not at all in HSB.</p>
+<h3 id="host-validation">Host validation</h3>
+<p><code>Security.Validation.AllowedHosts</code> refuses requests whose <code>Host</code> is not on the list (<code>403</code>). It defends against host-header attacks (password-reset
+poisoning, cache poisoning) when your application builds links from the <code>Host</code> header.</p>
+<h3 id="hsts">HSTS</h3>
+<p><code>AddStrictTransportSecurityHeader</code> tells browsers to use HTTPS only for a year. Turn it on once the whole site works over HTTPS, because it is hard to undo.</p>
+<h2 id="what-stays-your-job">What stays your job</h2>
+<ul>
+<li><strong>Validate input.</strong> HSB parses requests, it does not know your data. Check sizes, formats and ranges, and use parameterized queries.</li>
+<li><strong>Encode output.</strong> HTML built from user text must be encoded; JSON responses should say <code>application/json</code>.</li>
+<li><strong>Authorization.</strong> <code>[RequireAuth]</code> proves who the caller is and a role; deciding what <em>this</em> caller may see is application logic.</li>
+<li><strong>CSRF.</strong> Cookies are sent by browsers on cross-site requests (<code>SameSite=Lax</code> covers the common cases). For state-changing routes that rely on
+cookies, require a token or a custom header.</li>
+<li><strong>Secrets.</strong> Do not log tokens or passwords, and do not put them in URLs.</li>
+<li><strong>Dependencies and the host.</strong> Keep .NET updated and run the process as an unprivileged user.</li>
+</ul>
+<p>See the <a href="../recommendations/production-checklist.html">production checklist</a>.</p>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/guides/security.md" rel="noopener">Edit this page on GitHub</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/cors.html"><small>Previous</small>CORS</a><a class="next" href="../guides/tls.html"><small>Next</small>TLS and HTTPS</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#on-by-default">On by default</a></li><li class="l2"><a href="#turn-on-what-your-deployment-needs">Turn on what your deployment needs</a></li><li class="l3"><a href="#rate-limiting">Rate limiting</a></li><li class="l3"><a href="#host-validation">Host validation</a></li><li class="l3"><a href="#hsts">HSTS</a></li><li class="l2"><a href="#what-stays-your-job">What stays your job</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

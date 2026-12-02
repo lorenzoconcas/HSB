@@ -1,5 +1,7 @@
 # HSB documentation
 
+> The maintained documentation is the **[developer site](https://lorenzoconcas.github.io/HSB/developers/)** (sources in `docs-src/developers`). The files in this folder are shorter reference notes and are kept for the repository.
+
 Current reference documents:
 
 | Document | Topic |

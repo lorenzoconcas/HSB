@@ -25,8 +25,7 @@ public sealed class IpFilterTests : IDisposable
 
     private static TestServer StartWith(BLOCK_MODE mode) => TestServer.Start(config =>
     {
-        typeof(Configuration).GetField(nameof(Configuration.BlockMode), BindingFlags.Instance | BindingFlags.Public)!
-            .SetValue(config, mode);
+        config.BlockMode = mode;
         config.Get("/ping", (Request req, Response res) => res.Send("pong"));
     });
 

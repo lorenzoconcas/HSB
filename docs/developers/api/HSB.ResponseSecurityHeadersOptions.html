@@ -34,7 +34,10 @@
 <div class="layout">
 <aside class="sidebar" id="sidebar" aria-label="Documentation">
 <nav>
-<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li></ul>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
 <p class="group">API reference</p><ul><li><a href="../api/index.html" aria-current="page">All types</a></li></ul>
 </nav>
 </aside>
@@ -50,21 +53,21 @@
 </tbody></table>
 <h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>bool AddContentTypeOptionsHeader { get; set; }</code></td><td></td></tr>
-<tr><td><code>bool AddCrossOriginOpenerPolicyHeader { get; set; }</code></td><td></td></tr>
-<tr><td><code>bool AddCrossOriginResourcePolicyHeader { get; set; }</code></td><td></td></tr>
-<tr><td><code>bool AddFrameOptionsHeader { get; set; }</code></td><td></td></tr>
-<tr><td><code>bool AddPermissionsPolicyHeader { get; set; }</code></td><td></td></tr>
-<tr><td><code>bool AddReferrerPolicyHeader { get; set; }</code></td><td></td></tr>
-<tr><td><code>bool AddStrictTransportSecurityHeader { get; set; }</code></td><td></td></tr>
-<tr><td><code>string CrossOriginOpenerPolicyValue { get; set; }</code></td><td></td></tr>
-<tr><td><code>string CrossOriginResourcePolicyValue { get; set; }</code></td><td></td></tr>
-<tr><td><code>Dictionary&lt;string, string&gt; CustomHeaders { get; set; }</code></td><td></td></tr>
+<tr><td><code>bool AddContentTypeOptionsHeader { get; set; }</code></td><td>Send X-Content-Type-Options: nosniff.</td></tr>
+<tr><td><code>bool AddCrossOriginOpenerPolicyHeader { get; set; }</code></td><td>Send Cross-Origin-Opener-Policy.</td></tr>
+<tr><td><code>bool AddCrossOriginResourcePolicyHeader { get; set; }</code></td><td>Send Cross-Origin-Resource-Policy.</td></tr>
+<tr><td><code>bool AddFrameOptionsHeader { get; set; }</code></td><td>Send X-Frame-Options, so pages cannot be embedded in frames of other sites.</td></tr>
+<tr><td><code>bool AddPermissionsPolicyHeader { get; set; }</code></td><td>Send Permissions-Policy.</td></tr>
+<tr><td><code>bool AddReferrerPolicyHeader { get; set; }</code></td><td>Send Referrer-Policy.</td></tr>
+<tr><td><code>bool AddStrictTransportSecurityHeader { get; set; }</code></td><td>Send Strict-Transport-Security. Enable only when the whole site works over HTTPS.</td></tr>
+<tr><td><code>string CrossOriginOpenerPolicyValue { get; set; }</code></td><td>Value of Cross-Origin-Opener-Policy.</td></tr>
+<tr><td><code>string CrossOriginResourcePolicyValue { get; set; }</code></td><td>Value of Cross-Origin-Resource-Policy.</td></tr>
+<tr><td><code>Dictionary&lt;string, string&gt; CustomHeaders { get; set; }</code></td><td>Extra headers added with the security headers.</td></tr>
 <tr><td><code>bool Enabled { get; set; }</code></td><td>On by default: nosniff, frame denial and a strict referrer policy on every response.</td></tr>
-<tr><td><code>string FrameOptionsValue { get; set; }</code></td><td></td></tr>
-<tr><td><code>string PermissionsPolicyValue { get; set; }</code></td><td></td></tr>
-<tr><td><code>string ReferrerPolicyValue { get; set; }</code></td><td></td></tr>
-<tr><td><code>string StrictTransportSecurityValue { get; set; }</code></td><td></td></tr>
+<tr><td><code>string FrameOptionsValue { get; set; }</code></td><td>Value of X-Frame-Options (DENY or SAMEORIGIN).</td></tr>
+<tr><td><code>string PermissionsPolicyValue { get; set; }</code></td><td>Value of Permissions-Policy.</td></tr>
+<tr><td><code>string ReferrerPolicyValue { get; set; }</code></td><td>Value of Referrer-Policy.</td></tr>
+<tr><td><code>string StrictTransportSecurityValue { get; set; }</code></td><td>Value of Strict-Transport-Security.</td></tr>
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>

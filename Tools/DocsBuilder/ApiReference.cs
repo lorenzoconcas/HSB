@@ -10,11 +10,24 @@ internal static class ApiReference
 {
     private const BindingFlags AllDeclared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
+    /// <summary>The XML documentation of the HSB assembly, by member id ("P:HSB.HttpOptions.MaxHeaders").</summary>
+    public static Dictionary<string, XElement> Docs { get; } = LoadAssemblyDocs();
+
+    private static Dictionary<string, XElement> LoadAssemblyDocs()
+    {
+        var xmlPath = Path.ChangeExtension(typeof(HSB.Server).Assembly.Location, ".xml");
+        return File.Exists(xmlPath) ? LoadDocs(xmlPath) : new Dictionary<string, XElement>();
+    }
+
+    public static string SummaryText(string memberId)
+    {
+        return Docs.TryGetValue(memberId, out var doc) && doc.Element("summary") is { } summary ? Inline(summary) : "";
+    }
+
     public static List<Page> Build(Site site)
     {
         var assembly = typeof(HSB.Server).Assembly;
-        var xmlPath = Path.ChangeExtension(assembly.Location, ".xml");
-        var docs = File.Exists(xmlPath) ? LoadDocs(xmlPath) : new Dictionary<string, XElement>();
+        var docs = Docs;
 
         var types = assembly.GetExportedTypes()
             .Where(t => t.Namespace != null && t.Namespace.StartsWith("HSB") && !t.IsNested && t.GetCustomAttribute<System.Runtime.CompilerServices.CompilerGeneratedAttribute>() == null)

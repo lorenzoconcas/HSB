@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hosting and deployment · HSB developers</title>
+<meta name="description" content="Run HSB as a service, in Docker or behind nginx, and stop it cleanly.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/guides/hosting.html">
+<meta property="og:title" content="Hosting and deployment · HSB developers">
+<meta property="og:description" content="Run HSB as a service, in Docker or behind nginx, and stop it cleanly.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html" aria-current="page">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › Guides</p>
+<h1 id="hosting-and-deployment">Hosting and deployment</h1>
+<h2 id="stop-cleanly">Stop cleanly</h2>
+<p><code>server.Start()</code> blocks until <code>Stop()</code> is called. Docker and systemd send <code>SIGTERM</code>; give the server time to finish requests in progress:</p>
+<pre data-lang="C#"><code><span class="tok-k">using</span> <span class="tok-k">var</span> server = <span class="tok-k">new</span> <span class="tok-t">Server</span>(config);
+
+<span class="tok-c">// Docker and systemd stop a service with SIGTERM; Ctrl+C sends SIGINT</span>
+<span class="tok-k">using</span> <span class="tok-k">var</span> sigterm = <span class="tok-t">System</span>.<span class="tok-t">Runtime</span>.<span class="tok-t">InteropServices</span>.<span class="tok-t">PosixSignalRegistration</span>.<span class="tok-t">Create</span>(
+    <span class="tok-t">System</span>.<span class="tok-t">Runtime</span>.<span class="tok-t">InteropServices</span>.<span class="tok-t">PosixSignal</span>.SIGTERM,
+    context =&gt;
+    {
+        context.<span class="tok-t">Cancel</span> = <span class="tok-k">true</span>;
+        server.<span class="tok-t">Stop</span>(<span class="tok-t">TimeSpan</span>.<span class="tok-t">FromSeconds</span>(<span class="tok-n">15</span>));          <span class="tok-c">// finish what is running, then Start() returns</span>
+    });
+
+server.<span class="tok-t">Start</span>();
+</code></pre>
+<p><code>Stop</code> closes the listeners, drops idle persistent connections and WebSockets, lets running requests finish (their responses say
+<code>Connection: close</code>) and force-closes whatever is left after the drain timeout.</p>
+<h2 id="behind-a-reverse-proxy">Behind a reverse proxy</h2>
+<p>Most deployments put nginx, Caddy, Traefik or a cloud load balancer in front. It terminates TLS, serves certificates, can compress and cache,
+and gives you one public entry point.</p>
+<pre data-lang="nginx"><code>map $http_upgrade $connection_upgrade {
+    default upgrade;
+    &#39;&#39;      close;
+}
+
+server {
+    listen 443 ssl;
+    server_name api.example.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # WebSockets
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_read_timeout 120s;      # longer than WebSocketOptions.HeartbeatIntervalMilliseconds
+
+        # streamed responses (NDJSON, logs)
+        proxy_buffering off;
+    }
+}
+</code></pre>
+<p>What changes when HSB is behind a proxy:</p>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Request.ClientIp</code></td>
+<td>The proxy's address. HSB does <strong>not</strong> read <code>X-Forwarded-For</code>: read it yourself in a middleware, and only trust it when the request really comes from your proxy</td>
+</tr>
+<tr>
+<td>Rate limiting, IP filter</td>
+<td>Work on the proxy's address too. Rate limit at the proxy instead</td>
+</tr>
+<tr>
+<td><code>Security.Validation.AllowedHosts</code></td>
+<td>The <code>Host</code> is whatever the proxy forwards: set <code>proxy_set_header Host $host</code> and list your public name</td>
+</tr>
+<tr>
+<td>Session cookie <code>Secure</code> flag</td>
+<td>Added only when the connection to HSB is TLS: behind a TLS-terminating proxy, set <code>Secure</code> yourself on cookies you create</td>
+</tr>
+<tr>
+<td>HTTPS redirects</td>
+<td>Do them in the proxy. <code>UpgradeUnsecureRequests</code> is for when HSB itself serves TLS</td>
+</tr>
+<tr>
+<td>WebSocket origin</td>
+<td>The <code>Origin</code> is the browser's, the <code>Host</code> forwarded by the proxy must match it for the same-origin default to work</td>
+</tr>
+</tbody>
+</table>
+<p>Bind HSB to the loopback or a private interface so that it is reachable only through the proxy (<code>Address = &quot;127.0.0.1&quot;</code>).</p>
+<h2 id="docker">Docker</h2>
+<pre data-lang="dockerfile"><code>FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY . .
+RUN dotnet publish MyApp/MyApp.csproj -c Release -o /app
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=build /app .
+EXPOSE 8080
+USER $APP_UID
+ENTRYPOINT [&quot;dotnet&quot;, &quot;MyApp.dll&quot;]
+</code></pre>
+<p>Listen on <code>Address = &quot;&quot;</code> (any) inside a container, and publish the port with <code>docker run -p 8080:8080</code>. Handle <code>SIGTERM</code> as shown above so
+<code>docker stop</code> does not wait for the kill timeout.</p>
+<h2 id="systemd">systemd</h2>
+<pre data-lang="ini"><code>[Unit]
+Description=My HSB application
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/myapp
+ExecStart=/usr/bin/dotnet /opt/myapp/MyApp.dll
+Restart=on-failure
+User=myapp
+# ports below 1024 need this, or put a proxy in front
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<p><code>WorkingDirectory</code> matters: a relative <code>StaticFolderPath</code>, <code>TempPath</code> and the generated <code>openapi.json</code> are relative to it.</p>
+<h2 id="health-checks">Health checks</h2>
+<p>Expose a cheap route (<code>config.Get(&quot;/health&quot;, ...)</code> returning <code>200</code>) and point your orchestrator at it. Keep it free of authentication and of
+calls to slow dependencies unless you want the instance restarted when they fail.</p>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/guides/hosting.md" rel="noopener">Edit this page on GitHub</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/testing.html"><small>Previous</small>Testing your application</a><a class="next" href="../guides/performance.html"><small>Next</small>Performance tuning</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#stop-cleanly">Stop cleanly</a></li><li class="l2"><a href="#behind-a-reverse-proxy">Behind a reverse proxy</a></li><li class="l2"><a href="#docker">Docker</a></li><li class="l2"><a href="#systemd">systemd</a></li><li class="l2"><a href="#health-checks">Health checks</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

@@ -60,6 +60,7 @@ internal sealed partial class Site(Options options)
             Pages.Add(page);
         }
 
+        Pages.Add(ConfigReference.Build(this));
         Pages.AddRange(ApiReference.Build(this));
         Pages.Sort((a, b) =>
         {

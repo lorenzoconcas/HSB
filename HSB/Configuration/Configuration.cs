@@ -30,14 +30,15 @@ public class Configuration
     public ushort Port;
 
     /// <summary>
-    /// The max number of concurrent connections, by default is 100
+    /// Legacy hint for the size of the socket listen queue. The number of connections served at the same time is
+    /// limited by <see cref="HttpOptions.MaxConcurrentConnections"/>.
     /// </summary>
     public readonly ushort MaxConnections = 100;
 
     /// <summary>
     /// When this field is set, it will be used for Unsecure SSL requests upgrade 
     /// </summary>
-    public readonly string PublicUrl = "";
+    public string PublicUrl = "";
 
     /// <summary>
     /// Set server listening mode to any, only ipv4 or only ipv6. This is valid only if the address is set to ""
@@ -93,9 +94,9 @@ public class Configuration
     private readonly Dictionary<string, Cookie> customGlobalCookies = [];
 
     /// <summary>
-    /// Sets the expiration time of the session
+    /// How long a session lives, in ticks (default: one day, <c>TimeSpan.FromDays(1).Ticks</c>).
     /// </summary>
-    public readonly ulong DefaultSessionExpirationTime;
+    public ulong DefaultSessionExpirationTime;
 
     /// <summary>
     /// Expressjs-like routing (es in Express.js you map pages and path like : app.get(path, (req, res){})
@@ -108,21 +109,22 @@ public class Configuration
     /// When set, the server will use this name instead of the default one (default is: HSB-#/assembly_version (os_version))
     /// This value will also override the server name inside the error pages
     /// </summary>
-    public readonly string? CustomServerName;
+    public string? CustomServerName;
 
     /// <summary>
     /// If this is set, the server will block the IP of the client if they try to access unsafe paths
     /// </summary>
-    public readonly bool IpAutoblock;
+    public bool IpAutoblock;
 
     /// <summary>Set by <see cref="Server.StopAsync"/>: responses still being written announce <c>Connection: close</c>.</summary>
     internal volatile bool ShuttingDown;
 
     /// <summary>
-    /// Setting this to BlockMode.WhiteList will make the server accept only requests from ip presents in ip_whitelist.txt
-    /// if set to BlockMode.BlackList will ban requests from ip presents in ip_blacklist.txt
+    /// IP filter. <c>OKLIST</c> accepts only the addresses in <see cref="PermanentIpList"/> and in <c>allowed_ips.txt</c>
+    /// (nobody else, also when the file is missing); <c>BANLIST</c> refuses the addresses in <see cref="PermanentIpList"/> and
+    /// in <c>banned_ips.txt</c>; <c>NONE</c> (default) accepts everyone. Remember that behind a proxy every client has the proxy's address.
     /// </summary>
-    public readonly BLOCK_MODE BlockMode = BLOCK_MODE.NONE;
+    public BLOCK_MODE BlockMode = BLOCK_MODE.NONE;
 
     /// <summary>
     /// This list contains all the IP addresses that will be allowed/denied to access the server, it's behavior depends on the blockMode
@@ -136,14 +138,14 @@ public class Configuration
     /// If set to true, the server will try to search for the requested resource in the assembly resources
     /// if fails to find it, the usual chain of execution will be followed
     /// </summary>
-    public readonly bool ServeEmbeddedResource;
+    public bool ServeEmbeddedResource;
 
     /// <summary>
     /// If ServeEmbeddedResource is set to true, this will be prepended to the requested resource
     /// ex: if the requested resource is /index.html and the prefix is set to "www"
     /// the server will search for the resource in the assembly resources at www/index.html
     /// </summary>
-    public readonly string EmbeddedResourcePrefix = "";
+    public string EmbeddedResourcePrefix = "";
 
     /// <summary>
     /// If this is not empty the server will map any embedded resource with the prefix in this list as paths
@@ -188,6 +190,7 @@ public class Configuration
     /// <summary>Response compression (gzip/Brotli); off by default.</summary>
     public readonly CompressionOptions Compression = new();
     
+    /// <summary>The modules that run: by default every class in the HSB.Modules namespace. Add your own modules by full type name.</summary>
     public readonly List<string> EnabledModules = ClassUtils.ListClassWithPrefix("HSB.Modules");
     
     //Server related vars only used for modules

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routing · HSB developers</title>
+<meta name="description" content="Minimal routes, controllers, route parameters and how a path is matched.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/guides/routing.html">
+<meta property="og:title" content="Routing · HSB developers">
+<meta property="og:description" content="Minimal routes, controllers, route parameters and how a path is matched.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html" aria-current="page">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › Guides</p>
+<h1 id="routing">Routing</h1>
+<p>HSB has two ways to define routes, and they can be mixed freely in one application.</p>
+<h2 id="minimal-routes">Minimal routes</h2>
+<p>One call per route on the <code>Configuration</code>: <code>Get</code>, <code>Post</code>, <code>Put</code>, <code>Delete</code>, <code>Patch</code>, <code>Head</code>, <code>Options</code>, <code>Trace</code>, <code>Connect</code> and
+<a href="https://www.rfc-editor.org/rfc/rfc10008.html"><code>Query</code></a>.</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/health&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { status = <span class="tok-s">&quot;ok&quot;</span>, uptime = <span class="tok-t">Environment</span>.<span class="tok-t">TickCount64</span> });
+});
+
+config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/login&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">if</span> (!req.<span class="tok-t">Body</span>.<span class="tok-t">Contains</span>(<span class="tok-s">&quot;admin&quot;</span>))
+    {
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;invalid_credentials&quot;</span> }, <span class="tok-n">401</span>);
+        <span class="tok-k">return</span>;
+    }
+
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { token = <span class="tok-t">Guid</span>.<span class="tok-t">NewGuid</span>() });
+});
+
+<span class="tok-c">// an async handler: return a Task and await freely</span>
+config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/slow&quot;</span>, <span class="tok-k">async</span> (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">await</span> <span class="tok-t">Task</span>.<span class="tok-t">Delay</span>(<span class="tok-n">100</span>);
+    res.<span class="tok-t">Send</span>(<span class="tok-s">&quot;done&quot;</span>);
+});
+</code></pre>
+<p>A handler is a delegate whose parameters are <code>Request</code> and/or <code>Response</code>, in any order (other parameter types are not supported).
+It can be <code>async</code>. The path must match exactly: minimal routes have no <code>:id</code> parameters, use the query string or a controller for that.</p>
+<h2 id="controllers">Controllers</h2>
+<p>A controller is a plain class marked <code>[Controller(&quot;/prefix&quot;)]</code> with one method per route. Every controller found in the loaded
+assemblies is registered when the server is created.</p>
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/api/users&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">UsersController</span>
+{
+    <span class="tok-k">private</span> <span class="tok-k">static</span> <span class="tok-k">readonly</span> <span class="tok-t">Dictionary</span>&lt;<span class="tok-k">int</span>, <span class="tok-k">string</span>&gt; <span class="tok-t">Users</span> = <span class="tok-k">new</span>() { [<span class="tok-n">1</span>] = <span class="tok-s">&quot;Ada&quot;</span>, [<span class="tok-n">2</span>] = <span class="tok-s">&quot;Grace&quot;</span> };
+
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">List</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Json</span>(<span class="tok-t">Users</span>);
+
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/:id&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">GetById</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">var</span> id = <span class="tok-k">int</span>.<span class="tok-t">Parse</span>(req.<span class="tok-t">Parameters</span>[<span class="tok-s">&quot;id&quot;</span>]);          <span class="tok-c">// route parameter</span>
+        <span class="tok-k">if</span> (!<span class="tok-t">Users</span>.<span class="tok-t">TryGetValue</span>(id, <span class="tok-k">out</span> <span class="tok-k">var</span> name))
+        {
+            res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;not found&quot;</span> }, <span class="tok-n">404</span>);
+            <span class="tok-k">return</span>;
+        }
+
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { id, name });
+    }
+
+    [<span class="tok-a">Post</span>(<span class="tok-s">&quot;/&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Create</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { created = <span class="tok-k">true</span> }, <span class="tok-n">201</span>);
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[Controller(&quot;/path&quot;)]</code></td>
+<td>Prefix of every route of the class</td>
+</tr>
+<tr>
+<td><code>[Get(&quot;/p&quot;)]</code>, <code>[Post]</code>, <code>[Put]</code>, <code>[Delete]</code>, <code>[Patch]</code>, <code>[Head]</code>, <code>[Options]</code>, <code>[Query]</code></td>
+<td>The route of a method</td>
+</tr>
+<tr>
+<td><code>[Route(&quot;/p&quot;, HttpMethod.X)]</code></td>
+<td>The same with an explicit method</td>
+</tr>
+<tr>
+<td><code>[Ws(&quot;/p&quot;)]</code></td>
+<td>A <a href="websockets.html">WebSocket endpoint</a></td>
+</tr>
+<tr>
+<td><code>[RequireAuth(...)]</code></td>
+<td><a href="authentication.html">Authentication and roles</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="route-parameters">Route parameters</h3>
+<p>A <code>:name</code> segment matches one path segment and its value lands in <code>req.Parameters[&quot;name&quot;]</code>, together with the query string
+parameters (<code>/api/users/7?verbose=1</code> gives <code>id</code> and <code>verbose</code>).</p>
+<h3 id="typed-parameters-and-field-injection">Typed parameters and field injection</h3>
+<p><code>[NamedParameter]</code> converts a route or query value to the method's parameter type, and <code>Request</code> / <code>Response</code> can be injected
+into fields:</p>
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/api/reports&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">ReportsController</span>
+{
+    <span class="tok-c">// Request and Response can also be injected into fields...</span>
+    <span class="tok-k">private</span> <span class="tok-t">Request</span> req = <span class="tok-k">null</span>!;
+    <span class="tok-k">private</span> <span class="tok-t">Response</span> res = <span class="tok-k">null</span>!;
+
+    <span class="tok-c">// ...and typed route parameters into the method signature</span>
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/:year&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">ForYear</span>([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;year&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>)] <span class="tok-k">int</span> year)
+    {
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { year, requestedFrom = req.<span class="tok-t">ClientIp</span> });
+    }
+}
+</code></pre>
+<p>With <code>required: true</code>, a missing value is answered with <code>400</code> before your method runs.</p>
+<div class="markdown-alert markdown-alert-note">
+<p class="markdown-alert-title"><svg viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p>
+<p>A <strong>new controller instance is created for every request</strong> and needs a public parameterless constructor. Fields are not shared
+between requests; keep shared state in <code>static</code> members or a service of your own.</p>
+</div>
+<h2 id="how-a-path-is-matched">How a path is matched</h2>
+<ol>
+<li>Routes are tried longest path first.</li>
+<li>The method must match. A <code>HEAD</code> request without a <code>Head</code> route is served by the <code>Get</code> route, without a body.</li>
+<li>If nothing matches: the home page for <code>/</code>, then <a href="static-files.html">static files</a>, then embedded resources, then <code>404</code>.</li>
+</ol>
+<h2 id="pitfalls">Pitfalls</h2>
+<ul>
+<li><code>res.Json(&quot;literal string&quot;)</code> does not compile (it matches two overloads). Pass an object, or use <code>res.Send(json, &quot;application/json&quot;)</code>.</li>
+<li>Two routes with the same method and path are not detected: the first registered wins. Use one registration per method and path.</li>
+<li>Handlers must send exactly one response. See <a href="../concepts.html#rules-to-keep-in-mind">How HSB works</a>.</li>
+</ul>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/guides/routing.md" rel="noopener">Edit this page on GitHub</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/configuration.html"><small>Previous</small>Configuration</a><a class="next" href="../guides/requests.html"><small>Next</small>Requests</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#minimal-routes">Minimal routes</a></li><li class="l2"><a href="#controllers">Controllers</a></li><li class="l3"><a href="#route-parameters">Route parameters</a></li><li class="l3"><a href="#typed-parameters-and-field-injection">Typed parameters and field injection</a></li><li class="l2"><a href="#how-a-path-is-matched">How a path is matched</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

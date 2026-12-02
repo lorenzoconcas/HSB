@@ -34,7 +34,10 @@
 <div class="layout">
 <aside class="sidebar" id="sidebar" aria-label="Documentation">
 <nav>
-<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li></ul>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
 <p class="group">API reference</p><ul><li><a href="../api/index.html" aria-current="page">All types</a></li></ul>
 </nav>
 </aside>
@@ -51,23 +54,23 @@
 <h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>bool AllowAnyOrigin { get; set; }</code></td><td>Accept browser handshakes from any Origin when no <code>AllowedOrigins</code> list and no global CORS policy is configured. Off by default: without it only same-origin browser handshakes (Origin host == Host header) are accepted, which blocks cross-site WebSocket hijacking of cookie-authenticated sockets. Clients that send no Origin header (non-browser clients) are never affected.</td></tr>
-<tr><td><code>string[] AllowedOrigins { get; set; }</code></td><td></td></tr>
-<tr><td><code>string[] AllowedSubProtocols { get; set; }</code></td><td></td></tr>
-<tr><td><code>int HeartbeatIntervalMilliseconds { get; set; }</code></td><td></td></tr>
-<tr><td><code>int IdleTimeoutMilliseconds { get; set; }</code></td><td></td></tr>
-<tr><td><code>int MaxConnectionsPerEndpoint { get; set; }</code></td><td></td></tr>
-<tr><td><code>int MaxConnectionsPerIp { get; set; }</code></td><td></td></tr>
-<tr><td><code>int MaxConnectionsTotal { get; set; }</code></td><td></td></tr>
+<tr><td><code>string[] AllowedOrigins { get; set; }</code></td><td>Origins accepted for browser handshakes (&quot;*&quot; for any).</td></tr>
+<tr><td><code>string[] AllowedSubProtocols { get; set; }</code></td><td>Subprotocols the server is willing to speak; the first one the client offers is selected.</td></tr>
+<tr><td><code>int HeartbeatIntervalMilliseconds { get; set; }</code></td><td>After this much silence the server sends a ping, in milliseconds.</td></tr>
+<tr><td><code>int IdleTimeoutMilliseconds { get; set; }</code></td><td>A connection that sends nothing for this long is closed, in milliseconds.</td></tr>
+<tr><td><code>int MaxConnectionsPerEndpoint { get; set; }</code></td><td>Largest number of connections on one endpoint; more get 429.</td></tr>
+<tr><td><code>int MaxConnectionsPerIp { get; set; }</code></td><td>Largest number of connections from one IP; 0 means unlimited.</td></tr>
+<tr><td><code>int MaxConnectionsTotal { get; set; }</code></td><td>Largest number of WebSocket connections in the server; more get 503.</td></tr>
 <tr><td><code>int MaxControlFramesPerSecond { get; set; }</code></td><td>Control frames (ping/pong/close) accepted per second on one connection; 0 disables the limit.</td></tr>
-<tr><td><code>int MaxFramePayloadBytes { get; set; }</code></td><td></td></tr>
-<tr><td><code>int MaxMessagePayloadBytes { get; set; }</code></td><td></td></tr>
+<tr><td><code>int MaxFramePayloadBytes { get; set; }</code></td><td>Largest single frame accepted; larger closes the connection with 1009.</td></tr>
+<tr><td><code>int MaxMessagePayloadBytes { get; set; }</code></td><td>Largest message (after reassembling fragments) accepted; larger closes with 1009.</td></tr>
 <tr><td><code>int MaxMessagesPerSecond { get; set; }</code></td><td>Data frames (text/binary/continuation) accepted per second on one connection; 0 disables the limit.</td></tr>
-<tr><td><code>int ReceiveChunkSize { get; set; }</code></td><td></td></tr>
-<tr><td><code>int ReceivePollTimeoutMilliseconds { get; set; }</code></td><td></td></tr>
-<tr><td><code>bool RequireKnownSubProtocol { get; set; }</code></td><td></td></tr>
-<tr><td><code>bool RequireOriginHeader { get; set; }</code></td><td></td></tr>
-<tr><td><code>bool SuppressExpectedDisconnectErrors { get; set; }</code></td><td></td></tr>
-<tr><td><code>bool ValidateOriginWithCors { get; set; }</code></td><td></td></tr>
+<tr><td><code>int ReceiveChunkSize { get; set; }</code></td><td>Size of the buffer used to read from a WebSocket connection, in bytes.</td></tr>
+<tr><td><code>int ReceivePollTimeoutMilliseconds { get; set; }</code></td><td>How often an idle connection wakes up to check for timeouts and send heartbeats, in milliseconds.</td></tr>
+<tr><td><code>bool RequireKnownSubProtocol { get; set; }</code></td><td>Refuse handshakes that do not offer a subprotocol from AllowedSubProtocols.</td></tr>
+<tr><td><code>bool RequireOriginHeader { get; set; }</code></td><td>Refuse handshakes without an Origin header (this excludes non-browser clients).</td></tr>
+<tr><td><code>bool SuppressExpectedDisconnectErrors { get; set; }</code></td><td>Do not log errors caused by clients that simply went away.</td></tr>
+<tr><td><code>bool ValidateOriginWithCors { get; set; }</code></td><td>Also check the handshake Origin against Configuration.GlobalCors when one is set.</td></tr>
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>

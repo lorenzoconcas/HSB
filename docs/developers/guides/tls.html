@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLS and HTTPS · HSB developers</title>
+<meta name="description" content="Serve HTTPS with a certificate, redirect HTTP, and what the experimental HSB TLS handler is.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/guides/tls.html">
+<meta property="og:title" content="TLS and HTTPS · HSB developers">
+<meta property="og:description" content="Serve HTTPS with a certificate, redirect HTTP, and what the experimental HSB TLS handler is.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html" aria-current="page">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › Guides</p>
+<h1 id="tls-and-https">TLS and HTTPS</h1>
+<p>HSB can serve HTTPS itself, using the TLS implementation of .NET, or you can terminate TLS in a reverse proxy.</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">SslSettings</span> = <span class="tok-k">new</span> <span class="tok-t">SslConfiguration</span>(<span class="tok-s">&quot;certificate.p12&quot;</span>, <span class="tok-s">&quot;password&quot;</span>)
+{
+    <span class="tok-t">PortMode</span> = <span class="tok-t">SSL_PORT_MODE</span>.<span class="tok-t">DUAL_PORT</span>,   <span class="tok-c">// HTTP on Port, HTTPS on SslPort</span>
+    <span class="tok-t">SslPort</span> = <span class="tok-n">8443</span>,
+    <span class="tok-t">UpgradeUnsecureRequests</span> = <span class="tok-k">true</span>,       <span class="tok-c">// redirect plain HTTP requests to HTTPS</span>
+    <span class="tok-t">SslHandler</span> = <span class="tok-t">SslHandler</span>.<span class="tok-t">Native</span>        <span class="tok-c">// the .NET TLS implementation (default)</span>
+};
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new SslConfiguration(path, password)</code></td>
+<td>A <code>.p12</code> / <code>.pkcs12</code> certificate with its private key</td>
+</tr>
+<tr>
+<td><code>PortMode</code></td>
+<td><code>DUAL_PORT</code>: HTTP on <code>Port</code> and HTTPS on <code>SslPort</code>. <code>SINGLE_PORT</code>: HTTPS only on <code>Port</code></td>
+</tr>
+<tr>
+<td><code>UpgradeUnsecureRequests</code></td>
+<td>Plain HTTP requests receive a redirect to the HTTPS address</td>
+</tr>
+<tr>
+<td>the <code>SslConfiguration(path, password, tlsVersions, ...)</code> constructor</td>
+<td>The protocol versions to accept; TLS 1.0 and 1.1 are refused</td>
+</tr>
+<tr>
+<td><code>UseDebugCertificate</code></td>
+<td>Creates a self-signed certificate for <code>localhost</code> with OpenSSL, for development only</td>
+</tr>
+<tr>
+<td><code>SslHandler</code></td>
+<td><code>Native</code> (default) or <code>Hsb</code></td>
+</tr>
+</tbody>
+</table>
+<p>With a certificate you must still decide where certificate renewal happens. The <code>.p12</code> is loaded when the server starts: restart (or
+<code>Stop()</code> and create a new server) after renewing.</p>
+<h2 id="the-hsb-tls-handler-is-experimental">The HSB TLS handler is experimental</h2>
+<p><code>SslHandler.Hsb</code> is HSB's own TLS 1.2 implementation, written to study the protocol. It is <strong>not finished</strong> (it does not verify record MACs, it uses
+RSA key exchange and has had no review) and must not be used on a real network. To use it at all you must set
+<code>AllowExperimentalHsbTls = true</code>, otherwise the <code>Server</code> constructor throws. A complete, production-grade implementation is planned for 0.2.</p>
+<h2 id="recommendations">Recommendations</h2>
+<ul>
+<li>For a public service, put HSB behind a reverse proxy (nginx, Caddy, a cloud load balancer) that handles certificates, renewal and TLS
+settings, and speak plain HTTP to HSB on a private interface. See <a href="hosting.html">Hosting</a>.</li>
+<li>If HSB terminates TLS, keep <code>UpgradeUnsecureRequests</code> on and add the <a href="security.html#hsts">HSTS header</a>.</li>
+<li>HTTP/2 and HTTP/3 are not supported yet (planned for 0.3 and 0.4); browsers use HTTP/1.1 with your server.</li>
+</ul>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/guides/tls.md" rel="noopener">Edit this page on GitHub</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/security.html"><small>Previous</small>Security</a><a class="next" href="../guides/openapi.html"><small>Next</small>OpenAPI and Swagger</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#the-hsb-tls-handler-is-experimental">The HSB TLS handler is experimental</a></li><li class="l2"><a href="#recommendations">Recommendations</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

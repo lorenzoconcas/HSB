@@ -15,8 +15,12 @@ if (options.Check)
 {
     var temp = Path.Combine(Path.GetTempPath(), "hsb-docs-check-" + Guid.NewGuid().ToString("N"));
     site.Write(temp);
+    var brokenLinks = site.CheckLinks(temp);
+    foreach (var p in brokenLinks) Console.Error.WriteLine("BROKEN: " + p);
     var differences = SiteComparer.Compare(temp, options.OutputDir);
     Directory.Delete(temp, true);
+    if (brokenLinks.Count > 0) return 2;
+
     if (differences.Count > 0)
     {
         Console.Error.WriteLine("docs/developers is out of date. Run: dotnet run --project Tools/DocsBuilder");

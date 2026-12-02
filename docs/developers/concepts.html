@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How HSB works · HSB developers</title>
+<meta name="description" content="The pieces of HSB and the life of a request, from the socket to your handler and back.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/concepts.html">
+<meta property="og:title" content="How HSB works · HSB developers">
+<meta property="og:description" content="The pieces of HSB and the life of a request, from the socket to your handler and back.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><img src="../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../">Home</a>
+    <a href="api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="index.html">HSB for developers</a></li><li><a href="quickstart.html">Quick start</a></li><li><a href="concepts.html" aria-current="page">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="guides/configuration.html">Configuration</a></li><li><a href="guides/routing.html">Routing</a></li><li><a href="guides/requests.html">Requests</a></li><li><a href="guides/responses.html">Responses</a></li><li><a href="guides/middleware.html">Middleware</a></li><li><a href="guides/modules.html">Modules</a></li><li><a href="guides/websockets.html">WebSockets</a></li><li><a href="guides/streaming.html">Streaming responses</a></li><li><a href="guides/uploads.html">Uploads</a></li><li><a href="guides/static-files.html">Static files and compression</a></li><li><a href="guides/sessions.html">Sessions</a></li><li><a href="guides/authentication.html">Authentication and authorization</a></li><li><a href="guides/cors.html">CORS</a></li><li><a href="guides/security.html">Security</a></li><li><a href="guides/tls.html">TLS and HTTPS</a></li><li><a href="guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="guides/testing.html">Testing your application</a></li><li><a href="guides/hosting.html">Hosting and deployment</a></li><li><a href="guides/performance.html">Performance tuning</a></li><li><a href="guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="reference/configuration.html">Configuration reference</a></li><li><a href="reference/http-behavior.html">HTTP behaviour</a></li><li><a href="reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="recommendations/production-checklist.html">Production checklist</a></li><li><a href="recommendations/recipes.html">Recipes</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="api/index.html">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="index.html">Developers</a> › Start here</p>
+<h1 id="how-hsb-works">How HSB works</h1>
+<h2 id="the-pieces">The pieces</h2>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Configuration</code></td>
+<td>Everything you set before the server starts: port, limits, routes, middleware, TLS. Routes are registered on it (<code>config.Get(...)</code>)</td>
+</tr>
+<tr>
+<td><code>Server</code></td>
+<td>Owns the sockets. <code>Start()</code> blocks, <code>StartAsync()</code> returns once it is listening, <code>Stop()</code> shuts it down cleanly</td>
+</tr>
+<tr>
+<td><code>Request</code></td>
+<td>One parsed HTTP request: method, URL, headers, query, cookies, body, client address</td>
+</tr>
+<tr>
+<td><code>Response</code></td>
+<td>The way back to the client. You call exactly one of its <code>Send*</code> methods</td>
+</tr>
+<tr>
+<td>Middleware</td>
+<td>Functions registered with <code>config.Use(...)</code> that wrap every request</td>
+</tr>
+<tr>
+<td>Modules</td>
+<td>Classes marked <code>[Module]</code> that hook into the pipeline (IP filter, authentication, OpenAPI)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-life-of-a-request">The life of a request</h2>
+<ol>
+<li><strong>Accept.</strong> Connections above <code>Http.MaxConcurrentConnections</code> (default 4096) are closed immediately.</li>
+<li><strong>TLS</strong>, if configured, once per connection.</li>
+<li><strong>Read the head.</strong> All header bytes must arrive within <code>Http.HeaderReadTimeoutSeconds</code> in total (a slow client cannot trickle
+them forever). The parser is strict: bad syntax gets <code>400</code>, a long target <code>414</code>, too many or too large headers <code>431</code>, an unsupported
+<code>Transfer-Encoding</code> <code>501</code>, an unknown HTTP version <code>505</code>.</li>
+<li><strong>Read the body.</strong> <code>Content-Length</code> and <code>chunked</code> are supported; the whole body is read before your handler runs and must fit
+<code>Http.MaxBodySizeBytes</code> (<code>413</code> otherwise). A client that sent <code>Expect: 100-continue</code> gets the interim response first.</li>
+<li><strong>Build the <code>Request</code>.</strong> Query string, cookies and authentication headers are parsed, and <code>Security.Validation</code> rules are checked.</li>
+<li><strong>Middleware.</strong> Your <code>Use(...)</code> middleware in registration order, then the built-in rate limiter (if enabled), then the security
+headers.</li>
+<li><strong>Core dispatch</strong>, in this order:
+<ol>
+<li>Interceptor modules (for example the IP filter)</li>
+<li>The CORS check, and the answer to a CORS preflight</li>
+<li>WebSocket upgrades</li>
+<li>Route resolution: minimal routes and controllers (a <code>HEAD</code> request without its own route uses the <code>GET</code> route)</li>
+<li>Handler interceptors (for example <code>[RequireAuth]</code>), then <strong>your handler</strong></li>
+<li>If no route matched: the default home page for <code>/</code>, then static files, then embedded resources, then <code>404</code></li>
+</ol>
+</li>
+<li><strong>Respond.</strong> The response declares its length (or uses chunked transfer) so the connection can be reused. Persistent connections
+serve the next request with the same steps, with pipelined requests answered in order.</li>
+</ol>
+<h2 id="rules-to-keep-in-mind">Rules to keep in mind</h2>
+<ul>
+<li><strong>Send exactly one response.</strong> A handler that returns without sending anything closes the connection (the client sees an empty
+reply); sending twice is a bug.</li>
+<li><strong>Handlers can be <code>async</code>.</strong> Return a <code>Task</code> and <code>await</code> freely. A blocking handler works too, but it holds a thread-pool thread for
+as long as it blocks.</li>
+<li><strong>A new controller instance is created for every request</strong>, and it needs a public parameterless constructor. Keep state in
+<code>static</code> members, in a service you create yourself, or in <code>Configuration.AddSharedObject</code>.</li>
+<li><strong>Use <code>Request.Items</code> for per-request data</strong> shared between middleware and handlers.</li>
+<li><strong>Read sessions before you send.</strong> <code>Request.GetSession()</code> creates the session cookie on first use, which has to happen before the
+headers are written. See <a href="guides/sessions.html">Sessions</a>.</li>
+</ul>
+<h2 id="errors-and-early-answers">Errors and early answers</h2>
+<p>Anything the server rejects before your code runs is answered by HSB itself with a small HTML page (<code>400</code>, <code>403</code>, <code>404</code>, <code>413</code>, <code>414</code>,
+<code>429</code>, <code>431</code>, <code>500</code>, ...). An exception thrown by a handler becomes a <code>500</code> with a generic message; the details are logged, and shown to the client
+only when the debugger is enabled. The full list is in <a href="reference/http-behavior.html">HTTP behaviour</a>.</p>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/concepts.md" rel="noopener">Edit this page on GitHub</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="quickstart.html"><small>Previous</small>Quick start</a><span></span></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#the-pieces">The pieces</a></li><li class="l2"><a href="#the-life-of-a-request">The life of a request</a></li><li class="l2"><a href="#rules-to-keep-in-mind">Rules to keep in mind</a></li><li class="l2"><a href="#errors-and-early-answers">Errors and early answers</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="assets/docs.js" data-root="" defer></script>
+</body>
+</html>

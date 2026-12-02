@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CORS · HSB developers</title>
+<meta name="description" content="Allow browsers on other origins to call your API, with preflight handling done for you.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/guides/cors.html">
+<meta property="og:title" content="CORS · HSB developers">
+<meta property="og:description" content="Allow browsers on other origins to call your API, with preflight handling done for you.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html" aria-current="page">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › Guides</p>
+<h1 id="cors">CORS</h1>
+<p>Browsers refuse to let a page read responses from another origin unless the server allows it. Set one policy for the whole server:</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">GlobalCors</span> = <span class="tok-k">new</span> <span class="tok-t">Cors</span>(
+    origins: [<span class="tok-s">&quot;https://app.example.com&quot;</span>],
+    methods: [<span class="tok-s">&quot;GET&quot;</span>, <span class="tok-s">&quot;POST&quot;</span>],
+    headers: [<span class="tok-s">&quot;Content-Type&quot;</span>, <span class="tok-s">&quot;Authorization&quot;</span>],
+    exposed: [<span class="tok-s">&quot;X-Total-Count&quot;</span>]);
+</code></pre>
+<p>How HSB applies it:</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No <code>Origin</code> header (same-origin pages, curl, other servers)</td>
+<td>Not a cross-origin request: always allowed, no CORS headers added</td>
+</tr>
+<tr>
+<td><code>Origin</code> in the allowed list</td>
+<td>Allowed; the response gets <code>Access-Control-Allow-Origin: &lt;that origin&gt;</code>, <code>Vary: Origin</code> and <code>Access-Control-Expose-Headers</code></td>
+</tr>
+<tr>
+<td><code>Origin</code> not in the list</td>
+<td><code>403 CORS not allowed</code>; the browser blocks the call</td>
+</tr>
+<tr>
+<td>Preflight (<code>OPTIONS</code> with <code>Access-Control-Request-Method</code>)</td>
+<td>Answered by HSB with <code>204</code>, <code>Access-Control-Allow-Methods</code>, <code>-Headers</code> and <code>Access-Control-Max-Age: 600</code>; no route needed</td>
+</tr>
+<tr>
+<td>Method or header not in the lists</td>
+<td><code>403</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>An <strong>empty list means &quot;everything&quot;</strong>: <code>new Cors()</code> allows any origin, method and header, and answers <code>Access-Control-Allow-Origin: *</code>. <code>&quot;*&quot;</code> as an entry does the same.</li>
+<li>Header names are matched ignoring case (browsers send them in lower case); origins and methods must match exactly.</li>
+<li>Credentials (<code>Access-Control-Allow-Credentials</code>) are not sent. Browsers do not allow <code>*</code> together with credentials anyway; list explicit origins.</li>
+<li>The same policy is used by the <a href="websockets.html#which-origins-may-connect">WebSocket origin check</a>.</li>
+</ul>
+<div class="markdown-alert markdown-alert-tip">
+<p class="markdown-alert-title"><svg viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path></svg>Tip</p>
+<p>If your page and API are on the same origin (HSB serves both), you do not need CORS at all. Leave <code>GlobalCors</code> unset.</p>
+</div>
+<p>CORS protects users' browsers, it is not an access control for your API: curl ignores it. Use <a href="authentication.html">authentication</a> for that.</p>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/guides/cors.md" rel="noopener">Edit this page on GitHub</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/authentication.html"><small>Previous</small>Authentication and authorization</a><a class="next" href="../guides/security.html"><small>Next</small>Security</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

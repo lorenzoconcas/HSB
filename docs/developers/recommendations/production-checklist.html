@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Production checklist · HSB developers</title>
+<meta name="description" content="What to check before an HSB application is reachable from the internet.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/recommendations/production-checklist.html">
+<meta property="og:title" content="Production checklist · HSB developers">
+<meta property="og:description" content="What to check before an HSB application is reachable from the internet.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html" aria-current="page">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › Recommendations</p>
+<h1 id="production-checklist">Production checklist</h1>
+<p>Tick these off before you go live. The ones marked <strong>must</strong> are cheap and prevent the most common incidents.</p>
+<h2 id="network-and-tls">Network and TLS</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <strong>Must:</strong> HTTPS everywhere, either in HSB (<a href="../guides/tls.html">TLS</a>) or at a reverse proxy (<a href="../guides/hosting.html">Hosting</a>)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <strong>Must:</strong> <code>SslHandler.Native</code> (never the experimental <code>Hsb</code> handler)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> HSB listens only on the interface the proxy uses (<code>Address = &quot;127.0.0.1&quot;</code>)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> HSTS enabled once HTTPS works for the whole site (<code>Security.Headers.AddStrictTransportSecurityHeader</code>)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>Security.Validation.AllowedHosts</code> lists your public names</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <strong>Must:</strong> <code>Http.MaxBodySizeBytes</code> is what your API really needs (the default is 64 MB per request, held in memory)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>Http.MaxConcurrentConnections</code> and <code>MaxRequestsPerConnection</code> fit the machine</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Upload route: <code>Upload.MaxFileSizeBytes</code>, <code>MaxConcurrentUploads</code> and an authenticated route</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> WebSocket: <code>AllowedOrigins</code> (or the same-origin default), <code>MaxConnectionsPerIp</code>, <code>MaxMessagesPerSecond</code>, message size limits</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Rate limiting at the proxy, or in HSB if clients connect directly (<a href="../guides/security.html#rate-limiting">Security</a>)</li>
+</ul>
+<h2 id="authentication-and-secrets">Authentication and secrets</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <strong>Must:</strong> every non-public route has <code>[RequireAuth]</code> (check the list at <code>/openapi.json</code> in a test environment)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Tokens, keys and passwords come from a secrets store or the environment, not from source code or <code>SaveToJson</code> files</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Login routes are rate limited (no built-in lockout)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> State-changing routes that rely on cookies have CSRF protection</li>
+</ul>
+<h2 id="information-leakage">Information leakage</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <strong>Must:</strong> <code>config.Debug.enabled</code> is <strong>false</strong> (it shows exception details to clients)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>OpenApiSettings.Mode = Disabled</code>, or <code>/openapi.json</code> and <code>/api</code> are protected, if the API is not public</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>CustomServerName</code> is empty or generic; error pages do not show versions</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> The static folder contains only files you intend to publish (no <code>.git</code>, <code>.env</code>, backups); uploads are stored elsewhere</li>
+</ul>
+<h2 id="operations">Operations</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> The process runs as an unprivileged user with the right <code>WorkingDirectory</code> (relative paths!)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>SIGTERM</code> stops the server cleanly (<a href="../guides/hosting.html#stop-cleanly">Hosting</a>) and your orchestrator waits long enough</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> A cheap <code>/health</code> route is monitored</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Logs are collected somewhere (HSB writes to the console, and to a file if you set <code>Debug.logPath</code>) and contain request ids, not secrets</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> You watch <code>Server.OpenConnections</code> or the proxy's connection count</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> .NET and HSB are updated; you read the changelog before upgrading (<a href="../reference/upgrading.html">Upgrading</a>)</li>
+</ul>
+<h2 id="test-it">Test it</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> A load test with your real handlers (<code>Scripts/benchmark.sh</code> is a starting point) shows stable latency and no failed requests</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> A restart under load drops no requests (stop the server while the load test runs)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> You tried the malformed requests your clients should never send (<code>curl --path-as-is /../etc/passwd</code>, an oversized body, a slow client)</li>
+</ul>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/recommendations/production-checklist.md" rel="noopener">Edit this page on GitHub</a></p>
+<nav class="pager" aria-label="Previous and next page"><span></span><a class="next" href="../recommendations/recipes.html"><small>Next</small>Recipes</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#network-and-tls">Network and TLS</a></li><li class="l2"><a href="#limits">Limits</a></li><li class="l2"><a href="#authentication-and-secrets">Authentication and secrets</a></li><li class="l2"><a href="#information-leakage">Information leakage</a></li><li class="l2"><a href="#operations">Operations</a></li><li class="l2"><a href="#test-it">Test it</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

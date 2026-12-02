@@ -34,7 +34,10 @@
 <div class="layout">
 <aside class="sidebar" id="sidebar" aria-label="Documentation">
 <nav>
-<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li></ul>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
 <p class="group">API reference</p><ul><li><a href="../api/index.html" aria-current="page">All types</a></li></ul>
 </nav>
 </aside>
@@ -62,28 +65,28 @@
 <h2 id="fields">Fields</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>string Address</code></td><td>The server listening address, ex : &quot;127.0.0.1&quot; or &quot;192.168.1.2&quot; or &quot;&quot; (for any address)</td></tr>
-<tr><td><code>readonly BLOCK_MODE BlockMode</code></td><td>Setting this to BlockMode.WhiteList will make the server accept only requests from ip presents in ip_whitelist.txt if set to BlockMode.BlackList will ban requests from ip presents in ip_blacklist.txt</td></tr>
+<tr><td><code>BLOCK_MODE BlockMode</code></td><td>IP filter. <code>OKLIST</code> accepts only the addresses in <code>PermanentIpList</code> and in <code>allowed_ips.txt</code> (nobody else, also when the file is missing); <code>BANLIST</code> refuses the addresses in <code>PermanentIpList</code> and in <code>banned_ips.txt</code>; <code>NONE</code> (default) accepts everyone. Remember that behind a proxy every client has the proxy&#39;s address.</td></tr>
 <tr><td><code>readonly CompressionOptions Compression</code></td><td>Response compression (gzip/Brotli); off by default.</td></tr>
-<tr><td><code>readonly string CustomServerName</code></td><td>When set, the server will use this name instead of the default one (default is: HSB-#/assembly_version (os_version)) This value will also override the server name inside the error pages</td></tr>
+<tr><td><code>string CustomServerName</code></td><td>When set, the server will use this name instead of the default one (default is: HSB-#/assembly_version (os_version)) This value will also override the server name inside the error pages</td></tr>
 <tr><td><code>Debugger Debug</code></td><td>Holds all debug information and routines</td></tr>
-<tr><td><code>readonly ulong DefaultSessionExpirationTime</code></td><td>Sets the expiration time of the session</td></tr>
+<tr><td><code>ulong DefaultSessionExpirationTime</code></td><td>How long a session lives, in ticks (default: one day, <code>TimeSpan.FromDays(1).Ticks</code>).</td></tr>
 <tr><td><code>string[] EmbeddedPaths</code></td><td>If this is not empty the server will map any embedded resource with the prefix in this list as paths for example the folder ./dist/ is included as embedded resources and this folder contains the following files: ./dist/index.html ./dist/file.js ./dist/style.css those files will have this resource identifier: YourApplicationNameSpace.dist.FILE_NAME setting this prefix will make convert automatically those files in paths, ex ./dist/file.js -&gt; /file.js and so on WIP!</td></tr>
-<tr><td><code>readonly string EmbeddedResourcePrefix</code></td><td>If ServeEmbeddedResource is set to true, this will be prepended to the requested resource ex: if the requested resource is /index.html and the prefix is set to &quot;www&quot; the server will search for the resource in the assembly resources at www/index.html</td></tr>
-<tr><td><code>readonly List&lt;string&gt; EnabledModules</code></td><td></td></tr>
+<tr><td><code>string EmbeddedResourcePrefix</code></td><td>If ServeEmbeddedResource is set to true, this will be prepended to the requested resource ex: if the requested resource is /index.html and the prefix is set to &quot;www&quot; the server will search for the resource in the assembly resources at www/index.html</td></tr>
+<tr><td><code>readonly List&lt;string&gt; EnabledModules</code></td><td>The modules that run: by default every class in the HSB.Modules namespace. Add your own modules by full type name.</td></tr>
 <tr><td><code>Cors GlobalCors</code></td><td></td></tr>
 <tr><td><code>bool HideBranding</code></td><td>Hide the HSB logo on startup</td></tr>
 <tr><td><code>readonly HttpOptions Http</code></td><td></td></tr>
-<tr><td><code>readonly bool IpAutoblock</code></td><td>If this is set, the server will block the IP of the client if they try to access unsafe paths</td></tr>
+<tr><td><code>bool IpAutoblock</code></td><td>If this is set, the server will block the IP of the client if they try to access unsafe paths</td></tr>
 <tr><td><code>const int KILOBYTE</code></td><td>Defines the size of a kilobyte in bytes, useful to set the requestMaxSize</td></tr>
-<tr><td><code>readonly ushort MaxConnections</code></td><td>The max number of concurrent connections, by default is 100</td></tr>
+<tr><td><code>readonly ushort MaxConnections</code></td><td>Legacy hint for the size of the socket listen queue. The number of connections served at the same time is limited by <code>MaxConcurrentConnections</code>.</td></tr>
 <tr><td><code>const int MEGABYTE</code></td><td>Defines the size of a megabyte in bytes, useful to set the requestMaxSize</td></tr>
 <tr><td><code>OpenApiSettings OpenApiSettings</code></td><td>Contains all the settings related to OpenApi, if OpenApiSettings.IsEnabled is set to true, the server will automatically generate an OpenApi specification and serve it at the path specified in OpenApiSettings.FilePath, also a documentation page will be served at OpenApiSettings.Path</td></tr>
 <tr><td><code>readonly List&lt;string&gt; PermanentIpList</code></td><td>This list contains all the IP addresses that will be allowed/denied to access the server, it&#39;s behavior depends on the blockMode If BlockMode is set to BlockMode.OKLIST, only the IP addresses in this list will be allowed to access the server If BlockMode is set to BlockMode.BANLIST, the IP addresses in this list will be banned from accessing the server</td></tr>
 <tr><td><code>ushort Port</code></td><td>The server listening port</td></tr>
-<tr><td><code>readonly string PublicUrl</code></td><td>When this field is set, it will be used for Unsecure SSL requests upgrade</td></tr>
+<tr><td><code>string PublicUrl</code></td><td>When this field is set, it will be used for Unsecure SSL requests upgrade</td></tr>
 <tr><td><code>int RequestMaxSize</code></td><td>Specifies the size in bytes of the buffer that will contain the HTTP request</td></tr>
 <tr><td><code>readonly SecurityOptions Security</code></td><td></td></tr>
-<tr><td><code>readonly bool ServeEmbeddedResource</code></td><td>If set to true, the server will try to search for the requested resource in the assembly resources if fails to find it, the usual chain of execution will be followed</td></tr>
+<tr><td><code>bool ServeEmbeddedResource</code></td><td>If set to true, the server will try to search for the requested resource in the assembly resources if fails to find it, the usual chain of execution will be followed</td></tr>
 <tr><td><code>SslConfiguration SslSettings</code></td><td>Contains the SSL configuration properties</td></tr>
 <tr><td><code>string StaticCacheControl</code></td><td>Optional <code>Cache-Control</code> value for files served by <code>SendFile</code>, for example <code>public, max-age=3600</code>.</td></tr>
 <tr><td><code>string StaticFolderPath</code></td><td>Indicates the location where all static files will be searched and served from</td></tr>
@@ -120,7 +123,7 @@
 <tr><td><code>virtual string ToString()</code></td><td>String representing the configuration</td></tr>
 <tr><td><code>void Trace(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a TRACE response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
 <tr><td><code>void Use(RequestMiddleware requestMiddleware)</code></td><td></td></tr>
-<tr><td><code>void Use(Func&lt;RequestContext, MiddlewareNext, Task&gt; requestMiddleware)</code></td><td></td></tr>
+<tr><td><code>void Use(Func&lt;RequestContext, MiddlewareNext, Task&gt; requestMiddleware)</code></td><td>Adds a middleware written as an <code>async</code> lambda: <code>config.Use(async (ctx, next) =&gt; { ...; await next(); })</code>. Without the priority an async lambda matches both overloads and the call does not compile.</td></tr>
 <tr><td><code>WebSocketEndpoint WebSocket(string path, Action&lt;WebSocketConnection&gt; handler)</code></td><td></td></tr>
 <tr><td><code>WebSocketEndpoint WebSocket(string path, Func&lt;WebSocketConnection, Task&gt; handler)</code></td><td></td></tr>
 </tbody></table>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration reference · HSB developers</title>
+<meta name="description" content="Every HSB option with its type and default value, generated from the code.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/reference/configuration.html">
+<meta property="og:title" content="Configuration reference · HSB developers">
+<meta property="og:description" content="Every HSB option with its type and default value, generated from the code.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html" aria-current="page">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › Reference</p>
+<h1>Configuration reference</h1>
+<p class="lead">Every option of HSB with its type and its default value. This page is generated from the code, so the defaults are always the ones of this version.</p>
+<p>Sizes are bytes, times are seconds unless the name says milliseconds. In a JSON file keys are case-insensitive and optional, see <a href="../guides/configuration.html">Configuration</a>.</p>
+<h2 id="general">General</h2>
+<p>Set on <code>Configuration</code>. Options marked † can only be set from the JSON configuration file.</p>
+<table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>Address</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>The server listening address, ex : &quot;127.0.0.1&quot; or &quot;192.168.1.2&quot; or &quot;&quot; (for any address)</td></tr>
+<tr><td><code>BlockMode</code></td><td><code>BLOCK_MODE</code></td><td><code>NONE</code></td><td>IP filter. <code>OKLIST</code> accepts only the addresses in <code>PermanentIpList</code> and in <code>allowed_ips.txt</code> (nobody else, also when the file is missing); <code>BANLIST</code> refuses the addresses in <code>PermanentIpList</code> and in <code>banned_ips.txt</code>; <code>NONE</code> (default) accepts everyone. Remember that behind a proxy every client has the proxy&#39;s address.</td></tr>
+<tr><td><code>CustomServerName</code></td><td><code>string</code></td><td><code>none</code></td><td>When set, the server will use this name instead of the default one (default is: HSB-#/assembly_version (os_version)) This value will also override the server name inside the error pages</td></tr>
+<tr><td><code>DefaultSessionExpirationTime</code></td><td><code>ulong</code></td><td><code>1.00:00:00 (864000000000 ticks)</code></td><td>How long a session lives, in ticks (default: one day, <code>TimeSpan.FromDays(1).Ticks</code>).</td></tr>
+<tr><td><code>EmbeddedPaths</code></td><td><code>string[]</code></td><td><code>empty</code></td><td>If this is not empty the server will map any embedded resource with the prefix in this list as paths for example the folder ./dist/ is included as embedded resources and this folder contains the following files: ./dist/index.html ./dist/file.js ./dist/style.css those files will have this resource identifier: YourApplicationNameSpace.dist.FILE_NAME setting this prefix will make convert automatically those files in paths, ex ./dist/file.js -&gt; /file.js and so on WIP!</td></tr>
+<tr><td><code>EmbeddedResourcePrefix</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>If ServeEmbeddedResource is set to true, this will be prepended to the requested resource ex: if the requested resource is /index.html and the prefix is set to &quot;www&quot; the server will search for the resource in the assembly resources at www/index.html</td></tr>
+<tr><td><code>EnabledModules</code> †</td><td><code>List&lt;string&gt;</code></td><td><code>10 entries</code></td><td>The modules that run: by default every class in the HSB.Modules namespace. Add your own modules by full type name.</td></tr>
+<tr><td><code>HideBranding</code></td><td><code>bool</code></td><td><code>false</code></td><td>Hide the HSB logo on startup</td></tr>
+<tr><td><code>IpAutoblock</code></td><td><code>bool</code></td><td><code>false</code></td><td>If this is set, the server will block the IP of the client if they try to access unsafe paths</td></tr>
+<tr><td><code>ListeningMode</code></td><td><code>IpMode</code></td><td><code>Any</code></td><td>Set server listening mode to any, only ipv4 or only ipv6. This is valid only if the address is set to &quot;&quot;</td></tr>
+<tr><td><code>MaxConnections</code> †</td><td><code>ushort</code></td><td><code>100</code></td><td>Legacy hint for the size of the socket listen queue. The number of connections served at the same time is limited by <code>MaxConcurrentConnections</code>.</td></tr>
+<tr><td><code>PermanentIpList</code> †</td><td><code>List&lt;string&gt;</code></td><td><code>empty</code></td><td>This list contains all the IP addresses that will be allowed/denied to access the server, it&#39;s behavior depends on the blockMode If BlockMode is set to BlockMode.OKLIST, only the IP addresses in this list will be allowed to access the server If BlockMode is set to BlockMode.BANLIST, the IP addresses in this list will be banned from accessing the server</td></tr>
+<tr><td><code>Port</code></td><td><code>ushort</code></td><td><code>8080</code></td><td>The server listening port</td></tr>
+<tr><td><code>PublicUrl</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>When this field is set, it will be used for Unsecure SSL requests upgrade</td></tr>
+<tr><td><code>RequestMaxSize</code></td><td><code>int</code></td><td><code>1024 (1 KB)</code></td><td>Specifies the size in bytes of the buffer that will contain the HTTP request</td></tr>
+<tr><td><code>ServeEmbeddedResource</code></td><td><code>bool</code></td><td><code>false</code></td><td>If set to true, the server will try to search for the requested resource in the assembly resources if fails to find it, the usual chain of execution will be followed</td></tr>
+<tr><td><code>StaticCacheControl</code></td><td><code>string</code></td><td><code>none</code></td><td>Optional <code>Cache-Control</code> value for files served by <code>SendFile</code>, for example <code>public, max-age=3600</code>.</td></tr>
+<tr><td><code>StaticFolderPath</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>Indicates the location where all static files will be searched and served from</td></tr>
+</tbody></table>
+<h2 id="http">Http</h2>
+<p><code>config.Http</code>: limits, timeouts and persistent connections.</p>
+<table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>BodyReadTimeoutSeconds</code></td><td><code>int</code></td><td><code>300</code></td><td>Seconds allowed between reads while a request body is being received.</td></tr>
+<tr><td><code>EnableKeepAlive</code></td><td><code>bool</code></td><td><code>true</code></td><td>HTTP/1.1 persistent connections: several requests are served over one connection.</td></tr>
+<tr><td><code>HeaderReadTimeoutSeconds</code></td><td><code>int</code></td><td><code>15</code></td><td>Total seconds the client has to send the complete request head (a deadline for the whole head, not per read); late gets 408.</td></tr>
+<tr><td><code>KeepAliveTimeoutSeconds</code></td><td><code>int</code></td><td><code>30</code></td><td>Seconds an idle persistent connection waits for the next request before it is closed.</td></tr>
+<tr><td><code>MaxBodySizeBytes</code></td><td><code>long</code></td><td><code>67108864 (64 MB)</code></td><td>Largest request body accepted, in bytes. Larger bodies get 413 before they are read (also while reading a chunked body). The whole body is buffered in memory or, for multipart uploads, in a temporary file.</td></tr>
+<tr><td><code>MaxConcurrentConnections</code></td><td><code>int</code></td><td><code>4096</code></td><td>Maximum number of simultaneously open client connections; extra ones are closed immediately.</td></tr>
+<tr><td><code>MaxHeaderSizeBytes</code></td><td><code>int</code></td><td><code>65536 (64 KB)</code></td><td>Largest size of the whole request head (request line and headers), in bytes; larger gets 431.</td></tr>
+<tr><td><code>MaxHeaders</code></td><td><code>int</code></td><td><code>100</code></td><td>Largest number of header fields in one request head; more get 431.</td></tr>
+<tr><td><code>MaxRequestLineSizeBytes</code></td><td><code>int</code></td><td><code>8192 (8 KB)</code></td><td>Longest request line (method, target and version), in bytes; longer gets 414.</td></tr>
+<tr><td><code>MaxRequestsPerConnection</code></td><td><code>int</code></td><td><code>1000</code></td><td>Requests served on one persistent connection before it is closed (0 = unlimited).</td></tr>
+<tr><td><code>ReadBufferSizeBytes</code></td><td><code>int</code></td><td><code>16384 (16 KB)</code></td><td>Size of the buffer used to read from a connection, in bytes.</td></tr>
+</tbody></table>
+<h2 id="upload">Upload</h2>
+<p><code>config.Upload</code>: multipart/form-data uploads.</p>
+<table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>MaxConcurrentUploads</code></td><td><code>int</code></td><td><code>10</code></td><td>How many multipart uploads can be received at the same time; more get 429.</td></tr>
+<tr><td><code>MaxFileSizeBytes</code></td><td><code>long</code></td><td><code>2147483648 (2 GB)</code></td><td>Largest single uploaded file, in bytes (the whole request must still fit Http.MaxBodySizeBytes).</td></tr>
+<tr><td><code>MaxFormFieldSizeBytes</code></td><td><code>long</code></td><td><code>1048576 (1 MB)</code></td><td>Largest text field of a multipart form, in bytes.</td></tr>
+<tr><td><code>MaxParts</code></td><td><code>int</code></td><td><code>1000</code></td><td>Maximum number of parts (fields + files) in one multipart request.</td></tr>
+<tr><td><code>RejectInvalidMimeType</code></td><td><code>bool</code></td><td><code>true</code></td><td>Refuse parts whose declared Content-Type is not a valid media type.</td></tr>
+<tr><td><code>TempPath</code></td><td><code>string</code></td><td><code>&quot;./temp&quot;</code></td><td>Folder where uploaded data is stored while a request is processed. Files are deleted when the request ends.</td></tr>
+<tr><td><code>TimeoutSeconds</code></td><td><code>int</code></td><td><code>300</code></td><td>Seconds allowed for receiving an upload.</td></tr>
+</tbody></table>
+<h2 id="security-headers">Security.Headers</h2>
+<p><code>config.Security.Headers</code>: headers added to every response.</p>
+<table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>AddContentTypeOptionsHeader</code></td><td><code>bool</code></td><td><code>true</code></td><td>Send X-Content-Type-Options: nosniff.</td></tr>
+<tr><td><code>AddCrossOriginOpenerPolicyHeader</code></td><td><code>bool</code></td><td><code>false</code></td><td>Send Cross-Origin-Opener-Policy.</td></tr>
+<tr><td><code>AddCrossOriginResourcePolicyHeader</code></td><td><code>bool</code></td><td><code>false</code></td><td>Send Cross-Origin-Resource-Policy.</td></tr>
+<tr><td><code>AddFrameOptionsHeader</code></td><td><code>bool</code></td><td><code>true</code></td><td>Send X-Frame-Options, so pages cannot be embedded in frames of other sites.</td></tr>
+<tr><td><code>AddPermissionsPolicyHeader</code></td><td><code>bool</code></td><td><code>false</code></td><td>Send Permissions-Policy.</td></tr>
+<tr><td><code>AddReferrerPolicyHeader</code></td><td><code>bool</code></td><td><code>true</code></td><td>Send Referrer-Policy.</td></tr>
+<tr><td><code>AddStrictTransportSecurityHeader</code></td><td><code>bool</code></td><td><code>false</code></td><td>Send Strict-Transport-Security. Enable only when the whole site works over HTTPS.</td></tr>
+<tr><td><code>CrossOriginOpenerPolicyValue</code></td><td><code>string</code></td><td><code>&quot;same-origin&quot;</code></td><td>Value of Cross-Origin-Opener-Policy.</td></tr>
+<tr><td><code>CrossOriginResourcePolicyValue</code></td><td><code>string</code></td><td><code>&quot;same-origin&quot;</code></td><td>Value of Cross-Origin-Resource-Policy.</td></tr>
+<tr><td><code>CustomHeaders</code></td><td><code>Dictionary&lt;string, string&gt;</code></td><td><code>empty</code></td><td>Extra headers added with the security headers.</td></tr>
+<tr><td><code>Enabled</code></td><td><code>bool</code></td><td><code>true</code></td><td>On by default: nosniff, frame denial and a strict referrer policy on every response.</td></tr>
+<tr><td><code>FrameOptionsValue</code></td><td><code>string</code></td><td><code>&quot;DENY&quot;</code></td><td>Value of X-Frame-Options (DENY or SAMEORIGIN).</td></tr>
+<tr><td><code>PermissionsPolicyValue</code></td><td><code>string</code></td><td><code>&quot;geolocation=(), microphone=(), camera=()&quot;</code></td><td>Value of Permissions-Policy.</td></tr>
+<tr><td><code>ReferrerPolicyValue</code></td><td><code>string</code></td><td><code>&quot;no-referrer&quot;</code></td><td>Value of Referrer-Policy.</td></tr>
+<tr><td><code>StrictTransportSecurityValue</code></td><td><code>string</code></td><td><code>&quot;max-age=31536000; includeSubDomains&quot;</code></td><td>Value of Strict-Transport-Security.</td></tr>
+</tbody></table>
+<h2 id="security-validation">Security.Validation</h2>
+<p><code>config.Security.Validation</code>: checks on the request path, query, cookies and host.</p>
+<table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>AllowedHosts</code></td><td><code>string[]</code></td><td><code>empty</code></td><td>Host header values accepted (port ignored). Empty accepts any host; others get 403.</td></tr>
+<tr><td><code>Enabled</code></td><td><code>bool</code></td><td><code>true</code></td><td>On by default: bounded path/query/cookie sizes and refusal of backslash or encoded traversal paths.</td></tr>
+<tr><td><code>MaxCookieCount</code></td><td><code>int</code></td><td><code>64</code></td><td>Largest number of cookies in one request; more get 400.</td></tr>
+<tr><td><code>MaxCookieLengthBytes</code></td><td><code>int</code></td><td><code>4096 (4 KB)</code></td><td>Longest single cookie, in bytes; longer cookies are ignored.</td></tr>
+<tr><td><code>MaxPathLength</code></td><td><code>int</code></td><td><code>2048</code></td><td>Longest request path, in characters; longer gets 414. 0 disables the check.</td></tr>
+<tr><td><code>MaxQueryParameterCount</code></td><td><code>int</code></td><td><code>128</code></td><td>Largest number of query parameters; more get 400.</td></tr>
+<tr><td><code>MaxQueryStringLength</code></td><td><code>int</code></td><td><code>4096</code></td><td>Longest query string, in characters; longer gets 414. 0 disables the check.</td></tr>
+<tr><td><code>RejectBackslashInPath</code></td><td><code>bool</code></td><td><code>true</code></td><td>Refuse request paths containing a backslash.</td></tr>
+<tr><td><code>RejectEncodedPathTraversal</code></td><td><code>bool</code></td><td><code>true</code></td><td>Refuse paths that contain &quot;..&quot; segments, also when percent-encoded.</td></tr>
+<tr><td><code>RequireHostHeaderForHttp11</code></td><td><code>bool</code></td><td><code>true</code></td><td>Refuse HTTP/1.1 requests without a Host header.</td></tr>
+</tbody></table>
+<h2 id="security-ratelimit">Security.RateLimit</h2>
+<p><code>config.Security.RateLimit</code>: per-client-IP throttling. Off by default.</p>
+<table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>AddResponseHeaders</code></td><td><code>bool</code></td><td><code>true</code></td><td>Send Retry-After and X-RateLimit-* headers.</td></tr>
+<tr><td><code>ApplyToWebSocketHandshake</code></td><td><code>bool</code></td><td><code>true</code></td><td>Count WebSocket handshakes against the limit.</td></tr>
+<tr><td><code>BlockDurationSeconds</code></td><td><code>int</code></td><td><code>0</code></td><td>Seconds a client stays blocked after exceeding the limit. 0 only rejects the excess requests.</td></tr>
+<tr><td><code>BurstLimit</code></td><td><code>int</code></td><td><code>120</code></td><td>Size of the token bucket: how many requests a client may make in a burst.</td></tr>
+<tr><td><code>Enabled</code></td><td><code>bool</code></td><td><code>false</code></td><td></td></tr>
+<tr><td><code>IgnoredIps</code></td><td><code>string[]</code></td><td><code>empty</code></td><td>Client IPs that are never limited.</td></tr>
+<tr><td><code>MaxTrackedClients</code></td><td><code>int</code></td><td><code>10000</code></td><td>Largest number of client IPs tracked at once.</td></tr>
+<tr><td><code>PermitLimit</code></td><td><code>int</code></td><td><code>120</code></td><td>Requests allowed per refill period, per client IP.</td></tr>
+<tr><td><code>RefillPeriodSeconds</code></td><td><code>int</code></td><td><code>60</code></td><td>Seconds over which PermitLimit tokens are refilled.</td></tr>
+</tbody></table>
+<h2 id="websocket">WebSocketOptions</h2>
+<p><code>config.WebSocketOptions</code>: limits and origin policy of WebSocket connections.</p>
+<table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>AllowAnyOrigin</code></td><td><code>bool</code></td><td><code>false</code></td><td>Accept browser handshakes from any Origin when no <code>AllowedOrigins</code> list and no global CORS policy is configured. Off by default: without it only same-origin browser handshakes (Origin host == Host header) are accepted, which blocks cross-site WebSocket hijacking of cookie-authenticated sockets. Clients that send no Origin header (non-browser clients) are never affected.</td></tr>
+<tr><td><code>AllowedOrigins</code></td><td><code>string[]</code></td><td><code>empty</code></td><td>Origins accepted for browser handshakes (&quot;*&quot; for any).</td></tr>
+<tr><td><code>AllowedSubProtocols</code></td><td><code>string[]</code></td><td><code>empty</code></td><td>Subprotocols the server is willing to speak; the first one the client offers is selected.</td></tr>
+<tr><td><code>HeartbeatIntervalMilliseconds</code></td><td><code>int</code></td><td><code>15000</code></td><td>After this much silence the server sends a ping, in milliseconds.</td></tr>
+<tr><td><code>IdleTimeoutMilliseconds</code></td><td><code>int</code></td><td><code>60000</code></td><td>A connection that sends nothing for this long is closed, in milliseconds.</td></tr>
+<tr><td><code>MaxConnectionsPerEndpoint</code></td><td><code>int</code></td><td><code>1000</code></td><td>Largest number of connections on one endpoint; more get 429.</td></tr>
+<tr><td><code>MaxConnectionsPerIp</code></td><td><code>int</code></td><td><code>0</code></td><td>Largest number of connections from one IP; 0 means unlimited.</td></tr>
+<tr><td><code>MaxConnectionsTotal</code></td><td><code>int</code></td><td><code>10000</code></td><td>Largest number of WebSocket connections in the server; more get 503.</td></tr>
+<tr><td><code>MaxControlFramesPerSecond</code></td><td><code>int</code></td><td><code>20</code></td><td>Control frames (ping/pong/close) accepted per second on one connection; 0 disables the limit.</td></tr>
+<tr><td><code>MaxFramePayloadBytes</code></td><td><code>int</code></td><td><code>65536 (64 KB)</code></td><td>Largest single frame accepted; larger closes the connection with 1009.</td></tr>
+<tr><td><code>MaxMessagePayloadBytes</code></td><td><code>int</code></td><td><code>262144 (256 KB)</code></td><td>Largest message (after reassembling fragments) accepted; larger closes with 1009.</td></tr>
+<tr><td><code>MaxMessagesPerSecond</code></td><td><code>int</code></td><td><code>200</code></td><td>Data frames (text/binary/continuation) accepted per second on one connection; 0 disables the limit.</td></tr>
+<tr><td><code>ReceiveChunkSize</code></td><td><code>int</code></td><td><code>4096</code></td><td>Size of the buffer used to read from a WebSocket connection, in bytes.</td></tr>
+<tr><td><code>ReceivePollTimeoutMilliseconds</code></td><td><code>int</code></td><td><code>5000</code></td><td>How often an idle connection wakes up to check for timeouts and send heartbeats, in milliseconds.</td></tr>
+<tr><td><code>RequireKnownSubProtocol</code></td><td><code>bool</code></td><td><code>false</code></td><td>Refuse handshakes that do not offer a subprotocol from AllowedSubProtocols.</td></tr>
+<tr><td><code>RequireOriginHeader</code></td><td><code>bool</code></td><td><code>false</code></td><td>Refuse handshakes without an Origin header (this excludes non-browser clients).</td></tr>
+<tr><td><code>SuppressExpectedDisconnectErrors</code></td><td><code>bool</code></td><td><code>true</code></td><td>Do not log errors caused by clients that simply went away.</td></tr>
+<tr><td><code>ValidateOriginWithCors</code></td><td><code>bool</code></td><td><code>true</code></td><td>Also check the handshake Origin against Configuration.GlobalCors when one is set.</td></tr>
+</tbody></table>
+<h2 id="compression">Compression</h2>
+<p><code>config.Compression</code>: gzip and Brotli. Off by default.</p>
+<table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>Enabled</code></td><td><code>bool</code></td><td><code>false</code></td><td></td></tr>
+<tr><td><code>Level</code></td><td><code>CompressionLevel</code></td><td><code>Fastest</code></td><td></td></tr>
+<tr><td><code>MaxStaticFileBytes</code></td><td><code>int</code></td><td><code>1048576 (1 MB)</code></td><td>Static files larger than this are never compressed on the fly.</td></tr>
+<tr><td><code>MimeTypes</code></td><td><code>string[]</code></td><td><code>text/*, application/json, application/javascript, application/xml, application/x-ndjson, image/svg+xml</code></td><td>Media types to compress: exact (<code>application/json</code>) or a prefix ending in <code>/*</code> (<code>text/*</code>).</td></tr>
+<tr><td><code>MinSizeBytes</code></td><td><code>int</code></td><td><code>1024 (1 KB)</code></td><td>Bodies smaller than this are sent as they are: the saving does not pay for the CPU.</td></tr>
+</tbody></table>
+<h2 id="ssl">SslSettings</h2>
+<p><code>config.SslSettings</code>: HTTPS.</p>
+<table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>AllowExperimentalHsbTls</code></td><td><code>bool</code></td><td><code>false</code></td><td>The HSB TLS handler (<code>Hsb</code>) is a hand-written, experimental TLS 1.2 implementation meant for study and research only. It has not been audited and must not be used in production. Selecting it requires setting this flag to true explicitly.</td></tr>
+<tr><td><code>CheckCertificateRevocation</code></td><td><code>bool</code></td><td><code>true</code></td><td>Check whether the certificate has been revoked.</td></tr>
+<tr><td><code>ClientCertificateRequired</code></td><td><code>bool</code></td><td><code>false</code></td><td>Require clients to present a certificate.</td></tr>
+<tr><td><code>PortMode</code></td><td><code>SSL_PORT_MODE</code></td><td><code>DUAL_PORT</code></td><td>DUAL_PORT: HTTP on Port and HTTPS on SslPort. SINGLE_PORT: HTTPS only, on Port.</td></tr>
+<tr><td><code>SslHandler</code></td><td><code>SslHandler</code></td><td><code>Native</code></td><td></td></tr>
+<tr><td><code>SslPort</code></td><td><code>ushort</code></td><td><code>8443</code></td><td>Port for HTTPS when PortMode is DUAL_PORT.</td></tr>
+<tr><td><code>UpgradeUnsecureRequests</code></td><td><code>bool</code></td><td><code>true</code></td><td>Redirect plain HTTP requests to the HTTPS address.</td></tr>
+<tr><td><code>UseDebugCertificate</code></td><td><code>bool</code></td><td><code>false</code></td><td>When set, a developer certificate valid only for 1 month and for localhost will be created (if doesn&#39;t exist or is expired) and used. OpenSSL is required to use this feature.</td></tr>
+<tr><td><code>ValidateClientCertificate</code></td><td><code>bool</code></td><td><code>true</code></td><td>Validate the certificate a client presents.</td></tr>
+</tbody></table>
+<h2 id="openapi">OpenApiSettings</h2>
+<p><code>config.OpenApiSettings</code>: the generated API description.</p>
+<table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>FilePath</code></td><td><code>string</code></td><td><code>&quot;openapi.json&quot;</code></td><td>Path of the openapi.json file. This is the path on disk where the file will be saved</td></tr>
+<tr><td><code>Mode</code></td><td><code>Mode</code></td><td><code>Full</code></td><td>Set OpenApi mode. This determines how and if the OpenAPI documentation will be generated and served.</td></tr>
+<tr><td><code>Path</code></td><td><code>string</code></td><td><code>&quot;/api&quot;</code></td><td>Path to access the Swagger Page. This is the path where the OpenAPI JSON will be served.</td></tr>
+</tbody></table>
+<h2 id="authentication">Authentication</h2>
+<p><code>AuthenticationSettings.Instance</code>: process-wide settings of <code>[RequireAuth]</code>.</p>
+<table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>ApiKeyHeaderName</code></td><td><code>string</code></td><td><code>&quot;X-API-KEY&quot;</code></td><td>API Key header name.</td></tr>
+<tr><td><code>AuthorizationHeaderName</code></td><td><code>string</code></td><td><code>&quot;Authorization&quot;</code></td><td>Authorization header name for Bearer and Basic schemes.</td></tr>
+<tr><td><code>BasicRealm</code></td><td><code>string</code></td><td><code>&quot;HSB&quot;</code></td><td>Basic realm used inside WWW-Authenticate responses.</td></tr>
+<tr><td><code>BearerRealm</code></td><td><code>string</code></td><td><code>&quot;HSB&quot;</code></td><td>Bearer realm used inside WWW-Authenticate responses.</td></tr>
+<tr><td><code>EnableApiKey</code></td><td><code>bool</code></td><td><code>false</code></td><td>Enables API Key authentication.</td></tr>
+<tr><td><code>EnableBasic</code></td><td><code>bool</code></td><td><code>false</code></td><td>Enables Basic authentication.</td></tr>
+<tr><td><code>EnableBearer</code></td><td><code>bool</code></td><td><code>true</code></td><td>Enables Bearer authentication.</td></tr>
+<tr><td><code>EnableCustom</code></td><td><code>bool</code></td><td><code>false</code></td><td>Enables custom authentication callback.</td></tr>
+<tr><td><code>WriteAuthenticateHeader</code></td><td><code>bool</code></td><td><code>true</code></td><td>Adds WWW-Authenticate challenge headers to unauthorized responses.</td></tr>
+</tbody></table>
+
+<nav class="pager" aria-label="Previous and next page"><span></span><a class="next" href="../reference/http-behavior.html"><small>Next</small>HTTP behaviour</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#general">General</a></li><li class="l2"><a href="#http">Http</a></li><li class="l2"><a href="#upload">Upload</a></li><li class="l2"><a href="#security-headers">Security.Headers</a></li><li class="l2"><a href="#security-validation">Security.Validation</a></li><li class="l2"><a href="#security-ratelimit">Security.RateLimit</a></li><li class="l2"><a href="#websocket">WebSocketOptions</a></li><li class="l2"><a href="#compression">Compression</a></li><li class="l2"><a href="#ssl">SslSettings</a></li><li class="l2"><a href="#openapi">OpenApiSettings</a></li><li class="l2"><a href="#authentication">Authentication</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

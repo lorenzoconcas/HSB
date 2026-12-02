@@ -16,7 +16,7 @@ HSB can serve HTTPS itself, using the TLS implementation of .NET, or you can ter
 | `new SslConfiguration(path, password)` | A `.p12` / `.pkcs12` certificate with its private key |
 | `PortMode` | `DUAL_PORT`: HTTP on `Port` and HTTPS on `SslPort`. `SINGLE_PORT`: HTTPS only on `Port` |
 | `UpgradeUnsecureRequests` | Plain HTTP requests receive a redirect to the HTTPS address |
-| `TLSVersions` | Allowed protocol versions; TLS 1.0 and 1.1 are refused |
+| the `SslConfiguration(path, password, tlsVersions, ...)` constructor | The protocol versions to accept; TLS 1.0 and 1.1 are refused |
 | `UseDebugCertificate` | Creates a self-signed certificate for `localhost` with OpenSSL, for development only |
 | `SslHandler` | `Native` (default) or `Hsb` |
 

@@ -5,16 +5,27 @@ namespace HSB.Components.WebSockets;
 
 public sealed class WebSocketOptions
 {
+    /// <summary>Size of the buffer used to read from a WebSocket connection, in bytes.</summary>
     public int ReceiveChunkSize { get; set; } = Configuration.KILOBYTE * 4;
+    /// <summary>How often an idle connection wakes up to check for timeouts and send heartbeats, in milliseconds.</summary>
     public int ReceivePollTimeoutMilliseconds { get; set; } = 5000;
+    /// <summary>A connection that sends nothing for this long is closed, in milliseconds.</summary>
     public int IdleTimeoutMilliseconds { get; set; } = 60000;
+    /// <summary>After this much silence the server sends a ping, in milliseconds.</summary>
     public int HeartbeatIntervalMilliseconds { get; set; } = 15000;
+    /// <summary>Largest single frame accepted; larger closes the connection with 1009.</summary>
     public int MaxFramePayloadBytes { get; set; } = Configuration.KILOBYTE * 64;
+    /// <summary>Largest message (after reassembling fragments) accepted; larger closes with 1009.</summary>
     public int MaxMessagePayloadBytes { get; set; } = Configuration.KILOBYTE * 256;
+    /// <summary>Largest number of connections on one endpoint; more get 429.</summary>
     public int MaxConnectionsPerEndpoint { get; set; } = 1000;
+    /// <summary>Largest number of WebSocket connections in the server; more get 503.</summary>
     public int MaxConnectionsTotal { get; set; } = 10000;
+    /// <summary>Largest number of connections from one IP; 0 means unlimited.</summary>
     public int MaxConnectionsPerIp { get; set; }
+    /// <summary>Also check the handshake Origin against Configuration.GlobalCors when one is set.</summary>
     public bool ValidateOriginWithCors { get; set; } = true;
+    /// <summary>Refuse handshakes without an Origin header (this excludes non-browser clients).</summary>
     public bool RequireOriginHeader { get; set; }
 
     /// <summary>
@@ -30,9 +41,13 @@ public sealed class WebSocketOptions
 
     /// <summary>Control frames (ping/pong/close) accepted per second on one connection; 0 disables the limit.</summary>
     public int MaxControlFramesPerSecond { get; set; } = 20;
+    /// <summary>Refuse handshakes that do not offer a subprotocol from AllowedSubProtocols.</summary>
     public bool RequireKnownSubProtocol { get; set; }
+    /// <summary>Do not log errors caused by clients that simply went away.</summary>
     public bool SuppressExpectedDisconnectErrors { get; set; } = true;
+    /// <summary>Origins accepted for browser handshakes ("*" for any).</summary>
     public string[] AllowedOrigins { get; set; } = [];
+    /// <summary>Subprotocols the server is willing to speak; the first one the client offers is selected.</summary>
     public string[] AllowedSubProtocols { get; set; } = [];
 
     public static WebSocketOptions FromJson(JsonElement json)

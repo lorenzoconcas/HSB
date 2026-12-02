@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Requests · HSB developers</title>
+<meta name="description" content="Reading the method, URL, query, headers, cookies, forms and JSON bodies from a Request.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/guides/requests.html">
+<meta property="og:title" content="Requests · HSB developers">
+<meta property="og:description" content="Reading the method, URL, query, headers, cookies, forms and JSON bodies from a Request.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html" aria-current="page">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › Guides</p>
+<h1 id="requests">Requests</h1>
+<p>A <code>Request</code> is built once the whole head and body have been read and validated. It is read-only: you never modify the request,
+you answer it.</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/inspect&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">var</span> method = req.<span class="tok-t">Method</span>;                          <span class="tok-c">// HttpMethod.Get</span>
+    <span class="tok-k">var</span> path = req.<span class="tok-t">Url</span>;                               <span class="tok-c">// &quot;/inspect&quot;</span>
+    <span class="tok-k">var</span> page = req.<span class="tok-t">Parameters</span>.<span class="tok-t">GetValueOrDefault</span>(<span class="tok-s">&quot;page&quot;</span>, <span class="tok-s">&quot;1&quot;</span>);     <span class="tok-c">// ?page=2</span>
+    <span class="tok-k">var</span> agent = req.<span class="tok-t">Headers</span>.<span class="tok-t">GetValueOrDefault</span>(<span class="tok-s">&quot;User-Agent&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    <span class="tok-k">var</span> from = req.<span class="tok-t">ClientIp</span>;
+
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { method = method.<span class="tok-t">ToString</span>(), path, page, agent, from });
+});
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Method</code></td>
+<td><code>HttpMethod.Get</code>, <code>Post</code>, ...</td>
+</tr>
+<tr>
+<td><code>Url</code> / <code>Path</code></td>
+<td>The path without the query string (<code>/inspect</code>)</td>
+</tr>
+<tr>
+<td><code>QueryString</code>, <code>RawTarget</code></td>
+<td>The part after <code>?</code>, and the request target exactly as sent</td>
+</tr>
+<tr>
+<td><code>Parameters</code></td>
+<td>Query string values and, for controllers, <code>:route</code> values (URL-decoded). Last value wins when a name repeats</td>
+</tr>
+<tr>
+<td><code>Headers</code></td>
+<td>Case-insensitive; repeated headers are joined with <code>, </code> (except those that must not repeat, which are refused)</td>
+</tr>
+<tr>
+<td><code>Cookies</code></td>
+<td>The cookies the client sent (name to value)</td>
+</tr>
+<tr>
+<td><code>Body</code>, <code>RawBody</code></td>
+<td>The body as UTF-8 text, and the bytes</td>
+</tr>
+<tr>
+<td><code>ClientIp</code>, <code>ClientPort</code>, <code>IsTls</code></td>
+<td>The peer address of the <strong>TCP connection</strong> and whether it came over TLS</td>
+</tr>
+<tr>
+<td><code>Items</code></td>
+<td>Per-request storage shared with middleware</td>
+</tr>
+</tbody>
+</table>
+<h2 id="bodies">Bodies</h2>
+<p>JSON, form and multipart bodies are all available once the handler runs:</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/orders&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">if</span> (!req.<span class="tok-t">IsJson</span>())
+    {
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;expected application/json&quot;</span> }, <span class="tok-n">415</span>);
+        <span class="tok-k">return</span>;
+    }
+
+    <span class="tok-k">var</span> order = <span class="tok-t">JsonSerializer</span>.<span class="tok-t">Deserialize</span>&lt;<span class="tok-t">OrderDto</span>&gt;(req.<span class="tok-t">Body</span>);
+    <span class="tok-k">if</span> (order <span class="tok-k">is</span> <span class="tok-k">null</span> || order.<span class="tok-t">Quantity</span> &lt;= <span class="tok-n">0</span>)
+    {
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;quantity must be positive&quot;</span> }, <span class="tok-n">400</span>);
+        <span class="tok-k">return</span>;
+    }
+
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { accepted = order.<span class="tok-t">Product</span>, order.<span class="tok-t">Quantity</span> }, <span class="tok-n">201</span>);
+});
+</code></pre>
+<ul>
+<li><code>req.IsJson()</code> checks the <code>Content-Type</code>; deserialize <code>req.Body</code> with <code>System.Text.Json</code>.</li>
+<li><code>req.GetFormData()</code> parses <code>application/x-www-form-urlencoded</code>:</li>
+</ul>
+<pre data-lang="C#"><code>config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/contact&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">var</span> form = req.<span class="tok-t">GetFormData</span>();                       <span class="tok-c">// application/x-www-form-urlencoded</span>
+    <span class="tok-k">var</span> name = form.<span class="tok-t">Get</span>(<span class="tok-s">&quot;name&quot;</span>);                        <span class="tok-c">// decoded; &quot;&quot; when the field is absent</span>
+    <span class="tok-k">var</span> theme = req.<span class="tok-t">Cookies</span>.<span class="tok-t">GetValueOrDefault</span>(<span class="tok-s">&quot;theme&quot;</span>, <span class="tok-s">&quot;light&quot;</span>);
+
+    res.<span class="tok-t">Send</span>(<span class="tok-s">$&quot;Hello {name} ({theme})&quot;</span>);
+});
+</code></pre>
+<ul>
+<li><code>req.GetMultiPartFormData()</code> returns the parts of a <code>multipart/form-data</code> upload, see <a href="uploads.html">Uploads</a>.</li>
+<li>A body larger than <code>Http.MaxBodySizeBytes</code> never reaches your handler: the client gets <code>413</code>.</li>
+</ul>
+<h2 id="good-to-know">Good to know</h2>
+<div class="markdown-alert markdown-alert-important">
+<p class="markdown-alert-title"><svg viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Important</p>
+<p><code>ClientIp</code> is the address of whoever opened the TCP connection. Behind a reverse proxy that is the proxy, not the user: HSB does not
+read <code>X-Forwarded-For</code>. Rate limiting and the IP filter see the proxy's address too. See <a href="hosting.html">Hosting</a>.</p>
+</div>
+<ul>
+<li>The query string is limited by <code>Security.Validation</code> (4096 characters and 128 parameters by default), cookies to 64 per request.</li>
+<li>A request that fails parsing or validation is answered before your handler is called, see <a href="../reference/http-behavior.html">HTTP behaviour</a>.</li>
+<li>The authenticated caller, when there is one, is <code>req.GetAuthContext()</code> (<a href="authentication.html">Authentication</a>).</li>
+</ul>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/guides/requests.md" rel="noopener">Edit this page on GitHub</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/routing.html"><small>Previous</small>Routing</a><a class="next" href="../guides/responses.html"><small>Next</small>Responses</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#bodies">Bodies</a></li><li class="l2"><a href="#good-to-know">Good to know</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

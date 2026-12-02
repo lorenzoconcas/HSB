@@ -657,6 +657,7 @@ Also planned: HEAD responses without a body (so they can keep the connection ope
 ## Resources
 
 * [Project web page](https://lorenzoconcas.github.io/HSB/)
+* [Developer documentation](https://lorenzoconcas.github.io/HSB/developers/) (guides, reference, recommendations, API reference)
 * [Versions and migrations](./VERSIONS.md)
 * [WebSocket documentation](./Documentation/WebSockets.md)
 * [SSL documentation](./Documentation/SSL.md)

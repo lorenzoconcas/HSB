@@ -29,6 +29,15 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      # HTTP/3 needs QUIC: .NET uses libmsquic on Linux (Windows has it built in, macOS has no QUIC support: those tests are skipped there)
+      - name: Install libmsquic (HTTP/3 tests)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          curl -sSL https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb -o packages-microsoft-prod.deb
+          sudo dpkg -i packages-microsoft-prod.deb
+          sudo apt-get update
+          sudo apt-get install -y libmsquic
+
       - name: Restore
         run: dotnet restore Tests/HSB.Tests/HSB.Tests.csproj
 

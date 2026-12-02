@@ -35,7 +35,7 @@
 <aside class="sidebar" id="sidebar" aria-label="Documentation">
 <nav>
 <p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
-<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
 <p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
 <p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
 <p class="group">API reference</p><ul><li><a href="../api/index.html" aria-current="page">All types</a></li></ul>
@@ -45,7 +45,7 @@
 <article>
 <p class="crumbs"><a href="../index.html">Developers</a> › API reference</p>
 <h1>API reference</h1>
-<p class="lead">Every public type of the <code>HSB</code> assembly, generated from the compiled library and its XML documentation. 18 of 85 types have a summary; the rest are listed by signature.</p>
+<p class="lead">Every public type of the <code>HSB</code> assembly, generated from the compiled library and its XML documentation. 19 of 86 types have a summary; the rest are listed by signature.</p>
 <h2 id="hsb">HSB</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
 <tr><td><a href="HSB.BgColor.html"><code>BgColor</code></a></td><td>enum</td><td></td></tr>
@@ -56,6 +56,7 @@
 <tr><td><a href="HSB.Debugger.html"><code>Debugger</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.FgColor.html"><code>FgColor</code></a></td><td>enum</td><td></td></tr>
 <tr><td><a href="HSB.Http2Options.html"><code>Http2Options</code></a></td><td>sealed class</td><td>Limits and tuning of HTTP/2 connections (see Versions).</td></tr>
+<tr><td><a href="HSB.Http3Options.html"><code>Http3Options</code></a></td><td>sealed class</td><td>Limits and tuning of HTTP/3 connections (see Versions).</td></tr>
 <tr><td><a href="HSB.HttpOptions.html"><code>HttpOptions</code></a></td><td>sealed class</td><td></td></tr>
 <tr><td><a href="HSB.HttpVersions.html"><code>HttpVersions</code></a></td><td>enum</td><td>HTTP protocol versions a server can speak.</td></tr>
 <tr><td><a href="HSB.MiddlewareNext.html"><code>MiddlewareNext</code></a></td><td>delegate</td><td></td></tr>
@@ -174,7 +175,7 @@
 <aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#hsb">HSB</a></li><li class="l2"><a href="#hsb-components">HSB.Components</a></li><li class="l2"><a href="#hsb-components-attributes">HSB.Components.Attributes</a></li><li class="l2"><a href="#hsb-components-controller">HSB.Components.Controller</a></li><li class="l2"><a href="#hsb-components-websockets">HSB.Components.WebSockets</a></li><li class="l2"><a href="#hsb-constants">HSB.Constants</a></li><li class="l2"><a href="#hsb-constants-tls">HSB.Constants.TLS</a></li><li class="l2"><a href="#hsb-exceptions">HSB.Exceptions</a></li><li class="l2"><a href="#hsb-modules">HSB.Modules</a></li><li class="l2"><a href="#hsb-openapi">HSB.OpenApi</a></li><li class="l2"><a href="#hsb-openapi-attributes">HSB.OpenApi.Attributes</a></li><li class="l2"><a href="#hsb-openapi-models">HSB.OpenApi.models</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 0.3.1 · GPL-3.0</span>
+  <span>HSB 0.4.0 · GPL-3.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

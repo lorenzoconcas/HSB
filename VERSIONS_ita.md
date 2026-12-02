@@ -4,8 +4,26 @@
 
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.3.1
+## 0.4.0
 Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
+### Added
+- **HTTP/3** (RFC 9114) su QUIC, da attivare con `HttpVersions.Http3`: il server ascolta sulla porta HTTPS via UDP (`server.Http3Port` dice quale). Servono TLS e il supporto QUIC di .NET: Linux con `libmsquic`, Windows 11 / Server 2022 o successivi. macOS non e' supportato da .NET; su una piattaforma senza QUIC il server scrive un avviso e parte senza HTTP/3.
+- Compressione degli header QPACK (RFC 9204) con la sola tabella statica e nessuna tabella dinamica (capacita' annunciata a 0), riusando il coder Huffman di HPACK.
+- Annuncio `Alt-Svc` sulle risposte HTTP/1.1 e HTTP/2 su TLS, cosi' i browser passano a HTTP/3 (`config.Http.Http3.AdvertiseAltSvc`, `AltSvcMaxAgeSeconds`).
+- `config.Http.Http3` (`Http3Options`): stream concorrenti, timeout di inattivita' e il limite di richieste annullate che disconnette i client in stile Rapid Reset con `H3_EXCESSIVE_LOAD`.
+- Protezioni di protocollo: regole su stream di controllo e critici, posizione dei frame, validazione delle richieste condivisa con HTTP/2 (pseudo-header, header specifici della connessione, content-length), limite del body con `413`, buffering limitato per connessione.
+- Pagina "HTTP/3" nella guida sviluppatori.
+- Sviluppo su Linux da Mac: `Scripts/Dockerfile.linux-quic` e `Scripts/test-linux.sh` eseguono i test in un container con libmsquic. La CI installa libmsquic su Ubuntu; i test HTTP/3 vengono saltati sulle piattaforme senza QUIC.
+### Changed
+- Interno: la traduzione delle risposte da HTTP/1 a protocolli multiplexati e' condivisa da HTTP/2 e HTTP/3 (`StreamResponseTransport`).
+- `Request.GetSocket()` lancia `NotSupportedException` per le richieste HTTP/2 e HTTP/3 (non hanno un socket proprio). I WebSocket non cambiano (HTTP/1.1).
+### Known limitations
+- HTTP/3 e' disattivato di default; si abilita con `config.Http.Versions`.
+- Come HTTP/2: il body delle richieste e' bufferizzato per intero prima dell'handler; niente WebSocket su HTTP/3; niente server push, priorita', `CONNECT`, 0-RTT o tabella dinamica QPACK.
+- QUIC in se' viene da .NET (msquic): uno stack QUIC proprio del framework e' previsto per la 1.1.
+
+## 0.3.1
+Versione precedente (tag `v0.3.1`).
 ### Fixed
 - HTTP/2: quando una connessione viene chiusa per un errore di protocollo o un abuso, il frame `GOAWAY` poteva andare perso (il TCP rispondeva con un reset perche' c'erano ancora dati non letti). Ora il server smette di inviare e scarta i dati in arrivo per un tempo breve e limitato prima di chiudere, cosi' l'altro lato riceve il codice di errore.
 

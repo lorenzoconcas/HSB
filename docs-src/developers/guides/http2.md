@@ -39,7 +39,7 @@ Nothing in the API, but a few things are worth knowing:
 * **Streaming responses, Server-Sent Events, compression, ranges and static files** work as they do over HTTP/1.1.
 * **WebSocket** connections still use HTTP/1.1 (a browser opens a separate connection for them).
 * A request can be **cancelled by the client** at any moment. Writing to a cancelled response throws `IOException`, which ends your handler.
-* `CONNECT`, server push and HTTP/2 priorities are not supported.
+* `CONNECT`, server push and HTTP/2 priorities are not supported. See also [HTTP/3](http3.md).
 
 ## Limits and protection
 

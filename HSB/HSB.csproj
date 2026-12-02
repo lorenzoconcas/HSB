@@ -11,7 +11,8 @@
 		<Configurations>Debug;Release</Configurations>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<!-- CS1591: not every public member is documented yet; the API reference shows what is -->
-		<NoWarn>$(NoWarn);1591</NoWarn>
+		<!-- CA1416: QUIC is used only after QuicListener.IsSupported says the platform has it -->
+		<NoWarn>$(NoWarn);1591;CA1416</NoWarn>
 		<Copyright>(c) 2021-2025 Lorenzo L. Concas</Copyright>
 		<LangVersion>14</LangVersion>
 	</PropertyGroup>

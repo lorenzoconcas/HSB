@@ -11,7 +11,10 @@ public enum HttpVersions
     Http11 = 1,
 
     /// <summary>HTTP/2 (RFC 9113): multiplexed requests on one connection. Over TLS it is negotiated with ALPN; in cleartext it needs <see cref="HttpOptions.AllowCleartextHttp2"/>.</summary>
-    Http2 = 2
+    Http2 = 2,
+
+    /// <summary>HTTP/3 (RFC 9114) over QUIC, on the HTTPS port (UDP). Needs TLS and a platform where .NET has QUIC support (Linux with libmsquic, Windows 11 / Server 2022 or later); elsewhere it is skipped with a warning.</summary>
+    Http3 = 4
 }
 
 public sealed class HttpOptions
@@ -26,6 +29,9 @@ public sealed class HttpOptions
 
     /// <summary>HTTP/2 limits and tuning.</summary>
     public Http2Options Http2 { get; set; } = new();
+
+    /// <summary>HTTP/3 limits and tuning.</summary>
+    public Http3Options Http3 { get; set; } = new();
 
     /// <summary>
     /// Protocol versions the server accepts. Over TLS the version is negotiated with ALPN, so clients that do not
@@ -145,7 +151,8 @@ public sealed class HttpOptions
                 {
                     "http/1.1" or "http1.1" or "http11" or "1.1" => HttpVersions.Http11,
                     "h2" or "http/2" or "http2" or "2" => HttpVersions.Http2,
-                    _ => throw new InvalidDataException($"Unknown HTTP version '{item}' (use \"http/1.1\" or \"h2\")")
+                    "h3" or "http/3" or "http3" or "3" => HttpVersions.Http3,
+                    _ => throw new InvalidDataException($"Unknown HTTP version '{item}' (use \"http/1.1\", \"h2\" or \"h3\")")
                 };
             }
 
@@ -160,6 +167,11 @@ public sealed class HttpOptions
         if (TryGetProperty(json, "http2", out var http2Element) && http2Element.ValueKind == JsonValueKind.Object)
         {
             options.Http2 = Http2Options.FromJson(http2Element);
+        }
+
+        if (TryGetProperty(json, "http3", out var http3Element) && http3Element.ValueKind == JsonValueKind.Object)
+        {
+            options.Http3 = Http3Options.FromJson(http3Element);
         }
 
         if (TryGetProperty(json, "enableKeepAlive", out var enableKeepAliveElement))

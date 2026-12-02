@@ -40,6 +40,11 @@ public partial class Server
             pipeline = WrapMiddleware(ApplySecurityHeadersAsync, pipeline);
         }
 
+        if (Http3Requested)
+        {
+            pipeline = WrapMiddleware(AdvertiseHttp3Async, pipeline);
+        }
+
         if (_requestRateLimiter != null)
         {
             pipeline = WrapMiddleware(ApplyRateLimitAsync, pipeline);

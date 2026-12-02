@@ -24,7 +24,7 @@ public partial class Request : IDisposable
     //support-variables
     readonly string reqText = "";
     readonly List<string> requestContent;
-    internal Socket connectionSocket;
+    internal Socket? connectionSocket;
     internal byte[] rawData;
     internal byte[] rawBody;
     private readonly string? rawBodyFilePath;
@@ -69,10 +69,11 @@ public partial class Request : IDisposable
         byte[] headerData,
         byte[] bodyData,
         string? bodyFilePath,
-        Socket socket,
+        Socket? socket,
         Configuration config,
         bool isTls = false,
-        MultiPartFormData? providedMultiPartFormData = null)
+        MultiPartFormData? providedMultiPartFormData = null,
+        EndPoint? remoteEndPoint = null)
     {
         connectionSocket = socket;
         rawData = headerData;
@@ -87,7 +88,7 @@ public partial class Request : IDisposable
         {
             return;
         }
-        var rEP = socket.RemoteEndPoint;
+        var rEP = remoteEndPoint ?? socket?.RemoteEndPoint;
         //extract ipv4 or ipv6 from the remote endpoint
         if (rEP != null)
         {
@@ -286,7 +287,7 @@ public partial class Request : IDisposable
 
     //Debug functions
 
-    public Socket GetSocket() => connectionSocket;
+    public Socket GetSocket() => connectionSocket ?? throw new NotSupportedException("This request did not arrive on a socket (HTTP/2 and HTTP/3 requests are multiplexed); WebSockets use HTTP/1.1");
 
     public string GetRawRequestText => reqText;
     public void DumpRequest(string path = "./request.txt")

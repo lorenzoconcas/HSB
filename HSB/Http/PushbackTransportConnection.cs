@@ -12,7 +12,7 @@ internal sealed class PushbackTransportConnection(ITransportConnection inner) : 
     private byte[] pending = [];
     private int offset;
 
-    public Socket Socket => inner.Socket;
+    public Socket? Socket => inner.Socket;
     public EndPoint? RemoteEndPoint => inner.RemoteEndPoint;
 
     public bool HasPendingData => offset < pending.Length;

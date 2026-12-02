@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <NoWarn>$(NoWarn);xUnit1031</NoWarn>
+    <NoWarn>$(NoWarn);xUnit1031;CA1416</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

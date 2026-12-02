@@ -38,7 +38,7 @@ internal sealed class Http2Stream(int id, long sendWindow, long receiveWindow)
 /// <summary>
 /// One HTTP/2 connection (RFC 9113): frame parsing, the stream state machine, flow control and the protections
 /// against the known attacks (Rapid Reset, CONTINUATION flood, SETTINGS/PING/PRIORITY floods). Requests are handed to
-/// the supplied handler once complete; responses are written through <see cref="Http2ResponseTransport"/>.
+/// the supplied handler once complete; responses are written through <see cref="StreamResponseTransport"/>.
 /// </summary>
 internal sealed class Http2Connection
 {
@@ -47,7 +47,7 @@ internal sealed class Http2Connection
     private readonly ITransportConnection transport;
     private readonly Http2Options options;
     private readonly HttpOptions http;
-    private readonly Func<Http2Request, Http2ResponseTransport, Task> handler;
+    private readonly Func<Http2Request, StreamResponseTransport, Task> handler;
     private readonly CancellationToken shutdown;
     private readonly bool prefaceConsumed;
 
@@ -81,7 +81,7 @@ internal sealed class Http2Connection
     private bool pendingEndStream;
     private bool pendingRefused;
 
-    public Http2Connection(ITransportConnection transport, HttpOptions http, Func<Http2Request, Http2ResponseTransport, Task> handler,
+    public Http2Connection(ITransportConnection transport, HttpOptions http, Func<Http2Request, StreamResponseTransport, Task> handler,
         CancellationToken shutdown, bool prefaceConsumed = false)
     {
         this.transport = transport;
@@ -268,7 +268,7 @@ internal sealed class Http2Connection
     {
         try
         {
-            transport.Socket.Shutdown(SocketShutdown.Send);
+            transport.Socket?.Shutdown(SocketShutdown.Send);
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
             var buffer = new byte[16 * 1024];
             long total = 0;
@@ -905,7 +905,7 @@ internal sealed class Http2Connection
 
     private async Task RunHandlerAsync(Http2Stream stream, Http2Request request)
     {
-        var responseTransport = new Http2ResponseTransport(this, stream, string.Equals(request.Method, "HEAD", StringComparison.Ordinal));
+        var responseTransport = new StreamResponseTransport(new Http2StreamSink(this, stream), string.Equals(request.Method, "HEAD", StringComparison.Ordinal));
         try
         {
             await handler(request, responseTransport);
@@ -1168,4 +1168,23 @@ internal sealed class Http2Connection
         stream.Reset = true;
         return WriteFrameAsync(Http2FrameType.RstStream, 0, stream.Id, RstPayload(error));
     }
+}
+
+/// <summary>The response side of one HTTP/2 stream.</summary>
+internal sealed class Http2StreamSink(Http2Connection connection, Http2Stream stream) : IStreamResponseSink
+{
+    public bool IsReset => stream.Reset;
+    public bool ResponseEnded => stream.ResponseEnded;
+    public bool ResponseHeadersSent => stream.ResponseHeadersSent;
+    public bool RequestEnded => stream.EndStreamReceived;
+
+    public Task SendHeadersAsync(IReadOnlyList<(string Name, string Value)> headers, bool endStream) =>
+        connection.SendHeadersAsync(stream, headers, endStream);
+
+    public Task SendDataAsync(ReadOnlyMemory<byte> data, bool endStream) =>
+        connection.SendDataAsync(stream, data, endStream);
+
+    public Task ResetAsync() => connection.ResetStreamAsync(stream, Http2Error.InternalError);
+
+    public Task StopRequestAsync() => connection.ResetStreamAsync(stream, Http2Error.NoError);
 }

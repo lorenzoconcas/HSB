@@ -46,7 +46,7 @@ public partial class Server
         }
 
         var connection = new Http2Connection(transport, _config.Http,
-            (request, responseTransport) => ServeHttp2RequestAsync(request, responseTransport, socket, sslMode),
+            (request, responseTransport) => ServeMultiplexedRequestAsync(request, responseTransport, socket, socket.RemoteEndPoint, sslMode),
             _shutdown.Token, prefaceConsumed);
         await connection.RunAsync();
         return true;
@@ -86,9 +86,11 @@ public partial class Server
         }
     }
 
-    private async Task ServeHttp2RequestAsync(Http2Request h2, Http2ResponseTransport responseTransport, Socket socket, bool sslMode)
+    /// <summary>Runs one request received on an HTTP/2 or HTTP/3 stream through the same pipeline as HTTP/1.1.</summary>
+    internal async Task ServeMultiplexedRequestAsync(Http2Request h2, StreamResponseTransport responseTransport, Socket? socket,
+        EndPoint? remoteEndPoint, bool sslMode)
     {
-        using var requestTransport = new Http2RequestTransport(socket, BuildHttp11Request(h2), responseTransport);
+        using var requestTransport = new SyntheticRequestTransport(socket, remoteEndPoint, BuildHttp11Request(h2), responseTransport);
         RequestEnvelope? envelope = null;
         Request? req = null;
         try
@@ -106,7 +108,8 @@ public partial class Server
                 socket,
                 _config,
                 sslMode,
-                envelope.MultipartFormData);
+                envelope.MultipartFormData,
+                remoteEndPoint);
             // framing is declared by the response itself; the transport turns it into HTTP/2 frames
             Response res = new(responseTransport, req, _config) { KeepAlive = true };
 
@@ -158,12 +161,12 @@ public partial class Server
 }
 
 /// <summary>Feeds the HTTP/1.1 form of a request to the request reader; whatever the reader writes (errors, 100-continue) goes to the stream.</summary>
-internal sealed class Http2RequestTransport(Socket socket, byte[] request, IResponseTransport response) : ITransportConnection
+internal sealed class SyntheticRequestTransport(Socket? socket, EndPoint? remoteEndPoint, byte[] request, IResponseTransport response) : ITransportConnection
 {
     private int offset;
 
-    public Socket Socket => socket;
-    public EndPoint? RemoteEndPoint => socket.RemoteEndPoint;
+    public Socket? Socket => socket;
+    public EndPoint? RemoteEndPoint => remoteEndPoint;
 
     public ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
     {

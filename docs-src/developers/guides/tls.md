@@ -34,4 +34,4 @@ RSA key exchange and has had no review) and must not be used on a real network. 
 * For a public service, put HSB behind a reverse proxy (nginx, Caddy, a cloud load balancer) that handles certificates, renewal and TLS
   settings, and speak plain HTTP to HSB on a private interface. See [Hosting](hosting.md).
 * If HSB terminates TLS, keep `UpgradeUnsecureRequests` on and add the [HSTS header](security.md#hsts).
-* HTTP/2 is available over TLS (see [HTTP/2](http2.md)); HTTP/3 is planned for 0.4.
+* HTTP/2 ([HTTP/2](http2.md)) and HTTP/3 ([HTTP/3](http3.md)) are available over TLS with the native handler.

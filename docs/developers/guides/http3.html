@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP/3 · HSB developers</title>
+<meta name="description" content="HTTP/3 over QUIC: what you need, how to turn it on, how browsers find it, and its limits.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/guides/http3.html">
+<meta property="og:title" content="HTTP/3 · HSB developers">
+<meta property="og:description" content="HTTP/3 over QUIC: what you need, how to turn it on, how browsers find it, and its limits.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html" aria-current="page">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
+<p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › Guides</p>
+<h1 id="http3">HTTP/3</h1>
+<p>HTTP/3 is HTTP over QUIC, a transport built on UDP that removes the head-of-line blocking of TCP and starts connections faster. As with
+<a href="http2.html">HTTP/2</a>, your handlers do not change: the same <code>Request</code> and <code>Response</code> work on every version.</p>
+<p>HTTP/3 is <strong>off by default</strong>. It needs three things:</p>
+<ol>
+<li><strong>TLS.</strong> QUIC is always encrypted, so the server needs a certificate (see <a href="tls.html">TLS</a>).</li>
+<li><strong>QUIC support in .NET on your platform.</strong> Linux needs the <code>libmsquic</code> package, Windows needs Windows 11 or Server 2022 or later. <strong>macOS is
+not supported by .NET</strong>: on a Mac you can use HTTP/1.1 and HTTP/2 only, so develop HTTP/3 in a Linux container. If the platform has no
+QUIC, HSB logs a warning at startup and runs without HTTP/3; it never fails to start because of it.</li>
+<li><strong>UDP open.</strong> The server listens on the HTTPS port number, over UDP (<code>SslPort</code>, or <code>Port</code> with <code>SINGLE_PORT</code>). Open that UDP port in the firewall too.</li>
+</ol>
+<pre data-lang="C#"><code><span class="tok-k">var</span> config = <span class="tok-k">new</span> <span class="tok-t">Configuration</span> { <span class="tok-t">Port</span> = <span class="tok-n">8080</span> };
+config.<span class="tok-t">SslSettings</span> = <span class="tok-k">new</span> <span class="tok-t">SslConfiguration</span>(<span class="tok-s">&quot;cert.p12&quot;</span>, <span class="tok-s">&quot;password&quot;</span>);   <span class="tok-c">// HTTPS on SslPort (8443), HTTP/3 on UDP 8443</span>
+config.<span class="tok-t">Http</span>.<span class="tok-t">Versions</span> = <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http11</span> | <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http2</span> | <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http3</span>;
+</code></pre>
+<p><code>server.Http3Port</code> is the UDP port while HTTP/3 is running, and 0 otherwise: use it to check that it really started.</p>
+<h2 id="how-clients-find-it">How clients find it</h2>
+<p>Browsers do not start with HTTP/3: they connect with HTTP/1.1 or HTTP/2 first. HSB then adds an <code>Alt-Svc: h3=&quot;:8443&quot;; ma=86400</code> header to the
+responses it sends over TLS, which tells the browser that the same site is available over HTTP/3, and the browser switches for later requests.
+<code>config.Http.Http3.AdvertiseAltSvc</code> turns the header off and <code>AltSvcMaxAgeSeconds</code> sets how long clients remember it.
+Test with a client that speaks it directly: <code>curl --http3-only -k https://localhost:8443/</code>, or in .NET set <code>Version = HttpVersion.Version30</code>
+and <code>VersionPolicy = HttpVersionPolicy.RequestVersionExact</code>.</p>
+<h2 id="limits-and-behaviour">Limits and behaviour</h2>
+<table>
+<thead>
+<tr>
+<th>Setting (<code>config.Http.Http3</code>)</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MaxConcurrentStreams</code></td>
+<td>100</td>
+<td>Requests in flight per connection; QUIC makes the others wait</td>
+</tr>
+<tr>
+<td><code>IdleTimeoutSeconds</code></td>
+<td>60</td>
+<td>An idle connection is closed</td>
+</tr>
+<tr>
+<td><code>MaxStreamAbortsPer10Seconds</code></td>
+<td>1000</td>
+<td>A client that keeps aborting requests (the Rapid Reset pattern) is disconnected with <code>H3_EXCESSIVE_LOAD</code></td>
+</tr>
+<tr>
+<td><code>AdvertiseAltSvc</code>, <code>AltSvcMaxAgeSeconds</code></td>
+<td>true, 86400</td>
+<td>The <code>Alt-Svc</code> advertisement</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Header compression (QPACK)</strong> is used without a dynamic table. The peer cannot reference one, which keeps the implementation simple and removes
+a class of attacks; headers are still Huffman-compressed and common fields use the static table.</li>
+<li>As over HTTP/2, <strong>the request body is buffered completely</strong> before the handler runs (up to <code>Http.MaxBodySizeBytes</code>), the request validation and all
+limits (<code>MaxHeaders</code>, <code>MaxHeaderSizeBytes</code>, rate limiting) are the same as for HTTP/1.1, and connection-specific headers are removed from responses.</li>
+<li><strong>WebSockets</strong> still use HTTP/1.1. Server push, priorities and <code>CONNECT</code> are not supported.</li>
+<li><strong><code>req.GetSocket()</code></strong> throws on HTTP/2 and HTTP/3 requests: they do not arrive on a socket of their own.</li>
+</ul>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/guides/http3.md" rel="noopener">Edit this page on GitHub</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/http2.html"><small>Previous</small>HTTP/2</a><a class="next" href="../guides/openapi.html"><small>Next</small>OpenAPI and Swagger</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#how-clients-find-it">How clients find it</a></li><li class="l2"><a href="#limits-and-behaviour">Limits and behaviour</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.4.0 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

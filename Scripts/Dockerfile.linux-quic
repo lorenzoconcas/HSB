@@ -1,0 +1,10 @@
+# .NET SDK with libmsquic, to build and test HTTP/3 (QUIC) on Linux. macOS has no QUIC support in .NET.
+#   docker build -t hsb-quic -f Scripts/Dockerfile.linux-quic Scripts
+FROM mcr.microsoft.com/dotnet/sdk:10.0
+RUN apt-get update -qq \
+ && apt-get install -y -qq curl gnupg openssl rsync \
+ && . /etc/os-release \
+ && curl -sSL https://packages.microsoft.com/config/ubuntu/${VERSION_ID}/packages-microsoft-prod.deb -o /tmp/p.deb \
+ && dpkg -i /tmp/p.deb && rm /tmp/p.deb \
+ && apt-get update -qq && apt-get install -y -qq libmsquic \
+ && rm -rf /var/lib/apt/lists/*

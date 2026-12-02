@@ -13,10 +13,14 @@ internal sealed class TestServer
     /// <summary>The server under test, for lifecycle tests (Stop, OpenConnections, ...).</summary>
     public Server Server { get; }
 
-    private TestServer(int port, Server server)
+    /// <summary>The configuration the server was started with.</summary>
+    public Configuration Config { get; }
+
+    private TestServer(int port, Server server, Configuration config)
     {
         Port = port;
         Server = server;
+        Config = config;
     }
 
     public static TestServer Start(Action<Configuration> configure)
@@ -39,7 +43,7 @@ internal sealed class TestServer
             }
 
             WaitUntilListening(port);
-            return new TestServer(port, server);
+            return new TestServer(port, server, config);
         }
     }
 

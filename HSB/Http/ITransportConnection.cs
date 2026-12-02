@@ -5,7 +5,8 @@ namespace HSB.Http;
 
 internal interface ITransportConnection : IDisposable
 {
-    Socket Socket { get; }
+    /// <summary>The underlying socket; null for transports that are not a socket (a synthetic request, QUIC).</summary>
+    Socket? Socket { get; }
     EndPoint? RemoteEndPoint { get; }
     ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default);
     ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default);

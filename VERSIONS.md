@@ -1,8 +1,26 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.3.1
+## 0.4.0
 Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
+### Added
+- **HTTP/3** (RFC 9114) over QUIC, opt-in with `HttpVersions.Http3`: the server listens on the HTTPS port over UDP (`server.Http3Port` tells which). It needs TLS and QUIC support in .NET: Linux with `libmsquic`, Windows 11 / Server 2022 or later. macOS is not supported by .NET; on a platform without QUIC the server logs a warning and runs without HTTP/3.
+- QPACK header compression (RFC 9204) with the static table and no dynamic table (capacity announced as 0), reusing the Huffman coder of HPACK.
+- `Alt-Svc` advertisement on HTTP/1.1 and HTTP/2 responses over TLS so browsers switch to HTTP/3 (`config.Http.Http3.AdvertiseAltSvc`, `AltSvcMaxAgeSeconds`).
+- `config.Http.Http3` (`Http3Options`): concurrent streams, idle timeout, and the limit on aborted requests that disconnects Rapid Reset style clients with `H3_EXCESSIVE_LOAD`.
+- Protocol protections: control-stream and critical-stream rules, frame placement rules, request validation shared with HTTP/2 (pseudo-headers, connection-specific headers, content-length), body size limit with `413`, bounded buffering per connection.
+- Developer guide page "HTTP/3".
+- Development on Linux from a Mac: `Scripts/Dockerfile.linux-quic` and `Scripts/test-linux.sh` run the tests in a container with libmsquic. The CI installs libmsquic on Ubuntu; the HTTP/3 tests are skipped on platforms without QUIC.
+### Changed
+- Internal: the HTTP/1-to-multiplexed response translation is shared by HTTP/2 and HTTP/3 (`StreamResponseTransport`).
+- `Request.GetSocket()` throws `NotSupportedException` for HTTP/2 and HTTP/3 requests (they do not have a socket of their own). WebSockets are unaffected (HTTP/1.1).
+### Known limitations
+- HTTP/3 is off by default; enable it with `config.Http.Versions`.
+- Same as HTTP/2: request bodies are buffered completely before the handler runs; no WebSocket over HTTP/3; no server push, priorities, `CONNECT`, 0-RTT or QPACK dynamic table.
+- QUIC itself comes from .NET (msquic): a framework-owned QUIC stack is planned for 1.1.
+
+## 0.3.1
+Previous version (tag `v0.3.1`).
 ### Fixed
 - HTTP/2: when a connection is closed because of a protocol error or abuse, the `GOAWAY` frame could be lost (TCP answered with a reset because unread data was still pending). The server now stops sending and discards incoming data for a short, bounded time before closing, so the peer receives the error code.
 

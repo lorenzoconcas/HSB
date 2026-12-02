@@ -1,14 +1,36 @@
 using System.Text;
 
-namespace HSB.Http.Http2;
+namespace HSB.Http;
+
+/// <summary>What a protocol must offer so the response of one request stream can be written to it.</summary>
+internal interface IStreamResponseSink
+{
+    bool IsReset { get; }
+    bool ResponseEnded { get; }
+    bool ResponseHeadersSent { get; }
+
+    /// <summary>The peer has finished sending the request.</summary>
+    bool RequestEnded { get; }
+
+    Task SendHeadersAsync(IReadOnlyList<(string Name, string Value)> headers, bool endStream);
+    Task SendDataAsync(ReadOnlyMemory<byte> data, bool endStream);
+
+    /// <summary>Abandons the stream because the response cannot be completed.</summary>
+    Task ResetAsync();
+
+    /// <summary>The response is complete but the request is not: ask the peer to stop sending.</summary>
+    Task StopRequestAsync();
+}
+
+
 
 /// <summary>
-/// The <see cref="IResponseTransport"/> of an HTTP/2 stream. <see cref="Response"/> still produces an HTTP/1.1 style
+/// The <see cref="IResponseTransport"/> of a multiplexed stream (HTTP/2 or HTTP/3). <see cref="Response"/> still produces an HTTP/1.1 style
 /// byte stream (status line, headers, then a body that is sized, chunked or ends when the stream closes); this class
-/// translates it on the fly into a HEADERS frame with HPACK, DATA frames that respect flow control, and END_STREAM.
-/// Connection-specific headers are dropped on the way, as HTTP/2 forbids them.
+/// translates it on the fly into a header block, body pieces that respect flow control, and the end of the stream.
+/// Connection-specific headers are dropped on the way, as HTTP/2 and HTTP/3 forbid them.
 /// </summary>
-internal sealed class Http2ResponseTransport : IResponseTransport
+internal sealed class StreamResponseTransport : IResponseTransport
 {
     private static readonly HashSet<string> Dropped = new(StringComparer.Ordinal)
     {
@@ -21,8 +43,7 @@ internal sealed class Http2ResponseTransport : IResponseTransport
 
     private enum ChunkState { Size, SizeExtension, SizeLf, Data, DataCr, DataLf, TrailerLine, TrailerLf, End }
 
-    private readonly Http2Connection connection;
-    private readonly Http2Stream stream;
+    private readonly IStreamResponseSink sink;
     private readonly bool headRequest;
     private readonly MemoryStream head = new();
     private readonly SemaphoreSlim sync = new(1, 1);
@@ -34,10 +55,9 @@ internal sealed class Http2ResponseTransport : IResponseTransport
     private int chunkSizeDigits;
     private bool trailerLineEmpty = true;
 
-    public Http2ResponseTransport(Http2Connection connection, Http2Stream stream, bool headRequest)
+    public StreamResponseTransport(IStreamResponseSink sink, bool headRequest)
     {
-        this.connection = connection;
-        this.stream = stream;
+        this.sink = sink;
         this.headRequest = headRequest;
     }
 
@@ -74,7 +94,7 @@ internal sealed class Http2ResponseTransport : IResponseTransport
                 pump = Task.Run(PumpAsync);
             }
 
-            while (queuedBytes > QueueCap && pumpError == null && !stream.Reset)
+            while (queuedBytes > QueueCap && pumpError == null && !sink.IsReset)
             {
                 Monitor.Wait(queueLock, 100);
             }
@@ -265,7 +285,7 @@ internal sealed class Http2ResponseTransport : IResponseTransport
             phase = Phase.UntilClose;
         }
 
-        await connection.SendHeadersAsync(stream, headers, endStream: phase == Phase.Done);
+        await sink.SendHeadersAsync(headers, phase == Phase.Done);
     }
 
     private async ValueTask<ReadOnlyMemory<byte>> ConsumeSizedAsync(ReadOnlyMemory<byte> data)
@@ -273,7 +293,7 @@ internal sealed class Http2ResponseTransport : IResponseTransport
         var take = (int) Math.Min(data.Length, remaining);
         remaining -= take;
         var last = remaining == 0;
-        await connection.SendDataAsync(stream, data[..take], endStream: last);
+        await sink.SendDataAsync(data[..take], last);
         if (last)
         {
             phase = Phase.Done;
@@ -284,7 +304,7 @@ internal sealed class Http2ResponseTransport : IResponseTransport
 
     private async ValueTask<ReadOnlyMemory<byte>> ConsumeUntilCloseAsync(ReadOnlyMemory<byte> data)
     {
-        await connection.SendDataAsync(stream, data, endStream: false);
+        await sink.SendDataAsync(data, false);
         return ReadOnlyMemory<byte>.Empty;
     }
 
@@ -330,7 +350,7 @@ internal sealed class Http2ResponseTransport : IResponseTransport
                 case ChunkState.Data:
                 {
                     var take = (int) Math.Min(data.Length - position, chunkRemaining);
-                    await connection.SendDataAsync(stream, data.Slice(position, take), endStream: false);
+                    await sink.SendDataAsync(data.Slice(position, take), false);
                     position += take;
                     chunkRemaining -= take;
                     if (chunkRemaining == 0) chunk = ChunkState.DataCr;
@@ -370,7 +390,7 @@ internal sealed class Http2ResponseTransport : IResponseTransport
 
         if (chunk == ChunkState.End)
         {
-            await connection.SendDataAsync(stream, ReadOnlyMemory<byte>.Empty, endStream: true);
+            await sink.SendDataAsync(ReadOnlyMemory<byte>.Empty, true);
             phase = Phase.Done;
         }
 
@@ -392,7 +412,7 @@ internal sealed class Http2ResponseTransport : IResponseTransport
         await sync.WaitAsync();
         try
         {
-            if (stream.Reset || stream.ResponseEnded)
+            if (sink.IsReset || sink.ResponseEnded)
             {
                 await FinishRequestSideAsync();
                 return;
@@ -400,16 +420,16 @@ internal sealed class Http2ResponseTransport : IResponseTransport
 
             if (phase == Phase.Head)
             {
-                await connection.SendHeadersAsync(stream, [(":status", "500"), ("content-length", "0")], endStream: true);
+                await sink.SendHeadersAsync([(":status", "500"), ("content-length", "0")], true);
             }
             else if (phase == Phase.UntilClose)
             {
-                await connection.SendDataAsync(stream, ReadOnlyMemory<byte>.Empty, endStream: true);
+                await sink.SendDataAsync(ReadOnlyMemory<byte>.Empty, true);
             }
-            else if (!stream.ResponseEnded)
+            else if (!sink.ResponseEnded)
             {
                 // the body promised more than it delivered
-                await connection.ResetStreamAsync(stream, Http2Error.InternalError);
+                await sink.ResetAsync();
             }
 
             await FinishRequestSideAsync();
@@ -422,28 +442,28 @@ internal sealed class Http2ResponseTransport : IResponseTransport
 
     private async Task FinishRequestSideAsync()
     {
-        if (!stream.EndStreamReceived && !stream.Reset)
+        if (!sink.RequestEnded && !sink.IsReset)
         {
             // the response is complete while the request is not: ask the client to stop sending
-            await connection.ResetStreamAsync(stream, Http2Error.NoError);
+            await sink.StopRequestAsync();
         }
     }
 
     public async Task AbortAsync()
     {
-        if (stream.Reset || stream.ResponseEnded)
+        if (sink.IsReset || sink.ResponseEnded)
         {
             return;
         }
 
-        if (!stream.ResponseHeadersSent)
+        if (!sink.ResponseHeadersSent)
         {
-            await connection.SendHeadersAsync(stream, [(":status", "500"), ("content-length", "0")], endStream: true);
+            await sink.SendHeadersAsync([(":status", "500"), ("content-length", "0")], true);
             await FinishRequestSideAsync();
         }
         else
         {
-            await connection.ResetStreamAsync(stream, Http2Error.InternalError);
+            await sink.ResetAsync();
         }
     }
 
@@ -467,12 +487,12 @@ internal sealed class Http2ResponseTransport : IResponseTransport
         try
         {
             DrainAsync().GetAwaiter().GetResult();
-            if (phase == Phase.UntilClose && !stream.ResponseEnded && !stream.Reset)
+            if (phase == Phase.UntilClose && !sink.ResponseEnded && !sink.IsReset)
             {
                 sync.Wait();
                 try
                 {
-                    connection.SendDataAsync(stream, ReadOnlyMemory<byte>.Empty, endStream: true).GetAwaiter().GetResult();
+                    sink.SendDataAsync(ReadOnlyMemory<byte>.Empty, true).GetAwaiter().GetResult();
                     phase = Phase.Done;
                 }
                 finally

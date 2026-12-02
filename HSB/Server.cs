@@ -452,6 +452,8 @@ public partial class Server : IDisposable
                           sslConf.PortMode == SSL_PORT_MODE.SINGLE_PORT;
 
             _ = Task.Run(() => AcceptLoopAsync(_listener, sslMode));
+
+            StartHttp3();
         }
         catch
         {
@@ -544,6 +546,8 @@ public partial class Server : IDisposable
 
     private void CloseListeners()
     {
+        StopHttp3();
+
         foreach (var listener in new[] {_listener, _sslListener})
         {
             try

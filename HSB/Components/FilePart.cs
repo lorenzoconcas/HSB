@@ -103,7 +103,9 @@ public class FilePart : FormPart
                 if (detectedExt == "")
                     detectedExt = ".bin";
                 _path = Path.Combine(path,
-                "file_" + GenericUtils.GenerateRandomString(4) + "." + detectedExt.TrimStart('.'));
+                // Hex only: the old random string could contain characters such as '>', '*' or '/', which are
+                // invalid in Windows file names or would even create a sub-path.
+                "file_" + System.Security.Cryptography.RandomNumberGenerator.GetHexString(8, lowercase: true) + "." + detectedExt.TrimStart('.'));
             }
         }
 

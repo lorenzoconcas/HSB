@@ -55,7 +55,7 @@ public sealed class UploadFileNameTests : IDisposable
     {
         Part(clientFileName).SaveToDisk(uploads);
         var saved = Assert.Single(Directory.GetFiles(uploads));
-        Assert.StartsWith("file_", Path.GetFileName(saved));
+        Assert.Matches("^file_[0-9a-f]{8}\\.[A-Za-z0-9]+$", Path.GetFileName(saved));
     }
 
     [Theory]

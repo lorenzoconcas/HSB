@@ -1,8 +1,10 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.1.1 (in preparation)
-Next release after the 0.1.0 tag. `AssemblyInfo.cs` still reads 0.1.0 until it is tagged.
+## 0.1.1
+Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
+### Focus
+- Server lifecycle (start/stop/drain) and a 10x throughput gain from creating sessions on demand.
 ### Added
 - **Server lifecycle:** `Server.StartAsync()` (returns once the sockets are listening, throws on bind errors), `Stop()`/`StopAsync(drainTimeout)` and `Dispose()`. Stopping closes the listeners, closes idle persistent connections and WebSockets at once, lets requests in progress finish (their responses say `Connection: close`) and force-closes what is left after the drain timeout (default 10 s). `IsRunning` and `OpenConnections` are available for monitoring. `Start()` still blocks, now until the server is stopped; a stopped server cannot be restarted.
 ### Changed
@@ -14,7 +16,7 @@ Next release after the 0.1.0 tag. `AssemblyInfo.cs` still reads 0.1.0 until it i
 ### Breaking changes
 - `Request.GetSession()` creates the session (and its cookie) on first use: call it before the response is sent, otherwise the cookie cannot be added.
 ## 0.1.0
-Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
+Previous version (tag `v0.1.0`).
 ### Focus
 - First release after the 0.1.0-alpha security review: HTTP/1.1 keep-alive, CORS preflight, reproducible benchmarks, the large source files split by responsibility, and the remaining [MEDIUM]/[LOW] items.
 ### Breaking changes (since 0.1.0-alpha)

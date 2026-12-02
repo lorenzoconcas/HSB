@@ -4,8 +4,10 @@
 
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.1.1 (in preparazione)
-Prossima release dopo il tag 0.1.0. `AssemblyInfo.cs` indica ancora 0.1.0 fino al tag.
+## 0.1.1
+Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
+### Focus
+- Ciclo di vita del server (avvio/arresto/drenaggio) e un guadagno di throughput di 10x creando le sessioni su richiesta.
 ### Added
 - **Ciclo di vita del server:** `Server.StartAsync()` (ritorna quando i socket sono in ascolto, lancia eccezione se il bind fallisce), `Stop()`/`StopAsync(drainTimeout)` e `Dispose()`. Lo stop chiude i listener, chiude subito connessioni persistenti inattive e WebSocket, lascia finire le richieste in corso (le loro risposte dicono `Connection: close`) e chiude a forza il resto dopo il timeout di drenaggio (default 10 s). Per il monitoraggio ci sono `IsRunning` e `OpenConnections`. `Start()` continua a bloccare, ora fino a quando il server viene fermato; un server fermato non si puo' riavviare.
 ### Changed
@@ -17,7 +19,7 @@ Prossima release dopo il tag 0.1.0. `AssemblyInfo.cs` indica ancora 0.1.0 fino a
 ### Breaking changes
 - `Request.GetSession()` crea la sessione (e il suo cookie) al primo uso: chiamalo prima di inviare la risposta, altrimenti il cookie non puo' essere aggiunto.
 ## 0.1.0
-Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
+Versione precedente (tag `v0.1.0`).
 ### Focus
 - Prima release dopo la revisione di sicurezza della 0.1.0-alpha: keep-alive HTTP/1.1, preflight CORS, benchmark riproducibili, file sorgente grandi divisi per responsabilita' e gli interventi [MEDIUM]/[LOW] rimanenti.
 ### Breaking changes (rispetto alla 0.1.0-alpha)

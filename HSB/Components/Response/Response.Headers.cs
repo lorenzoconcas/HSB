@@ -193,7 +193,7 @@ public partial class Response
             !hasConnectionHeader)
 
         {
-            headers += KeepAlive
+            headers += EffectiveKeepAlive
                 ? request.Protocol == HttpProtocol.HTTP1_0 ? $"Connection: keep-alive{NewLine}" : string.Empty
                 : $"Connection: Close{NewLine}";
         }

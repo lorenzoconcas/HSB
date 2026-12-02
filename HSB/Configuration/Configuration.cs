@@ -112,6 +112,9 @@ public class Configuration
     /// </summary>
     public readonly bool IpAutoblock;
 
+    /// <summary>Set by <see cref="Server.StopAsync"/>: responses still being written announce <c>Connection: close</c>.</summary>
+    internal volatile bool ShuttingDown;
+
     /// <summary>
     /// Setting this to BlockMode.WhiteList will make the server accept only requests from ip presents in ip_whitelist.txt
     /// if set to BlockMode.BlackList will ban requests from ip presents in ip_blacklist.txt

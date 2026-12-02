@@ -17,6 +17,9 @@ internal sealed class WebSocket(
     private const ushort CloseProtocolError = 1002;
     private const ushort CloseInvalidPayload = 1007;
     private const ushort ClosePolicyViolation = 1008;
+
+    /// <summary>After sending a Close frame the peer gets this long to answer before the TCP connection is dropped.</summary>
+    private const int CloseGraceMilliseconds = 1000;
     private const ushort CloseMessageTooBig = 1009;
     private const ushort CloseInternalServerError = 1011;
 
@@ -548,6 +551,13 @@ internal sealed class WebSocket(
             {
                 frame.Dispose();
             }
+        }
+
+        if (sendCloseFrame && previousState == WebSocketState.OPEN)
+        {
+            // The message loop may be waiting for data for a long time: dropping the socket after the grace period
+            // makes it return even if the peer never answers the Close frame.
+            _ = Task.Delay(CloseGraceMilliseconds).ContinueWith(_ => CloseSocket(), TaskScheduler.Default);
         }
 
         MarkClosed();

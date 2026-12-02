@@ -34,7 +34,7 @@ public partial class Response
         {
             {"Transfer-Encoding", "chunked"},
             {"Content-Type", mimeType},
-            {"Connection", KeepAlive ? "keep-alive" : "close"}
+            {"Connection", EffectiveKeepAlive ? "keep-alive" : "close"}
         };
 
         if (customHeaders != null)
@@ -71,7 +71,7 @@ public partial class Response
 
         await WriteRaw(Encoding.UTF8.GetBytes("0\r\n\r\n"));
         // A write error inside WriteRaw sets streamClosed itself; only a clean terminating chunk completes the response.
-        if (!streamClosed && KeepAlive)
+        if (!streamClosed && EffectiveKeepAlive)
         {
             responseCompleted = true;
             return;

@@ -23,7 +23,7 @@ using Index = HSB.DefaultPages.Index;
 
 namespace HSB;
 
-public partial class Server
+public partial class Server : IDisposable
 {
     private IPAddress? _ipAddress;
     private IPEndPoint? _localEndPoint;
@@ -346,6 +346,24 @@ public partial class Server
         return true;
     }
 
+    // ---- lifecycle ------------------------------------------------------------------------------
+
+    private readonly CancellationTokenSource _shutdown = new();
+    private readonly TaskCompletionSource _stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly ConcurrentDictionary<long, Socket> _openConnections = new();
+    private long _connectionIds;
+    private int _state; // 0 = created, 1 = running, 2 = stopped
+
+    /// <summary>True between a successful start and the call to <see cref="Stop"/>.</summary>
+    public bool IsRunning => Volatile.Read(ref _state) == 1;
+
+    /// <summary>Number of client connections currently open (idle persistent connections included).</summary>
+    public int OpenConnections => _openConnections.Count;
+
+    /// <summary>
+    /// Starts the server and blocks until <see cref="Stop"/> (or <see cref="Dispose"/>) is called from another thread.
+    /// Start-up errors, such as a port that is already in use, are logged and end the call.
+    /// </summary>
     public void Start(bool openInBrowser = false)
     {
         if (_localEndPoint == null)
@@ -353,6 +371,51 @@ public partial class Server
             _config.Debug.ERROR("An error occurred while initializing the server (local endpoint is null)");
             Environment.Exit((int) ServerErrors.CannotCreateLocalEndpoint);
             return;
+        }
+
+        try
+        {
+            StartListening(openInBrowser);
+        }
+        catch (Exception e)
+        {
+            _config.Debug.ERROR(e);
+            return;
+        }
+
+        _stopped.Task.GetAwaiter().GetResult();
+    }
+
+    /// <summary>
+    /// Starts the server in the background: the returned task completes once the sockets are listening, and
+    /// failures (port in use, ...) are thrown. Use <see cref="StopAsync"/> to shut it down.
+    /// </summary>
+    public Task StartAsync(bool openInBrowser = false)
+    {
+        try
+        {
+            StartListening(openInBrowser);
+            return Task.CompletedTask;
+        }
+        catch (Exception e)
+        {
+            return Task.FromException(e);
+        }
+    }
+
+    private void StartListening(bool openInBrowser)
+    {
+        if (_localEndPoint == null)
+        {
+            throw new InvalidOperationException("The server has no local endpoint (invalid address or port configuration).");
+        }
+
+        var previous = Interlocked.CompareExchange(ref _state, 1, 0);
+        if (previous != 0)
+        {
+            throw new InvalidOperationException(previous == 1
+                ? "The server is already running."
+                : "A stopped server cannot be started again; create a new Server instance.");
         }
 
         try
@@ -385,11 +448,109 @@ public partial class Server
             var sslMode = (sslConf.IsEnabled() || sslConf.IsDebugModeEnabled()) &&
                           sslConf.PortMode == SSL_PORT_MODE.SINGLE_PORT;
 
-            AcceptLoopAsync(_listener, sslMode).GetAwaiter().GetResult();
+            _ = Task.Run(() => AcceptLoopAsync(_listener, sslMode));
         }
-        catch (Exception e)
+        catch
         {
-            _config.Debug.ERROR(e);
+            // Startup failed: leave a stopped server behind instead of a half-open one.
+            Interlocked.Exchange(ref _state, 2);
+            _shutdown.Cancel();
+            CloseListeners();
+            _stopped.TrySetResult();
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Stops accepting connections, lets requests that are being answered finish (idle persistent connections are
+    /// closed at once, WebSockets are closed) and force-closes whatever is left after <paramref name="drainTimeout"/>
+    /// (default 10 seconds). Safe to call more than once.
+    /// </summary>
+    public async Task StopAsync(TimeSpan? drainTimeout = null)
+    {
+        if (Interlocked.Exchange(ref _state, 2) != 1)
+        {
+            // never started, or already stopped: just make sure everything is released
+            _shutdown.Cancel();
+            CloseListeners();
+            _stopped.TrySetResult();
+            return;
+        }
+
+        var timeout = drainTimeout ?? TimeSpan.FromSeconds(10);
+        _config.Debug.INFO($"Stopping the server ({_openConnections.Count} open connections)");
+
+        _config.ShuttingDown = true;
+        _shutdown.Cancel(); // wakes idle keep-alive connections, makes responses say "Connection: close"
+        CloseListeners();   // no new connections
+
+        foreach (var endpoint in _config.WebSocketRouter.Endpoints)
+        {
+            foreach (var connection in endpoint.Connections)
+            {
+                try
+                {
+                    await connection.CloseAsync();
+                }
+                catch (Exception e)
+                {
+                    _config.Debug.DEBUG(e);
+                }
+            }
+        }
+
+        var deadline = DateTime.UtcNow + timeout;
+        while (!_openConnections.IsEmpty && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(20);
+        }
+
+        foreach (var open in _openConnections.Values)
+        {
+            try
+            {
+                open.Close(); // hard close: its handler fails and the connection task ends
+            }
+            catch
+            {
+                // ignored
+            }
+        }
+
+        // Give the connection tasks a moment to unwind so OpenConnections is accurate when this returns.
+        var unwind = DateTime.UtcNow.AddSeconds(1);
+        while (!_openConnections.IsEmpty && DateTime.UtcNow < unwind)
+        {
+            await Task.Delay(10);
+        }
+
+        _stopped.TrySetResult();
+    }
+
+    /// <summary>Blocking version of <see cref="StopAsync"/>.</summary>
+    public void Stop(TimeSpan? drainTimeout = null)
+    {
+        StopAsync(drainTimeout).GetAwaiter().GetResult();
+    }
+
+    /// <summary>Stops the server immediately, without waiting for requests in progress.</summary>
+    public void Dispose()
+    {
+        Stop(TimeSpan.Zero);
+    }
+
+    private void CloseListeners()
+    {
+        foreach (var listener in new[] {_listener, _sslListener})
+        {
+            try
+            {
+                listener?.Close();
+            }
+            catch
+            {
+                // ignored
+            }
         }
     }
 

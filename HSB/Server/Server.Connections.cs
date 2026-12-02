@@ -30,9 +30,26 @@ public partial class Server
 
     private async Task AcceptLoopAsync(Socket listener, bool sslMode)
     {
-        while (true)
+        while (!_shutdown.IsCancellationRequested)
         {
-            var socket = await listener.AcceptAsync();
+            Socket socket;
+            try
+            {
+                socket = await listener.AcceptAsync(_shutdown.Token);
+            }
+            catch (Exception e) when (e is OperationCanceledException or ObjectDisposedException ||
+                                      _shutdown.IsCancellationRequested ||
+                                      e is SocketException { SocketErrorCode: SocketError.OperationAborted or SocketError.Interrupted })
+            {
+                break; // the server is stopping and the listener has been closed
+            }
+            catch (SocketException e)
+            {
+                // A transient accept failure (for example running out of file descriptors) must not end the server.
+                _config.Debug.ERROR($"Accept failed: {e.Message}");
+                await Task.Delay(50);
+                continue;
+            }
 
             if (Interlocked.Increment(ref _activeConnections) > _config.Http.MaxConcurrentConnections)
             {
@@ -41,6 +58,9 @@ public partial class Server
                 socket.Close();
                 continue;
             }
+
+            var connectionId = Interlocked.Increment(ref _connectionIds);
+            _openConnections[connectionId] = socket;
 
             _ = Task.Run(async () =>
             {
@@ -65,6 +85,7 @@ public partial class Server
                 }
                 finally
                 {
+                    _openConnections.TryRemove(connectionId, out _);
                     Interlocked.Decrement(ref _activeConnections);
                 }
             });
@@ -170,7 +191,7 @@ public partial class Server
             while (true)
             {
                 if (served > 0 &&
-                    !await transport.WaitForDataAsync(TimeSpan.FromSeconds(_config.Http.KeepAliveTimeoutSeconds)))
+                    !await transport.WaitForDataAsync(TimeSpan.FromSeconds(_config.Http.KeepAliveTimeoutSeconds), _shutdown.Token))
                 {
                     return; // the peer closed the idle connection, or it stayed idle for too long
                 }
@@ -232,7 +253,7 @@ public partial class Server
     private bool ShouldKeepAlive(Request req, int requestsServedOnConnection)
     {
         var http = _config.Http;
-        if (!http.EnableKeepAlive)
+        if (!http.EnableKeepAlive || _shutdown.IsCancellationRequested)
         {
             return false;
         }

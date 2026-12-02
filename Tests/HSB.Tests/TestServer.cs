@@ -10,7 +10,14 @@ internal sealed class TestServer
 {
     public int Port { get; }
 
-    private TestServer(int port) => Port = port;
+    /// <summary>The server under test, for lifecycle tests (Stop, OpenConnections, ...).</summary>
+    public Server Server { get; }
+
+    private TestServer(int port, Server server)
+    {
+        Port = port;
+        Server = server;
+    }
 
     public static TestServer Start(Action<Configuration> configure)
     {
@@ -19,13 +26,10 @@ internal sealed class TestServer
         configure(config);
 
         var server = new Server(config);
-        // Server.Start() blocks on the accept loop; there is no Stop() yet, so the thread
-        // is a background thread and dies with the test process.
-        var thread = new Thread(() => server.Start()) { IsBackground = true, Name = $"hsb-test-{port}" };
-        thread.Start();
+        server.StartAsync().GetAwaiter().GetResult();
 
         WaitUntilListening(port);
-        return new TestServer(port);
+        return new TestServer(port, server);
     }
 
     /// <summary>

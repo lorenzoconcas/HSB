@@ -45,12 +45,15 @@ public partial class Response(
     private volatile bool rawBytesSent;
 
     /// <summary>True when one complete, correctly framed response was written and the connection may serve the next request.</summary>
-    internal bool CanReuseConnection => KeepAlive && responseCompleted && !rawBytesSent && !streamClosed;
+    internal bool CanReuseConnection => EffectiveKeepAlive && responseCompleted && !rawBytesSent && !streamClosed;
+
+    /// <summary>Keep-alive unless the server started shutting down after the request was accepted.</summary>
+    private bool EffectiveKeepAlive => KeepAlive && !config.ShuttingDown;
 
     /// <summary>Called when a response is fully written: keep the connection open or close it.</summary>
     private void FinishResponse(Action close)
     {
-        if (KeepAlive && !rawBytesSent)
+        if (EffectiveKeepAlive && !rawBytesSent)
         {
             responseCompleted = true;
             return;

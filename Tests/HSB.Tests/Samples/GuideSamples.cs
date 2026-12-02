@@ -97,6 +97,17 @@ public static class GuideSamples
         #endregion
     }
 
+    public static void AuthenticationMinimalRoute(Configuration config)
+    {
+        #region docs:auth-minimal
+        // an attribute on the lambda protects a minimal route
+        config.Get("/me", [RequireAuth(AuthType.Bearer)] (Request req, Response res) =>
+        {
+            res.Json(new { user = req.GetAuthContext().Username });
+        });
+        #endregion
+    }
+
     // ---- websocket (minimal) --------------------------------------------------------------------------
 
     public static void WebSocketMinimal(Configuration config)
@@ -261,6 +272,137 @@ public static class GuideSamples
         #endregion
     }
 
+    // ---- testing -----------------------------------------------------------------------------------------
+
+    public static async Task<string> TestingYourApplication()
+    {
+        #region docs:testing
+        var port = FreePort();                                   // see below
+        var config = new Configuration { Port = (ushort) port, HideBranding = true };
+        config.Get("/ping", (Request req, Response res) => res.Send("pong"));
+
+        using var server = new Server(config);                   // Dispose() stops it
+        await server.StartAsync();                               // returns once the socket is listening
+
+        using var http = new HttpClient();
+        var body = await http.GetStringAsync($"http://127.0.0.1:{port}/ping");
+
+        await server.StopAsync(TimeSpan.FromSeconds(2));         // lets requests in progress finish
+        #endregion
+        return body;
+    }
+
+    #region docs:testing-free-port
+    private static int FreePort()
+    {
+        var probe = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        probe.Start();
+        var port = ((System.Net.IPEndPoint) probe.LocalEndpoint).Port;
+        probe.Stop();
+        return port;
+    }
+    #endregion
+
+    // ---- hosting ---------------------------------------------------------------------------------------------
+
+    public static void StopOnSigterm(Configuration config)
+    {
+        #region docs:hosting-sigterm
+        using var server = new Server(config);
+
+        // Docker and systemd stop a service with SIGTERM; Ctrl+C sends SIGINT
+        using var sigterm = System.Runtime.InteropServices.PosixSignalRegistration.Create(
+            System.Runtime.InteropServices.PosixSignal.SIGTERM,
+            context =>
+            {
+                context.Cancel = true;
+                server.Stop(TimeSpan.FromSeconds(15));          // finish what is running, then Start() returns
+            });
+
+        server.Start();
+        #endregion
+    }
+
+    public static void JsonOptions(Response res, object order)
+    {
+        #region docs:response-json-options
+        res.Json(order, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web), 200);
+        #endregion
+    }
+
+    // ---- recipes ---------------------------------------------------------------------------------------------
+
+    public static void RecipeErrorEnvelope(Configuration config, Action<Exception> log)
+    {
+        #region docs:recipe-errors
+        // one place that turns any unhandled exception into a JSON error, with an id to find it in the logs
+        config.Use(async (RequestContext ctx, MiddlewareNext next) =>
+        {
+            try
+            {
+                await next();
+            }
+            catch (Exception e)
+            {
+                var id = Guid.NewGuid().ToString("N")[..8];
+                log(new InvalidOperationException($"error {id} on {ctx.Request.Url}", e));
+                ctx.Response.Json(new { error = "internal_error", id }, 500);
+            }
+        });
+        #endregion
+    }
+
+    public static void RecipeForwardedFor(Configuration config)
+    {
+        #region docs:recipe-forwarded
+        var trustedProxies = new HashSet<string> { "127.0.0.1", "::1", "::ffff:127.0.0.1" };
+
+        config.Use(async (RequestContext ctx, MiddlewareNext next) =>
+        {
+            var request = ctx.Request;
+            var clientIp = request.ClientIp;
+
+            // X-Forwarded-For is only meaningful when it comes from a proxy you run
+            if (trustedProxies.Contains(clientIp) && request.Headers.TryGetValue("X-Forwarded-For", out var forwarded))
+            {
+                clientIp = forwarded.Split(',')[0].Trim();   // the first entry is the original client
+            }
+
+            request.SetItem("client-ip", clientIp);
+            await next();
+        });
+
+        config.Get("/ip", (Request req, Response res) =>
+        {
+            req.TryGetItem<string>("client-ip", out var ip);
+            res.Send(ip ?? req.ClientIp);
+        });
+        #endregion
+    }
+
+    public static WebSocketEndpoint RecipeProgressFeed(Configuration config)
+    {
+        #region docs:recipe-progress
+        // every connected client receives what the job reports, from outside any connection
+        var feed = config.WebSocket("/progress", socket => socket.OnOpen(() => socket.Send("subscribed")));
+
+        config.Post("/jobs", (Request req, Response res) =>
+        {
+            _ = Task.Run(async () =>
+            {
+                for (var percent = 25; percent <= 100; percent += 25)
+                {
+                    await Task.Delay(50);
+                    await feed.BroadcastAsync($"{{\"progress\":{percent}}}");
+                }
+            });
+
+            res.Json(new { started = true }, 202);
+        });
+        #endregion
+        return feed;
+    }
+
     // ---- shutdown ---------------------------------------------------------------------------------------------
 
     public static void GracefulShutdown(Configuration config)
@@ -355,5 +497,25 @@ public class OrdersController
     [ApiResponse(200, "The order")]
     [ApiResponse(404, "No such order")]
     public void Get(Request req, Response res) => res.Json(new { id = req.Parameters["id"] });
+}
+#endregion
+
+#region docs:recipe-download
+[Controller("/files")]
+public class DownloadsController
+{
+    // the folder is an example: tests point it at a temporary directory
+    public static string ReportsFolder = "/var/reports";
+
+    [Get("/reports/:name")]
+    [RequireAuth(AuthType.Bearer, Roles = ["finance"])]
+    public void Report(Request req, Response res)
+    {
+        var name = Path.GetFileName(req.Parameters["name"]);        // never use the raw value as a path
+        var path = Path.Combine(ReportsFolder, name);
+        if (!File.Exists(path)) { res.E404(); return; }
+
+        res.SendFile(path);                                          // ETag, Range and 304 come for free
+    }
 }
 #endregion

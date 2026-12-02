@@ -1,0 +1,39 @@
+---
+title: Versions and upgrading
+section: Reference
+order: 30
+description: What changed between releases, and what to check when you upgrade.
+---
+
+# Versions and upgrading
+
+The complete history is in the [changelog](https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md) (an
+[Italian translation](https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md) is kept next to it). HSB is pre-1.0: read the
+"Breaking changes" of each version you cross.
+
+## Coming from 0.0.22 or earlier
+
+| Area | What changed |
+|---|---|
+| Security defaults | Response security headers and request validation are **on**. Pages embedded in `iframe`s need `Security.Headers.AddFrameOptionsHeader = false` or a different value |
+| Request parsing | Stricter: requests that were tolerated (missing `Host` on HTTP/1.1, odd `Transfer-Encoding`, `Content-Length: +5`) now get `400` / `501` / `505` |
+| WebSockets | Same-origin only for browsers unless `AllowedOrigins` / `GlobalCors` / `AllowAnyOrigin`; `[RequireAuth]` now protects `[Ws]` endpoints; per-connection message limits |
+| IP filter | It now really runs (before, it never executed), and an allow list without its file refuses everyone |
+| Sessions | Created by the first `req.GetSession()` instead of on every request |
+| Connections | HTTP/1.1 keep-alive is on; `Response.Send(byte[])` (raw bytes) closes the connection |
+| Headers | `SetHeader`, `AddCookie`, `Redirect` throw `ArgumentException` for values with CR/LF/NUL |
+| Errors | `5xx` pages no longer include exception text; enable the debugger to see it |
+| Experimental TLS | `SslHandler.Hsb` requires `AllowExperimentalHsbTls = true` |
+| Configuration files | Keys are optional and case-insensitive; a bad file throws `InvalidDataException` instead of ending the process |
+
+## Checklist for any upgrade
+
+1. Read the "Breaking changes" of every version in between.
+2. Run your tests against the new version, including tests with raw requests if you depend on edge-case parsing.
+3. Check the `Set-Cookie` and caching headers your clients see (sessions, `ETag`, `Cache-Control`).
+4. Re-run your benchmark: connection handling is where releases change the most.
+
+## Distribution
+
+HSB is not published on NuGet. Use a tagged release from GitHub ([releases and tags](https://github.com/lorenzoconcas/HSB/tags)): reference
+`HSB/HSB.csproj` from your checkout, or the `HSB.dll` produced by the tag build.

@@ -87,6 +87,15 @@ public sealed class CorsTests
     }
 
     [Fact]
+    public async Task Preflight_HeaderNames_AreMatchedIgnoringCase_LikeBrowsersSendThem()
+    {
+        // browsers lower-case the names listed in Access-Control-Request-Headers
+        var response = await Strict.SendRawAsync(Preflight("https://a.example", "POST", "content-type, authorization"));
+
+        Assert.Equal(204, TestServer.StatusOf(response));
+    }
+
+    [Fact]
     public async Task Preflight_ForDisallowedMethod_IsRefused()
     {
         var response = await Strict.SendRawAsync(Preflight("https://a.example", "DELETE"));

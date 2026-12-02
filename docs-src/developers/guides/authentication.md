@@ -1,0 +1,59 @@
+---
+title: Authentication and authorization
+section: Guides
+order: 120
+description: Protect routes and WebSocket endpoints with bearer tokens, API keys, basic credentials or your own check, and restrict them by role.
+---
+
+# Authentication and authorization
+
+`[RequireAuth]` on a controller method makes HSB check the request before your code runs. A request without valid credentials gets
+`401 Unauthorized` (with a `WWW-Authenticate` challenge); a valid caller without the required role gets `403 Forbidden`.
+
+## 1. Register identities
+
+@sample auth-setup
+
+| Scheme | Credential sent by the client | Enabled by default |
+|---|---|---|
+| Bearer | `Authorization: Bearer <token>` | yes |
+| Basic | `Authorization: Basic <base64(user:password)>` | no (`EnableBasic`) |
+| API key | `X-API-KEY: <key>` (the header name is configurable) | no (`EnableApiKey`) |
+| Custom | whatever your validator reads | no (`EnableCustom`) |
+
+An identity is a name plus roles and optional claims: `AddBearerToken(token, username, roles, claims)`, `AddApiKey(...)`, `AddBasicUser(user, password, roles)`.
+
+## 2. Protect routes
+
+@sample auth-controller
+
+* `AuthType` is a set of flags: `AuthType.Bearer | AuthType.ApiKey` accepts either.
+* `Roles = [...]` means *any of these roles*.
+* `req.GetAuthContext()` returns the caller (`Username`, `Roles`, `Claims`, `AuthType`).
+* Minimal routes are protected with the same attribute, written on the lambda:
+
+@sample auth-minimal
+
+* `[RequireAuth]` on a `[Ws]` method protects the WebSocket handshake too ([WebSockets](websockets.md)).
+
+## Custom validation
+
+When credentials do not fit the built-in schemes (a signed JWT, a session lookup, a mutual-TLS check) supply a validator. It returns the
+identity of the caller, or `null` to refuse:
+
+@sample auth-custom
+
+Put `AuthType.Custom` in the `[RequireAuth]` of the routes that accept it. HSB has no built-in JWT validation: verify the signature, expiry and
+audience with a maintained library inside your validator.
+
+## Things to know
+
+> [!IMPORTANT]
+> `AuthenticationSettings.Instance` and `AuthenticationManager.Instance` are **process-wide**. Every `Server` in the process shares them, and
+> so do tests running in parallel.
+
+* Tokens, API keys and passwords live in memory, in plain text. Load them from a secrets store at start-up; do not hard-code them.
+* Comparison of Basic passwords is constant-time. There is **no lockout** after failed attempts: enable
+  [rate limiting](security.md#rate-limiting) for the login routes.
+* Always send credentials over HTTPS (terminate TLS in HSB, or at a proxy you control).
+* Generate tokens with a cryptographically secure source: `Convert.ToHexString(RandomNumberGenerator.GetBytes(32))`.

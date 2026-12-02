@@ -112,6 +112,18 @@ public sealed class DocsGuideSamplesTests
         Assert.Equal(401, (await Send(server, Get("/api/admin/ping", "Authorization: Bearer wrong\r\n"))).Status);
     }
 
+    [Fact]
+    public async Task Authentication_AttributeOnAMinimalRoute()
+    {
+        GuideSamples.AuthenticationSetup();
+        var server = TestServer.Start(GuideSamples.AuthenticationMinimalRoute);
+
+        Assert.Equal(401, (await Send(server, Get("/me"))).Status);
+        var ok = await Send(server, Get("/me", "Authorization: Bearer t0ken-bob\r\n"));
+        Assert.Equal(200, ok.Status);
+        Assert.Equal("bob", JsonDocument.Parse(ok.Body).RootElement.GetProperty("user").GetString());
+    }
+
     // ---- websockets ---------------------------------------------------------------------------------------
 
     [Fact]
@@ -250,6 +262,96 @@ public sealed class DocsGuideSamplesTests
         Assert.True(parameter.GetProperty("required").GetBoolean());
         Assert.Equal(200, (await Send(server, Get("/docs"))).Status); // the Swagger page moved to /docs
     }
+
+    [Fact]
+    public async Task Testing_Sample_StartsRequestsAndStops()
+    {
+        Assert.Equal("pong", await GuideSamples.TestingYourApplication());
+    }
+
+    [Fact]
+    public async Task Recipe_ErrorEnvelope_TurnsExceptionsIntoJson()
+    {
+        var logged = new List<Exception>();
+        var server = TestServer.Start(config =>
+        {
+            GuideSamples.RecipeErrorEnvelope(config, logged.Add);
+            config.Get("/boom", (Request req, Response res) => ThrowNow());
+            config.Get("/ok", (Request req, Response res) => res.Send("fine"));
+        });
+
+        var failed = await Send(server, Get("/boom"));
+        var fine = await Send(server, Get("/ok"));
+
+        Assert.Equal(500, failed.Status);
+        var json = JsonDocument.Parse(failed.Body).RootElement;
+        Assert.Equal("internal_error", json.GetProperty("error").GetString());
+        Assert.Matches("^[0-9a-f]{8}$", json.GetProperty("id").GetString());
+        Assert.DoesNotContain("secret", failed.Body);
+        Assert.Single(logged);
+        Assert.Equal("fine", fine.Body);
+
+        static void ThrowNow() => throw new InvalidOperationException("secret detail");
+    }
+
+    [Fact]
+    public async Task Recipe_ForwardedFor_IsTrustedOnlyFromTheProxy()
+    {
+        var server = TestServer.Start(GuideSamples.RecipeForwardedFor);
+
+        // the test client connects from loopback, which the sample lists as a trusted proxy
+        var viaProxy = await Send(server, Get("/ip", "X-Forwarded-For: 203.0.113.9, 10.0.0.1\r\n"));
+        var direct = await Send(server, Get("/ip"));
+
+        Assert.Equal("203.0.113.9", viaProxy.Body);
+        Assert.Contains("127.0.0.1", direct.Body);
+    }
+
+    [Fact]
+    public async Task Recipe_ProgressFeed_BroadcastsToConnectedClients()
+    {
+        var server = TestServer.Start(config => GuideSamples.RecipeProgressFeed(config));
+        using var ws = await RawWsClient.ConnectAsync(server.Port, "/progress");
+        Assert.Equal("subscribed", System.Text.Encoding.UTF8.GetString((await ws.ReadFrameAsync())!.GetPayload()));
+
+        var started = await Send(server, "POST /jobs HTTP/1.1\r\nHost: x\r\nContent-Length: 0\r\n\r\n");
+
+        Assert.Equal(202, started.Status);
+        Assert.Equal("{\"progress\":25}", System.Text.Encoding.UTF8.GetString((await ws.ReadFrameAsync())!.GetPayload()));
+    }
+
+    [Fact]
+    public async Task Recipe_Download_IsProtected_AndResumable()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "hsb-reports-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "q1.txt"), "0123456789");
+        DownloadsController.ReportsFolder = folder;
+        AuthenticationSettings_Setup();
+        HSB.Modules.AuthenticationManager.Instance.AddBearerToken("t0ken-fin", "fin", roles: ["finance"]);
+        var server = TestServer.Start(_ => { });
+        try
+        {
+            Assert.Equal(401, (await Send(server, Get("/files/reports/q1.txt"))).Status);
+            Assert.Equal(403, (await Send(server, Get("/files/reports/q1.txt", "Authorization: Bearer t0ken-ada\r\n"))).Status);
+
+            var full = await Send(server, Get("/files/reports/q1.txt", "Authorization: Bearer t0ken-fin\r\n"));
+            Assert.Equal("0123456789", full.Body);
+
+            var part = await Send(server, Get("/files/reports/q1.txt", "Authorization: Bearer t0ken-fin\r\nRange: bytes=2-4\r\n"));
+            Assert.Equal(206, part.Status);
+            Assert.Equal("234", part.Body);
+
+            Assert.Equal(400, (await Send(server, Get("/files/reports/..%2Fsecret.txt", "Authorization: Bearer t0ken-fin\r\n"))).Status);
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+
+    }
+
+    private static void AuthenticationSettings_Setup() => GuideSamples.AuthenticationSetup();
 
     // ---- compile-only samples ---------------------------------------------------------------------------------
 

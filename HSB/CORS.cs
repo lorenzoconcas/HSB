@@ -128,7 +128,8 @@ public class Cors
     {
         if (allowedHeaders.Count == 0 || allowedHeaders.Contains("*"))
             return true;
-        return allowedHeaders.Contains(header);
+        // header names are case-insensitive, and browsers send them in lower case ("content-type")
+        return allowedHeaders.Contains(header, StringComparer.OrdinalIgnoreCase);
     }
 
     public bool IsHeaderAllowed(Request req, string header)
@@ -144,7 +145,7 @@ public class Cors
     {
         if (exposedHeaders.Count == 0 || exposedHeaders.Contains("*"))
             return true;
-        return exposedHeaders.Contains(header);
+        return exposedHeaders.Contains(header, StringComparer.OrdinalIgnoreCase);
     }
 
     public bool IsExposedHeaderAllowed(Request req, string header)

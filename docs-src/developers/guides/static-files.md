@@ -1,0 +1,56 @@
+---
+title: Static files and compression
+section: Guides
+order: 100
+description: Serving a folder of files with caching validators, ranges and optional compression.
+---
+
+# Static files and compression
+
+Set `StaticFolderPath` and HSB serves the files in it whenever no route matches the request.
+
+@sample static-files
+
+* `GET /` serves `index.html` of the folder if it exists (otherwise the HSB home page).
+* The path is resolved **inside** the folder: `..` segments (also percent-encoded) and absolute paths are refused, so `/../secret.txt` is a `404`.
+* The content type comes from the file extension.
+* A relative `StaticFolderPath` is relative to the **current directory of the process**, not to your executable.
+* Directory listings are not served (`--listFiles` is a development switch).
+
+## Validators, conditional requests and ranges
+
+Every file sent by `SendFile` (static folder or your own handler) carries `ETag`, `Last-Modified` and `Accept-Ranges: bytes`, and understands:
+
+| Request header | Answer |
+|---|---|
+| `If-None-Match`, `If-Modified-Since` | `304 Not Modified`, no body, when the client already has the current version |
+| `Range: bytes=0-99`, `bytes=100-`, `bytes=-500` | `206 Partial Content` with `Content-Range` (video seeking, resumable downloads) |
+| A range outside the file | `416 Range Not Satisfiable` with `Content-Range: bytes */size` |
+| `If-Range` | The range is applied only if the validator still matches |
+
+Several ranges in one header are ignored (the whole file is sent), which the HTTP specification allows.
+
+`StaticCacheControl` adds a `Cache-Control` value to these responses. A good starting point is `public, max-age=3600` for assets with
+versioned names, or `no-cache` to make browsers revalidate (cheap with the `ETag`).
+
+## Compression
+
+Off by default. When enabled, bodies of at least `MinSizeBytes` (1 KB) with a text-like type (`text/*`, JSON, JavaScript, XML, SVG, NDJSON)
+are compressed with Brotli or gzip, whichever the client prefers in `Accept-Encoding`:
+
+```csharp
+config.Compression.Enabled = true;
+```
+
+* Responses that could be compressed carry `Vary: Accept-Encoding`; static files get a separate `ETag` per encoding (`"...-br"`, `"...-gzip"`).
+* Static files larger than `MaxStaticFileBytes` (1 MB), ranges, streams and bodies that do not shrink are sent as they are.
+* Compression costs CPU. For static assets it is usually better to let a CDN or reverse proxy do it, or to ship pre-compressed files.
+
+> [!WARNING]
+> **BREACH.** Compressing a page that contains both a secret (CSRF token, session data) and text the attacker can influence lets
+> them recover the secret from the compressed size. Use compression for public content, or keep secrets out of compressed responses.
+
+## Embedded resources
+
+With `ServeEmbeddedResource` and an `EmbeddedResourcePrefix`, files embedded in your assembly are served as the last fallback before `404`.
+This is how a single-file application can carry its own web interface.

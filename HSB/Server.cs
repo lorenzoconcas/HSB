@@ -1302,6 +1302,14 @@ public class Server
             return;
         }
 
+        // CORS preflight: answered here, before routing, so no route has to declare OPTIONS handlers.
+        if (_config.GlobalCors != null && Cors.IsPreflight(req))
+        {
+            _config.GlobalCors.WritePreflightHeaders(req, res);
+            res.SendCode(HttpCodes.NO_CONTENT);
+            return;
+        }
+
         if (req.IsWebSocket())
         {
             var endpoint = _config.WebSocketRouter.Match(req.Url);

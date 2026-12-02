@@ -59,4 +59,76 @@ public sealed class CorsTests
 
         Assert.Equal(["Access-Control-Allow-Origin: *"], AllowOriginHeaders(response));
     }
+
+    // ---- preflight ----------------------------------------------------------------------------
+
+    private static string Preflight(string origin, string method, string? headers = null) =>
+        "OPTIONS /ping HTTP/1.1\r\nHost: x\r\n" +
+        $"Origin: {origin}\r\nAccess-Control-Request-Method: {method}\r\n" +
+        (headers == null ? "" : $"Access-Control-Request-Headers: {headers}\r\n") + "\r\n";
+
+    private static readonly TestServer Strict = TestServer.Start(config =>
+    {
+        config.GlobalCors = new Cors(["https://a.example"], ["GET", "POST"], ["Content-Type", "Authorization"], ["X-Total"]);
+        config.Get("/ping", (Request req, Response res) => res.Send("pong"));
+    });
+
+    [Fact]
+    public async Task Preflight_ForAllowedRequest_Answers204WithTheNegotiatedHeaders()
+    {
+        var response = await Strict.SendRawAsync(Preflight("https://a.example", "POST", "Content-Type"));
+
+        Assert.Equal(204, TestServer.StatusOf(response));
+        Assert.Contains("Access-Control-Allow-Origin: https://a.example", response);
+        Assert.Contains("Access-Control-Allow-Methods: GET, POST", response);
+        Assert.Contains("Access-Control-Allow-Headers: Content-Type, Authorization", response);
+        Assert.Contains("Access-Control-Max-Age: 600", response);
+        Assert.EndsWith("\r\n\r\n", response); // no stray bytes after the headers of an empty response
+    }
+
+    [Fact]
+    public async Task Preflight_ForDisallowedMethod_IsRefused()
+    {
+        var response = await Strict.SendRawAsync(Preflight("https://a.example", "DELETE"));
+        Assert.Equal(403, TestServer.StatusOf(response));
+    }
+
+    [Fact]
+    public async Task Preflight_ForDisallowedHeader_IsRefused()
+    {
+        var response = await Strict.SendRawAsync(Preflight("https://a.example", "GET", "X-Evil"));
+        Assert.Equal(403, TestServer.StatusOf(response));
+    }
+
+    [Fact]
+    public async Task Preflight_ForUnlistedOrigin_IsRefused()
+    {
+        var response = await Strict.SendRawAsync(Preflight("https://evil.example", "GET"));
+        Assert.Equal(403, TestServer.StatusOf(response));
+        Assert.DoesNotContain("Access-Control-Allow-Methods", response);
+    }
+
+    [Fact]
+    public async Task Wildcard_Preflight_EchoesTheRequestedMethodAndHeaders()
+    {
+        var response = await Wildcard.SendRawAsync(Preflight("https://any.example", "PUT", "X-Custom, Content-Type"));
+
+        Assert.Equal(204, TestServer.StatusOf(response));
+        Assert.Contains("Access-Control-Allow-Methods: PUT", response);
+        Assert.Contains("Access-Control-Allow-Headers: X-Custom, Content-Type", response);
+    }
+
+    [Fact]
+    public async Task ActualResponse_ExposesTheConfiguredHeaders()
+    {
+        var response = await Strict.SendRawAsync(Get("https://a.example"));
+        Assert.Contains("Access-Control-Expose-Headers: X-Total", response);
+    }
+
+    [Fact]
+    public async Task PlainOptions_WithoutCors_StillGoesToRouting()
+    {
+        var response = await Strict.SendRawAsync("OPTIONS /ping HTTP/1.1\r\nHost: x\r\n\r\n");
+        Assert.NotEqual(204, TestServer.StatusOf(response));
+    }
 }

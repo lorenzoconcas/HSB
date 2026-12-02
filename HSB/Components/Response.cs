@@ -312,7 +312,9 @@ public class Response(
     /// <param name="statusCode"></param>
     public void SendCode(int statusCode)
     {
-        var resp = GetHeaders(statusCode, 0, MimeTypeUtils.TEXT_PLAIN) + NewLine;
+        // GetHeaders already ends with the blank line: appending another NewLine used to put two stray bytes
+        // after the headers of a response that declares an empty body.
+        var resp = GetHeaders(statusCode, 0, MimeTypeUtils.TEXT_PLAIN);
 
         Send(Encoding.UTF8.GetBytes(resp));
     }
@@ -346,7 +348,7 @@ public class Response(
             0,
             MimeTypeUtils.TEXT_PLAIN,
             new Dictionary<string, string>() {{"Location", route}}
-        ) + NewLine;
+        );
 
         Send(Encoding.UTF8.GetBytes(response));
     }
@@ -667,6 +669,11 @@ public class Response(
         if (corsAllowOrigin != null)
         {
             headers += $"Access-Control-Allow-Origin: {HeaderSafety.Sanitize(corsAllowOrigin)}{NewLine}";
+            var exposed = config.GlobalCors?.ExposedHeaders;
+            if (exposed is { Count: > 0 })
+            {
+                headers += $"Access-Control-Expose-Headers: {HeaderSafety.Sanitize(string.Join(", ", exposed))}{NewLine}";
+            }
             if (corsAllowOrigin != "*")
             {
                 headers += $"Vary: Origin{NewLine}";

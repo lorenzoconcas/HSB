@@ -80,6 +80,35 @@ public class Cors
         return true;
     }
 
+    /// <summary>True for a CORS preflight: OPTIONS with Origin and Access-Control-Request-Method.</summary>
+    internal static bool IsPreflight(Request req)
+    {
+        return req.Method == HSB.Constants.HttpMethod.Options &&
+               req.Headers.ContainsKey("Origin") &&
+               req.Headers.ContainsKey("Access-Control-Request-Method");
+    }
+
+    /// <summary>
+    /// Adds the preflight answer headers. The request was already validated by <see cref="IsRequestAllowed"/>;
+    /// "all allowed" configurations echo what the browser asked for (a literal "*" is not valid with credentials).
+    /// </summary>
+    internal void WritePreflightHeaders(Request req, Response res)
+    {
+        var requestedMethod = req.Headers["Access-Control-Request-Method"];
+        res.SetHeader("Access-Control-Allow-Methods",
+            allowedMethods.Count == 0 || allowedMethods.Contains("*") ? requestedMethod : string.Join(", ", allowedMethods));
+
+        if (req.Headers.TryGetValue("Access-Control-Request-Headers", out var requestedHeaders) &&
+            !string.IsNullOrWhiteSpace(requestedHeaders))
+        {
+            res.SetHeader("Access-Control-Allow-Headers",
+                allowedHeaders.Count == 0 || allowedHeaders.Contains("*") ? requestedHeaders : string.Join(", ", allowedHeaders));
+        }
+
+        res.SetHeader("Access-Control-Max-Age", "600");
+        res.SetHeader("Vary", "Origin, Access-Control-Request-Method, Access-Control-Request-Headers");
+    }
+
     public bool IsOriginAllowed(string origin)
     {
         if (allowedOrigins.Count == 0 || allowedOrigins.Contains("*"))

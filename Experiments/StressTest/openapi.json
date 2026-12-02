@@ -1,0 +1,161 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Fake Enterprise Server",
+    "description": "This is a simulator of a enterprise server to stress test HSB"
+  },
+  "servers": [],
+  "paths": {
+    "/TestController": {
+      "summary": "",
+      "description": "",
+      "get": {
+        "tags": [
+          "Example Controller"
+        ],
+        "summary": "Get root endpoint",
+        "description": "Used when called the root of this controller, returns a simple message.",
+        "operationId": "GetRoot",
+        "parameters": [],
+        "responses": {}
+      }
+    },
+    "/random-error": {
+      "summary": "",
+      "description": "",
+      "get": {
+        "tags": [
+          "default"
+        ],
+        "summary": "No summary provided",
+        "description": "No description provided",
+        "operationId": "GetRandomError",
+        "parameters": [],
+        "responses": {}
+      }
+    },
+    "/orders-small": {
+      "summary": "",
+      "description": "",
+      "get": {
+        "tags": [
+          "default"
+        ],
+        "summary": "No summary provided",
+        "description": "No description provided",
+        "operationId": "GetSmallOrders",
+        "parameters": [],
+        "responses": {}
+      }
+    },
+    "/slow-report": {
+      "summary": "",
+      "description": "",
+      "get": {
+        "tags": [
+          "default"
+        ],
+        "summary": "No summary provided",
+        "description": "Simulates a slow endpoint with rep",
+        "operationId": "GetSlowReport",
+        "parameters": [],
+        "responses": {}
+      }
+    },
+    "/auth/login": {
+      "summary": "",
+      "description": "",
+      "post": {
+        "tags": [
+          "default"
+        ],
+        "summary": "No summary provided",
+        "description": "Simulates a login",
+        "operationId": "Login",
+        "parameters": [],
+        "responses": {}
+      }
+    },
+    "/cpu-burn": {
+      "summary": "",
+      "description": "",
+      "get": {
+        "tags": [
+          "default"
+        ],
+        "summary": "No summary provided",
+        "description": "No description provided",
+        "operationId": "CpuBurn",
+        "parameters": [],
+        "responses": {}
+      }
+    },
+    "/health": {
+      "summary": "",
+      "description": "",
+      "get": {
+        "tags": [
+          "default"
+        ],
+        "summary": "No summary provided",
+        "description": "Simulates an health check",
+        "operationId": "GetHealth",
+        "parameters": [],
+        "responses": {}
+      }
+    },
+    "/orders": {
+      "summary": "",
+      "description": "",
+      "get": {
+        "tags": [
+          "default"
+        ],
+        "summary": "Simulates an order elaboration request",
+        "description": "Simulates an order elaboration request",
+        "operationId": "GetOrders",
+        "parameters": [],
+        "responses": {}
+      }
+    },
+    "/upload": {
+      "summary": "",
+      "description": "",
+      "post": {
+        "tags": [
+          "default"
+        ],
+        "summary": "No summary provided",
+        "description": "No description provided",
+        "operationId": "Upload",
+        "parameters": [],
+        "responses": {}
+      }
+    },
+    "/users": {
+      "summary": "",
+      "description": "",
+      "get": {
+        "tags": [
+          "default"
+        ],
+        "summary": "No summary provided",
+        "description": "Simulates user listing",
+        "operationId": "GetUsers",
+        "parameters": [],
+        "responses": {}
+      }
+    }
+  },
+  "components": {
+    "schemas": {},
+    "responses": {},
+    "parameters": {},
+    "examples": {},
+    "requestBodies": {},
+    "headers": {},
+    "securitySchemes": {},
+    "links": {},
+    "callbacks": {}
+  }
+}

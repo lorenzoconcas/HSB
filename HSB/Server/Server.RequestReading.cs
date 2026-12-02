@@ -62,6 +62,12 @@ public partial class Server
             }
 
             var hasRequestBody = headInfo.HasChunkedTransferEncoding || headInfo.ContentLength is > 0;
+
+            // The size limit was checked above, so the body is acceptable: tell a waiting client to send it.
+            if (headInfo.ExpectContinue && hasRequestBody)
+            {
+                await transport.WriteAsync("HTTP/1.1 100 Continue\r\n\r\n"u8.ToArray());
+            }
             if (!hasRequestBody)
             {
                 return new RequestEnvelope(requestReadResult.HeaderBytes, [], null, null)

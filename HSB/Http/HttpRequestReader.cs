@@ -136,6 +136,7 @@ internal sealed class HttpRequestReader(HttpOptions options)
         }
 
         long? contentLength = null;
+        var expectContinue = false;
         var contentType = string.Empty;
         var transferEncoding = string.Empty;
         var parsedHeaders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -201,6 +202,17 @@ internal sealed class HttpRequestReader(HttpOptions options)
             {
                 transferEncoding = headerValue;
             }
+
+            if (headerName.Equals("Expect", StringComparison.OrdinalIgnoreCase))
+            {
+                // RFC 9110 section 10.1.1: "100-continue" is the only expectation; anything else is a 417.
+                if (!headerValue.Equals("100-continue", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw HttpRequestRejectedException.FromStatus(HttpCodes.EXPECTATION_FAILED, "Unsupported Expect value");
+                }
+
+                expectContinue = true;
+            }
         }
 
         if (contentLength < 0)
@@ -228,7 +240,11 @@ internal sealed class HttpRequestReader(HttpOptions options)
             throw HttpRequestRejectedException.BadRequest("Missing Host header");
         }
 
-        return new HttpRequestHead(contentLength, contentType, isMultipartUpload, hasChunkedTransferEncoding);
+        return new HttpRequestHead(contentLength, contentType, isMultipartUpload, hasChunkedTransferEncoding)
+        {
+            // HTTP/1.0 clients do not know interim responses.
+            ExpectContinue = expectContinue && httpVersion == "HTTP/1.1"
+        };
     }
 
     private static bool IsToken(string value)
@@ -267,6 +283,9 @@ internal sealed class HttpRequestReader(HttpOptions options)
 
 internal sealed record HttpRequestHead(long? ContentLength, string ContentType, bool IsMultipartUpload, bool HasChunkedTransferEncoding)
 {
+    /// <summary>The client waits for "100 Continue" before it sends the body.</summary>
+    public bool ExpectContinue { get; init; }
+
     public static HttpRequestHead Empty { get; } = new(null, string.Empty, false, false);
 }
 

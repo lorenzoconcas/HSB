@@ -104,3 +104,71 @@ public sealed class HeadTests
         Assert.Contains("get-body", get);
     }
 }
+
+public sealed class ExpectContinueTests
+{
+    private static readonly TestServer Server = TestServer.Start(config =>
+    {
+        config.Http.MaxBodySizeBytes = 1024 * 1024;
+        config.Post("/echo", (Request req, Response res) => res.Send(req.Body));
+    });
+
+    [Fact]
+    public async Task Server_AnswersWith100Continue_BeforeTheBodyIsSent()
+    {
+        using var client = await HttpTestClient.ConnectAsync(Server.Port);
+
+        await client.SendAsync("POST /echo HTTP/1.1\r\nHost: x\r\nContent-Type: text/plain\r\nContent-Length: 5\r\nExpect: 100-continue\r\n\r\n");
+        var interim = await client.ReadReplyAsync(2000);
+        Assert.Equal(100, interim!.Status);
+
+        await client.SendAsync("hello");
+        var final = await client.ReadReplyAsync();
+        Assert.Equal(200, final!.Status);
+        Assert.Equal("hello", final.Body);
+    }
+
+    [Fact]
+    public async Task ChunkedBodies_GetTheInterimResponseToo()
+    {
+        using var client = await HttpTestClient.ConnectAsync(Server.Port);
+
+        await client.SendAsync("POST /echo HTTP/1.1\r\nHost: x\r\nContent-Type: text/plain\r\nTransfer-Encoding: chunked\r\nExpect: 100-continue\r\n\r\n");
+        Assert.Equal(100, (await client.ReadReplyAsync(2000))!.Status);
+
+        await client.SendAsync("3\r\nabc\r\n0\r\n\r\n");
+        Assert.Equal("abc", (await client.ReadReplyAsync())!.Body);
+    }
+
+    [Fact]
+    public async Task OversizedBody_IsRefusedWithoutTheInterimResponse()
+    {
+        using var client = await HttpTestClient.ConnectAsync(Server.Port);
+
+        await client.SendAsync("POST /echo HTTP/1.1\r\nHost: x\r\nContent-Length: 999999999\r\nExpect: 100-continue\r\n\r\n");
+        var reply = await client.ReadReplyAsync();
+
+        Assert.Equal(413, reply!.Status);
+    }
+
+    [Fact]
+    public async Task UnknownExpectation_Is417()
+    {
+        var response = await Server.SendRawAsync("POST /echo HTTP/1.1\r\nHost: x\r\nContent-Length: 0\r\nExpect: something-else\r\n\r\n");
+        Assert.Equal(417, TestServer.StatusOf(response));
+    }
+
+    [Fact]
+    public async Task ClientThatSendsTheBodyImmediately_StillWorks()
+    {
+        using var client = await HttpTestClient.ConnectAsync(Server.Port);
+        await client.SendAsync(
+            "POST /echo HTTP/1.1\r\nHost: x\r\nContent-Type: text/plain\r\nContent-Length: 5\r\nExpect: 100-continue\r\n\r\nhello");
+
+        var reply = await client.ReadReplyAsync();
+        if (reply!.Status == 100) reply = await client.ReadReplyAsync(); // the interim answer is optional for the client
+
+        Assert.Equal(200, reply!.Status);
+        Assert.Equal("hello", reply.Body);
+    }
+}

@@ -12,6 +12,9 @@ public sealed class UploadOptions
     public int TimeoutSeconds { get; set; } = 300;
     public bool RejectInvalidMimeType { get; set; } = true;
 
+    /// <summary>Maximum number of parts (fields + files) in one multipart request.</summary>
+    public int MaxParts { get; set; } = 1000;
+
     public static UploadOptions FromJson(JsonElement json)
     {
         var options = new UploadOptions();
@@ -57,6 +60,7 @@ public sealed class UploadOptions
         MaxFileSizeBytes = Math.Max(Configuration.KILOBYTE, MaxFileSizeBytes);
         MaxFormFieldSizeBytes = Math.Max(1024L, MaxFormFieldSizeBytes);
         TimeoutSeconds = Math.Max(5, TimeoutSeconds);
+        MaxParts = Math.Max(1, MaxParts);
     }
 
     private static bool TryGetProperty(JsonElement json, string camelName, out JsonElement value)

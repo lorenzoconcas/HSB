@@ -159,8 +159,14 @@ public sealed class MultiPartFormData : IDisposable
         };
 
         MultipartSection? section;
+        var parts = 0;
         while ((section = reader.ReadNextSectionAsync().GetAwaiter().GetResult()) != null)
         {
+            if (++parts > uploadOptions.MaxParts)
+            {
+                throw new MultipartParseException("Too many multipart sections", Constants.HttpCodes.PAYLOAD_TOO_LARGE);
+            }
+
             ParseSection(section);
         }
     }

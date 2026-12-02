@@ -90,14 +90,20 @@ public class FilePart : FormPart
             _path = path;
         else
         {
-            _path = Path.Combine(path, FileName);
-            if (PathUtils.IsUnsafePath(FileName))
+            // FileName is chosen by the client: only its last path segment is ever used, so neither
+            // "../x", "..\\x" nor an absolute path ("/etc/x", "C:\\x") can escape the target folder.
+            var safeName = GetSafeFileName(FileName);
+            if (safeName != null)
+            {
+                _path = Path.Combine(path, safeName);
+            }
+            else
             {
                 var detectedExt = MimeTypeUtils.GetExtension(ContentType);
                 if (detectedExt == "")
                     detectedExt = ".bin";
                 _path = Path.Combine(path,
-                "file_" + GenericUtils.GenerateRandomString(4) + "." + detectedExt);
+                "file_" + GenericUtils.GenerateRandomString(4) + "." + detectedExt.TrimStart('.'));
             }
         }
 
@@ -108,6 +114,26 @@ public class FilePart : FormPart
         }
 
         File.WriteAllBytes(_path, Data);
+    }
+
+    /// <summary>Returns the last path segment of a client-supplied file name, or null when it is not usable.</summary>
+    internal static string? GetSafeFileName(string? clientFileName)
+    {
+        if (string.IsNullOrWhiteSpace(clientFileName))
+        {
+            return null;
+        }
+
+        var normalized = clientFileName.Replace('\\', '/');
+        var name = normalized[(normalized.LastIndexOf('/') + 1)..].Trim();
+
+        if (name.Length == 0 || name is "." or ".." || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+            name.Any(char.IsControl))
+        {
+            return null;
+        }
+
+        return name;
     }
 
     internal void Cleanup()

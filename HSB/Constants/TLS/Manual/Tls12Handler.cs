@@ -115,7 +115,7 @@ public class Tls12Handler(Socket socket, X509Certificate2 serverCertificate)
     private void SendServerHello()
     {
         _serverRandom = new byte[32];
-        new Random().NextBytes(_serverRandom);
+        RandomNumberGenerator.Fill(_serverRandom);
 
         byte sessionIdLen = 0;
         byte[] cipherSuite = TlsConstants.CipherSuite;
@@ -320,7 +320,7 @@ public class Tls12Handler(Socket socket, X509Certificate2 serverCertificate)
         var handshakeHash = sha256.ComputeHash(_handshakeMessages.ToArray());
         var expectedVerifyData = TlsCrypto.Prf(_masterSecret, "client finished", handshakeHash, 12);
         
-        if (!Enumerable.SequenceEqual(receivedVerifyData, expectedVerifyData))
+        if (!CryptographicOperations.FixedTimeEquals(receivedVerifyData, expectedVerifyData))
         {
             throw new Exception("Finished message verification failed!");
         }
@@ -465,7 +465,7 @@ public class Tls12Handler(Socket socket, X509Certificate2 serverCertificate)
         // 3. Encrypt
         // Generate explicit IV (random)
         var iv = new byte[16];
-        new Random().NextBytes(iv);
+        RandomNumberGenerator.Fill(iv);
         
         var ciphertext = TlsCrypto.AesEncrypt(toEncrypt, ServerWriteKey, iv);
         

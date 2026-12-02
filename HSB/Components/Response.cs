@@ -644,20 +644,15 @@ public class Response(
             }
         }
 
-        //CORS
-        if (globalCorsOriginsSnapshot != null)
+        //CORS: a browser accepts a single Access-Control-Allow-Origin value, so the header carries either "*"
+        //or the (validated) origin of this request, never the whole configured list.
+        var corsAllowOrigin = ResolveCorsAllowOrigin(globalCorsOriginsSnapshot, corsOriginsSnapshot);
+        if (corsAllowOrigin != null)
         {
-            foreach (var origin in globalCorsOriginsSnapshot)
+            headers += $"Access-Control-Allow-Origin: {HeaderSafety.Sanitize(corsAllowOrigin)}{NewLine}";
+            if (corsAllowOrigin != "*")
             {
-                headers += $"Access-Control-Allow-Origin: {origin}{NewLine}";
-            }
-        }
-
-        if (corsOriginsSnapshot != null)
-        {
-            foreach (var origin in corsOriginsSnapshot)
-            {
-                headers += $"Access-Control-Allow-Origin: {origin}{NewLine}";
+                headers += $"Vary: Origin{NewLine}";
             }
         }
 
@@ -681,6 +676,24 @@ public class Response(
         //}
         headers += NewLine;
         return headers;
+    }
+
+    private string? ResolveCorsAllowOrigin(string[]? globalOrigins, string[]? routeOrigins)
+    {
+        if (globalOrigins == null && routeOrigins == null)
+        {
+            return null;
+        }
+
+        var allowed = (globalOrigins ?? []).Concat(routeOrigins ?? []).ToArray();
+        if (allowed.Length == 0 || allowed.Contains("*"))
+        {
+            return "*";
+        }
+
+        return request.Headers.TryGetValue("Origin", out var origin) && allowed.Contains(origin)
+            ? origin
+            : null;
     }
 
     private static object GetOsInfo()

@@ -15,6 +15,20 @@ public sealed class WebSocketOptions
     public int MaxConnectionsPerIp { get; set; }
     public bool ValidateOriginWithCors { get; set; } = true;
     public bool RequireOriginHeader { get; set; }
+
+    /// <summary>
+    /// Accept browser handshakes from any Origin when no <see cref="AllowedOrigins"/> list and no global CORS policy
+    /// is configured. Off by default: without it only same-origin browser handshakes (Origin host == Host header)
+    /// are accepted, which blocks cross-site WebSocket hijacking of cookie-authenticated sockets.
+    /// Clients that send no Origin header (non-browser clients) are never affected.
+    /// </summary>
+    public bool AllowAnyOrigin { get; set; }
+
+    /// <summary>Data frames (text/binary/continuation) accepted per second on one connection; 0 disables the limit.</summary>
+    public int MaxMessagesPerSecond { get; set; } = 200;
+
+    /// <summary>Control frames (ping/pong/close) accepted per second on one connection; 0 disables the limit.</summary>
+    public int MaxControlFramesPerSecond { get; set; } = 20;
     public bool RequireKnownSubProtocol { get; set; }
     public bool SuppressExpectedDisconnectErrors { get; set; } = true;
     public string[] AllowedOrigins { get; set; } = [];
@@ -79,6 +93,21 @@ public sealed class WebSocketOptions
             options.RequireOriginHeader = requireOriginHeader.GetBoolean();
         }
 
+        if (json.TryGetProperty(nameof(AllowAnyOrigin), out var allowAnyOrigin))
+        {
+            options.AllowAnyOrigin = allowAnyOrigin.GetBoolean();
+        }
+
+        if (json.TryGetProperty(nameof(MaxMessagesPerSecond), out var maxMessagesPerSecond))
+        {
+            options.MaxMessagesPerSecond = maxMessagesPerSecond.GetInt32();
+        }
+
+        if (json.TryGetProperty(nameof(MaxControlFramesPerSecond), out var maxControlFramesPerSecond))
+        {
+            options.MaxControlFramesPerSecond = maxControlFramesPerSecond.GetInt32();
+        }
+
         if (json.TryGetProperty(nameof(RequireKnownSubProtocol), out var requireKnownSubProtocol))
         {
             options.RequireKnownSubProtocol = requireKnownSubProtocol.GetBoolean();
@@ -122,6 +151,8 @@ public sealed class WebSocketOptions
         MaxConnectionsPerEndpoint = Math.Max(1, MaxConnectionsPerEndpoint);
         MaxConnectionsTotal = Math.Max(MaxConnectionsPerEndpoint, MaxConnectionsTotal);
         MaxConnectionsPerIp = Math.Max(0, MaxConnectionsPerIp);
+        MaxMessagesPerSecond = Math.Max(0, MaxMessagesPerSecond);
+        MaxControlFramesPerSecond = Math.Max(0, MaxControlFramesPerSecond);
         AllowedOrigins = AllowedOrigins
             .Where(origin => !string.IsNullOrWhiteSpace(origin))
             .Select(origin => origin.Trim())

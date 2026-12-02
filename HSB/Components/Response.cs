@@ -131,6 +131,23 @@ public class Response(
         return socket.Receive(buffer, offset, count, SocketFlags.None);
     }
 
+    /// <summary>Asynchronous read: a WebSocket waiting for data no longer parks a thread.</summary>
+    internal ValueTask<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken = default)
+    {
+        if (_tlsHandler != null)
+        {
+            // The experimental handler has no async API; keep it off the caller's thread.
+            return new ValueTask<int>(Task.Run(() => _tlsHandler.Read(buffer, offset, count), cancellationToken));
+        }
+
+        if (sslStream != null)
+        {
+            return sslStream.ReadAsync(buffer.AsMemory(offset, count), cancellationToken);
+        }
+
+        return socket.ReceiveAsync(buffer.AsMemory(offset, count), SocketFlags.None, cancellationToken);
+    }
+
     internal void SetReadTimeout(int timeoutMilliseconds)
     {
         socket.ReceiveTimeout = timeoutMilliseconds;

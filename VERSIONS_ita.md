@@ -21,6 +21,10 @@ Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
 - **CORS** risponde con un solo `Access-Control-Allow-Origin` (`*` oppure l'origin validata della richiesta) piu' `Vary: Origin`.
 - Modulo di directory listing (`--listFiles`): i percorsi sono contenuti nella cartella servita e i nomi sono codificati HTML.
 - Handler TLS sperimentale: random del server e IV CBC usano un CSPRNG e il controllo Finished e' a tempo costante. Continua a non verificare i MAC dei record, un motivo in piu' per restare opt-in.
+- **WebSocket:** le letture sono ora asincrone (un socket inattivo non occupa piu' un thread; 300 socket inattivi bloccavano le richieste HTTP per minuti), ogni connessione e' limitata a `MaxMessagesPerSecond` (200) frame dati e `MaxControlFramesPerSecond` (20) frame di controllo al secondo (chiusura 1008) e i limiti globale/per endpoint/per IP sono verificati e riservati in modo atomico.
+- **L'Origin dei WebSocket e' sicura di default:** senza `AllowedOrigins` e senza policy CORS globale sono accettati solo handshake same-origin dei browser (blocca il cross-site WebSocket hijacking); con `WebSocketOptions.AllowAnyOrigin = true` si torna al vecchio comportamento. I client senza `Origin` non sono toccati.
+- **Default sicuri:** gli header di sicurezza (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`) e la validazione delle richieste (path/query/cookie limitati, niente backslash o traversal codificato) sono ora attivi di default. Rate limiting e HSTS restano opt-in perche' richiedono una taratura per applicazione.
+- **Liste IP:** `allowed_ips.txt` / `banned_ips.txt` sono in cache e rilette solo quando il file cambia; la allow list ora e' fail-closed se il file manca (passa solo `PermanentIpList`); le richieste rifiutate ricevono `403`; le scritture dell'autoblock sono serializzate, senza duplicati e limitate a 100000 voci.
 ### Changed
 - L'handler TLS sperimentale HSB (`SslHandler.Hsb`) ora richiede `SslConfiguration.AllowExperimentalHsbTls = true`; senza, il costruttore di `Server` lancia un'eccezione. Quando e' attivo logga un avviso a runtime. Non e' stato sottoposto ad audit e non va usato in produzione.
 ### Breaking changes
@@ -28,15 +32,15 @@ Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
 - Le configurazioni con `SslHandler.Hsb` devono attivarlo esplicitamente (vedi sopra).
 - `Response.SetHeader`, `AddCookie` e `Redirect` lanciano `ArgumentException` se il valore contiene CR, LF o NUL.
 - Le pagine di errore 5xx sono generiche salvo debugger attivo; `Session.GetAttribute` restituisce `default` se la chiave manca e `SetAttribute` sovrascrive invece di lanciare; una lista CORS vuota risponde ora `Access-Control-Allow-Origin: *`.
+- I browser che si collegano a un endpoint `[Ws]`/`WebSocket` da un'altra origin sono rifiutati salvo configurare `AllowedOrigins`, una policy CORS o `AllowAnyOrigin`; header di sicurezza e validazione delle richieste sono attivi di default (disattivabili con `Security.Headers.Enabled = false` / `Security.Validation.Enabled = false`); `BLOCK_MODE.OKLIST` senza `allowed_ips.txt` ora nega tutti tranne `PermanentIpList`.
 ### Tests and CI
 - Nuovo progetto xUnit `Tests/HSB.Tests` (sostituisce `HSB.WebSocketRuntimeTests`): i 18 test runtime esistenti piu' test di regressione black-box su un server reale in-process (path traversal, rigidita' del parser, limiti chunked, deadline degli header, tetto connessioni, auth bearer 401/403, rate limiting, opt-in TLS).
 - Nuovo workflow `.github/workflows/ci.yml`: build e test a ogni push su `main` e a ogni pull request (Ubuntu, macOS, Windows).
 ### Known limitations
 - `Request.cs` rilegge ancora il blocco header con un secondo parser dopo la validazione di `HttpRequestReader`; vanno unificati.
-- L'handler TLS HSB non verifica MAC e padding dei record e usa lo scambio chiavi RSA: solo per studio.
-- I WebSocket non hanno un limite di frequenza per messaggi/ping per connessione e ogni connessione blocca un thread in lettura.
+- L'handler TLS HSB e' incompleto (non verifica MAC e padding dei record e usa lo scambio chiavi RSA): solo per studio. Completarlo come stack TLS di produzione, interno al framework, e' l'obiettivo della 0.2.
 - Le risposte al preflight CORS non inviano ancora `Access-Control-Allow-Methods`/`-Headers`.
-- Header di sicurezza, validazione delle richieste e rate limiting sono opt-in; la allow list IP e' fail-open se manca `allowed_ips.txt`.
+- Il rate limiting e' opt-in.
 ## 0.0.22
 Versione precedente.
 ### Focus

@@ -16,6 +16,7 @@ internal sealed class WebSocket(
     private const ushort CloseNormalClosure = 1000;
     private const ushort CloseProtocolError = 1002;
     private const ushort CloseInvalidPayload = 1007;
+    private const ushort ClosePolicyViolation = 1008;
     private const ushort CloseMessageTooBig = 1009;
     private const ushort CloseInternalServerError = 1011;
 
@@ -26,6 +27,7 @@ internal sealed class WebSocket(
     private readonly WebSocketOptions options = c.WebSocketOptions;
     private int state = (int)WebSocketState.CLOSED;
     private int closeDispatched;
+    private Task<int>? pendingRead;
     private int errorDispatched;
 
     private static string DigestKey(string key)
@@ -57,6 +59,8 @@ internal sealed class WebSocket(
         {
             MarkClosed();
             CloseSocket();
+            // The abandoned read fails once the socket is closed; make sure that failure is observed.
+            pendingRead?.ContinueWith(static t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
             await DispatchCloseOnceAsync();
         }
     }
@@ -140,6 +144,16 @@ internal sealed class WebSocket(
                 res.SendCode(HttpCodes.FORBIDDEN);
                 return false;
             }
+
+            // Secure default: with no allow list and no CORS policy, only same-origin browsers may connect.
+            var originPolicyConfigured = options.AllowedOrigins.Length > 0 ||
+                                         (options.ValidateOriginWithCors && c.GlobalCors != null);
+            if (!originPolicyConfigured && !options.AllowAnyOrigin && !IsSameOrigin(origin, headers))
+            {
+                c.Debug.WARNING($"Rejected cross-origin websocket handshake from '{origin}' (no origin policy configured)");
+                res.SendCode(HttpCodes.FORBIDDEN);
+                return false;
+            }
         }
 
         res.SetReadTimeout(options.ReceivePollTimeoutMilliseconds);
@@ -191,60 +205,58 @@ internal sealed class WebSocket(
         var lastReceiveAt = DateTime.UtcNow;
         var lastPingAt = DateTime.MinValue;
         var awaitingPong = false;
+        var rateWindowStart = Environment.TickCount64;
+        var dataFramesInWindow = 0;
+        var controlFramesInWindow = 0;
 
         while (GetState() == WebSocketState.OPEN)
         {
+            // The read stays pending across poll ticks (cancelling a TLS read would corrupt the stream);
+            // the poll delay only decides when the idle/heartbeat checks run. No thread is parked while waiting.
+            pendingRead ??= res.ReadAsync(buffer, 0, buffer.Length).AsTask();
+
+            using (var pollDelay = new CancellationTokenSource())
+            {
+                var finished = await Task.WhenAny(
+                    pendingRead,
+                    Task.Delay(options.ReceivePollTimeoutMilliseconds, pollDelay.Token));
+                pollDelay.Cancel();
+
+                if (finished != pendingRead)
+                {
+                    var idleFor = DateTime.UtcNow - lastReceiveAt;
+                    if (idleFor >= TimeSpan.FromMilliseconds(options.IdleTimeoutMilliseconds))
+                    {
+                        await CloseAsync(CloseNormalClosure);
+                        return;
+                    }
+
+                    if (!awaitingPong &&
+                        idleFor >= TimeSpan.FromMilliseconds(options.HeartbeatIntervalMilliseconds) &&
+                        DateTime.UtcNow - lastPingAt >= TimeSpan.FromMilliseconds(options.HeartbeatIntervalMilliseconds))
+                    {
+                        await SendControlFrameAsync(Opcode.PING, []);
+                        awaitingPong = true;
+                        lastPingAt = DateTime.UtcNow;
+                    }
+
+                    continue;
+                }
+            }
+
             int received;
             try
             {
-                received = res.Read(buffer, 0, buffer.Length);
-            }
-            catch (SocketException ex) when (ex.SocketErrorCode == SocketError.TimedOut)
-            {
-                var idleFor = DateTime.UtcNow - lastReceiveAt;
-                if (idleFor >= TimeSpan.FromMilliseconds(options.IdleTimeoutMilliseconds))
-                {
-                    await CloseAsync(CloseNormalClosure);
-                    return;
-                }
-
-                if (!awaitingPong &&
-                    idleFor >= TimeSpan.FromMilliseconds(options.HeartbeatIntervalMilliseconds) &&
-                    DateTime.UtcNow - lastPingAt >= TimeSpan.FromMilliseconds(options.HeartbeatIntervalMilliseconds))
-                {
-                    await SendControlFrameAsync(Opcode.PING, []);
-                    awaitingPong = true;
-                    lastPingAt = DateTime.UtcNow;
-                }
-
-                continue;
-            }
-            catch (IOException ex) when (ex.InnerException is SocketException sockEx &&
-                                         sockEx.SocketErrorCode == SocketError.TimedOut)
-            {
-                var idleFor = DateTime.UtcNow - lastReceiveAt;
-                if (idleFor >= TimeSpan.FromMilliseconds(options.IdleTimeoutMilliseconds))
-                {
-                    await CloseAsync(CloseNormalClosure);
-                    return;
-                }
-
-                if (!awaitingPong &&
-                    idleFor >= TimeSpan.FromMilliseconds(options.HeartbeatIntervalMilliseconds) &&
-                    DateTime.UtcNow - lastPingAt >= TimeSpan.FromMilliseconds(options.HeartbeatIntervalMilliseconds))
-                {
-                    await SendControlFrameAsync(Opcode.PING, []);
-                    awaitingPong = true;
-                    lastPingAt = DateTime.UtcNow;
-                }
-
-                continue;
+                received = await pendingRead;
             }
             catch (Exception ex) when (IsExpectedDisconnect(ex))
             {
+                pendingRead = null;
                 await HandleFailureAsync(ex, CloseNormalClosure, dispatchError: false);
                 return;
             }
+
+            pendingRead = null;
 
             if (received <= 0)
             {
@@ -290,6 +302,27 @@ internal sealed class WebSocket(
                 if (!frame.GetMask())
                 {
                     await CloseAsync(CloseProtocolError);
+                    return;
+                }
+
+                // Per-connection flood protection: a peer cannot make the server do unbounded work
+                // (dispatching handlers, answering pings) with a stream of tiny frames.
+                var now = Environment.TickCount64;
+                if (now - rateWindowStart >= 1000)
+                {
+                    rateWindowStart = now;
+                    dataFramesInWindow = 0;
+                    controlFramesInWindow = 0;
+                }
+
+                var isControlFrame = frame.GetOpcode() is Opcode.CLOSE or Opcode.PING or Opcode.PONG;
+                var overLimit = isControlFrame
+                    ? options.MaxControlFramesPerSecond > 0 && ++controlFramesInWindow > options.MaxControlFramesPerSecond
+                    : options.MaxMessagesPerSecond > 0 && ++dataFramesInWindow > options.MaxMessagesPerSecond;
+                if (overLimit)
+                {
+                    c.Debug.WARNING($"[WS][RATE] id={connection.Id} ip={connection.RemoteIp} reason=\"frame rate limit exceeded\"");
+                    await CloseAsync(ClosePolicyViolation);
                     return;
                 }
 
@@ -643,6 +676,19 @@ internal sealed class WebSocket(
         {
             return false;
         }
+    }
+
+    private static bool IsSameOrigin(string origin, IReadOnlyDictionary<string, string> headers)
+    {
+        if (!Uri.TryCreate(origin, UriKind.Absolute, out var originUri) ||
+            !headers.TryGetValue("Host", out var hostHeader) ||
+            !Uri.TryCreate(originUri.Scheme + "://" + hostHeader, UriKind.Absolute, out var hostUri))
+        {
+            return false;
+        }
+
+        return string.Equals(originUri.Host, hostUri.Host, StringComparison.OrdinalIgnoreCase) &&
+               originUri.Port == hostUri.Port;
     }
 
     private bool IsOriginAllowed(string origin)

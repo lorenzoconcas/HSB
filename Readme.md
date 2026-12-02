@@ -654,6 +654,7 @@ For enterprise services with a complete ecosystem, managed hosting, standardized
 * improve OpenAPI documentation;
 * clarify compatibility and target framework support for each release;
 * reach a stable API surface ahead of a future 1.0 release.
+* **0.2:** finish the custom TLS stack (all required cipher suites, certificate handling, record MACs/AEAD) as a production-grade, framework-owned implementation, so that HSB depends as little as possible on .NET's built-in networking and crypto-stack pieces.
 
 ## Resources
 

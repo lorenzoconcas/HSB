@@ -332,3 +332,151 @@ public sealed class WebSocketTests
         Assert.Equal(404, ws.HandshakeStatus);
     }
 }
+
+public sealed class WebSocketHardeningTests
+{
+    private static TestServer StartEcho(Action<Configuration>? tweak = null) => TestServer.Start(config =>
+    {
+        tweak?.Invoke(config);
+        config.WebSocket("/ws", socket => socket.OnMessage(m => socket.Send(m.Text)));
+        config.Get("/ping", (Request req, Response res) => res.Send("pong"));
+    });
+
+    // ---- Origin: secure by default --------------------------------------------------------
+
+    [Fact]
+    public async Task CrossSiteBrowserHandshake_IsRefusedByDefault()
+    {
+        var server = StartEcho();
+        using var ws = await RawWsClient.ConnectAsync(server.Port, extraHeaders: "Origin: https://evil.example\r\n");
+        Assert.Equal(403, ws.HandshakeStatus);
+    }
+
+    [Fact]
+    public async Task SameOriginBrowserHandshake_IsAccepted()
+    {
+        var server = StartEcho();
+        using var ws = await RawWsClient.ConnectAsync(server.Port, extraHeaders: "Origin: http://x\r\n"); // Host is "x"
+        Assert.Equal(101, ws.HandshakeStatus);
+    }
+
+    [Fact]
+    public async Task NullOrigin_IsRefusedByDefault()
+    {
+        var server = StartEcho();
+        using var ws = await RawWsClient.ConnectAsync(server.Port, extraHeaders: "Origin: null\r\n");
+        Assert.Equal(403, ws.HandshakeStatus);
+    }
+
+    [Fact]
+    public async Task NonBrowserClient_WithoutOrigin_IsAccepted()
+    {
+        var server = StartEcho();
+        using var ws = await RawWsClient.ConnectAsync(server.Port);
+        Assert.Equal(101, ws.HandshakeStatus);
+    }
+
+    [Fact]
+    public async Task AllowAnyOrigin_RestoresTheOldBehaviour()
+    {
+        var server = StartEcho(config => config.WebSocketOptions.AllowAnyOrigin = true);
+        using var ws = await RawWsClient.ConnectAsync(server.Port, extraHeaders: "Origin: https://anywhere.example\r\n");
+        Assert.Equal(101, ws.HandshakeStatus);
+    }
+
+    // ---- flood protection -------------------------------------------------------------------
+
+    [Fact]
+    public async Task MessageFlood_ClosesWith1008()
+    {
+        var server = StartEcho(config => config.WebSocketOptions.MaxMessagesPerSecond = 5);
+        using var ws = await RawWsClient.ConnectAsync(server.Port);
+
+        for (var i = 0; i < 40; i++)
+        {
+            await ws.SendTextAsync("x");
+        }
+
+        Assert.Equal(1008, await ws.ReadCloseCodeAsync());
+    }
+
+    [Fact]
+    public async Task PingFlood_ClosesWith1008()
+    {
+        var server = StartEcho(config => config.WebSocketOptions.MaxControlFramesPerSecond = 3);
+        using var ws = await RawWsClient.ConnectAsync(server.Port);
+
+        for (var i = 0; i < 30; i++)
+        {
+            await ws.SendFrameAsync(HSB.Constants.WebSocket.Opcode.PING, []);
+        }
+
+        Assert.Equal(1008, await ws.ReadCloseCodeAsync());
+    }
+
+    [Fact]
+    public async Task NormalTraffic_IsNotAffectedByTheDefaultLimits()
+    {
+        var server = StartEcho();
+        using var ws = await RawWsClient.ConnectAsync(server.Port);
+
+        for (var i = 0; i < 50; i++)
+        {
+            await ws.SendTextAsync("m" + i);
+            var reply = await ws.ReadFrameAsync();
+            Assert.Equal("m" + i, System.Text.Encoding.UTF8.GetString(reply!.GetPayload()));
+        }
+    }
+
+    // ---- admission limits are exact ---------------------------------------------------------
+
+    [Fact]
+    public async Task EndpointLimit_IsNotOvershotByParallelHandshakes()
+    {
+        var server = StartEcho(config => config.WebSocketOptions.MaxConnectionsPerEndpoint = 3);
+
+        var attempts = await Task.WhenAll(Enumerable.Range(0, 24)
+            .Select(_ => Task.Run(() => RawWsClient.ConnectAsync(server.Port))));
+        try
+        {
+            Assert.Equal(3, attempts.Count(a => a.HandshakeStatus == 101));
+            Assert.Equal(21, attempts.Count(a => a.HandshakeStatus == 429));
+        }
+        finally
+        {
+            foreach (var a in attempts) a.Dispose();
+        }
+    }
+
+    // ---- idle sockets must not starve the thread pool ---------------------------------------
+
+    [Fact]
+    public async Task ManyIdleSockets_DoNotBlockTheServer()
+    {
+        var server = StartEcho();
+        var idle = new List<RawWsClient>();
+        try
+        {
+            for (var i = 0; i < 300; i++)
+            {
+                idle.Add(await RawWsClient.ConnectAsync(server.Port));
+            }
+
+            Assert.All(idle, c => Assert.Equal(101, c.HandshakeStatus));
+
+            var started = DateTime.UtcNow;
+            var http = await server.SendRawAsync("GET /ping HTTP/1.1\r\nHost: x\r\n\r\n", timeoutMs: 5000);
+            Assert.Equal(200, TestServer.StatusOf(http));
+            Assert.True(DateTime.UtcNow - started < TimeSpan.FromSeconds(3),
+                "HTTP requests were starved by idle WebSocket connections");
+
+            await idle[0].SendTextAsync("still-alive");
+            var echo = await idle[0].ReadFrameAsync();
+            Assert.Equal("still-alive", System.Text.Encoding.UTF8.GetString(echo!.GetPayload()));
+        }
+        finally
+        {
+            foreach (var c in idle) c.Dispose();
+        }
+    }
+}

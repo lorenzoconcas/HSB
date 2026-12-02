@@ -102,10 +102,8 @@ public static class PathUtils
 
         c.Debug.WARNING($"Autoblocking IP {req.ClientIp}");
 
-        if (File.Exists("./banned_ips.txt"))
-            File.AppendAllText("./banned_ips.txt", req.ClientIp + "\n");
-        else
-            File.WriteAllText("./banned_ips.txt", req.ClientIp + "\n");
+        // Serialized, de-duplicated and bounded (see IpListStore): a flood of bad requests cannot grow the file forever.
+        IpListStore.TryAdd("./banned_ips.txt", req.ClientIp);
 
         return true;
     }

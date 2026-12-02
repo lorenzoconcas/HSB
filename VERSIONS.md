@@ -21,6 +21,10 @@ Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
 - **CORS** now answers with a single `Access-Control-Allow-Origin` (`*` or the validated request origin) plus `Vary: Origin`.
 - Directory-listing module (`--listFiles`): paths are contained in the served folder and names are HTML-encoded.
 - Experimental TLS handler: server random and CBC IV use a CSPRNG and the Finished check is constant-time. It still does not verify record MACs, which is one more reason it stays opt-in.
+- **WebSockets:** reads are now asynchronous (an idle socket no longer parks a thread; 300 idle sockets used to starve HTTP requests for minutes), each connection is limited to `MaxMessagesPerSecond` (200) data frames and `MaxControlFramesPerSecond` (20) control frames per second (close 1008), and the global/endpoint/per-IP limits are checked and reserved atomically.
+- **WebSocket Origin is secure by default:** with no `AllowedOrigins` and no global CORS policy only same-origin browser handshakes are accepted (blocks cross-site WebSocket hijacking); set `WebSocketOptions.AllowAnyOrigin = true` for the old behaviour. Clients that send no `Origin` are unaffected.
+- **Secure defaults:** response security headers (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`) and request validation (bounded path/query/cookies, no backslash or encoded traversal) are now enabled by default. Rate limiting and HSTS stay opt-in because they need per-application tuning.
+- **IP lists:** `allowed_ips.txt` / `banned_ips.txt` are cached and reloaded only when the file changes; the allow list now fails closed when the file is missing (only `PermanentIpList` is allowed); refused requests get `403`; autoblock appends are serialized, de-duplicated and capped at 100000 entries.
 ### Changed
 - The experimental HSB TLS handler (`SslHandler.Hsb`) now requires `SslConfiguration.AllowExperimentalHsbTls = true`; without it the `Server` constructor throws. It logs a warning at runtime when enabled. It is unaudited and must not be used in production.
 ### Breaking changes
@@ -28,15 +32,15 @@ Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
 - `SslHandler.Hsb` configurations must opt in explicitly (see above).
 - `Response.SetHeader`, `AddCookie` and `Redirect` now throw `ArgumentException` when the value contains CR, LF or NUL.
 - 5xx error pages are generic unless the debugger is enabled; `Session.GetAttribute` returns `default` for a missing key and `SetAttribute` overwrites instead of throwing; an empty CORS origin list now answers `Access-Control-Allow-Origin: *`.
+- Browsers connecting to a `[Ws]`/`WebSocket` endpoint from another origin are refused unless you configure `AllowedOrigins`, a CORS policy or `AllowAnyOrigin`; security headers and request validation are on by default (disable with `Security.Headers.Enabled = false` / `Security.Validation.Enabled = false`); `BLOCK_MODE.OKLIST` without `allowed_ips.txt` now denies everyone but `PermanentIpList`.
 ### Tests and CI
 - New xUnit project `Tests/HSB.Tests` (replaces `HSB.WebSocketRuntimeTests`): the 18 existing runtime tests plus black-box regression tests against a real in-process server (path traversal, parser strictness, chunked limits, header deadline, connection cap, bearer auth 401/403, rate limiting, TLS opt-in).
 - New workflow `.github/workflows/ci.yml` builds and tests on every push to `main` and every pull request (Ubuntu, macOS, Windows).
 ### Known limitations
 - `Request.cs` still re-parses the header block with a second parser after `HttpRequestReader` validated it; they should be unified.
-- The HSB TLS handler does not verify record MACs or padding and uses RSA key exchange: study use only.
-- WebSockets have no per-connection message/ping rate limit, and each connection blocks a thread on reads.
+- The HSB TLS handler is unfinished (it does not verify record MACs or padding and uses RSA key exchange): study use only. Completing it as a production-grade, framework-owned TLS stack is the goal of 0.2.
 - CORS preflight responses do not yet send `Access-Control-Allow-Methods`/`-Headers`.
-- Security headers, request validation and rate limiting are opt-in; the IP allow list is fail-open when `allowed_ips.txt` is missing.
+- Rate limiting is opt-in.
 ## 0.0.22
 Previous version.
 ### Focus

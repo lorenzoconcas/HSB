@@ -47,7 +47,8 @@ public sealed class SecurityOptions
 
 public sealed class ResponseSecurityHeadersOptions
 {
-    public bool Enabled { get; set; }
+    /// <summary>On by default: nosniff, frame denial and a strict referrer policy on every response.</summary>
+    public bool Enabled { get; set; } = true;
     public bool AddContentTypeOptionsHeader { get; set; } = true;
     public bool AddFrameOptionsHeader { get; set; } = true;
     public string FrameOptionsValue { get; set; } = "DENY";
@@ -182,7 +183,8 @@ public sealed class ResponseSecurityHeadersOptions
 
 public sealed class RequestValidationOptions
 {
-    public bool Enabled { get; set; }
+    /// <summary>On by default: bounded path/query/cookie sizes and refusal of backslash or encoded traversal paths.</summary>
+    public bool Enabled { get; set; } = true;
     public bool RequireHostHeaderForHttp11 { get; set; } = true;
     public bool RejectBackslashInPath { get; set; } = true;
     public bool RejectEncodedPathTraversal { get; set; } = true;

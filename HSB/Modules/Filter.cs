@@ -1,5 +1,6 @@
 using HSB.Components;
 using HSB.Constants;
+using HSB.Utils;
 
 namespace HSB.Modules;
 
@@ -19,33 +20,38 @@ public class Filter
             case BLOCK_MODE.BANLIST:
                 if (c.PermanentIpList.Any(ip => ip == clientIp))
                 {
-                    return ModuleExitCode.Reject; //blocked request
-                }
-                // The ban list is its own file: a missing banned_ips.txt means "nobody banned yet".
-                // (It used to test for allowed_ips.txt here, which silently disabled banning.)
-                if (!File.Exists("./banned_ips.txt"))
-                {
-                    return ModuleExitCode.Continue;
+                    return Deny(c, res, clientIp, "permanently banned");
                 }
 
-                var bannedIps = File.ReadAllLines("./banned_ips.txt");
-                return bannedIps.Contains(clientIp) ? ModuleExitCode.Reject : ModuleExitCode.Continue; //blocked request
+                // A missing banned_ips.txt means "nobody banned yet".
+                return IpListStore.Contains("./banned_ips.txt", clientIp)
+                    ? Deny(c, res, clientIp, "banned")
+                    : ModuleExitCode.Continue;
             case BLOCK_MODE.OKLIST:
                 if (c.PermanentIpList.Any(ip => ip == clientIp))
                 {
                     return ModuleExitCode.Continue; //allowed request
                 }
 
-              
-                if (!File.Exists("./allowed_ips.txt"))
+                // Fail closed: an allow list that cannot be read must not turn into "allow everyone".
+                if (!IpListStore.Exists("./allowed_ips.txt"))
                 {
-                    return ModuleExitCode.Continue; //no allowed_ips.txt file found, so we allow all requests
+                    c.Debug.WARNING("BlockMode is OKLIST but allowed_ips.txt does not exist: only PermanentIpList is allowed");
+                    return Deny(c, res, clientIp, "not in the allow list (allowed_ips.txt missing)");
                 }
 
-                var allowedIps = File.ReadAllLines("./allowed_ips.txt");
-                return allowedIps.Contains(clientIp) ? ModuleExitCode.Continue : ModuleExitCode.Reject;
+                return IpListStore.Contains("./allowed_ips.txt", clientIp)
+                    ? ModuleExitCode.Continue
+                    : Deny(c, res, clientIp, "not in the allow list");
             default:
                 return ModuleExitCode.Error;
         }
+    }
+
+    private static ModuleExitCode Deny(Configuration c, Response res, string clientIp, string reason)
+    {
+        c.Debug.WARNING($"Request from {clientIp} refused by the IP filter ({reason})");
+        new Error(res, c, "Forbidden", HttpCodes.FORBIDDEN).Throw();
+        return ModuleExitCode.Reject;
     }
 }

@@ -523,6 +523,7 @@ public class Server
         System.Diagnostics.Process.Start(psi);
     }
 
+    private readonly object _webSocketAdmissionLock = new();
     private int _activeConnections;
 
     private async Task AcceptLoopAsync(Socket listener, bool sslMode)
@@ -1323,36 +1324,47 @@ public class Server
 
             try
             {
-                if (_config.WebSocketRouter.ConnectionCount >= _config.WebSocketOptions.MaxConnectionsTotal)
+                // Limit checks, per-IP reservation and registration are one atomic step, so parallel
+                // handshakes cannot all pass the checks and overshoot the configured limits.
+                var admission = 0;
+                lock (_webSocketAdmissionLock)
                 {
-                    _config.Debug.WARNING(
-                        $"WebSocket '{req.Url}' {HttpCodes.SERVICE_UNAVAILABLE} (Global connection limit reached)");
-                    new Error(res, _config, "WebSocket global connection limit reached",
-                        HttpCodes.SERVICE_UNAVAILABLE).Throw();
-                    return;
+                    if (_config.WebSocketRouter.ConnectionCount >= _config.WebSocketOptions.MaxConnectionsTotal)
+                    {
+                        admission = 1;
+                    }
+                    else if (endpoint.ConnectionCount >= _config.WebSocketOptions.MaxConnectionsPerEndpoint)
+                    {
+                        admission = 2;
+                    }
+                    else if (_config.WebSocketOptions.MaxConnectionsPerIp > 0 &&
+                             !TryReserveWebSocketConnectionSlot(connection.RemoteIp,
+                                 _config.WebSocketOptions.MaxConnectionsPerIp))
+                    {
+                        admission = 3;
+                    }
+                    else
+                    {
+                        ipSlotReserved = _config.WebSocketOptions.MaxConnectionsPerIp > 0;
+                        endpoint.Add(connection);
+                    }
                 }
 
-                if (endpoint.ConnectionCount >= _config.WebSocketOptions.MaxConnectionsPerEndpoint)
+                if (admission != 0)
                 {
-                    _config.Debug.WARNING(
-                        $"WebSocket '{req.Url}' {HttpCodes.TOO_MANY_REQUESTS} (Endpoint connection limit reached)");
-                    new Error(res, _config, "WebSocket endpoint connection limit reached",
-                        HttpCodes.TOO_MANY_REQUESTS).Throw();
+                    var (status, label, text) = admission switch
+                    {
+                        1 => (HttpCodes.SERVICE_UNAVAILABLE, "Global connection limit reached",
+                            "WebSocket global connection limit reached"),
+                        2 => (HttpCodes.TOO_MANY_REQUESTS, "Endpoint connection limit reached",
+                            "WebSocket endpoint connection limit reached"),
+                        _ => (HttpCodes.TOO_MANY_REQUESTS, "IP connection limit reached",
+                            "WebSocket IP connection limit reached")
+                    };
+                    _config.Debug.WARNING($"WebSocket '{req.Url}' {status} ({label})");
+                    new Error(res, _config, text, status).Throw();
                     return;
                 }
-
-                if (_config.WebSocketOptions.MaxConnectionsPerIp > 0 &&
-                    !TryReserveWebSocketConnectionSlot(connection.RemoteIp, _config.WebSocketOptions.MaxConnectionsPerIp))
-                {
-                    _config.Debug.WARNING(
-                        $"WebSocket '{req.Url}' {HttpCodes.TOO_MANY_REQUESTS} (IP connection limit reached)");
-                    new Error(res, _config, "WebSocket IP connection limit reached",
-                        HttpCodes.TOO_MANY_REQUESTS).Throw();
-                    return;
-                }
-
-                ipSlotReserved = _config.WebSocketOptions.MaxConnectionsPerIp > 0;
-                endpoint.Add(connection);
                 _config.Debug.INFO(
                     $"[WS][CONNECT] id={connection.Id} ip={connection.RemoteIp} path={connection.Path}");
                 await connection.Runtime.ProcessAsync(() => endpoint.ConfigureAsync(connection));

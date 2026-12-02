@@ -7,6 +7,7 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 ## 0.1.0 (in preparazione)
 Prossima release stabile: gli interventi [MEDIUM] e [LOW] pianificati dopo la alpha. `AssemblyInfo.cs` indica ancora 0.1.0-alpha fino al tag.
 ### Added
+- **Keep-alive HTTP/1.1** (connessioni persistenti), attivo di default: piu' richieste sulla stessa connessione, le richieste in pipeline ricevono risposta in ordine e `Http.EnableKeepAlive`, `Http.MaxRequestsPerConnection` (default 1000) e `Http.KeepAliveTimeoutSeconds` (inattivita' tra richieste) lo controllano. HEAD, upgrade WebSocket, errori e `Response.Send(byte[])` grezzo chiudono la connessione. Benchmark su `/health`: da circa 2.400 a 6.400 richieste/s senza richieste fallite.
 - Preflight CORS: le richieste `OPTIONS` con `Origin` e `Access-Control-Request-Method` ricevono `204`, `Access-Control-Allow-Methods`/`-Headers` e `Access-Control-Max-Age`; gli `ExposedHeaders` configurati sono inviati come `Access-Control-Expose-Headers`.
 - `Scripts/benchmark.sh`: benchmark k6 riproducibile che salva l'ambiente accanto al risultato in `Documentation/benchmarks/`; `Documentation/Benchmark.md` sostituisce la vecchia cifra non riproducibile con un valore misurato e i suoi limiti.
 - Test OpenAPI, `Documentation/README.md` (indice) e `Experiments/README.md`.
@@ -16,10 +17,11 @@ Prossima release stabile: gli interventi [MEDIUM] e [LOW] pianificati dopo la al
 - Le request head sono sempre decodificate come UTF-8 (il reader le aveva gia' validate) e le pagine di errore mostrano la versione di HSB solo con il debugger attivo.
 - Piani gia' rilasciati, note del benchmark 0.0.19 e documentazione del Servlet rimosso sono in `Documentation/archive/`; `tag-build.yml` esegue i test prima di caricare gli artifact.
 ### Fixed
+- I redirect dichiarano ora `Content-Length: 0`, le risposte `204` non hanno piu' `Content-Length` e `SendObject` con un `byte[]` (risorse incorporate) invia status line e header corretti invece di byte grezzi.
 - `SendCode`/`Redirect` non aggiungono piu' due byte spuri dopo gli header di una risposta vuota.
 - L'autenticazione Basic impiega lo stesso tempo per utenti sconosciuti e per password errate.
 ### Known limitations
-- Il keep-alive HTTP/1.1 non e' implementato: ogni risposta chiude la connessione, il che limita il throughput nei benchmark.
+- Le risposte a HEAD contengono ancora un body e quindi chiudono la connessione.
 - Lo stack TLS personalizzato e' incompleto (previsto per la 0.2).
 ## 0.1.0-alpha
 Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.

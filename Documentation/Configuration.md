@@ -94,6 +94,6 @@ The `Security` property contains three groups:
 
 Set `Security.Headers.Enabled = false` or `Security.Validation.Enabled = false` to opt out, for example when your pages are embedded in iframes.
 
-Other protections with their own options: `Http` (`MaxBodySizeBytes`, `HeaderReadTimeoutSeconds` as a total header deadline, `MaxConcurrentConnections`), `Upload` (`MaxFileSizeBytes`, `MaxParts`), `WebSocketOptions` (see [WebSockets.md](./WebSockets.md)) and `SessionManager.GetInstance().MaxSessions`.
+Other protections with their own options: `Http` (`MaxBodySizeBytes`, `HeaderReadTimeoutSeconds` as a total header deadline, `MaxConcurrentConnections`, `EnableKeepAlive`, `MaxRequestsPerConnection`, `KeepAliveTimeoutSeconds` as the idle time between requests on a persistent connection), `Upload` (`MaxFileSizeBytes`, `MaxParts`), `WebSocketOptions` (see [WebSockets.md](./WebSockets.md)) and `SessionManager.GetInstance().MaxSessions`.
 
 ---

@@ -4,6 +4,7 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 ## 0.1.0 (in preparation)
 Next stable release: the [MEDIUM] and [LOW] items planned after the alpha. `AssemblyInfo.cs` still reads 0.1.0-alpha until it is tagged.
 ### Added
+- **HTTP/1.1 keep-alive** (persistent connections), enabled by default: several requests are served on one connection, pipelined requests are answered in order, and `Http.EnableKeepAlive`, `Http.MaxRequestsPerConnection` (default 1000) and `Http.KeepAliveTimeoutSeconds` (idle time between requests) control it. HEAD requests, WebSocket upgrades, errors and raw `Response.Send(byte[])` close the connection. Benchmark on `/health`: about 2,400 -> 6,400 requests/s with no failed requests.
 - CORS preflight: `OPTIONS` requests with `Origin` and `Access-Control-Request-Method` are answered with `204`, `Access-Control-Allow-Methods`/`-Headers` and `Access-Control-Max-Age`; configured `ExposedHeaders` are sent as `Access-Control-Expose-Headers`.
 - `Scripts/benchmark.sh`: reproducible k6 benchmark that stores the environment next to the result in `Documentation/benchmarks/`; `Documentation/Benchmark.md` replaces the old unreproducible throughput claim with a measured figure and its limits.
 - OpenAPI tests, `Documentation/README.md` (index) and `Experiments/README.md`.
@@ -13,10 +14,11 @@ Next stable release: the [MEDIUM] and [LOW] items planned after the alpha. `Asse
 - Request heads are always decoded as UTF-8 (the reader had already validated them), and error pages show the HSB version only when the debugger is enabled.
 - Shipped plans, the old 0.0.19 benchmark notes and the removed Servlet documentation moved to `Documentation/archive/`; `tag-build.yml` runs the tests before uploading artifacts.
 ### Fixed
+- Redirects now declare `Content-Length: 0`, `204` responses no longer carry a `Content-Length`, and `SendObject` with a `byte[]` (embedded resources) sends a proper status line and headers instead of raw bytes.
 - `SendCode`/`Redirect` no longer append two stray bytes after the headers of an empty response.
 - Basic authentication takes the same time for unknown users as for a wrong password.
 ### Known limitations
-- HTTP/1.1 keep-alive is not implemented: every response closes the connection, which caps benchmark throughput.
+- HEAD responses still carry a body and therefore close the connection.
 - The custom TLS stack is unfinished (planned for 0.2).
 ## 0.1.0-alpha
 Current version indicated in `HSB/Properties/AssemblyInfo.cs`.

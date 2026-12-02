@@ -35,6 +35,10 @@ jobs:
     
       - name: Build solution
         run: dotnet build HSB.sln --configuration ${{ matrix.configuration }} --no-restore
+
+      # The artifact below is only uploaded when the tests pass.
+      - name: Test
+        run: dotnet test Tests/HSB.Tests/HSB.Tests.csproj --configuration ${{ matrix.configuration }} --no-build --verbosity normal
     
       - name: Upload HSB artifact
         uses: actions/upload-artifact@v4

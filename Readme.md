@@ -8,7 +8,7 @@
 
 HSB, historically short for *HttpServerBoxed*, is an HTTP and WebSocket web/server framework written in C#. It started as a study project focused on understanding how a web server works, and has evolved into a lightweight framework for HTTP APIs, WebSocket communication, streaming, and embedded servers.
 
-> **Status: 0.1.0-alpha.** APIs may change between releases and even between individual commits. For stable projects, use the published artifacts in `Releases/` and read [VERSIONS.md](./VERSIONS.md) before upgrading.
+> **Status: 0.1.0-alpha.** APIs may change between releases and even between individual commits. For stable projects, pin a tagged release (see the repository's tags and GitHub Releases) and read [VERSIONS.md](./VERSIONS.md) before upgrading.
 
 > **License:** HSB is released under the [GNU GPL v3](./LICENSE.md). Applications that link HSB and are distributed must comply with its copyleft terms.
 
@@ -599,13 +599,13 @@ config.WebSocket("/chat", socket =>
 | `Runner/` | Development application used to test HSB in action |
 | `Examples/` | Small examples focused on specific APIs |
 | `Experiments/` | Prototypes and stress tests for advanced features |
-| `Documentation/` | Manual/authored project documentation |
+| `Documentation/` | Authored documentation ([index](./Documentation/README.md)); shipped plans and removed APIs live in `archive/` |
 | `docs/` | Project web page and Doxygen output |
 | `Launcher/` | Tool for launching HSB projects through a dedicated entry point |
 | `Bootstrapper/` | Utilities/templates to make HSB directly executable |
 | `Template/` | Visual Studio template |
 | `Tests/` | Tests and experimental assets |
-| `Releases/` | Archive of previous releases (not tracked in git) |
+| `Scripts/` | Benchmark and stress-test scripts, distribution helper |
 
 ## Removed APIs
 

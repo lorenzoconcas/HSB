@@ -320,6 +320,7 @@ public class Response(
     /// <param name="statusCode"></param>
     public void Redirect(string route, int statusCode = HttpCodes.FOUND)
     {
+        HeaderSafety.EnsureSafe("Location", route);
         if (statusCode < 300 || statusCode > 399)
             throw new InvalidHttpCodeException(statusCode);
 
@@ -474,6 +475,7 @@ public class Response(
     /// <param name="cookie"></param>
     public void AddCookie(string cookie)
     {
+        HeaderSafety.EnsureSafe("Set-Cookie", cookie);
         lock (responseCookies)
         {
             responseCookies.Add(cookie);
@@ -482,6 +484,7 @@ public class Response(
 
     public void SetHeader(string name, string value)
     {
+        HeaderSafety.EnsureSafe(name, value);
         lock (responseHeaders)
         {
             responseHeaders[name] = value;
@@ -622,14 +625,14 @@ public class Response(
                 continue;
             }
 
-            headers += $"{header.Key}: {header.Value}{NewLine}";
+            headers += $"{HeaderSafety.Sanitize(header.Key)}: {HeaderSafety.Sanitize(header.Value)}{NewLine}";
         }
 
         if (globalCookiesSnapshot.Length != 0)
         {
             foreach (var c in globalCookiesSnapshot)
             {
-                headers += $"Set-Cookie: {c.Value}{NewLine}";
+                headers += $"Set-Cookie: {HeaderSafety.Sanitize(c.Value.ToString())}{NewLine}";
             }
         }
 
@@ -637,7 +640,7 @@ public class Response(
         {
             foreach (var cookie in responseCookiesSnapshot)
             {
-                headers += $"Set-Cookie: {cookie}{NewLine}";
+                headers += $"Set-Cookie: {HeaderSafety.Sanitize(cookie)}{NewLine}";
             }
         }
 

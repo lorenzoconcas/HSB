@@ -442,26 +442,36 @@ public class Request : IDisposable
 
     private void ResolveSession()
     {
-        if (cookies.TryGetValue("hsbst", out Cookie? cookie) && SessionManager.GetInstance().IsValidSession(cookie.value))
+        if (cookies.TryGetValue("hsbst", out Cookie? cookie) &&
+            SessionManager.GetInstance().TryGetValidSession(cookie.value, out var existingSession) &&
+            existingSession != null)
         {
-            session = SessionManager.GetInstance().GetSession(cookie.value);
+            session = existingSession;
             return;
         }
 
         session = new Session()
         {
-            ExpirationTime = DateTime.Now.AddTicks((long)config.DefaultSessionExpirationTime).Ticks
+            ExpirationTime = DateTime.UtcNow.AddTicks((long)config.DefaultSessionExpirationTime).Ticks
         };
 
-        var sessionToken = SessionManager.GetInstance().CreateSession(session);
+        if (!SessionManager.GetInstance().TryCreateSession(session, out var sessionToken))
+        {
+            // Session store is full: keep a transient session for this request only, no cookie is issued.
+            config.Debug.WARNING("Session store is full, serving a transient session");
+            return;
+        }
 
         Cookie c = new()
         {
             name = "hsbst",
             value = sessionToken,
-            expiration = DateTime.Now.AddTicks((long)config.DefaultSessionExpirationTime),
+            expiration = DateTime.UtcNow.AddTicks((long)config.DefaultSessionExpirationTime),
             path = "/",
-            priority = Cookie.CookiePriority.HIGH
+            priority = Cookie.CookiePriority.HIGH,
+            HttpOnly = true,
+            secure = IsTls ? true : null,
+            sameSite = Cookie.SameSite.Lax
         };
 
         responseCookies.Add(c);

@@ -59,7 +59,8 @@ public class Cookie
 
         if (expiration.HasValue)
         {
-            cookie += $"; Expires={expiration.Value:ddd, dd MMM yyyy HH:mm:ss 'GMT'}";
+            cookie += "; Expires=" + expiration.Value.ToUniversalTime()
+                .ToString("ddd, dd MMM yyyy HH:mm:ss 'GMT'", System.Globalization.CultureInfo.InvariantCulture);
         }
 
         if (path != null)
@@ -68,10 +69,10 @@ public class Cookie
         if (priority.HasValue)
             cookie += $"; Priority={PriorityToString(priority.Value)}";
 
-        if (secure != null)
+        if (secure == true)
             cookie += "; Secure";
 
-        if (HttpOnly != null)
+        if (HttpOnly == true)
             cookie += "; HttpOnly";
 
         if (sameSite.HasValue)

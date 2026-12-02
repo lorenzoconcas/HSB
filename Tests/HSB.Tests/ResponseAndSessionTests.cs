@@ -1,0 +1,164 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Xunit;
+
+namespace HSB.Tests;
+
+public sealed class HeaderInjectionTests
+{
+    private static readonly TestServer Server = TestServer.Start(config =>
+    {
+        // A typical application mistake: reflecting user input into a redirect / header.
+        config.Get("/redir", (Request req, Response res) => res.Redirect(req.Parameters["to"]));
+        config.Get("/hdr", (Request req, Response res) =>
+        {
+            res.SetHeader("X-Reflect", req.Parameters["v"]);
+            res.Send("ok");
+        });
+        config.Get("/cookie", (Request req, Response res) =>
+        {
+            res.AddCookie("a=" + req.Parameters["v"]);
+            res.Send("ok");
+        });
+    });
+
+    private const string Payload = "%0d%0aSet-Cookie:%20evil=1%0d%0aX-Injected:%20yes";
+
+    [Theory]
+    [InlineData("/redir?to=/x" + Payload)]
+    [InlineData("/hdr?v=a" + Payload)]
+    [InlineData("/cookie?v=a" + Payload)]
+    public async Task CrLfInUserInput_NeverInjectsHeaders(string target)
+    {
+        var response = await Server.SendRawAsync($"GET {target} HTTP/1.1\r\nHost: x\r\n\r\n");
+        var head = response.Split("\r\n\r\n", 2)[0];
+
+        Assert.DoesNotContain("\r\nX-Injected:", head);
+        Assert.DoesNotContain("\r\nSet-Cookie: evil=1", head);
+        Assert.DoesNotContain("evil=1\r\n", head);
+    }
+}
+
+public sealed class SessionTests
+{
+    private static Session Live() => new() { ExpirationTime = DateTime.UtcNow.AddHours(1).Ticks };
+    private static Session Expired() => new() { ExpirationTime = DateTime.UtcNow.AddHours(-1).Ticks };
+
+    [Fact]
+    public void Token_IsRandom128BitHex()
+    {
+        var manager = new SessionManager();
+        var tokens = Enumerable.Range(0, 200).Select(_ => manager.CreateSession(Live())).ToList();
+
+        Assert.All(tokens, t => Assert.Matches("^[0-9a-f]{32}$", t));
+        Assert.Equal(tokens.Count, tokens.Distinct().Count());
+    }
+
+    [Fact]
+    public void ExpiredSession_IsNotValid_AndIsDropped()
+    {
+        var manager = new SessionManager();
+        var token = manager.CreateSession(Expired());
+
+        Assert.False(manager.IsValidSession(token));
+        Assert.Equal(0, manager.Count);
+        Assert.Throws<KeyNotFoundException>(() => manager.GetSession(token));
+    }
+
+    [Fact]
+    public void Store_IsBounded()
+    {
+        var manager = new SessionManager { MaxSessions = 3 };
+
+        for (var i = 0; i < 3; i++)
+        {
+            Assert.True(manager.TryCreateSession(Live(), out _));
+        }
+
+        Assert.False(manager.TryCreateSession(Live(), out var token));
+        Assert.Equal(string.Empty, token);
+        Assert.Equal(3, manager.Count);
+    }
+
+    [Fact]
+    public void FullStore_ReclaimsExpiredSessions()
+    {
+        var manager = new SessionManager { MaxSessions = 2 };
+        manager.CreateSession(Expired());
+        manager.CreateSession(Expired());
+
+        Assert.True(manager.TryCreateSession(Live(), out _));
+    }
+
+    [Fact]
+    public void ConcurrentCreation_DoesNotCorruptTheStore()
+    {
+        var manager = new SessionManager { MaxSessions = int.MaxValue };
+
+        Parallel.For(0, 20_000, _ => manager.CreateSession(Live()));
+
+        Assert.Equal(20_000, manager.Count);
+    }
+
+    [Fact]
+    public void Attributes_AreSafeToUse()
+    {
+        var session = Live();
+        Assert.Null(session.GetAttribute<string>("missing"));
+        session.SetAttribute("k", "v1");
+        session.SetAttribute("k", "v2"); // used to throw on the second call
+        Assert.Equal("v2", session.GetAttribute<string>("k"));
+    }
+}
+
+public sealed class SessionCookieTests
+{
+    private static readonly TestServer Server = TestServer.Start(config =>
+        config.Get("/ping", (Request req, Response res) => res.Send("pong")));
+
+    [Fact]
+    public async Task SessionCookie_IsHttpOnly_AndSameSite()
+    {
+        var response = await Server.SendRawAsync("GET /ping HTTP/1.1\r\nHost: x\r\n\r\n");
+        var cookie = response.Split("\r\n").First(l => l.StartsWith("Set-Cookie: hsbst=", StringComparison.Ordinal));
+
+        Assert.Contains("HttpOnly", cookie);
+        Assert.Contains("SameSite=Lax", cookie);
+        Assert.Matches("hsbst=[0-9a-f]{32}", cookie);
+    }
+
+    [Fact]
+    public async Task ValidSessionCookie_IsNotReissued()
+    {
+        var first = await Server.SendRawAsync("GET /ping HTTP/1.1\r\nHost: x\r\n\r\n");
+        var token = Regex.Match(first, "hsbst=([0-9a-f]{32})").Groups[1].Value;
+
+        var second = await Server.SendRawAsync($"GET /ping HTTP/1.1\r\nHost: x\r\nCookie: hsbst={token}\r\n\r\n");
+        Assert.DoesNotContain("Set-Cookie: hsbst=", second);
+    }
+
+    [Fact]
+    public void CookieExpires_IsInvariantGmt_AndFlagsOnlyWhenTrue()
+    {
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("it-IT");
+            var cookie = new Cookie("a", "b")
+            {
+                expiration = new DateTime(2030, 1, 2, 3, 4, 5, DateTimeKind.Utc),
+                HttpOnly = false,
+                secure = false
+            };
+
+            var text = cookie.ToString();
+            Assert.Contains("Expires=Wed, 02 Jan 2030 03:04:05 GMT", text);
+            Assert.DoesNotContain("HttpOnly", text);
+            Assert.DoesNotContain("Secure", text);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+    }
+}

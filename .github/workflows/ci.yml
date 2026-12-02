@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Tests/HSB.Tests/HSB.Tests.csproj
+
+      - name: Build
+        run: dotnet build Tests/HSB.Tests/HSB.Tests.csproj --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test Tests/HSB.Tests/HSB.Tests.csproj --configuration Release --no-build --verbosity normal

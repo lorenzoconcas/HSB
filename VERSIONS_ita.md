@@ -1,8 +1,29 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.0.22
+## 0.1.0-alpha
 Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
+### Focus
+- Prima alpha verso la 0.1.0: revisione di sicurezza della pipeline delle richieste, con correzioni, e prima vera suite di test automatici con CI.
+### Security
+- **Corretto un path traversal nel serving dei file statici.** Con `StaticFolderPath` impostato, una richiesta come `GET /../file` poteva leggere file fuori dalla cartella statica, perche' `PathUtils.IsUnsafePath` non riconosceva mai `/../`. I file statici ora sono risolti con un controllo di contenimento (`PathUtils.TryResolveUnderRoot`) e `IsUnsafePath` rileva i segmenti `..` in forma grezza e decodificata, con separatori `/` e `\`. Chi serve una cartella statica con la 0.0.22 o precedenti deve aggiornare.
+- Il parsing della request head e' piu' rigido (hardening anti-smuggling): spazio prima dei `:` nel nome di un header, line folding obsoleto e caratteri di controllo nei valori sono rifiutati con `400`; `Content-Length` deve essere composto da sole cifre; un `Transfer-Encoding` diverso da `chunked` semplice (es. `chunked, gzip`) e' rifiutato con `501`; una versione HTTP sconosciuta riceve `505`; `Host` e' obbligatorio in HTTP/1.1.
+- I body chunked ora limitano la lunghezza delle righe di dimensione/trailer e il numero di trailer, e rifiutano righe vuote dove ci si aspetta una dimensione di chunk.
+- `Http.HeaderReadTimeoutSeconds` e' ora un limite totale per l'intero blocco di header e non piu' un timeout per singola lettura: i client lenti (Slowloris) vengono chiusi.
+- Nuovo `Http.MaxConcurrentConnections` (default 4096): le connessioni oltre il limite vengono chiuse subito.
+### Changed
+- L'handler TLS sperimentale HSB (`SslHandler.Hsb`) ora richiede `SslConfiguration.AllowExperimentalHsbTls = true`; senza, il costruttore di `Server` lancia un'eccezione. Quando e' attivo logga un avviso a runtime. Non e' stato sottoposto ad audit e non va usato in produzione.
+### Breaking changes
+- I client che inviano richieste senza `Host` in HTTP/1.1, usano valori di `Transfer-Encoding` diversi da `chunked` o inviano nomi di header malformati ricevono ora `400`/`501`/`505`.
+- Le configurazioni con `SslHandler.Hsb` devono attivarlo esplicitamente (vedi sopra).
+### Tests and CI
+- Nuovo progetto xUnit `Tests/HSB.Tests` (sostituisce `HSB.WebSocketRuntimeTests`): i 18 test runtime esistenti piu' test di regressione black-box su un server reale in-process (path traversal, rigidita' del parser, limiti chunked, deadline degli header, tetto connessioni, auth bearer 401/403, rate limiting, opt-in TLS).
+- Nuovo workflow `.github/workflows/ci.yml`: build e test a ogni push su `main` e a ogni pull request (Ubuntu, macOS, Windows).
+### Known limitations
+- `Request.cs` rilegge ancora il blocco header con un secondo parser dopo la validazione di `HttpRequestReader`; vanno unificati.
+- L'handler TLS HSB, la gestione dei frame WebSocket e `Request.cs` non hanno ancora avuto una revisione di sicurezza dedicata.
+## 0.0.22
+Versione precedente.
 ### Focus
 - Release dedicata al primo vero layer di hardening security/runtime sopra il server streaming moderno.
 - Introduce una pipeline middleware, controlli di request hardening, throttling avanzato e protezioni piu' forti su autenticazione e runtime mantenendo le API di routing correnti.

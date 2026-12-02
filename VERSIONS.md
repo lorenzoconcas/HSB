@@ -1,8 +1,29 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.0.22
+## 0.1.0-alpha
 Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
+### Focus
+- First alpha toward 0.1.0: a security review of the request pipeline, with fixes, and the first real automated test suite and CI.
+### Security
+- **Fixed a path traversal in static file serving.** With `StaticFolderPath` set, a request such as `GET /../file` could read files outside the static folder, because `PathUtils.IsUnsafePath` never matched `/../`. Static files are now resolved with a containment check (`PathUtils.TryResolveUnderRoot`), and `IsUnsafePath` detects `..` segments in raw and percent-decoded form, with `/` and `\` separators. Anyone serving a static folder with 0.0.22 or earlier should upgrade.
+- Request-head parsing is stricter (smuggling hardening): whitespace before the `:` of a header name, obsolete line folding and control characters in header values are rejected with `400`; `Content-Length` must be plain digits; `Transfer-Encoding` other than a bare `chunked` (e.g. `chunked, gzip`) is rejected with `501`; an unknown HTTP version gets `505`; `Host` is required on HTTP/1.1.
+- Chunked request bodies now bound the length of size/trailer lines and the number of trailers, and reject blank lines where a chunk size is expected.
+- `Http.HeaderReadTimeoutSeconds` is now a total deadline for the whole header block instead of a per-read timeout, so trickling clients (Slowloris) are cut off.
+- New `Http.MaxConcurrentConnections` (default 4096): connections above the cap are closed immediately.
+### Changed
+- The experimental HSB TLS handler (`SslHandler.Hsb`) now requires `SslConfiguration.AllowExperimentalHsbTls = true`; without it the `Server` constructor throws. It logs a warning at runtime when enabled. It is unaudited and must not be used in production.
+### Breaking changes
+- Clients that send requests without `Host` on HTTP/1.1, use `Transfer-Encoding` values other than `chunked`, or send malformed header names now receive `400`/`501`/`505`.
+- `SslHandler.Hsb` configurations must opt in explicitly (see above).
+### Tests and CI
+- New xUnit project `Tests/HSB.Tests` (replaces `HSB.WebSocketRuntimeTests`): the 18 existing runtime tests plus black-box regression tests against a real in-process server (path traversal, parser strictness, chunked limits, header deadline, connection cap, bearer auth 401/403, rate limiting, TLS opt-in).
+- New workflow `.github/workflows/ci.yml` builds and tests on every push to `main` and every pull request (Ubuntu, macOS, Windows).
+### Known limitations
+- `Request.cs` still re-parses the header block with a second parser after `HttpRequestReader` validated it; they should be unified.
+- The HSB TLS handler, WebSocket frame handling and `Request.cs` have not had a dedicated security review yet.
+## 0.0.22
+Previous version.
 ### Focus
 - Release dedicated to the first real security/runtime hardening layer on top of the modern streaming server.
 - Introduces a middleware pipeline, request hardening controls, advanced throttling, and stronger authentication/runtime protections while preserving the current routing APIs.

@@ -21,15 +21,26 @@ internal sealed class TestServer
 
     public static TestServer Start(Action<Configuration> configure)
     {
-        var port = GetFreePort();
-        var config = new Configuration { Port = (ushort)port };
-        configure(config);
+        // The free port is only free until another test (running in parallel) takes it: retry on a bind failure.
+        for (var attempt = 1; ; attempt++)
+        {
+            var port = GetFreePort();
+            var config = new Configuration { Port = (ushort)port };
+            configure(config);
 
-        var server = new Server(config);
-        server.StartAsync().GetAwaiter().GetResult();
+            var server = new Server(config);
+            try
+            {
+                server.StartAsync().GetAwaiter().GetResult();
+            }
+            catch (SocketException) when (attempt < 5)
+            {
+                continue;
+            }
 
-        WaitUntilListening(port);
-        return new TestServer(port, server);
+            WaitUntilListening(port);
+            return new TestServer(port, server);
+        }
     }
 
     /// <summary>

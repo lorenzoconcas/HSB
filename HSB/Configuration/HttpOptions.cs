@@ -14,6 +14,9 @@ public sealed class HttpOptions
     public int BodyReadTimeoutSeconds { get; set; } = 300;
     public int ReadBufferSizeBytes { get; set; } = 16 * Configuration.KILOBYTE;
 
+    /// <summary>Maximum number of simultaneously open client connections; extra ones are closed immediately.</summary>
+    public int MaxConcurrentConnections { get; set; } = 4096;
+
     public static HttpOptions FromJson(JsonElement json, int legacyRequestMaxSize = 0)
     {
         var options = new HttpOptions();
@@ -62,6 +65,11 @@ public sealed class HttpOptions
             options.BodyReadTimeoutSeconds = bodyReadTimeoutElement.GetInt32();
         }
 
+        if (TryGetProperty(json, "maxConcurrentConnections", out var maxConnectionsElement))
+        {
+            options.MaxConcurrentConnections = maxConnectionsElement.GetInt32();
+        }
+
         if (TryGetProperty(json, "readBufferSize", out var readBufferSizeElement))
         {
             options.ReadBufferSizeBytes = SizeUtils.ClampToInt(
@@ -93,6 +101,7 @@ public sealed class HttpOptions
         HeaderReadTimeoutSeconds = Math.Max(1, HeaderReadTimeoutSeconds);
         BodyReadTimeoutSeconds = Math.Max(HeaderReadTimeoutSeconds, BodyReadTimeoutSeconds);
         ReadBufferSizeBytes = Math.Max(1024, ReadBufferSizeBytes);
+        MaxConcurrentConnections = Math.Max(1, MaxConcurrentConnections);
     }
 
     private static bool TryGetProperty(JsonElement json, string camelName, out JsonElement value)

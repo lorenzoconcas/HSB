@@ -8,6 +8,10 @@ internal sealed class ChunkedRequestBodyStream : Stream
 {
     private static readonly byte[] CrLf = "\r\n"u8.ToArray();
 
+    // Limits for the protocol "metadata" lines: chunk-size lines and trailer fields.
+    private const int MaxLineLengthBytes = 8 * 1024;
+    private const int MaxTrailerLines = 100;
+
     private readonly ITransportConnection transport;
     private readonly long maxBodySizeBytes;
     private readonly ArrayPool<byte> pool = ArrayPool<byte>.Shared;
@@ -97,7 +101,7 @@ internal sealed class ChunkedRequestBodyStream : Stream
             var line = await ReadLineAsync(cancellationToken);
             if (line.Length == 0)
             {
-                continue;
+                throw HttpRequestRejectedException.BadRequest("Invalid chunked body");
             }
 
             var separatorIndex = line.IndexOf(';');
@@ -134,11 +138,21 @@ internal sealed class ChunkedRequestBodyStream : Stream
                 {
                     if (crlfIndex > 0)
                     {
+                        if (lineBuffer.Length + crlfIndex > MaxLineLengthBytes)
+                        {
+                            throw HttpRequestRejectedException.BadRequest("Chunked line too long");
+                        }
+
                         lineBuffer.Append(available[..crlfIndex]);
                     }
 
                     AdvancePending(crlfIndex + CrLf.Length);
                     return Encoding.ASCII.GetString(lineBuffer.WrittenSpan);
+                }
+
+                if (lineBuffer.Length + available.Length > MaxLineLengthBytes)
+                {
+                    throw HttpRequestRejectedException.BadRequest("Chunked line too long");
                 }
 
                 lineBuffer.Append(available);
@@ -157,7 +171,7 @@ internal sealed class ChunkedRequestBodyStream : Stream
 
     private async Task ConsumeTrailersAsync(CancellationToken cancellationToken)
     {
-        while (true)
+        for (var count = 0; count <= MaxTrailerLines; count++)
         {
             var trailerLine = await ReadLineAsync(cancellationToken);
             if (trailerLine.Length == 0)
@@ -165,6 +179,8 @@ internal sealed class ChunkedRequestBodyStream : Stream
                 return;
             }
         }
+
+        throw HttpRequestRejectedException.BadRequest("Too many chunked trailers");
     }
 
     private async Task ConsumeExpectedCrlfAsync(CancellationToken cancellationToken)

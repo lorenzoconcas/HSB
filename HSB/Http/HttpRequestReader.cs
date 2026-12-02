@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Globalization;
 using System.Net.Sockets;
 using System.Text;
 using HSB.Constants;
@@ -27,6 +28,11 @@ internal sealed class HttpRequestReader(HttpOptions options)
         var buffer = pool.Rent(options.ReadBufferSizeBytes);
         using var headerBuffer = new PooledByteBuffer(options.ReadBufferSizeBytes, pool);
 
+        // The header timeout is a total deadline for the whole header block, not a per-read timeout:
+        // a client trickling one byte at a time cannot keep the connection open past it.
+        using var headerDeadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        headerDeadline.CancelAfter(TimeSpan.FromSeconds(Math.Max(1, options.HeaderReadTimeoutSeconds)));
+
         try
         {
             while (true)
@@ -34,7 +40,11 @@ internal sealed class HttpRequestReader(HttpOptions options)
                 int read;
                 try
                 {
-                    read = await transport.ReadAsync(buffer.AsMemory(0, options.ReadBufferSizeBytes), cancellationToken);
+                    read = await transport.ReadAsync(buffer.AsMemory(0, options.ReadBufferSizeBytes), headerDeadline.Token);
+                }
+                catch (OperationCanceledException) when (headerDeadline.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+                {
+                    throw HttpRequestRejectedException.RequestTimeout("Header receive timeout");
                 }
                 catch (SocketException ex) when (ex.SocketErrorCode == SocketError.TimedOut)
                 {
@@ -113,10 +123,16 @@ internal sealed class HttpRequestReader(HttpOptions options)
             throw HttpRequestRejectedException.FromStatus(HttpCodes.REQUEST_HEADER_FIELDS_TOO_LARGE, "Too many headers");
         }
 
-        var requestLineParts = headerLines[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (requestLineParts.Length != 3)
+        var requestLineParts = headerLines[0].Split(' ');
+        if (requestLineParts.Length != 3 || !IsToken(requestLineParts[0]) || requestLineParts[1].Length == 0)
         {
             throw HttpRequestRejectedException.BadRequest("Malformed request line");
+        }
+
+        var httpVersion = requestLineParts[2];
+        if (httpVersion is not ("HTTP/1.1" or "HTTP/1.0"))
+        {
+            throw HttpRequestRejectedException.FromStatus(HttpCodes.HTTP_VERSION_NOT_SUPPORTED, "HTTP version not supported");
         }
 
         long? contentLength = null;
@@ -131,14 +147,29 @@ internal sealed class HttpRequestReader(HttpOptions options)
                 break;
             }
 
+            if (line[0] is ' ' or '\t')
+            {
+                throw HttpRequestRejectedException.BadRequest("Obsolete header line folding is not supported");
+            }
+
             var separatorIndex = line.IndexOf(':');
             if (separatorIndex <= 0)
             {
                 throw HttpRequestRejectedException.BadRequest("Malformed request header");
             }
 
-            var headerName = line[..separatorIndex].Trim();
-            var headerValue = line[(separatorIndex + 1)..].Trim();
+            // RFC 9112 5.1: no whitespace is allowed between the field name and the colon.
+            var headerName = line[..separatorIndex];
+            if (!IsToken(headerName))
+            {
+                throw HttpRequestRejectedException.BadRequest("Malformed request header name");
+            }
+
+            var headerValue = line[(separatorIndex + 1)..].Trim(' ', '\t');
+            if (ContainsControlCharacters(headerValue))
+            {
+                throw HttpRequestRejectedException.BadRequest("Invalid character in header value");
+            }
 
             if (!parsedHeaders.TryAdd(headerName, headerValue))
             {
@@ -153,7 +184,7 @@ internal sealed class HttpRequestReader(HttpOptions options)
 
             if (headerName.Equals("Content-Length", StringComparison.OrdinalIgnoreCase))
             {
-                if (!long.TryParse(headerValue, out var parsedContentLength))
+                if (!long.TryParse(headerValue, NumberStyles.None, CultureInfo.InvariantCulture, out var parsedContentLength))
                 {
                     throw HttpRequestRejectedException.BadRequest("Invalid Content-Length");
                 }
@@ -178,7 +209,8 @@ internal sealed class HttpRequestReader(HttpOptions options)
         }
 
         var isMultipartUpload = contentType.StartsWith("multipart/form-data", StringComparison.OrdinalIgnoreCase);
-        var hasChunkedTransferEncoding = transferEncoding.Contains("chunked", StringComparison.OrdinalIgnoreCase);
+        // Only a bare "chunked" coding is supported; anything else (e.g. "chunked, gzip") is rejected below.
+        var hasChunkedTransferEncoding = transferEncoding.Equals("chunked", StringComparison.OrdinalIgnoreCase);
         var hasTransferEncoding = !string.IsNullOrWhiteSpace(transferEncoding);
 
         if (hasChunkedTransferEncoding && contentLength.HasValue)
@@ -191,7 +223,45 @@ internal sealed class HttpRequestReader(HttpOptions options)
             throw HttpRequestRejectedException.FromStatus(HttpCodes.NOT_IMPLEMENTED, "Unsupported Transfer-Encoding");
         }
 
+        if (httpVersion == "HTTP/1.1" && (!parsedHeaders.TryGetValue("Host", out var hostValue) || string.IsNullOrWhiteSpace(hostValue)))
+        {
+            throw HttpRequestRejectedException.BadRequest("Missing Host header");
+        }
+
         return new HttpRequestHead(contentLength, contentType, isMultipartUpload, hasChunkedTransferEncoding);
+    }
+
+    private static bool IsToken(string value)
+    {
+        if (value.Length == 0)
+        {
+            return false;
+        }
+
+        foreach (var c in value)
+        {
+            var isTokenChar = c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9'
+                or '!' or '#' or '$' or '%' or '&' or '\'' or '*' or '+' or '-' or '.' or '^' or '_' or '`' or '|' or '~';
+            if (!isTokenChar)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool ContainsControlCharacters(string value)
+    {
+        foreach (var c in value)
+        {
+            if ((c < 0x20 && c != '\t') || c == 0x7F)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
 

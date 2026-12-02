@@ -507,11 +507,21 @@ public class Server
         System.Diagnostics.Process.Start(psi);
     }
 
+    private int _activeConnections;
+
     private async Task AcceptLoopAsync(Socket listener, bool sslMode)
     {
         while (true)
         {
             var socket = await listener.AcceptAsync();
+
+            if (Interlocked.Increment(ref _activeConnections) > _config.Http.MaxConcurrentConnections)
+            {
+                Interlocked.Decrement(ref _activeConnections);
+                _config.Debug.WARNING("Connection limit reached, dropping connection");
+                socket.Close();
+                continue;
+            }
 
             _ = Task.Run(async () =>
             {
@@ -533,6 +543,10 @@ public class Server
                     }
 
                     socket.Close();
+                }
+                finally
+                {
+                    Interlocked.Decrement(ref _activeConnections);
                 }
             });
         }
@@ -1491,10 +1505,12 @@ public class Server
             return;
         }
 
-        if (_config.StaticFolderPath != "" && File.Exists(_config.StaticFolderPath + "/" + req.Url))
+        if (_config.StaticFolderPath != ""
+            && PathUtils.TryResolveUnderRoot(_config.StaticFolderPath, req.Url, out var staticFilePath)
+            && File.Exists(staticFilePath))
         {
             _config.Debug.INFO($"{req.Method} '{req.Url}' 200 (Static file)");
-            res.SendFile(_config.StaticFolderPath + "/" + req.Url);
+            res.SendFile(staticFilePath);
         }
         else if (_config.ServeEmbeddedResource &&
                  ResourceUtils.IsEmbeddedResource(req.Url, _config.EmbeddedResourcePrefix))

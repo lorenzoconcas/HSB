@@ -7,10 +7,54 @@ namespace HSB.Utils;
 
 public static class PathUtils
 {
+    /// <summary>
+    /// Returns true when the path contains a parent-directory segment ("..") in raw or
+    /// percent-decoded form (any mix of '/' and '\\' separators), or a NUL character.
+    /// </summary>
     public static bool IsUnsafePath(string path)
     {
-        Regex rgx = new Regex("/(?:^|[\\\\/])\\.\\.(?:[\\\\/]|$)/");
-        return rgx.Match(path).Success;
+        if (string.IsNullOrEmpty(path)) return false;
+        return HasTraversal(path) || HasTraversal(SafeUnescape(path));
+    }
+
+    private static bool HasTraversal(string value)
+    {
+        if (value.Contains('\0')) return true;
+        return value.Split('/', '\\').Any(segment => segment == "..");
+    }
+
+    private static string SafeUnescape(string value)
+    {
+        try
+        {
+            return Uri.UnescapeDataString(value);
+        }
+        catch (UriFormatException)
+        {
+            return value;
+        }
+    }
+
+    /// <summary>
+    /// Resolves a request path against a root folder and guarantees the result stays inside it.
+    /// </summary>
+    public static bool TryResolveUnderRoot(string root, string requestPath, out string fullPath)
+    {
+        fullPath = string.Empty;
+        if (string.IsNullOrEmpty(root) || IsUnsafePath(requestPath)) return false;
+
+        var rootFull = System.IO.Path.GetFullPath(root);
+        var candidate = System.IO.Path.GetFullPath(
+            System.IO.Path.Combine(rootFull, requestPath.TrimStart('/', '\\')));
+
+        var rootWithSeparator = rootFull.EndsWith(System.IO.Path.DirectorySeparatorChar)
+            ? rootFull
+            : rootFull + System.IO.Path.DirectorySeparatorChar;
+
+        if (!candidate.StartsWith(rootWithSeparator, StringComparison.Ordinal)) return false;
+
+        fullPath = candidate;
+        return true;
     }
 
     public static string JoinPath(params string[] parts)

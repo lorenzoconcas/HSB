@@ -51,7 +51,7 @@ public static class PathUtils
             ? rootFull
             : rootFull + System.IO.Path.DirectorySeparatorChar;
 
-        if (!candidate.StartsWith(rootWithSeparator, StringComparison.Ordinal)) return false;
+        if (candidate != rootFull && !candidate.StartsWith(rootWithSeparator, StringComparison.Ordinal)) return false;
 
         fullPath = candidate;
         return true;

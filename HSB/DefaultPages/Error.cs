@@ -13,8 +13,8 @@ public class Error(Response res, Configuration config, string errorMessage, int 
     {
 
         var builder = new PageBuilder(errorCode.ToString());
-        
-        builder.AddCard(errorCode.ToString(), errorMessage,  PageBuilder.GetFooterString(config));
+
+        builder.AddCard(errorCode.ToString(), BuildSafeMessage(), PageBuilder.GetFooterString(config));
         
         res.SendHtmlContent(builder.Render(), statusCode: errorCode);
         return;
@@ -48,6 +48,21 @@ public class Error(Response res, Configuration config, string errorMessage, int 
 
 
         Send(title, content, errorCode);*/
+    }
+
+    /// <summary>
+    /// The message is HTML-encoded (it may carry request data) and, for 5xx errors, replaced by a generic text
+    /// unless debug is enabled, so stack traces and internal paths are never sent to clients by default.
+    /// The full exception is always logged server-side by the caller.
+    /// </summary>
+    private string BuildSafeMessage()
+    {
+        if (errorCode >= 500 && !config.Debug.enabled)
+        {
+            return "An internal error occurred while elaborating the request";
+        }
+
+        return System.Net.WebUtility.HtmlEncode(errorMessage).Replace("\n", "<br>");
     }
 
     private string GetStacktracePage() => "Stacktrace:<br>" + errorMessage.Replace("\n", "<br>");

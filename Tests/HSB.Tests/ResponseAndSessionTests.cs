@@ -162,3 +162,66 @@ public sealed class SessionCookieTests
         }
     }
 }
+
+public sealed class ErrorPageTests
+{
+    private static readonly TestServer Server = TestServer.Start(config =>
+    {
+        config.Get("/boom", (Request req, Response res) =>
+        {
+            Fail("<script>alert('xss')</script> secret-internal-detail");
+        });
+    });
+
+    private static void Fail(string message) => throw new InvalidOperationException(message);
+
+    [Fact]
+    public async Task InternalError_DoesNotLeakExceptionDetailsOrStackTrace()
+    {
+        var response = await Server.SendRawAsync("GET /boom HTTP/1.1\r\nHost: x\r\n\r\n");
+
+        Assert.Equal(500, TestServer.StatusOf(response));
+        Assert.DoesNotContain("secret-internal-detail", response);
+        Assert.DoesNotContain("<script>alert", response);
+        Assert.DoesNotContain("InvalidOperationException", response);
+        Assert.DoesNotContain("   at ", response);
+    }
+
+    [Theory]
+    [InlineData("//etc/passwd")]
+    [InlineData("/\\etc\\passwd")]
+    [InlineData("///etc/passwd")]
+    public void AbsoluteLookingPaths_AreResolvedInsideTheRoot(string requestPath)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "hsb-root-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            if (Utils.PathUtils.TryResolveUnderRoot(root, requestPath, out var resolved))
+            {
+                Assert.StartsWith(Path.GetFullPath(root), resolved, StringComparison.Ordinal);
+                Assert.NotEqual("/etc/passwd", resolved);
+            }
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void TryResolveUnderRoot_AllowsTheRootItself()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "hsb-root-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            Assert.True(Utils.PathUtils.TryResolveUnderRoot(root, "/", out var resolved));
+            Assert.Equal(Path.GetFullPath(root), resolved);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+}

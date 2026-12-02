@@ -1,4 +1,6 @@
-﻿using HSB.Constants;
+﻿using System.Net;
+using HSB.Constants;
+using HSB.Utils;
 using System.Runtime.InteropServices;
 using HSB.Utils.HtmlUtils;
 
@@ -18,7 +20,7 @@ public class FileList(Request req, Response res, Configuration configuration)
                 cd = configuration.StaticFolderPath;
             }
 
-            var url = NormalizeIfWindows(req.Url.Replace("%20", " "));
+            var url = NormalizeIfWindows(SafeUnescape(req.Url));
             var cwd = cd;
             var rootRequested = req.Url == "/";
 
@@ -34,7 +36,13 @@ public class FileList(Request req, Response res, Configuration configuration)
 
             //if is file -> download 
 
-            var filePath = Path.Combine(cwd, url[1..]);
+            // Containment check: ".." segments, absolute paths ("//etc/passwd") and sibling folders are refused.
+            if (!PathUtils.TryResolveUnderRoot(cd, url, out var filePath))
+            {
+                configuration.Debug.WARNING($"{req.Method} '{req.Url}' 404 (path outside the served folder)");
+                new Error(res, configuration, "Page not found", HttpCodes.NOT_FOUND).Throw();
+                return;
+            }
 
             if (File.Exists(filePath))
             {
@@ -47,8 +55,8 @@ public class FileList(Request req, Response res, Configuration configuration)
             if (req.Url != "/")
             {
                 fileList = "<div class='row'><a href='/'>.</a><br/></div>";
-                fileList += $"<div class='row'><a href='{Path.GetRelativePath(cd, cwd)}'>..</a></br/></div>";
-                cwd = Path.Combine(cd, url[1..]);
+                fileList += $"<div class='row'><a href='{WebUtility.HtmlEncode(Path.GetRelativePath(cd, cwd))}'>..</a></br/></div>";
+                cwd = filePath;
             }
 
 
@@ -62,7 +70,8 @@ public class FileList(Request req, Response res, Configuration configuration)
                 {
                     var filename = Path.GetFileName(i);
                     var relativePath = i.Replace(cd, ""); //the path is relative to the current directory (cd)
-                    fileList += $"<div class='row'><a href='{relativePath}'>{filename}</a></div>";
+                    var href = string.Join("/", relativePath.Replace('\\', '/').Split('/').Select(Uri.EscapeDataString));
+                    fileList += $"<div class='row'><a href='{WebUtility.HtmlEncode(href)}'>{WebUtility.HtmlEncode(filename)}</a></div>";
                 }
 
                 var content = $"""
@@ -73,7 +82,7 @@ public class FileList(Request req, Response res, Configuration configuration)
 
 
                 var folder = rootRequested ? " / " : url[1..];
-                var title = $"Directory listing for {folder}";
+                var title = $"Directory listing for {WebUtility.HtmlEncode(folder)}";
                 var builder = new PageBuilder(title);
                 builder.AddCard(
                     title,
@@ -93,6 +102,18 @@ public class FileList(Request req, Response res, Configuration configuration)
         {
             configuration.Debug.ERROR($"{req.Method} '{req.Url}' 500 (Internal Server Error)\n{e}");
             new Error(res, configuration, e.ToString(), HttpCodes.INTERNAL_SERVER_ERROR).Throw();
+        }
+    }
+
+    private static string SafeUnescape(string value)
+    {
+        try
+        {
+            return Uri.UnescapeDataString(value);
+        }
+        catch (UriFormatException)
+        {
+            return value;
         }
     }
 

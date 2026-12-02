@@ -114,10 +114,12 @@ internal sealed class Http2Connection
         catch (Http2ConnectionException e)
         {
             await TrySendGoAwayAsync(e.Error, e.Message);
+            await LingerAsync();
         }
         catch (HpackException e)
         {
             await TrySendGoAwayAsync(Http2Error.CompressionError, e.Message);
+            await LingerAsync();
         }
         catch (Exception e) when (e is OperationCanceledException or IOException or SocketException or ObjectDisposedException
                                       or EndOfStreamException)
@@ -255,6 +257,35 @@ internal sealed class Http2Connection
                     }
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// After a GOAWAY caused by an error: stop sending and discard what the peer is still sending for a moment. Closing
+    /// with unread data makes TCP answer with a reset, and the peer could lose the GOAWAY that explains the closure.
+    /// </summary>
+    private async Task LingerAsync()
+    {
+        try
+        {
+            transport.Socket.Shutdown(SocketShutdown.Send);
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+            var buffer = new byte[16 * 1024];
+            long total = 0;
+            while (total < 1024 * 1024)
+            {
+                var n = await transport.ReadAsync(buffer, timeout.Token);
+                if (n <= 0)
+                {
+                    break;
+                }
+
+                total += n;
+            }
+        }
+        catch
+        {
+            // the peer is gone or too slow: close anyway
         }
     }
 

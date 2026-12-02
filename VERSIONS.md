@@ -1,8 +1,13 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.3.0
+## 0.3.1
 Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
+### Fixed
+- HTTP/2: when a connection is closed because of a protocol error or abuse, the `GOAWAY` frame could be lost (TCP answered with a reset because unread data was still pending). The server now stops sending and discards incoming data for a short, bounded time before closing, so the peer receives the error code.
+
+## 0.3.0
+Previous version (tag `v0.3.0`).
 ### Added
 - `config.Http.Versions` (`HttpVersions`, JSON key `versions`): the protocol versions the server speaks. `Http11` is the default; add `Http2` to enable HTTP/2. HTTP/1.1 cannot be disabled.
 - HPACK (RFC 7541) header compression codec, internal for now: decoder with dynamic table, size limits and strict Huffman padding, and an encoder that never indexes secrets. Verified against all the RFC appendix C examples.

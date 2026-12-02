@@ -192,6 +192,10 @@ public partial class Request : IDisposable
         }
     }
     public IReadOnlyList<Cookie> ResponseCookies => responseCookies;
+
+    /// <summary>The cookies the client sent (name to value; names are case-insensitive).</summary>
+    public IReadOnlyDictionary<string, string> Cookies =>
+        cookies.ToDictionary(c => c.Key, c => c.Value.value, StringComparer.OrdinalIgnoreCase);
     public Tuple<string, string>? GetBasicAuthInformation() => basicAuth;
     public OAuth10Information? GetOAuth1_0Information() => oAuth10Information;
 

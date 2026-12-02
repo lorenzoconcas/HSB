@@ -13,6 +13,7 @@ public sealed class DocsSamplesTests
         CoreSamples.MinimalRoutes(config);
         CoreSamples.RequestAccess(config);
         CoreSamples.RequestBodies(config);
+        CoreSamples.RequestForms(config);
         CoreSamples.ResponseKinds(config);
         CoreSamples.CookiesAndHeaders(config);
     });
@@ -94,6 +95,15 @@ public sealed class DocsSamplesTests
 
         Assert.Equal(400, (await Send(PostJson("/orders", "{\"Product\":\"book\",\"Quantity\":0}"))).Status);
         Assert.Equal(415, (await Send(PostJson("/orders", "x", "text/plain"))).Status);
+    }
+
+    [Fact]
+    public async Task FormsAndCookies_AreReadAsDocumented()
+    {
+        var body = "name=Ada+Lovelace";
+        var reply = await Send($"POST /contact HTTP/1.1\r\nHost: x\r\nContent-Type: application/x-www-form-urlencoded\r\nCookie: theme=dark\r\nContent-Length: {body.Length}\r\n\r\n{body}");
+
+        Assert.Equal("Hello Ada Lovelace (dark)", reply.Body);
     }
 
     // ---- responses ----------------------------------------------------------------------------------

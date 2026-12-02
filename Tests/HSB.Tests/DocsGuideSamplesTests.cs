@@ -242,9 +242,12 @@ public sealed class DocsGuideSamplesTests
         using var doc = JsonDocument.Parse(reply.Body);
         Assert.Equal("Orders API", doc.RootElement.GetProperty("info").GetProperty("title").GetString());
         Assert.Equal("1.2.0", doc.RootElement.GetProperty("info").GetProperty("version").GetString());
-        var operation = doc.RootElement.GetProperty("paths").GetProperty("/api/orders/:id").GetProperty("get");
+        var operation = doc.RootElement.GetProperty("paths").GetProperty("/api/orders/{id}").GetProperty("get");
         Assert.Equal("Get one order", operation.GetProperty("summary").GetString());
         Assert.Equal("Orders", operation.GetProperty("tags")[0].GetString());
+        var parameter = operation.GetProperty("parameters").EnumerateArray().Single(p => p.GetProperty("name").GetString() == "id");
+        Assert.Equal("path", parameter.GetProperty("in").GetString());
+        Assert.True(parameter.GetProperty("required").GetBoolean());
         Assert.Equal(200, (await Send(server, Get("/docs"))).Status); // the Swagger page moved to /docs
     }
 

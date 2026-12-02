@@ -106,6 +106,20 @@ public static class CoreSamples
         #endregion
     }
 
+    public static void RequestForms(Configuration config)
+    {
+        #region docs:request-form
+        config.Post("/contact", (Request req, Response res) =>
+        {
+            var form = req.GetFormData();                       // application/x-www-form-urlencoded
+            var name = form.Get("name");                        // decoded; "" when the field is absent
+            var theme = req.Cookies.GetValueOrDefault("theme", "light");
+
+            res.Send($"Hello {name} ({theme})");
+        });
+        #endregion
+    }
+
     public sealed record OrderDto(string Product, int Quantity);
 
     public static void ResponseKinds(Configuration config)

@@ -7,9 +7,12 @@ using HttpMethod = HSB.Constants.HttpMethod;
 
 namespace HSB.OpenApi;
 
-public static class OpenApiBuilder
+public static partial class OpenApiBuilder
 {
     
+
+    [System.Text.RegularExpressions.GeneratedRegex(@":([A-Za-z_]\w*)")]
+    private static partial System.Text.RegularExpressions.Regex RouteParameter();
 
     private static void MergeInto(PathItem target, PathItem source)
     {
@@ -66,6 +69,24 @@ public static class OpenApiBuilder
                 // Minimal routes produce one map per registration, so GET /users and POST /users arrive separately:
                 // their operations belong to the same path item (a duplicate key used to crash server start-up).
                 var fullPath = PathUtils.JoinPath(route.Path, group.Key);
+
+                // OpenAPI writes path parameters as {id}, HSB routes as :id; every {id} must also be declared as a parameter
+                var pathParameters = RouteParameter().Matches(fullPath).Select(m => m.Groups[1].Value).Distinct().ToList();
+                fullPath = RouteParameter().Replace(fullPath, "{$1}");
+                foreach (var operation in new[] {pathItem.Get, pathItem.Post, pathItem.Put, pathItem.Delete, pathItem.Patch, pathItem.Options, pathItem.Head, pathItem.Trace, pathItem.Query})
+                {
+                    if (operation == null) continue;
+                    operation.Parameters ??= [];
+                    foreach (var name in pathParameters.Where(n => !operation.Parameters.Any(p => p.Name == n && p.In == "path")))
+                    {
+                        operation.Parameters.Add(new Parameter(name, "Path parameter")
+                        {
+                            In = "path",
+                            Required = true,
+                            Schema = new Schema {Type = "string"}
+                        });
+                    }
+                }
                 if (paths.TryGetValue(fullPath, out var existing))
                 {
                     MergeInto(existing, pathItem);

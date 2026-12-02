@@ -60,3 +60,18 @@ public sealed class FormTests
         Assert.EndsWith("Ada B|", response);
     }
 }
+
+public sealed class RequestCookieTests
+{
+    [Fact]
+    public async Task RequestCookies_AreReadable_WithTheirFullValue()
+    {
+        var server = TestServer.Start(config => config.Get("/c", (Request req, Response res) =>
+            res.Send(string.Join("|", req.Cookies.OrderBy(c => c.Key).Select(c => c.Key + "=" + c.Value)))));
+
+        var response = await server.SendRawAsync("GET /c HTTP/1.1\r\nHost: x\r\nCookie: theme=dark; token=abc==; Flag; empty=\r\n\r\n");
+
+        Assert.Equal(200, TestServer.StatusOf(response));
+        Assert.EndsWith("empty=|theme=dark|token=abc==", response);
+    }
+}

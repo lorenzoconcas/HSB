@@ -43,9 +43,10 @@ public class Cookie
 
     public Cookie(string cookieContent)
     {
-        var s = cookieContent.Split("=");
-        name = s[0];
-        value = s[1];
+        // Only the first "=" separates name and value: base64 values end in "=" signs of their own.
+        var separator = cookieContent.IndexOf('=');
+        name = separator < 0 ? cookieContent : cookieContent[..separator];
+        value = separator < 0 ? "" : cookieContent[(separator + 1)..];
     }
 
     public override string ToString()

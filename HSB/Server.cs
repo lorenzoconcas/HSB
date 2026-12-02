@@ -211,6 +211,18 @@ public class Server
         }
 
         _config = config;
+
+        if (config.SslSettings.SslHandler == SslHandler.Hsb && (config.SslSettings.IsEnabled() || config.SslSettings.IsDebugModeEnabled()))
+        {
+            if (!config.SslSettings.AllowExperimentalHsbTls)
+            {
+                throw new InvalidOperationException(
+                    "SslHandler.Hsb is an experimental, unaudited TLS implementation and is disabled by default. " +
+                    "Use SslHandler.Native, or set SslConfiguration.AllowExperimentalHsbTls = true for development and research only.");
+            }
+
+            _config.Debug.WARNING("EXPERIMENTAL HSB TLS handler is enabled: it is not audited and must not be used in production");
+        }
         _config.Http.ApplyLegacyRequestMaxSize(_config.RequestMaxSize);
         _config.Upload.Clamp();
         _config.Security.Clamp();

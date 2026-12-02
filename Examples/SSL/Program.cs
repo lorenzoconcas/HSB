@@ -9,6 +9,7 @@ var sslConfig = new SslConfiguration
 {
     UseDebugCertificate = true, // Uses OpenSSL to generate/load debug cert
     SslHandler = SslHandler.Hsb,
+    AllowExperimentalHsbTls = true, // experimental handler: study/research only, never production
     UpgradeUnsecureRequests = false,
     SslPort = 8443
 };

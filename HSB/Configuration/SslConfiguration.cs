@@ -41,6 +41,13 @@ public class SslConfiguration
 
     public SslHandler SslHandler = SslHandler.Native;
 
+    /// <summary>
+    /// The HSB TLS handler (<see cref="SslHandler.Hsb"/>) is a hand-written, experimental TLS 1.2
+    /// implementation meant for study and research only. It has not been audited and must not be
+    /// used in production. Selecting it requires setting this flag to true explicitly.
+    /// </summary>
+    public bool AllowExperimentalHsbTls = false;
+
     private string? CertificatePath;
 
     /// <summary>

@@ -11,17 +11,32 @@ Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
 - I body chunked ora limitano la lunghezza delle righe di dimensione/trailer e il numero di trailer, e rifiutano righe vuote dove ci si aspetta una dimensione di chunk.
 - `Http.HeaderReadTimeoutSeconds` e' ora un limite totale per l'intero blocco di header e non piu' un timeout per singola lettura: i client lenti (Slowloris) vengono chiusi.
 - Nuovo `Http.MaxConcurrentConnections` (default 4096): le connessioni oltre il limite vengono chiuse subito.
+- **Corretto il bypass di autenticazione sui WebSocket.** `[RequireAuth]` (e ogni handler interceptor) era ignorato sugli endpoint `[Ws]` dei controller, quindi client anonimi potevano aprire il socket. Ora e' applicato prima dell'upgrade. L'upgrade richiede `GET` e un UTF-8 non valido nei messaggi di testo chiude la connessione con 1007.
+- **Il filtro IP (allow/ban) ora viene eseguito davvero.** `ExecuteModule` usciva dopo il primo modulo di ogni tipo, quindi il modulo `Filter` (e l'autoblock degli IP) non girava mai; il ramo della ban list controllava inoltre il file sbagliato. Ora tutti i moduli di un tipo girano in ordine di `priority` e solo `Reject` interrompe la catena.
+- **Sessioni:** lo store e' ora thread-safe, limitato (`SessionManager.MaxSessions`, default 100000), fa scadere le sessioni e usa token casuali a 128 bit; prima ogni richiesta senza cookie aggiungeva una voce eterna a un dizionario non thread-safe. Il cookie `hsbst` e' `HttpOnly`, `SameSite=Lax` e `Secure` su TLS; `Expires` e' ora in UTC e indipendente dalla cultura.
+- **Header injection / response splitting:** `Response.SetHeader`, `AddCookie` e `Redirect` rifiutano CR, LF e NUL (`ArgumentException`) e la serializzazione degli header li rimuove come ultima difesa.
+- **Pagine di errore:** il messaggio e' codificato HTML e le risposte 5xx non includono piu' il testo dell'eccezione ne' lo stack trace, salvo debugger attivo.
+- **Upload:** `FilePart.SaveToDisk` usa solo l'ultimo segmento del nome file del client (percorsi assoluti e `..` potevano uscire dalla cartella di destinazione); nuovo `Upload.MaxParts` (default 1000).
+- **Memoria:** i body con `Content-Length` sono allocati man mano che arrivano i dati, invece di riservare subito la dimensione dichiarata.
+- **CORS** risponde con un solo `Access-Control-Allow-Origin` (`*` oppure l'origin validata della richiesta) piu' `Vary: Origin`.
+- Modulo di directory listing (`--listFiles`): i percorsi sono contenuti nella cartella servita e i nomi sono codificati HTML.
+- Handler TLS sperimentale: random del server e IV CBC usano un CSPRNG e il controllo Finished e' a tempo costante. Continua a non verificare i MAC dei record, un motivo in piu' per restare opt-in.
 ### Changed
 - L'handler TLS sperimentale HSB (`SslHandler.Hsb`) ora richiede `SslConfiguration.AllowExperimentalHsbTls = true`; senza, il costruttore di `Server` lancia un'eccezione. Quando e' attivo logga un avviso a runtime. Non e' stato sottoposto ad audit e non va usato in produzione.
 ### Breaking changes
 - I client che inviano richieste senza `Host` in HTTP/1.1, usano valori di `Transfer-Encoding` diversi da `chunked` o inviano nomi di header malformati ricevono ora `400`/`501`/`505`.
 - Le configurazioni con `SslHandler.Hsb` devono attivarlo esplicitamente (vedi sopra).
+- `Response.SetHeader`, `AddCookie` e `Redirect` lanciano `ArgumentException` se il valore contiene CR, LF o NUL.
+- Le pagine di errore 5xx sono generiche salvo debugger attivo; `Session.GetAttribute` restituisce `default` se la chiave manca e `SetAttribute` sovrascrive invece di lanciare; una lista CORS vuota risponde ora `Access-Control-Allow-Origin: *`.
 ### Tests and CI
 - Nuovo progetto xUnit `Tests/HSB.Tests` (sostituisce `HSB.WebSocketRuntimeTests`): i 18 test runtime esistenti piu' test di regressione black-box su un server reale in-process (path traversal, rigidita' del parser, limiti chunked, deadline degli header, tetto connessioni, auth bearer 401/403, rate limiting, opt-in TLS).
 - Nuovo workflow `.github/workflows/ci.yml`: build e test a ogni push su `main` e a ogni pull request (Ubuntu, macOS, Windows).
 ### Known limitations
 - `Request.cs` rilegge ancora il blocco header con un secondo parser dopo la validazione di `HttpRequestReader`; vanno unificati.
-- L'handler TLS HSB, la gestione dei frame WebSocket e `Request.cs` non hanno ancora avuto una revisione di sicurezza dedicata.
+- L'handler TLS HSB non verifica MAC e padding dei record e usa lo scambio chiavi RSA: solo per studio.
+- I WebSocket non hanno un limite di frequenza per messaggi/ping per connessione e ogni connessione blocca un thread in lettura.
+- Le risposte al preflight CORS non inviano ancora `Access-Control-Allow-Methods`/`-Headers`.
+- Header di sicurezza, validazione delle richieste e rate limiting sono opt-in; la allow list IP e' fail-open se manca `allowed_ips.txt`.
 ## 0.0.22
 Versione precedente.
 ### Focus

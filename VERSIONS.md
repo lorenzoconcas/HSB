@@ -11,17 +11,32 @@ Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
 - Chunked request bodies now bound the length of size/trailer lines and the number of trailers, and reject blank lines where a chunk size is expected.
 - `Http.HeaderReadTimeoutSeconds` is now a total deadline for the whole header block instead of a per-read timeout, so trickling clients (Slowloris) are cut off.
 - New `Http.MaxConcurrentConnections` (default 4096): connections above the cap are closed immediately.
+- **WebSocket auth bypass fixed.** `[RequireAuth]` (and any handler interceptor) was ignored on `[Ws]` controller endpoints, so anonymous clients could open the socket. It is now enforced before the upgrade. Upgrades require `GET`, and invalid UTF-8 in text messages closes the connection with 1007.
+- **IP allow/ban filter now actually runs.** `ExecuteModule` returned after the first module of each type, so the `Filter` module (and the IP autoblock) never executed; the ban-list branch also tested for the wrong file. All modules of a type now run in `priority` order and only `Reject` stops the chain.
+- **Sessions:** the store is now thread-safe, bounded (`SessionManager.MaxSessions`, default 100000), expires sessions and uses 128-bit random tokens; every cookieless request used to add an immortal entry to a non-thread-safe dictionary. The `hsbst` cookie is `HttpOnly`, `SameSite=Lax` and `Secure` over TLS; cookie `Expires` is now UTC and culture-invariant.
+- **Header injection / response splitting:** `Response.SetHeader`, `AddCookie` and `Redirect` reject CR, LF and NUL (`ArgumentException`), and header serialization strips them as a last defence.
+- **Error pages** HTML-encode their message, and 5xx responses no longer include exception text or stack traces unless the debugger is enabled.
+- **Uploads:** `FilePart.SaveToDisk` only uses the last segment of the client file name (absolute paths and `..` could previously escape the target folder); new `Upload.MaxParts` (default 1000).
+- **Memory:** request bodies with `Content-Length` are allocated as data arrives instead of reserving the declared size up front.
+- **CORS** now answers with a single `Access-Control-Allow-Origin` (`*` or the validated request origin) plus `Vary: Origin`.
+- Directory-listing module (`--listFiles`): paths are contained in the served folder and names are HTML-encoded.
+- Experimental TLS handler: server random and CBC IV use a CSPRNG and the Finished check is constant-time. It still does not verify record MACs, which is one more reason it stays opt-in.
 ### Changed
 - The experimental HSB TLS handler (`SslHandler.Hsb`) now requires `SslConfiguration.AllowExperimentalHsbTls = true`; without it the `Server` constructor throws. It logs a warning at runtime when enabled. It is unaudited and must not be used in production.
 ### Breaking changes
 - Clients that send requests without `Host` on HTTP/1.1, use `Transfer-Encoding` values other than `chunked`, or send malformed header names now receive `400`/`501`/`505`.
 - `SslHandler.Hsb` configurations must opt in explicitly (see above).
+- `Response.SetHeader`, `AddCookie` and `Redirect` now throw `ArgumentException` when the value contains CR, LF or NUL.
+- 5xx error pages are generic unless the debugger is enabled; `Session.GetAttribute` returns `default` for a missing key and `SetAttribute` overwrites instead of throwing; an empty CORS origin list now answers `Access-Control-Allow-Origin: *`.
 ### Tests and CI
 - New xUnit project `Tests/HSB.Tests` (replaces `HSB.WebSocketRuntimeTests`): the 18 existing runtime tests plus black-box regression tests against a real in-process server (path traversal, parser strictness, chunked limits, header deadline, connection cap, bearer auth 401/403, rate limiting, TLS opt-in).
 - New workflow `.github/workflows/ci.yml` builds and tests on every push to `main` and every pull request (Ubuntu, macOS, Windows).
 ### Known limitations
 - `Request.cs` still re-parses the header block with a second parser after `HttpRequestReader` validated it; they should be unified.
-- The HSB TLS handler, WebSocket frame handling and `Request.cs` have not had a dedicated security review yet.
+- The HSB TLS handler does not verify record MACs or padding and uses RSA key exchange: study use only.
+- WebSockets have no per-connection message/ping rate limit, and each connection blocks a thread on reads.
+- CORS preflight responses do not yet send `Access-Control-Allow-Methods`/`-Headers`.
+- Security headers, request validation and rate limiting are opt-in; the IP allow list is fail-open when `allowed_ips.txt` is missing.
 ## 0.0.22
 Previous version.
 ### Focus

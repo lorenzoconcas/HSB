@@ -794,7 +794,9 @@ public class Server
                 return null;
             }
 
-            var bodyBytes = new byte[(int) expectedLength.Value];
+            // Allocate as the data actually arrives: trusting the declared Content-Length up front would let a client
+            // reserve up to MaxBodySizeBytes of server memory per connection just by sending headers.
+            var bodyBytes = new byte[(int) Math.Min(expectedLength.Value, 64 * 1024)];
             var totalReadFixed = 0;
 
             while (totalReadFixed < expectedLength.Value)
@@ -834,8 +836,18 @@ public class Server
                     return null;
                 }
 
+                if (totalReadFixed + read > bodyBytes.Length)
+                {
+                    Array.Resize(ref bodyBytes, (int) Math.Min(expectedLength.Value, Math.Max((long) bodyBytes.Length * 2, (long) totalReadFixed + read)));
+                }
+
                 Buffer.BlockCopy(readBuffer, 0, bodyBytes, totalReadFixed, read);
                 totalReadFixed += read;
+            }
+
+            if (totalReadFixed != bodyBytes.Length)
+            {
+                Array.Resize(ref bodyBytes, totalReadFixed);
             }
 
             return bodyBytes;

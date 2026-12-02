@@ -4,6 +4,7 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 ## 0.3.0 (in progress)
 ### Added
 - `config.Http.Versions` (`HttpVersions`, JSON key `versions`): the protocol versions the server speaks. Only `Http11` (the default) is available; asking for `Http2` throws `NotSupportedException` until HTTP/2 lands in this release line. HTTP/1.1 cannot be disabled.
+- HPACK (RFC 7541) header compression codec, internal for now: decoder with dynamic table, size limits and strict Huffman padding, and an encoder that never indexes secrets. Verified against all the RFC appendix C examples.
 ### Changed
 - Internal: `Response` no longer talks to the socket or the TLS stream; it writes through an `IResponseTransport`. This is the groundwork for HTTP/2, where several responses share one connection. No behaviour change (the 338 existing tests pass unchanged; the benchmark stays within noise of 0.2.0).
 

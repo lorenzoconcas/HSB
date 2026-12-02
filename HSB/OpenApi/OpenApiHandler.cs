@@ -143,9 +143,16 @@ public static class OpenApiBuilder
 
     public static void BuildOpenApiYaml(Configuration configuration)
     {
+        // "info" with a title and a version is mandatory in an OpenAPI document: never emit an invalid one.
+        var info = configuration.OpenApiSettings.Info ?? new Info("HSB API", "API served by HSB");
+        if (string.IsNullOrWhiteSpace(info.Version))
+        {
+            info.Version = "1.0.0";
+        }
+
         var api = new models.OpenApi("3.2.0")
         {
-            Info = configuration.OpenApiSettings.Info,
+            Info = info,
             Servers = [],
             Paths = GetPaths(configuration.GetDetectedRoutes()),
             Components = new models.Components(CollectAllResponseModels()),

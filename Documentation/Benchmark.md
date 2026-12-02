@@ -15,16 +15,29 @@ Requires `dotnet`, `k6` and `curl`. Any endpoint of `Experiments/StressTest` can
 
 ## Reference results
 
-`GET /health`, 64 virtual users, 10 s, Apple M1 Pro (10 cores), macOS (Darwin 27.2.0 arm64), .NET 10.0.100, Release build.
-The raw files, including the exact commit, are in [`benchmarks/`](./benchmarks/).
+64 virtual users, 10 s, Apple M1 Pro (10 cores), macOS (Darwin 27.2.0 arm64), .NET 10.0.100, Release build, k6 client on
+the same machine. The raw files, including the exact commit, are in [`benchmarks/`](./benchmarks/).
 
-| | HTTP/1.1 keep-alive (commit `c9a1154`) | One connection per request (commit `221005a`) |
-|---|---|---|
-| Throughput | **about 6,400 requests/s** | about 2,400 requests/s |
-| Latency (median / p95 / max) | 3.3 ms / 33 ms / 110 ms | 9 ms / 30 ms / 77 ms |
-| Failed requests | 0% | about 0.3% (connection resets) |
+| Endpoint | Commit | Throughput | Latency median / p95 / max | Failed |
+|----------|--------|-----------:|----------------------------|-------:|
+| `/health` (small JSON) | `8e44e1d` (keep-alive, sessions on demand) | **about 64,000 requests/s** | 0.8 ms / 1.9 ms / 23 ms | 0% |
+| `/users` (JSON list) | `8e44e1d` | about 37,000 requests/s | 1.8 ms / 2.7 ms / 29 ms | 0% |
+
+History of `/health` on the same machine, to show what each change was worth:
+
+| Step | Commit | Throughput | Median / p95 |
+|------|--------|-----------:|--------------|
+| One connection per request | `221005a` | about 2,400 requests/s | 9.3 ms / 30 ms |
+| HTTP/1.1 keep-alive | `c9a1154` | about 6,400 requests/s | 3.3 ms / 33 ms |
+| Sessions created only when a handler asks for one | `8e44e1d` | about 64,000 requests/s | 0.8 ms / 1.9 ms |
+
+The last step comes from a profile of the running server: every request without a session cookie created a session (and
+a `Set-Cookie`), and once the store was full each new visitor even triggered a scan of the whole store. API clients that
+do not keep cookies, such as the k6 client used here, hit that path on every request. Sessions are now created by the
+first call to `Request.GetSession()`.
 
 These figures replace the earlier "about 18k req/s" claim, which came from an unrecorded setup and could not be reproduced.
+Compare only runs with the same `.env.json` apart from the commit, and do not quote a figure without its environment file.
 
 ## What limited the number before keep-alive
 
@@ -38,8 +51,3 @@ connections and neither the resets nor the handshake cost occur.
 
 Compared with the release line before the 0.1.0-alpha security work (commit `d9f87bc`) the one-connection-per-request
 throughput was the same, about 2,630 requests/s, while the share of failed checks dropped from 28% to 0.3%.
-
-## Reading results from other machines
-
-Numbers depend on CPU, OS, kernel socket settings, .NET version and the load generator, so compare only runs that have the
-same `.env.json` apart from the commit. Do not quote a figure without its environment file.

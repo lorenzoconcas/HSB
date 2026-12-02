@@ -513,8 +513,8 @@ For local development you can use `UseDebugCertificate`, which creates/loads a t
 `Experiments/StressTest` contains a stress test project with realistic endpoints: healthcheck, fake login, medium JSON, large payload, slow endpoint, NDJSON streaming, and WebSocket broadcast.
 
 `./Scripts/benchmark.sh` runs a reproducible k6 benchmark against it and records the environment next to the result.
-On an Apple M1 Pro, `GET /health` with 64 virtual users reaches about 6,400 requests/s with HTTP/1.1 keep-alive (median latency
-3.3 ms, p95 33 ms) and about 2,400 requests/s when every request opens a new connection.
+On an Apple M1 Pro, `GET /health` with 64 virtual users reaches about 64,000 requests/s (median latency 0.8 ms, p95 1.9 ms) and
+`GET /users` about 37,000 requests/s, over persistent HTTP/1.1 connections.
 See [Documentation/Benchmark.md](./Documentation/Benchmark.md) for method, raw results and caveats.
 
 These numbers depend on machine, .NET runtime, operating system, socket configuration, payload and tooling. They are not a production throughput guarantee.

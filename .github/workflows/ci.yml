@@ -16,6 +16,7 @@ jobs:
   test:
     name: Build and test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -35,4 +36,5 @@ jobs:
         run: dotnet build Tests/HSB.Tests/HSB.Tests.csproj --configuration Release --no-restore
 
       - name: Test
-        run: dotnet test Tests/HSB.Tests/HSB.Tests.csproj --configuration Release --no-build --verbosity normal
+        # --blame-hang names the test that never finishes instead of leaving the job silent until the timeout
+        run: dotnet test Tests/HSB.Tests/HSB.Tests.csproj --configuration Release --no-build --verbosity normal --blame-hang-timeout 4m --blame-hang-dump-type none

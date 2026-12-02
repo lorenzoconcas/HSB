@@ -15,8 +15,11 @@ internal sealed class WebSocket(
 {
     private const ushort CloseNormalClosure = 1000;
     private const ushort CloseProtocolError = 1002;
+    private const ushort CloseInvalidPayload = 1007;
     private const ushort CloseMessageTooBig = 1009;
     private const ushort CloseInternalServerError = 1011;
+
+    private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
     private readonly Socket socket = req.GetSocket();
     private readonly SemaphoreSlim writeLock = new(1, 1);
@@ -81,6 +84,13 @@ internal sealed class WebSocket(
         {
             c.Debug.WARNING("Not a websocket request, this code should never be reached");
             res.SendCode(HttpCodes.BAD_REQUEST);
+            return false;
+        }
+
+        if (req.Method != HSB.Constants.HttpMethod.Get)
+        {
+            c.Debug.WARNING("WebSocket upgrade attempted with a method other than GET");
+            res.SendCode(HttpCodes.METHOD_NOT_ALLOWED);
             return false;
         }
 
@@ -366,6 +376,19 @@ internal sealed class WebSocket(
         }
     }
 
+    private static bool IsValidUtf8(byte[] payload)
+    {
+        try
+        {
+            StrictUtf8.GetCharCount(payload);
+            return true;
+        }
+        catch (DecoderFallbackException)
+        {
+            return false;
+        }
+    }
+
     private static byte[] EnsurePendingCapacity(byte[] pending, int requiredCapacity)
     {
         if (pending.Length >= requiredCapacity)
@@ -401,6 +424,13 @@ internal sealed class WebSocket(
 
     private async Task<bool> DispatchMessageAsync(Opcode opcode, byte[] payload)
     {
+        // RFC 6455 8.1: a text message that is not valid UTF-8 must fail the connection (1007).
+        if (opcode == Opcode.TEXT && !IsValidUtf8(payload))
+        {
+            await CloseAsync(CloseInvalidPayload);
+            return false;
+        }
+
         try
         {
             await connection.DispatchMessageAsync(new WebSocketMessage(payload, opcode == Opcode.TEXT));

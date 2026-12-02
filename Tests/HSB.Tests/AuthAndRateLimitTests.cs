@@ -97,3 +97,28 @@ public sealed class RateLimitTests
         Assert.Contains(429, statuses);
     }
 }
+
+public sealed class WebSocketAuthTests
+{
+    [Fact]
+    public async Task WebSocketEndpoint_WithRequireAuth_RefusesAnonymousHandshake()
+    {
+        HSB.Modules.AuthenticationSettings.Instance.EnableBearer = true;
+        var server = TestServer.Start(_ => { });
+
+        using var ws = await RawWsClient.ConnectAsync(server.Port, path: "/wsc/secure");
+        Assert.NotEqual(101, ws.HandshakeStatus);
+    }
+
+    [Fact]
+    public async Task WebSocketEndpoint_WithRequireAuth_AcceptsValidToken()
+    {
+        HSB.Modules.AuthenticationSettings.Instance.EnableBearer = true;
+        HSB.Modules.AuthenticationManager.Instance.AddBearerToken("ws-valid-token", "wsuser", ["reader"]);
+        var server = TestServer.Start(_ => { });
+
+        using var ws = await RawWsClient.ConnectAsync(server.Port, path: "/wsc/secure",
+            extraHeaders: "Authorization: Bearer ws-valid-token\r\n");
+        Assert.Equal(101, ws.HandshakeStatus);
+    }
+}

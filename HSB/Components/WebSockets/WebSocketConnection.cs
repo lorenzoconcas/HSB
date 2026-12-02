@@ -250,6 +250,13 @@ public sealed class WebSocketEndpoint
     }
 
     public string Path { get; }
+
+    /// <summary>
+    /// The controller method this endpoint was mapped from, when declared through <c>[Ws]</c>.
+    /// Used so handler interceptors such as <c>[RequireAuth]</c> also guard the WebSocket handshake.
+    /// </summary>
+    internal System.Reflection.MethodInfo? HandlerMethod { get; set; }
+
     public IReadOnlyCollection<WebSocketConnection> Connections => connections.Values.ToArray();
     public int ConnectionCount => connections.Count;
 

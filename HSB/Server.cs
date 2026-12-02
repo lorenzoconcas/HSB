@@ -1295,6 +1295,13 @@ public class Server
                 return;
             }
 
+            // [Ws] controller methods go through the same handler interceptors as HTTP routes (e.g. [RequireAuth])
+            if (endpoint.HandlerMethod != null &&
+                !ExecuteModule(ModuleType.RequestHandlerInterceptor, _config, req, res, endpoint.HandlerMethod))
+            {
+                return;
+            }
+
             var connection = new WebSocketConnection(req, res, _config, endpoint);
             var ipSlotReserved = false;
 
@@ -1660,7 +1667,7 @@ public class Server
                 if (wsAttr == null) continue;
 
                 var fullPath = WebSocketRouter.CombinePaths(attr.Path, wsAttr.Path);
-                _config.WebSocket(fullPath, socket =>
+                var wsEndpoint = _config.WebSocket(fullPath, socket =>
                 {
                     var instance = Activator.CreateInstance(c);
                     if (instance == null)
@@ -1714,6 +1721,7 @@ public class Server
                     var result = m.Invoke(instance, callingParams);
                     return result is Task task ? task : Task.CompletedTask;
                 });
+                wsEndpoint.HandlerMethod = m;
             }
 
             routes.Add(map);

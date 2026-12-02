@@ -1,0 +1,334 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Text;
+using HSB.Components.WebSockets;
+using HSB.Constants.WebSocket;
+using Xunit;
+
+namespace HSB.Tests;
+
+/// <summary>Minimal raw WebSocket client used to attack the server with hand-built frames.</summary>
+internal sealed class RawWsClient : IDisposable
+{
+    private readonly TcpClient tcp = new();
+    private NetworkStream stream = null!;
+    private readonly List<byte> buffer = [];
+
+    public string HandshakeResponse { get; private set; } = "";
+    public int HandshakeStatus => TestServer.StatusOf(HandshakeResponse);
+
+    public static async Task<RawWsClient> ConnectAsync(int port, string path = "/ws", string? extraHeaders = null,
+        string method = "GET", string version = "13", string? key = null)
+    {
+        var client = new RawWsClient();
+        await client.tcp.ConnectAsync(IPAddress.Loopback, port);
+        client.stream = client.tcp.GetStream();
+        key ??= Convert.ToBase64String(RandomNumberGenerator.GetBytes(16));
+        var request = $"{method} {path} HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
+                      $"Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: {version}\r\n{extraHeaders}\r\n";
+        await client.stream.WriteAsync(Encoding.ASCII.GetBytes(request));
+        client.HandshakeResponse = await client.ReadHeadAsync();
+        return client;
+    }
+
+    private async Task<string> ReadHeadAsync()
+    {
+        var sb = new StringBuilder();
+        var one = new byte[1];
+        using var cts = new CancellationTokenSource(5000);
+        while (!sb.ToString().EndsWith("\r\n\r\n", StringComparison.Ordinal))
+        {
+            var read = await stream.ReadAsync(one, cts.Token);
+            if (read == 0) break;
+            sb.Append((char)one[0]);
+        }
+
+        return sb.ToString();
+    }
+
+    public Task SendFrameAsync(Opcode opcode, byte[] payload, bool fin = true, bool mask = true)
+    {
+        var frame = new Frame(fin: fin, opcode: opcode, mask: mask);
+        frame.SetPayload(payload);
+        return SendRawAsync(frame.Build());
+    }
+
+    public Task SendTextAsync(string text) => SendFrameAsync(Opcode.TEXT, Encoding.UTF8.GetBytes(text));
+
+    public async Task SendRawAsync(byte[] bytes) => await stream.WriteAsync(bytes);
+
+    /// <summary>Reads the next frame sent by the server, or null if the connection ended.</summary>
+    public async Task<Frame?> ReadFrameAsync(int timeoutMs = 5000)
+    {
+        using var cts = new CancellationTokenSource(timeoutMs);
+        var chunk = new byte[4096];
+        while (true)
+        {
+            if (Frame.TryRead(buffer.ToArray(), int.MaxValue, out var frame, out var consumed, out _) && frame != null)
+            {
+                buffer.RemoveRange(0, consumed);
+                return frame;
+            }
+
+            int read;
+            try
+            {
+                read = await stream.ReadAsync(chunk, cts.Token);
+            }
+            catch (Exception ex) when (ex is IOException or OperationCanceledException)
+            {
+                return null;
+            }
+
+            if (read == 0) return null;
+            buffer.AddRange(chunk.AsSpan(0, read).ToArray());
+        }
+    }
+
+    /// <summary>Returns the close code of the next Close frame (skipping others), or null if none arrives.</summary>
+    public async Task<int?> ReadCloseCodeAsync()
+    {
+        while (await ReadFrameAsync() is { } frame)
+        {
+            if (frame.GetOpcode() != Opcode.CLOSE) continue;
+            var payload = frame.GetPayload();
+            return payload.Length >= 2 ? (payload[0] << 8) | payload[1] : 1005;
+        }
+
+        return null;
+    }
+
+    public void Dispose() => tcp.Dispose();
+}
+
+[HSB.Components.Controller.Controller("/wsc")]
+public class SecureWsTestController
+{
+    [HSB.Components.Controller.Ws("/secure")]
+    [HSB.Modules.RequireAuth(HSB.Modules.AuthType.Bearer)]
+    public void Secure(WebSocketConnection socket) => socket.OnMessage(m => socket.Send("secret:" + m.Text));
+}
+
+public sealed class WebSocketTests
+{
+    private static readonly TestServer Server = TestServer.Start(config =>
+    {
+        config.WebSocket("/ws", socket => socket.OnMessage(msg => socket.Send(msg.Text)));
+    });
+
+    [Fact]
+    public async Task Handshake_Succeeds_AndEchoes()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port);
+        Assert.Equal(101, ws.HandshakeStatus);
+
+        await ws.SendTextAsync("hello");
+        var reply = await ws.ReadFrameAsync();
+        Assert.NotNull(reply);
+        Assert.Equal("hello", Encoding.UTF8.GetString(reply!.GetPayload()));
+    }
+
+    [Fact]
+    public async Task Handshake_ComputesTheRfcAcceptKey()
+    {
+        // Sample key/accept pair from RFC 6455 section 1.3.
+        using var ws = await RawWsClient.ConnectAsync(Server.Port, key: "dGhlIHNhbXBsZSBub25jZQ==");
+        Assert.Contains("Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=", ws.HandshakeResponse);
+    }
+
+    [Fact]
+    public async Task Handshake_WrongVersion_Is426()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port, version: "8");
+        Assert.Equal(426, ws.HandshakeStatus);
+    }
+
+    [Fact]
+    public async Task Handshake_MalformedKey_Is400()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port, key: "not-base64-16-bytes");
+        Assert.Equal(400, ws.HandshakeStatus);
+    }
+
+    [Fact]
+    public async Task Handshake_NonGetMethod_IsNeverUpgraded()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port, method: "POST");
+        Assert.NotEqual(101, ws.HandshakeStatus);
+    }
+
+    [Fact]
+    public async Task UnmaskedClientFrame_ClosesWith1002()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port);
+        await ws.SendFrameAsync(Opcode.TEXT, "hi"u8.ToArray(), mask: false);
+        Assert.Equal(1002, await ws.ReadCloseCodeAsync());
+    }
+
+    [Fact]
+    public async Task ReservedBits_ClosesWith1002()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port);
+        // FIN + RSV1 + text, masked, empty payload
+        await ws.SendRawAsync([0b1100_0001, 0b1000_0000, 1, 2, 3, 4]);
+        Assert.Equal(1002, await ws.ReadCloseCodeAsync());
+    }
+
+    [Fact]
+    public async Task UnknownOpcode_ClosesWith1002()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port);
+        await ws.SendRawAsync([0b1000_0011, 0b1000_0000, 1, 2, 3, 4]);
+        Assert.Equal(1002, await ws.ReadCloseCodeAsync());
+    }
+
+    [Fact]
+    public async Task FragmentedControlFrame_ClosesWith1002()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port);
+        await ws.SendFrameAsync(Opcode.PING, [], fin: false);
+        Assert.Equal(1002, await ws.ReadCloseCodeAsync());
+    }
+
+    [Fact]
+    public async Task OversizedControlFrame_ClosesWith1002()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port);
+        await ws.SendFrameAsync(Opcode.PING, new byte[126]);
+        Assert.Equal(1002, await ws.ReadCloseCodeAsync());
+    }
+
+    [Fact]
+    public async Task ContinuationWithoutStart_ClosesWith1002()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port);
+        await ws.SendFrameAsync(Opcode.CONTINUATION, "x"u8.ToArray());
+        Assert.Equal(1002, await ws.ReadCloseCodeAsync());
+    }
+
+    [Fact]
+    public async Task NewDataFrame_DuringFragmentedMessage_ClosesWith1002()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port);
+        await ws.SendFrameAsync(Opcode.TEXT, "a"u8.ToArray(), fin: false);
+        await ws.SendFrameAsync(Opcode.TEXT, "b"u8.ToArray());
+        Assert.Equal(1002, await ws.ReadCloseCodeAsync());
+    }
+
+    [Fact]
+    public async Task OversizedFrame_ClosesWith1009()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port);
+        // Declares a 1 MiB payload (limit is 64 KiB); the server must refuse before reading it.
+        await ws.SendRawAsync([0b1000_0010, 0b1111_1111, 0, 0, 0, 0, 0, 0x10, 0x00, 0x00, 1, 2, 3, 4]);
+        Assert.Equal(1009, await ws.ReadCloseCodeAsync());
+    }
+
+    [Fact]
+    public async Task FragmentedMessage_BeyondMessageLimit_ClosesWith1009()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port);
+        var piece = new byte[60 * 1024];
+        await ws.SendFrameAsync(Opcode.BINARY, piece, fin: false);
+        for (var i = 0; i < 6; i++)
+        {
+            await ws.SendFrameAsync(Opcode.CONTINUATION, piece, fin: false);
+        }
+
+        Assert.Equal(1009, await ws.ReadCloseCodeAsync());
+    }
+
+    [Fact]
+    public async Task InvalidUtf8Text_ClosesWith1007()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port);
+        await ws.SendFrameAsync(Opcode.TEXT, [0xC3, 0x28]);
+        Assert.Equal(1007, await ws.ReadCloseCodeAsync());
+    }
+
+    [Fact]
+    public async Task FragmentedText_IsReassembled()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port);
+        await ws.SendFrameAsync(Opcode.TEXT, "Hel"u8.ToArray(), fin: false);
+        await ws.SendFrameAsync(Opcode.PING, "p"u8.ToArray()); // control frames may interleave
+        await ws.SendFrameAsync(Opcode.CONTINUATION, "lo"u8.ToArray());
+
+        var first = await ws.ReadFrameAsync();
+        Assert.Equal(Opcode.PONG, first!.GetOpcode());
+        var second = await ws.ReadFrameAsync();
+        Assert.Equal("Hello", Encoding.UTF8.GetString(second!.GetPayload()));
+    }
+
+    [Fact]
+    public async Task Ping_IsAnsweredWithPongCarryingTheSamePayload()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port);
+        await ws.SendFrameAsync(Opcode.PING, "abc"u8.ToArray());
+        var pong = await ws.ReadFrameAsync();
+        Assert.Equal(Opcode.PONG, pong!.GetOpcode());
+        Assert.Equal("abc", Encoding.UTF8.GetString(pong.GetPayload()));
+    }
+
+    [Fact]
+    public async Task CloseFrame_IsAnsweredWithClose()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port);
+        await ws.SendFrameAsync(Opcode.CLOSE, [0x03, 0xE8]);
+        Assert.Equal(1000, await ws.ReadCloseCodeAsync());
+    }
+
+    // ---- admission control ----------------------------------------------------------------
+
+    [Fact]
+    public async Task Origin_NotInAllowList_IsRefused()
+    {
+        var server = TestServer.Start(config =>
+        {
+            config.WebSocketOptions.AllowedOrigins = ["https://app.example"];
+            config.WebSocket("/ws", socket => socket.OnMessage(m => socket.Send(m.Text)));
+        });
+
+        using var evil = await RawWsClient.ConnectAsync(server.Port, extraHeaders: "Origin: https://evil.example\r\n");
+        Assert.Equal(403, evil.HandshakeStatus);
+
+        using var good = await RawWsClient.ConnectAsync(server.Port, extraHeaders: "Origin: https://app.example\r\n");
+        Assert.Equal(101, good.HandshakeStatus);
+    }
+
+    [Fact]
+    public async Task RequireOriginHeader_RefusesHandshakeWithoutOrigin()
+    {
+        var server = TestServer.Start(config =>
+        {
+            config.WebSocketOptions.RequireOriginHeader = true;
+            config.WebSocket("/ws", socket => socket.OnMessage(m => socket.Send(m.Text)));
+        });
+
+        using var ws = await RawWsClient.ConnectAsync(server.Port);
+        Assert.Equal(403, ws.HandshakeStatus);
+    }
+
+    [Fact]
+    public async Task PerIpLimit_RefusesTheExtraConnection()
+    {
+        var server = TestServer.Start(config =>
+        {
+            config.WebSocketOptions.MaxConnectionsPerIp = 1;
+            config.WebSocket("/ws", socket => socket.OnMessage(m => socket.Send(m.Text)));
+        });
+
+        using var first = await RawWsClient.ConnectAsync(server.Port);
+        Assert.Equal(101, first.HandshakeStatus);
+        using var second = await RawWsClient.ConnectAsync(server.Port);
+        Assert.Equal(429, second.HandshakeStatus);
+    }
+
+    [Fact]
+    public async Task UnknownWebSocketRoute_Is404()
+    {
+        using var ws = await RawWsClient.ConnectAsync(Server.Port, path: "/nope");
+        Assert.Equal(404, ws.HandshakeStatus);
+    }
+}

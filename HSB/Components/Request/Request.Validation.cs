@@ -46,7 +46,14 @@ public partial class Request
             sameSite = Cookie.SameSite.Lax
         };
 
-        responseCookies.Add(c);
+        if (SessionCookieSink != null)
+        {
+            SessionCookieSink(c.ToString());
+        }
+        else
+        {
+            responseCookies.Add(c);
+        }
     }
 
     private void ValidateSecurityRules()

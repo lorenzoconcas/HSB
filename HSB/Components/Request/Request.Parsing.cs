@@ -107,7 +107,6 @@ public partial class Request
             {
                 return;
             }
-            ResolveSession();
             AttachBodyData();
 
             if (IsFileUpload() && headers.TryGetValue("Content-Type", out string? contentType))

@@ -91,6 +91,20 @@ public sealed class SessionTests
     }
 
     [Fact]
+    public void FullStore_DoesNotRescanOnEveryNewVisitor()
+    {
+        var manager = new SessionManager { MaxSessions = 50_000 };
+        for (var i = 0; i < 50_000; i++) manager.CreateSession(Live());
+
+        var started = System.Diagnostics.Stopwatch.StartNew();
+        for (var i = 0; i < 3_000; i++) Assert.False(manager.TryCreateSession(Live(), out _));
+        started.Stop();
+
+        // Scanning 50,000 entries per call would take many seconds; rate-limited purges keep this near-instant.
+        Assert.True(started.ElapsedMilliseconds < 1500, $"3000 refused sessions took {started.ElapsedMilliseconds} ms");
+    }
+
+    [Fact]
     public void ConcurrentCreation_DoesNotCorruptTheStore()
     {
         var manager = new SessionManager { MaxSessions = int.MaxValue };
@@ -114,12 +128,30 @@ public sealed class SessionTests
 public sealed class SessionCookieTests
 {
     private static readonly TestServer Server = TestServer.Start(config =>
-        config.Get("/ping", (Request req, Response res) => res.Send("pong")));
+    {
+        config.Get("/ping", (Request req, Response res) => res.Send("pong"));
+        config.Get("/session", (Request req, Response res) =>
+        {
+            req.GetSession(); // sessions are created on first use, before the response is sent
+            res.Send("pong");
+        });
+    });
+
+    [Fact]
+    public async Task RequestsThatNeverUseASession_GetNoCookie_AndCreateNothing()
+    {
+        var before = SessionManager.GetInstance().Count;
+
+        var response = await Server.SendRawAsync("GET /ping HTTP/1.1\r\nHost: x\r\n\r\n");
+
+        Assert.DoesNotContain("Set-Cookie: hsbst=", response);
+        Assert.Equal(before, SessionManager.GetInstance().Count);
+    }
 
     [Fact]
     public async Task SessionCookie_IsHttpOnly_AndSameSite()
     {
-        var response = await Server.SendRawAsync("GET /ping HTTP/1.1\r\nHost: x\r\n\r\n");
+        var response = await Server.SendRawAsync("GET /session HTTP/1.1\r\nHost: x\r\n\r\n");
         var cookie = response.Split("\r\n").First(l => l.StartsWith("Set-Cookie: hsbst=", StringComparison.Ordinal));
 
         Assert.Contains("HttpOnly", cookie);
@@ -130,10 +162,10 @@ public sealed class SessionCookieTests
     [Fact]
     public async Task ValidSessionCookie_IsNotReissued()
     {
-        var first = await Server.SendRawAsync("GET /ping HTTP/1.1\r\nHost: x\r\n\r\n");
+        var first = await Server.SendRawAsync("GET /session HTTP/1.1\r\nHost: x\r\n\r\n");
         var token = Regex.Match(first, "hsbst=([0-9a-f]{32})").Groups[1].Value;
 
-        var second = await Server.SendRawAsync($"GET /ping HTTP/1.1\r\nHost: x\r\nCookie: hsbst={token}\r\n\r\n");
+        var second = await Server.SendRawAsync($"GET /session HTTP/1.1\r\nHost: x\r\nCookie: hsbst={token}\r\n\r\n");
         Assert.DoesNotContain("Set-Cookie: hsbst=", second);
     }
 

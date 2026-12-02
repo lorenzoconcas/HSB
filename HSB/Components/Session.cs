@@ -12,6 +12,7 @@ public class SessionManager
     private static readonly Lazy<SessionManager> Instance = new(() => new SessionManager());
     private readonly ConcurrentDictionary<string, Session> data = new();
     private long nextPurgeUtcTicks;
+    private long nextForcedPurgeUtcTicks;
 
     /// <summary>Maximum number of stored sessions; beyond it new visitors get a transient (unstored) session.</summary>
     public int MaxSessions { get; set; } = 100_000;
@@ -49,7 +50,8 @@ public class SessionManager
 
         if (data.Count >= MaxSessions)
         {
-            PurgeExpired();
+            // A full store must not turn every new visitor into a scan of the whole store: forced purges are rate limited.
+            PurgeExpiredIfDue(force: true);
             if (data.Count >= MaxSessions)
             {
                 token = string.Empty;
@@ -94,11 +96,14 @@ public class SessionManager
 
     private static string NewToken() => RandomNumberGenerator.GetHexString(32, lowercase: true);
 
-    private void PurgeExpiredIfDue()
+    private void PurgeExpiredIfDue(bool force = false)
     {
         var now = DateTime.UtcNow.Ticks;
-        var due = Interlocked.Read(ref nextPurgeUtcTicks);
-        if (now < due || Interlocked.CompareExchange(ref nextPurgeUtcTicks, now + TimeSpan.TicksPerMinute, due) != due)
+        // Regular purge once a minute; when the store is full, at most once a second.
+        ref var field = ref (force ? ref nextForcedPurgeUtcTicks : ref nextPurgeUtcTicks);
+        var interval = force ? TimeSpan.TicksPerSecond : TimeSpan.TicksPerMinute;
+        var due = Interlocked.Read(ref field);
+        if (now < due || Interlocked.CompareExchange(ref field, now + interval, due) != due)
         {
             return;
         }

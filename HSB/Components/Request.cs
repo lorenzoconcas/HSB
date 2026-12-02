@@ -46,7 +46,11 @@ public partial class Request : IDisposable
     private Tuple<string, string>? basicAuth;
     private OAuth10Information? oAuth10Information;
     private string oAuth20Token = "";
-    private Session session = new();
+    private Session? session;
+    private readonly object sessionLock = new();
+
+    /// <summary>Receives the session cookie when the session is created; set by the server to the response.</summary>
+    internal Action<string>? SessionCookieSink { get; set; }
     private MultiPartFormData? multiPartFormData;
     private Form? form;
     private string queryString = string.Empty;
@@ -170,10 +174,23 @@ public partial class Request : IDisposable
     public Dictionary<string, string> Parameters => parameters;
     public IDictionary<string, object?> Items => items;
     /// <summary>
-    /// Return the session associated with the request
+    /// Returns the session of the request, creating it on first use. A new session adds the <c>hsbst</c> cookie to
+    /// the response, so call this before the response is sent. Requests that never ask for a session cost nothing:
+    /// no store entry, no cookie.
     /// </summary>
     /// <returns></returns>
-    public Session GetSession() => session;
+    public Session GetSession()
+    {
+        lock (sessionLock)
+        {
+            if (session == null)
+            {
+                ResolveSession();
+            }
+
+            return session!;
+        }
+    }
     public IReadOnlyList<Cookie> ResponseCookies => responseCookies;
     public Tuple<string, string>? GetBasicAuthInformation() => basicAuth;
     public OAuth10Information? GetOAuth1_0Information() => oAuth10Information;

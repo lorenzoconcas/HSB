@@ -20,16 +20,16 @@ the same machine. The raw files, including the exact commit, are in [`benchmarks
 
 | Endpoint | Commit | Throughput | Latency median / p95 / max | Failed |
 |----------|--------|-----------:|----------------------------|-------:|
-| `/health` (small JSON) | `8e44e1d` (keep-alive, sessions on demand) | **about 64,000 requests/s** | 0.8 ms / 1.9 ms / 23 ms | 0% |
-| `/users` (JSON list) | `8e44e1d` | about 37,000 requests/s | 1.8 ms / 2.7 ms / 29 ms | 0% |
+| `/health` (small JSON) | `e2b150d` (keep-alive, sessions on demand) | **about 64,000 requests/s** | 0.8 ms / 1.9 ms / 23 ms | 0% |
+| `/users` (JSON list) | `e2b150d` | about 37,000 requests/s | 1.8 ms / 2.7 ms / 29 ms | 0% |
 
 History of `/health` on the same machine, to show what each change was worth:
 
 | Step | Commit | Throughput | Median / p95 |
 |------|--------|-----------:|--------------|
-| One connection per request | `221005a` | about 2,400 requests/s | 9.3 ms / 30 ms |
-| HTTP/1.1 keep-alive | `c9a1154` | about 6,400 requests/s | 3.3 ms / 33 ms |
-| Sessions created only when a handler asks for one | `8e44e1d` | about 64,000 requests/s | 0.8 ms / 1.9 ms |
+| One connection per request | `ed861fc` | about 2,400 requests/s | 9.3 ms / 30 ms |
+| HTTP/1.1 keep-alive | `0abf0e6` | about 6,400 requests/s | 3.3 ms / 33 ms |
+| Sessions created only when a handler asks for one | `e2b150d` | about 64,000 requests/s | 0.8 ms / 1.9 ms |
 
 The last step comes from a profile of the running server: every request without a session cookie created a session (and
 a `Set-Cookie`), and once the store was full each new visitor even triggered a scan of the whole store. API clients that

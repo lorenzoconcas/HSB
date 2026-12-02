@@ -33,23 +33,23 @@ public class SslConfiguration
     //TODO -> add support for loading certificates from store
 
     /// <summary>Port for HTTPS when PortMode is DUAL_PORT.</summary>
-    public ushort SslPort = 8443;
+    public ushort SslPort { get; set; } = 8443;
 
     /// <summary>DUAL_PORT: HTTP on Port and HTTPS on SslPort. SINGLE_PORT: HTTPS only, on Port.</summary>
     public SSL_PORT_MODE
         PortMode = SSL_PORT_MODE.DUAL_PORT; //by default we use two ports, one for HTTP and one for HTTPS
 
     /// <summary>Redirect plain HTTP requests to the HTTPS address.</summary>
-    public bool UpgradeUnsecureRequests = true;
+    public bool UpgradeUnsecureRequests { get; set; } = true;
 
-    public SslHandler SslHandler = SslHandler.Native;
+    public SslHandler SslHandler { get; set; } = SslHandler.Native;
 
     /// <summary>
     /// The HSB TLS handler (<see cref="SslHandler.Hsb"/>) is a hand-written, experimental TLS 1.2
     /// implementation meant for study and research only. It has not been audited and must not be
     /// used in production. Selecting it requires setting this flag to true explicitly.
     /// </summary>
-    public bool AllowExperimentalHsbTls = false;
+    public bool AllowExperimentalHsbTls { get; set; } = false;
 
     private string? CertificatePath;
 
@@ -57,17 +57,17 @@ public class SslConfiguration
     /// When set, a developer certificate valid only for 1 month and for localhost will be created (if doesn't exist or is expired) and used.
     /// OpenSSL is required to use this feature.
     /// </summary>
-    public bool UseDebugCertificate = false;
+    public bool UseDebugCertificate { get; set; } = false;
 
     [JsonIgnore] private byte[]? CertificateBytes;
     private string? CertificatePassword;
     private List<TLSVersion> TLSVersions;
     /// <summary>Check whether the certificate has been revoked.</summary>
-    public bool CheckCertificateRevocation = true;
+    public bool CheckCertificateRevocation { get; set; } = true;
     /// <summary>Validate the certificate a client presents.</summary>
-    public bool ValidateClientCertificate = true;
+    public bool ValidateClientCertificate { get; set; } = true;
     /// <summary>Require clients to present a certificate.</summary>
-    public bool ClientCertificateRequired = false;
+    public bool ClientCertificateRequired { get; set; } = false;
 
 
     public SslConfiguration()

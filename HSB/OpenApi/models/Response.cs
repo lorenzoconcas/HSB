@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.models;
 
-public class Response
+internal class Response
 {
     public Response(string description)
     {

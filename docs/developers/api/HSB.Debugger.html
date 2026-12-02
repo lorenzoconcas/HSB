@@ -52,32 +52,35 @@
 <tr><td><code>Debugger()</code></td><td></td></tr>
 <tr><td><code>Debugger(bool enabled, bool verbose, int port, string address, string logPath = &quot;&quot;, LogLevel logLevel = Info)</code></td><td></td></tr>
 </tbody></table>
+<h2 id="properties">Properties</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>string Address { get; set; }</code></td><td>Address of the (not yet written) debug server.</td></tr>
+<tr><td><code>bool Enabled { get; set; }</code></td><td>Logs requests, routes, rejections and errors. Also makes 5xx pages show exception details: keep it off in production.</td></tr>
+<tr><td><code>LogLevel LogLevel { get; set; }</code></td><td>Minimum level written to the log file.</td></tr>
+<tr><td><code>string LogPath { get; set; }</code></td><td>Log file path.</td></tr>
+<tr><td><code>int Port { get; set; }</code></td><td>Port of the (not yet written) debug server.</td></tr>
+<tr><td><code>bool Verbose { get; set; }</code></td><td>Write the log to the console as well.</td></tr>
+</tbody></table>
 <h2 id="fields">Fields</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>string address</code></td><td></td></tr>
-<tr><td><code>bool enabled</code></td><td></td></tr>
-<tr><td><code>LogLevel logLevel</code></td><td></td></tr>
-<tr><td><code>string logPath</code></td><td></td></tr>
-<tr><td><code>int port</code></td><td></td></tr>
 <tr><td><code>bool UseDebugCertificate</code></td><td></td></tr>
-<tr><td><code>bool verbose</code></td><td></td></tr>
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>void DEBUG&lt;T&gt;(T o, bool printExtraInfo = true)</code></td><td></td></tr>
 <tr><td><code>void ERROR&lt;T&gt;(T o, bool printExtraInfo = true)</code></td><td></td></tr>
-<tr><td><code>static Debugger FromJson(JsonElement json)</code></td><td></td></tr>
+<tr><td><code>static Debugger FromJson(JsonElement json)</code></td><td>Reads the debugger settings; every key is optional and matched ignoring case.</td></tr>
 <tr><td><code>void INFO&lt;T&gt;(T o, bool printExtraInfo = true)</code></td><td></td></tr>
 <tr><td><code>void WARNING&lt;T&gt;(T o, bool printExtraInfo = true)</code></td><td></td></tr>
 </tbody></table>
 
-<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.Cors.html"><small>Previous</small>Cors</a><a class="next" href="../api/HSB.Utils.DebugUtils.html"><small>Next</small>DebugUtils</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.Cors.html"><small>Previous</small>Cors</a><a class="next" href="../api/HSB.Components.Controller.Delete.html"><small>Next</small>Delete</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#fields">Fields</a></li><li class="l2"><a href="#methods">Methods</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li><li class="l2"><a href="#fields">Fields</a></li><li class="l2"><a href="#methods">Methods</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 0.1.2 · GPL-3.0</span>
+  <span>HSB 0.2.0 · GPL-3.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

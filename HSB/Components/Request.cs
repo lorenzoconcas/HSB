@@ -32,7 +32,7 @@ public partial class Request : IDisposable
 
 
     //Request variables
-    public bool ValidRequest;
+    public bool ValidRequest { get; private set; }
     private string body = "";
     readonly Dictionary<string, string> headers = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, string> parameters = new(StringComparer.OrdinalIgnoreCase);
@@ -40,7 +40,7 @@ public partial class Request : IDisposable
     readonly List<string> rawHeaders = [];
     readonly Dictionary<string, Cookie> cookies = new(StringComparer.OrdinalIgnoreCase);
     readonly List<Cookie> responseCookies = [];
-    public readonly bool IsTls;
+    public bool IsTls { get; }
 
     //Auth structs
     private Tuple<string, string>? basicAuth;
@@ -56,11 +56,11 @@ public partial class Request : IDisposable
     private string queryString = string.Empty;
     private string rawTarget = string.Empty;
 
-    public bool IsValidRequest = true;
+    public bool IsValidRequest { get; private set; } = true;
     public int InvalidStatusCode { get; private set; } = HttpCodes.BAD_REQUEST;
     public string InvalidReason { get; private set; } = "Invalid Request";
 
-    public Request(byte[] data, Socket socket, Configuration config, bool isTls = false)
+    internal Request(byte[] data, Socket socket, Configuration config, bool isTls = false)
         : this(data, [], null, socket, config, isTls)
     {
     }
@@ -195,7 +195,7 @@ public partial class Request : IDisposable
 
     /// <summary>The cookies the client sent (name to value; names are case-insensitive).</summary>
     public IReadOnlyDictionary<string, string> Cookies =>
-        cookies.ToDictionary(c => c.Key, c => c.Value.value, StringComparer.OrdinalIgnoreCase);
+        cookies.ToDictionary(c => c.Key, c => c.Value.Value, StringComparer.OrdinalIgnoreCase);
     public Tuple<string, string>? GetBasicAuthInformation() => basicAuth;
     public OAuth10Information? GetOAuth1_0Information() => oAuth10Information;
 
@@ -327,7 +327,7 @@ public partial class Request : IDisposable
 }
 
 //todo -> move to a separate file, ideally in Constants
-public static class HttpUtils
+internal static class HttpUtils
 {
     public static string MethodAsString(HttpMethod method) => method switch
     {

@@ -4,7 +4,7 @@ namespace HSB.Constants.WebSocket;
 /// The opcodes for the WebSocket protocol.
 /// </summary>
 /// <remarks> opcodes 3-7 are reserved for further non-control frames</remarks>
-public enum Opcode
+internal enum Opcode
 {
     CONTINUATION = 0,
     TEXT = 1,

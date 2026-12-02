@@ -7,7 +7,7 @@ using HttpMethod = HSB.Constants.HttpMethod;
 
 namespace HSB.OpenApi;
 
-public static partial class OpenApiBuilder
+internal static partial class OpenApiBuilder
 {
     
 

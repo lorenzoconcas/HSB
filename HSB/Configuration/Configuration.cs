@@ -16,7 +16,7 @@ public class Configuration
     private static readonly JsonSerializerOptions JserializerOptions =
         new() {WriteIndented = true, IncludeFields = true};
     
-    public event Action<ExpressMap>? ExpressRouteAdded;
+    internal event Action<ExpressMap>? ExpressRouteAdded;
     public event Action<WebSocketEndpoint>? WebSocketRouteAdded;
     internal event Action? MiddlewareAdded;
     /// <summary>
@@ -27,18 +27,18 @@ public class Configuration
     /// <summary>
     /// The server listening port
     /// </summary>
-    public ushort Port;
+    public ushort Port { get; set; }
 
     /// <summary>
     /// Legacy hint for the size of the socket listen queue. The number of connections served at the same time is
     /// limited by <see cref="HttpOptions.MaxConcurrentConnections"/>.
     /// </summary>
-    public readonly ushort MaxConnections = 100;
+    public ushort MaxConnections { get; } = 100;
 
     /// <summary>
     /// When this field is set, it will be used for Unsecure SSL requests upgrade 
     /// </summary>
-    public string PublicUrl = "";
+    public string PublicUrl { get; set; } = "";
 
     /// <summary>
     /// Set server listening mode to any, only ipv4 or only ipv6. This is valid only if the address is set to ""
@@ -48,20 +48,20 @@ public class Configuration
     /// <summary>
     /// Indicates the location where all static files will be searched and served from
     /// </summary>
-    public string StaticFolderPath;
+    public string StaticFolderPath { get; set; }
 
     /// <summary>Optional <c>Cache-Control</c> value for files served by <see cref="Response.SendFile(string,string?,int,Dictionary{string,string}?)"/>, for example <c>public, max-age=3600</c>.</summary>
-    public string? StaticCacheControl;
+    public string? StaticCacheControl { get; set; }
 
     /// <summary>
     /// Holds all debug information and routines
     /// </summary>
-    public Debugger Debug;
+    public Debugger Debug { get; set; }
 
     /// <summary>
     /// Specifies the size in bytes of the buffer that will contain the HTTP request
     /// </summary>
-    public int RequestMaxSize;
+    public int RequestMaxSize { get; set; }
 
     /// <summary>
     /// Defines the size of a kilobyte in bytes, useful to set the requestMaxSize
@@ -76,7 +76,7 @@ public class Configuration
     /// <summary>
     /// Hide the HSB logo on startup
     /// </summary>
-    public bool HideBranding;
+    public bool HideBranding { get; set; }
 
     /// <summary>
     /// Useful to share objects between servlets without using the singleton technique
@@ -96,7 +96,7 @@ public class Configuration
     /// <summary>
     /// How long a session lives, in ticks (default: one day, <c>TimeSpan.FromDays(1).Ticks</c>).
     /// </summary>
-    public ulong DefaultSessionExpirationTime;
+    public ulong DefaultSessionExpirationTime { get; set; }
 
     /// <summary>
     /// Expressjs-like routing (es in Express.js you map pages and path like : app.get(path, (req, res){})
@@ -109,12 +109,12 @@ public class Configuration
     /// When set, the server will use this name instead of the default one (default is: HSB-#/assembly_version (os_version))
     /// This value will also override the server name inside the error pages
     /// </summary>
-    public string? CustomServerName;
+    public string? CustomServerName { get; set; }
 
     /// <summary>
     /// If this is set, the server will block the IP of the client if they try to access unsafe paths
     /// </summary>
-    public bool IpAutoblock;
+    public bool IpAutoblock { get; set; }
 
     /// <summary>Set by <see cref="Server.StopAsync"/>: responses still being written announce <c>Connection: close</c>.</summary>
     internal volatile bool ShuttingDown;
@@ -124,7 +124,7 @@ public class Configuration
     /// (nobody else, also when the file is missing); <c>BANLIST</c> refuses the addresses in <see cref="PermanentIpList"/> and
     /// in <c>banned_ips.txt</c>; <c>NONE</c> (default) accepts everyone. Remember that behind a proxy every client has the proxy's address.
     /// </summary>
-    public BLOCK_MODE BlockMode = BLOCK_MODE.NONE;
+    public BLOCK_MODE BlockMode { get; set; } = BLOCK_MODE.NONE;
 
     /// <summary>
     /// This list contains all the IP addresses that will be allowed/denied to access the server, it's behavior depends on the blockMode
@@ -132,20 +132,20 @@ public class Configuration
     /// If BlockMode is set to BlockMode.BANLIST, the IP addresses in this list will be banned from accessing the server
     /// </summary>
     /// <remarks>Note that IPv6 and IPv4 are considered different ips!</remarks>
-    public readonly List<string> PermanentIpList = [];
+    public List<string> PermanentIpList { get; } = [];
 
     /// <summary>
     /// If set to true, the server will try to search for the requested resource in the assembly resources
     /// if fails to find it, the usual chain of execution will be followed
     /// </summary>
-    public bool ServeEmbeddedResource;
+    public bool ServeEmbeddedResource { get; set; }
 
     /// <summary>
     /// If ServeEmbeddedResource is set to true, this will be prepended to the requested resource
     /// ex: if the requested resource is /index.html and the prefix is set to "www"
     /// the server will search for the resource in the assembly resources at www/index.html
     /// </summary>
-    public string EmbeddedResourcePrefix = "";
+    public string EmbeddedResourcePrefix { get; set; } = "";
 
     /// <summary>
     /// If this is not empty the server will map any embedded resource with the prefix in this list as paths
@@ -161,7 +161,7 @@ public class Configuration
     ///
     /// WIP!
     /// </summary>
-    public string[] EmbeddedPaths = [];
+    public string[] EmbeddedPaths { get; set; } = [];
 
     /// <summary>
     /// Contains the arguments passed from the command line
@@ -171,9 +171,9 @@ public class Configuration
     /// <summary>
     /// Contains the SSL configuration properties
     /// </summary>
-    public SslConfiguration SslSettings;
+    public SslConfiguration SslSettings { get; set; }
 
-    public Cors? GlobalCors;
+    public Cors? GlobalCors { get; set; }
     
     /// <summary>
     /// Contains all the settings related to OpenApi,
@@ -181,24 +181,24 @@ public class Configuration
     /// and serve it at the path specified in OpenApiSettings.FilePath,
     /// also a documentation page will be served at OpenApiSettings.Path
     /// </summary>
-    public OpenApiSettings OpenApiSettings = new();
-    public readonly WebSocketOptions WebSocketOptions = new();
-    public readonly HttpOptions Http = new();
-    public readonly UploadOptions Upload = new();
-    public readonly SecurityOptions Security = new();
+    public OpenApiSettings OpenApiSettings { get; set; } = new();
+    public WebSocketOptions WebSocketOptions { get; } = new();
+    public HttpOptions Http { get; } = new();
+    public UploadOptions Upload { get; } = new();
+    public SecurityOptions Security { get; } = new();
 
     /// <summary>Response compression (gzip/Brotli); off by default.</summary>
-    public readonly CompressionOptions Compression = new();
+    public CompressionOptions Compression { get; } = new();
     
     /// <summary>The modules that run: by default every class in the HSB.Modules namespace. Add your own modules by full type name.</summary>
-    public readonly List<string> EnabledModules = ClassUtils.ListClassWithPrefix("HSB.Modules");
+    public List<string> EnabledModules { get; } = ClassUtils.ListClassWithPrefix("HSB.Modules");
     
     //Server related vars only used for modules
     private List<Map> routes = [];
 
-    public List<Map> GetDetectedRoutes() => routes;
+    internal List<Map> GetDetectedRoutes() => routes;
 
-    public void SetRoutes(List<Map> r) => routes = r;
+    internal void SetRoutes(List<Map> r) => routes = r;
 
     /// <summary>
     /// Creates a default fail-safe configuration (still, the port could be in use)
@@ -353,9 +353,9 @@ public class Configuration
         ExpressRouteAdded?.Invoke(map);
     }
 
-    protected internal List<ExpressMap> ExpressRoutes => expressMapping;
+    internal List<ExpressMap> ExpressRoutes => expressMapping;
     internal IReadOnlyList<RequestMiddleware> Middleware => middleware;
-    public WebSocketRouter WebSocketRouter => webSocketRouter;
+    internal WebSocketRouter WebSocketRouter => webSocketRouter;
 
     public void Use(RequestMiddleware requestMiddleware)
     {
@@ -508,8 +508,8 @@ public class Configuration
     /// <param name="cookie">The cookie to add or replace</param>
     public void AddCustomGlobalCookie(Cookie cookie)
     {
-        customGlobalCookies.Remove(cookie.name);
-        customGlobalCookies.Add(cookie.name, cookie);
+        customGlobalCookies.Remove(cookie.Name);
+        customGlobalCookies.Add(cookie.Name, cookie);
     }
 
     /// <summary>

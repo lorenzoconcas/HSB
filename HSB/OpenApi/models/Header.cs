@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.models;
 
-public class Header(
+internal class Header(
     string description,
     bool? required,
     bool? deprecated,

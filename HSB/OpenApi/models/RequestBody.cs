@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.models;
 
-public class RequestBody(string description, Dictionary<string, MediaType> content, bool? required, string @ref)
+internal class RequestBody(string description, Dictionary<string, MediaType> content, bool? required, string @ref)
 {
     [JsonPropertyName("description")]
     public string Description { get; set; } = description;

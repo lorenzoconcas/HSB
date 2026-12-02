@@ -1,6 +1,6 @@
 # BackofficeDemo
 
-`BackofficeDemo` is the full showcase example for HSB `0.1.2`.
+`BackofficeDemo` is the full showcase example for HSB `0.2.0`.
 It is intentionally shaped like a small real internal business application, not a minimal API sample.
 
 ## What it demonstrates
@@ -31,7 +31,7 @@ The app simulates a small order and inventory backoffice:
 
 ### Backend
 
-* HSB `0.1.2`
+* HSB `0.2.0`
 * controller-first API structure
 * custom middleware chain
 * in-memory seeded data

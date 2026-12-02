@@ -5,7 +5,7 @@ using HSB.Constants.WebSocket;
 namespace HSB.Components.WebSockets;
 
 [Obsolete("Use WebSocketMessage with WebSocketConnection endpoint handlers instead.", false)]
-public class Message
+internal class Message
 {
     private static readonly JsonSerializerOptions JsonSerializerOptions = new()
     {

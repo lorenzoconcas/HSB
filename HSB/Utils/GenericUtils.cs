@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace HSB.Utils;
 
-public static class GenericUtils
+internal static class GenericUtils
 {
 
 

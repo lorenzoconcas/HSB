@@ -6,7 +6,7 @@ using HSB.Utils.HtmlUtils;
 
 namespace HSB.DefaultPages;
 
-public class FileList(Request req, Response res, Configuration configuration)
+internal class FileList(Request req, Response res, Configuration configuration)
 {
     public void Get()
     {

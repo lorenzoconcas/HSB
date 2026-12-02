@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.models;
 
-public class ExternalDocs(string description, string url)
+internal class ExternalDocs(string description, string url)
 {
     [JsonPropertyName("description")]
     public string Description { get; set; } = description;

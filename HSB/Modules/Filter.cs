@@ -5,7 +5,7 @@ using HSB.Utils;
 namespace HSB.Modules;
 
 [Module(ModuleType.RequestInterceptor, priority: 100, name: "Request Filter", author: "The HSB Team", description:"A simple modules that controls if a request came from a specific IP and allows/blocks it depending on configuration.")]
-public class Filter 
+internal class Filter 
 {
     [ModuleInvokeMethod]
     public ModuleExitCode Process(Configuration c, ref Request req, ref Response res)

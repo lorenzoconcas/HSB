@@ -176,9 +176,9 @@ public sealed class SessionCookieTests
             CultureInfo.CurrentCulture = new CultureInfo("it-IT");
             var cookie = new Cookie("a", "b")
             {
-                expiration = new DateTime(2030, 1, 2, 3, 4, 5, DateTimeKind.Utc),
+                Expires = new DateTime(2030, 1, 2, 3, 4, 5, DateTimeKind.Utc),
                 HttpOnly = false,
-                secure = false
+                Secure = false
             };
 
             var text = cookie.ToString();
@@ -267,5 +267,27 @@ public sealed class VersionDisclosureTests
 
         Assert.Equal(404, TestServer.StatusOf(response));
         Assert.DoesNotMatch(@"HSB v?\d+\.\d+\.\d+", response);
+    }
+}
+
+public sealed class CookieSafetyTests
+{
+    [Theory]
+    [InlineData("a;b", "v")]
+    [InlineData("a b", "v")]
+    [InlineData("a=b", "v")]
+    [InlineData("", "v")]
+    [InlineData("name", "x; Domain=evil.example")]
+    [InlineData("name", "line\r\nbreak")]
+    public void NamesAndValues_ThatCouldAddAttributesOrLines_AreRefused(string name, string value)
+    {
+        Assert.Throws<ArgumentException>(() => new Cookie(name, value).ToString());
+    }
+
+    [Fact]
+    public void EncodedValues_AndBase64_AreAccepted()
+    {
+        Assert.Equal("t=abc==", new Cookie("t", "abc==").ToString());
+        Assert.Equal("n=" + Uri.EscapeDataString("a b;c"), new Cookie("n", Uri.EscapeDataString("a b;c")).ToString());
     }
 }

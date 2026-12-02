@@ -1,6 +1,6 @@
 namespace HSB.Utils;
 
-public static class DictionaryExtensions
+internal static class DictionaryExtensions
 {
 
     public static string DictToString(this Dictionary<string, string> obj)

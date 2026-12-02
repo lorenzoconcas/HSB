@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.models;
 
-public class OAuthFlow(string authorizationUrl, string tokenUrl, string refreshUrl, Dictionary<string, string> scopes)
+internal class OAuthFlow(string authorizationUrl, string tokenUrl, string refreshUrl, Dictionary<string, string> scopes)
 {
     [JsonPropertyName("authorizationUrl")]
     public string AuthorizationUrl { get; set; } = authorizationUrl;

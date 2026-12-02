@@ -26,4 +26,4 @@ The helper picks a free port:
   `[Controller]` classes are shared by every server in the process. Use distinct tokens and paths in parallel tests.
 * **Raw requests** are useful to test edge cases (malformed heads, pipelining, `Expect`): open a `TcpClient` and write the bytes yourself.
   HSB's own tests do this, see `Tests/HSB.Tests` in the repository for ready-made helpers (`TestServer`, `HttpTestClient`, `RawWsClient`).
-* Set `config.HideBranding = true` to keep the test output clean, and `config.Debug.enabled = true` to see what the server logs.
+* Set `config.HideBranding = true` to keep the test output clean, and `config.Debug.Enabled = true` to see what the server logs.

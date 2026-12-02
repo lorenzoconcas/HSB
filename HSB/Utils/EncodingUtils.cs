@@ -2,7 +2,7 @@ using System.Text;
 
 namespace HSB.Utils;
 
-public static class EncodingUtils
+internal static class EncodingUtils
 {
     //source:https://stackoverflow.com/questions/3825390/effective-way-to-find-any-files-encoding
     /// <summary>

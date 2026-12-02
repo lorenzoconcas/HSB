@@ -53,17 +53,20 @@
 <tr><td><code>SslConfiguration(string certificatePath, string certificatePassword)</code></td><td></td></tr>
 <tr><td><code>SslConfiguration(string certificatePath, string certificatePassword, List&lt;TLSVersion&gt; tlsVersions, bool checkCertificateRevocation = true, bool validateClientCertificate = false, bool clientCertificateRequired = false)</code></td><td></td></tr>
 </tbody></table>
+<h2 id="properties">Properties</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>bool AllowExperimentalHsbTls { get; set; }</code></td><td>The HSB TLS handler (<code>Hsb</code>) is a hand-written, experimental TLS 1.2 implementation meant for study and research only. It has not been audited and must not be used in production. Selecting it requires setting this flag to true explicitly.</td></tr>
+<tr><td><code>bool CheckCertificateRevocation { get; set; }</code></td><td>Check whether the certificate has been revoked.</td></tr>
+<tr><td><code>bool ClientCertificateRequired { get; set; }</code></td><td>Require clients to present a certificate.</td></tr>
+<tr><td><code>SslHandler SslHandler { get; set; }</code></td><td></td></tr>
+<tr><td><code>ushort SslPort { get; set; }</code></td><td>Port for HTTPS when PortMode is DUAL_PORT.</td></tr>
+<tr><td><code>bool UpgradeUnsecureRequests { get; set; }</code></td><td>Redirect plain HTTP requests to the HTTPS address.</td></tr>
+<tr><td><code>bool UseDebugCertificate { get; set; }</code></td><td>When set, a developer certificate valid only for 1 month and for localhost will be created (if doesn&#39;t exist or is expired) and used. OpenSSL is required to use this feature.</td></tr>
+<tr><td><code>bool ValidateClientCertificate { get; set; }</code></td><td>Validate the certificate a client presents.</td></tr>
+</tbody></table>
 <h2 id="fields">Fields</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>bool AllowExperimentalHsbTls</code></td><td>The HSB TLS handler (<code>Hsb</code>) is a hand-written, experimental TLS 1.2 implementation meant for study and research only. It has not been audited and must not be used in production. Selecting it requires setting this flag to true explicitly.</td></tr>
-<tr><td><code>bool CheckCertificateRevocation</code></td><td>Check whether the certificate has been revoked.</td></tr>
-<tr><td><code>bool ClientCertificateRequired</code></td><td>Require clients to present a certificate.</td></tr>
 <tr><td><code>SSL_PORT_MODE PortMode</code></td><td>DUAL_PORT: HTTP on Port and HTTPS on SslPort. SINGLE_PORT: HTTPS only, on Port.</td></tr>
-<tr><td><code>SslHandler SslHandler</code></td><td></td></tr>
-<tr><td><code>ushort SslPort</code></td><td>Port for HTTPS when PortMode is DUAL_PORT.</td></tr>
-<tr><td><code>bool UpgradeUnsecureRequests</code></td><td>Redirect plain HTTP requests to the HTTPS address.</td></tr>
-<tr><td><code>bool UseDebugCertificate</code></td><td>When set, a developer certificate valid only for 1 month and for localhost will be created (if doesn&#39;t exist or is expired) and used. OpenSSL is required to use this feature.</td></tr>
-<tr><td><code>bool ValidateClientCertificate</code></td><td>Validate the certificate a client presents.</td></tr>
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
@@ -80,10 +83,10 @@
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.SessionManager.html"><small>Previous</small>SessionManager</a><a class="next" href="../api/HSB.SslHandler.html"><small>Next</small>SslHandler</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#fields">Fields</a></li><li class="l2"><a href="#methods">Methods</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li><li class="l2"><a href="#fields">Fields</a></li><li class="l2"><a href="#methods">Methods</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 0.1.2 · GPL-3.0</span>
+  <span>HSB 0.2.0 · GPL-3.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

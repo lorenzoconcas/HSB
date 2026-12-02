@@ -1,6 +1,6 @@
 namespace HSB.Utils;
 
-public static class ByteUtils
+internal static class ByteUtils
 {
     public static bool[] IntTo7Bits(int value)
     {

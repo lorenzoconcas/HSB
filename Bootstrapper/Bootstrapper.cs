@@ -53,7 +53,7 @@ public class Bootstrapper
                 {
                     conf.Debug = new Debugger
                     {
-                        verbose = false
+                        Verbose = false
                     };
                 }
 
@@ -136,7 +136,7 @@ public class Bootstrapper
                 return;
             }
 
-            if (conf.Debug.verbose)
+            if (conf.Debug.Verbose)
             {
                 Terminal.Info("Configuration file loaded successfully, preview:");
                 Terminal.Info(json);

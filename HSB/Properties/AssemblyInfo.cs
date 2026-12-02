@@ -17,9 +17,13 @@ using System.Runtime.CompilerServices;
 // The form "{Major}.{Minor}.*" will automatically update the build and revision,
 // and "{Major}.{Minor}.{Build}.*" will update just the revision.
 
-[assembly: AssemblyVersion("0.1.2.*")]
-[assembly: AssemblyInformationalVersion("0.1.2")]
+[assembly: AssemblyVersion("0.2.0.*")]
+[assembly: AssemblyInformationalVersion("0.2.0")]
 [assembly: InternalsVisibleTo("HSB.Tests")]
+// first-party applications of this repository that use library internals (not part of the public API)
+[assembly: InternalsVisibleTo("Bootstrapper")]
+[assembly: InternalsVisibleTo("Runner")]
+[assembly: InternalsVisibleTo("WebSockets")]
 
 // The following attributes are used to specify the signing key for the assembly, 
 // if desired. See the Mono documentation for more information about signing.

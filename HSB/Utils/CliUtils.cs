@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace HSB.Utils;
 
-public static class CliUtils
+internal static class CliUtils
 {
     public static void PrintLogo()
     {

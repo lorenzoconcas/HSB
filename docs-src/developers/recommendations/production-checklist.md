@@ -34,7 +34,7 @@ Tick these off before you go live. The ones marked **must** are cheap and preven
 
 ## Information leakage
 
-- [ ] **Must:** `config.Debug.enabled` is **false** (it shows exception details to clients)
+- [ ] **Must:** `config.Debug.Enabled` is **false** (it shows exception details to clients)
 - [ ] `OpenApiSettings.Mode = Disabled`, or `/openapi.json` and `/api` are protected, if the API is not public
 - [ ] `CustomServerName` is empty or generic; error pages do not show versions
 - [ ] The static folder contains only files you intend to publish (no `.git`, `.env`, backups); uploads are stored elsewhere

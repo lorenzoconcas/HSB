@@ -1,6 +1,6 @@
 namespace HSB.Utils;
 
-public static class TypeUtils
+internal static class TypeUtils
 {
     public static string MapTypeToOpenApiType(Type type)
     {

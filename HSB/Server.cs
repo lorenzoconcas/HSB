@@ -43,12 +43,6 @@ public partial class Server : IDisposable
     //routing-related variables
     private List<Map> routes = [];
 
-    public static void Main()
-    {
-        Terminal.Info("HSB-# has wrongfully been compiled has executable and will not run!");
-        Terminal.Info("To run as standalone you must compile/execute the \"Standalone\" or the \"Launcher\" project");
-        Terminal.Info("Check the documentation for more info (\"https://github.com/lorenzoconcas/HSB\")");
-    }
 
     /// <summary>
     /// Calculates the IP Address to listen to based on configuration

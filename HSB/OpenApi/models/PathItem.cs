@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.models;
 
-public class PathItem
+internal class PathItem
 {
     public PathItem(string summary,
         string description,

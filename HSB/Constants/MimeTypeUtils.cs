@@ -4,7 +4,7 @@
 /// <summary>
 /// Class MimeTypeMap.
 /// </summary>
-public static class MimeTypeUtils
+internal static class MimeTypeUtils
 {
     private const string Dot = ".";
     private const string QuestionMark = "?";

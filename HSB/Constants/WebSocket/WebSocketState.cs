@@ -1,6 +1,6 @@
 ﻿namespace HSB.Constants.WebSocket;
 
-public enum WebSocketState
+internal enum WebSocketState
 {
     CONNECTING = 0,
     OPEN = 1,

@@ -5,7 +5,7 @@ using HSB.Constants;
 
 namespace HSB.Utils;
 
-public static class PathUtils
+internal static class PathUtils
 {
     /// <summary>
     /// Returns true when the path contains a parent-directory segment ("..") in raw or

@@ -3,7 +3,7 @@ using System.Xml;
 
 namespace HSB.Utils.HtmlUtils;
 
-public class PageBuilder(string title)
+internal class PageBuilder(string title)
 {
     private const string BaseStyleResourceName = "common.css";
 
@@ -71,7 +71,7 @@ public class PageBuilder(string title)
     public static string GetFooterString(Configuration c)
     {
         // The exact version is only shown when debugging: it tells an attacker which known issues apply.
-        var version = c.Debug.enabled
+        var version = c.Debug.Enabled
             ? $" v{Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "1.0.0"}"
             : "";
         return c.CustomServerName ??

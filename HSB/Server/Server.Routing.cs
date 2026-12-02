@@ -623,7 +623,7 @@ public partial class Server
     }
 
 
-    public List<Map> GetRoutes()
+    internal List<Map> GetRoutes()
     {
         return routes;
     }

@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace HSB.Utils;
 
-public static class ResourceUtils
+internal static class ResourceUtils
 {
     internal static bool IsEmbeddedResource(string url, string prefix = "")
     {

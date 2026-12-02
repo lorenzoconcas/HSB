@@ -6,7 +6,7 @@ using HSB.Exceptions;
 
 namespace HSB.Constants.TLS;
 
-public class TlsConnection
+internal class TlsConnection
 {
     private readonly X509Certificate2 _serverCertificate;
     private readonly SslProtocols _sslProtocols;

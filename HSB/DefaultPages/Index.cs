@@ -4,7 +4,7 @@ using HSB.Utils.HtmlUtils;
 
 namespace HSB.DefaultPages;
 
-public class Index(Response res, Configuration config)
+internal class Index(Response res, Configuration config)
 {
     public void Get()
     {

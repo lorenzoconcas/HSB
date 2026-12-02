@@ -154,11 +154,11 @@ public static class CoreSamples
         {
             var cookie = new Cookie("theme", "dark")
             {
-                path = "/",
+                Path = "/",
                 HttpOnly = true,
-                secure = true,
-                sameSite = Cookie.SameSite.Lax,
-                expiration = DateTime.UtcNow.AddDays(30)
+                Secure = true,
+                SameSitePolicy = Cookie.SameSite.Lax,
+                Expires = DateTime.UtcNow.AddDays(30)
             };
 
             res.AddCookie(cookie.ToString());

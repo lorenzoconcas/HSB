@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.models;
 
-public class MediaType(
+internal class MediaType(
     Schema schema,
     object example,
     Dictionary<string, Example> examples,

@@ -45,21 +45,17 @@
 <article>
 <p class="crumbs"><a href="../index.html">Developers</a> › API reference</p>
 <h1>API reference</h1>
-<p class="lead">Every public type of the <code>HSB</code> assembly, generated from the compiled library and its XML documentation. 18 of 146 types have a summary; the rest are listed by signature.</p>
+<p class="lead">Every public type of the <code>HSB</code> assembly, generated from the compiled library and its XML documentation. 16 of 83 types have a summary; the rest are listed by signature.</p>
 <h2 id="hsb">HSB</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
 <tr><td><a href="HSB.BgColor.html"><code>BgColor</code></a></td><td>enum</td><td></td></tr>
 <tr><td><a href="HSB.CompressionOptions.html"><code>CompressionOptions</code></a></td><td>sealed class</td><td>Response compression (gzip and Brotli), negotiated with the client&#39;s Accept-Encoding.</td></tr>
 <tr><td><a href="HSB.Configuration.html"><code>Configuration</code></a></td><td>class</td><td>This class contains all the settings of the server</td></tr>
-<tr><td><a href="HSB.Cookie.html"><code>Cookie</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.Cookie.html"><code>Cookie</code></a></td><td>class</td><td>A cookie, either received from the client (Cookies gives name and value) or built to be sent: res.AddCookie(new Cookie(&quot;theme&quot;, &quot;dark&quot;) { HttpOnly = true }.ToString()).</td></tr>
 <tr><td><a href="HSB.Cors.html"><code>Cors</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.Debugger.html"><code>Debugger</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Error.html"><code>Error</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.ExpressMap.html"><code>ExpressMap</code></a></td><td>struct</td><td></td></tr>
 <tr><td><a href="HSB.FgColor.html"><code>FgColor</code></a></td><td>enum</td><td></td></tr>
 <tr><td><a href="HSB.HttpOptions.html"><code>HttpOptions</code></a></td><td>sealed class</td><td></td></tr>
-<tr><td><a href="HSB.HttpUtils.html"><code>HttpUtils</code></a></td><td>static class</td><td></td></tr>
-<tr><td><a href="HSB.Map.html"><code>Map</code></a></td><td>struct</td><td></td></tr>
 <tr><td><a href="HSB.MiddlewareNext.html"><code>MiddlewareNext</code></a></td><td>delegate</td><td></td></tr>
 <tr><td><a href="HSB.RateLimitOptions.html"><code>RateLimitOptions</code></a></td><td>sealed class</td><td></td></tr>
 <tr><td><a href="HSB.Request.html"><code>Request</code></a></td><td>class</td><td></td></tr>
@@ -68,8 +64,6 @@
 <tr><td><a href="HSB.RequestValidationOptions.html"><code>RequestValidationOptions</code></a></td><td>sealed class</td><td></td></tr>
 <tr><td><a href="HSB.Response.html"><code>Response</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.ResponseSecurityHeadersOptions.html"><code>ResponseSecurityHeadersOptions</code></a></td><td>sealed class</td><td></td></tr>
-<tr><td><a href="HSB.RoutableMethod.html"><code>RoutableMethod</code></a></td><td>struct</td><td></td></tr>
-<tr><td><a href="HSB.RoutableMethodType.html"><code>RoutableMethodType</code></a></td><td>enum</td><td></td></tr>
 <tr><td><a href="HSB.SecurityOptions.html"><code>SecurityOptions</code></a></td><td>sealed class</td><td></td></tr>
 <tr><td><a href="HSB.Server.html"><code>Server</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.Session.html"><code>Session</code></a></td><td>class</td><td></td></tr>
@@ -84,12 +78,10 @@
 <tr><td><a href="HSB.Components.FilePart.html"><code>FilePart</code></a></td><td>class</td><td>Represents a file of a multipart form</td></tr>
 <tr><td><a href="HSB.Components.Form.html"><code>Form</code></a></td><td>class</td><td>An application/x-www-form-urlencoded body: names and values are percent-decoded (+ is a space), a name without a value is an empty value, and when a name repeats the first occurrence wins.</td></tr>
 <tr><td><a href="HSB.Components.FormPart.html"><code>FormPart</code></a></td><td>class</td><td>Represents a generic part of a multipart form</td></tr>
-<tr><td><a href="HSB.Components.InternalModule.html"><code>InternalModule</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.Components.Module.html"><code>Module</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.Components.ModuleExitCode.html"><code>ModuleExitCode</code></a></td><td>enum</td><td></td></tr>
 <tr><td><a href="HSB.Components.ModuleInfo.html"><code>ModuleInfo</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.Components.ModuleInvokeMethod.html"><code>ModuleInvokeMethod</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Components.ModuleManager.html"><code>ModuleManager</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.Components.ModuleType.html"><code>ModuleType</code></a></td><td>enum</td><td></td></tr>
 <tr><td><a href="HSB.Components.MultiPartFormData.html"><code>MultiPartFormData</code></a></td><td>sealed class</td><td></td></tr>
 <tr><td><a href="HSB.Components.OAuth10Information.html"><code>OAuth10Information</code></a></td><td>struct</td><td></td></tr>
@@ -115,13 +107,10 @@
 </tbody></table>
 <h2 id="hsb-components-websockets">HSB.Components.WebSockets</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
-<tr><td><a href="HSB.Components.WebSockets.Frame.html"><code>Frame</code></a></td><td>sealed class</td><td></td></tr>
-<tr><td><a href="HSB.Components.WebSockets.Message.html"><code>Message</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.Components.WebSockets.WebSocketConnection.html"><code>WebSocketConnection</code></a></td><td>sealed class</td><td></td></tr>
 <tr><td><a href="HSB.Components.WebSockets.WebSocketEndpoint.html"><code>WebSocketEndpoint</code></a></td><td>sealed class</td><td></td></tr>
 <tr><td><a href="HSB.Components.WebSockets.WebSocketMessage.html"><code>WebSocketMessage</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.Components.WebSockets.WebSocketOptions.html"><code>WebSocketOptions</code></a></td><td>sealed class</td><td></td></tr>
-<tr><td><a href="HSB.Components.WebSockets.WebSocketRouter.html"><code>WebSocketRouter</code></a></td><td>sealed class</td><td></td></tr>
 </tbody></table>
 <h2 id="hsb-constants">HSB.Constants</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
@@ -131,33 +120,11 @@
 <tr><td><a href="HSB.Constants.HttpProtocol.html"><code>HttpProtocol</code></a></td><td>enum</td><td></td></tr>
 <tr><td><a href="HSB.Constants.IpMode.html"><code>IpMode</code></a></td><td>enum</td><td>Defines the listening mode of the server</td></tr>
 <tr><td><a href="HSB.Constants.LogLevel.html"><code>LogLevel</code></a></td><td>enum</td><td></td></tr>
-<tr><td><a href="HSB.Constants.MimeTypeUtils.html"><code>MimeTypeUtils</code></a></td><td>static class</td><td>Class MimeTypeMap.</td></tr>
-<tr><td><a href="HSB.Constants.ServerErrors.html"><code>ServerErrors</code></a></td><td>enum</td><td></td></tr>
 </tbody></table>
 <h2 id="hsb-constants-tls">HSB.Constants.TLS</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
 <tr><td><a href="HSB.Constants.TLS.SSL_PORT_MODE.html"><code>SSL_PORT_MODE</code></a></td><td>enum</td><td>This enum is used to determine if the server should listen on a single port for both HTTP and HTTPS or if it should listen on two different ports Note that when SSL is not set this setting is ignored (and is considered analog to a single port)</td></tr>
-<tr><td><a href="HSB.Constants.TLS.TlsConnection.html"><code>TlsConnection</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.Constants.TLS.TLSVersion.html"><code>TLSVersion</code></a></td><td>enum</td><td></td></tr>
-</tbody></table>
-<h2 id="hsb-constants-tls-manual">HSB.Constants.TLS.Manual</h2>
-<table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
-<tr><td><a href="HSB.Constants.TLS.Manual.ContentType.html"><code>ContentType</code></a></td><td>enum</td><td></td></tr>
-<tr><td><a href="HSB.Constants.TLS.Manual.HandshakeType.html"><code>HandshakeType</code></a></td><td>enum</td><td></td></tr>
-<tr><td><a href="HSB.Constants.TLS.Manual.Tls12Handler.html"><code>Tls12Handler</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Constants.TLS.Manual.TlsConstants.html"><code>TlsConstants</code></a></td><td>static class</td><td></td></tr>
-<tr><td><a href="HSB.Constants.TLS.Manual.TlsCrypto.html"><code>TlsCrypto</code></a></td><td>static class</td><td></td></tr>
-</tbody></table>
-<h2 id="hsb-constants-websocket">HSB.Constants.WebSocket</h2>
-<table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
-<tr><td><a href="HSB.Constants.WebSocket.Opcode.html"><code>Opcode</code></a></td><td>enum</td><td>The opcodes for the WebSocket protocol.</td></tr>
-<tr><td><a href="HSB.Constants.WebSocket.WebSocketsContants.html"><code>WebSocketsContants</code></a></td><td>static class</td><td></td></tr>
-<tr><td><a href="HSB.Constants.WebSocket.WebSocketState.html"><code>WebSocketState</code></a></td><td>enum</td><td></td></tr>
-</tbody></table>
-<h2 id="hsb-defaultpages">HSB.DefaultPages</h2>
-<table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
-<tr><td><a href="HSB.DefaultPages.FileList.html"><code>FileList</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.DefaultPages.Index.html"><code>Index</code></a></td><td>class</td><td></td></tr>
 </tbody></table>
 <h2 id="hsb-exceptions">HSB.Exceptions</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
@@ -172,20 +139,15 @@
 <h2 id="hsb-modules">HSB.Modules</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
 <tr><td><a href="HSB.Modules.AuthContext.html"><code>AuthContext</code></a></td><td>class</td><td>Stores authenticated user information.</td></tr>
-<tr><td><a href="HSB.Modules.Authentication.html"><code>Authentication</code></a></td><td>class</td><td>Authentication request interceptor.</td></tr>
 <tr><td><a href="HSB.Modules.AuthenticationManager.html"><code>AuthenticationManager</code></a></td><td>sealed class</td><td>Authentication manager singleton.</td></tr>
 <tr><td><a href="HSB.Modules.AuthenticationRequestExtensions.html"><code>AuthenticationRequestExtensions</code></a></td><td>static class</td><td></td></tr>
 <tr><td><a href="HSB.Modules.AuthenticationSettings.html"><code>AuthenticationSettings</code></a></td><td>sealed class</td><td>Authentication configuration singleton.</td></tr>
 <tr><td><a href="HSB.Modules.AuthType.html"><code>AuthType</code></a></td><td>enum</td><td>Specifies which authentication schemes are accepted by the endpoint.</td></tr>
-<tr><td><a href="HSB.Modules.FileLister.html"><code>FileLister</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Modules.Filter.html"><code>Filter</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Modules.OpenApi.html"><code>OpenApi</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.Modules.RequireAuth.html"><code>RequireAuth</code></a></td><td>class</td><td>Marks an endpoint as protected.</td></tr>
 </tbody></table>
 <h2 id="hsb-openapi">HSB.OpenApi</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
 <tr><td><a href="HSB.OpenApi.Mode.html"><code>Mode</code></a></td><td>enum</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.OpenApiBuilder.html"><code>OpenApiBuilder</code></a></td><td>static class</td><td></td></tr>
 <tr><td><a href="HSB.OpenApi.OpenApiSettings.html"><code>OpenApiSettings</code></a></td><td>class</td><td></td></tr>
 </tbody></table>
 <h2 id="hsb-openapi-attributes">HSB.OpenApi.Attributes</h2>
@@ -199,58 +161,18 @@
 </tbody></table>
 <h2 id="hsb-openapi-models">HSB.OpenApi.models</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
-<tr><td><a href="HSB.OpenApi.models.Components.html"><code>Components</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.OpenApi.models.Contact.html"><code>Contact</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.Discriminator.html"><code>Discriminator</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.Encoding.html"><code>Encoding</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.Example.html"><code>Example</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.ExternalDocs.html"><code>ExternalDocs</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.Header.html"><code>Header</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.OpenApi.models.Info.html"><code>Info</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.OpenApi.models.License.html"><code>License</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.Link.html"><code>Link</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.MediaType.html"><code>MediaType</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.OAuthFlow.html"><code>OAuthFlow</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.OpenApi.html"><code>OpenApi</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.Operation.html"><code>Operation</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.Parameter.html"><code>Parameter</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.PathItem.html"><code>PathItem</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.RequestBody.html"><code>RequestBody</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.Response.html"><code>Response</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.Schema.html"><code>Schema</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.SecurityScheme.html"><code>SecurityScheme</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.Server.html"><code>Server</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.ServerVariable.html"><code>ServerVariable</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.Tag.html"><code>Tag</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.Xml.html"><code>Xml</code></a></td><td>class</td><td></td></tr>
-</tbody></table>
-<h2 id="hsb-utils">HSB.Utils</h2>
-<table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
-<tr><td><a href="HSB.Utils.ArrayExtensions.html"><code>ArrayExtensions</code></a></td><td>static class</td><td></td></tr>
-<tr><td><a href="HSB.Utils.ByteUtils.html"><code>ByteUtils</code></a></td><td>static class</td><td></td></tr>
-<tr><td><a href="HSB.Utils.ClassUtils.html"><code>ClassUtils</code></a></td><td>static class</td><td></td></tr>
-<tr><td><a href="HSB.Utils.CliUtils.html"><code>CliUtils</code></a></td><td>static class</td><td></td></tr>
-<tr><td><a href="HSB.Utils.DebugUtils.html"><code>DebugUtils</code></a></td><td>static class</td><td></td></tr>
-<tr><td><a href="HSB.Utils.DictionaryExtensions.html"><code>DictionaryExtensions</code></a></td><td>static class</td><td></td></tr>
-<tr><td><a href="HSB.Utils.EncodingUtils.html"><code>EncodingUtils</code></a></td><td>static class</td><td></td></tr>
-<tr><td><a href="HSB.Utils.GenericUtils.html"><code>GenericUtils</code></a></td><td>static class</td><td></td></tr>
-<tr><td><a href="HSB.Utils.InstanceManager-1.html"><code>InstanceManager&lt;T&gt;</code></a></td><td>static class</td><td></td></tr>
-<tr><td><a href="HSB.Utils.PathUtils.html"><code>PathUtils</code></a></td><td>static class</td><td></td></tr>
-<tr><td><a href="HSB.Utils.ResourceUtils.html"><code>ResourceUtils</code></a></td><td>static class</td><td></td></tr>
-<tr><td><a href="HSB.Utils.TypeUtils.html"><code>TypeUtils</code></a></td><td>static class</td><td></td></tr>
-</tbody></table>
-<h2 id="hsb-utils-htmlutils">HSB.Utils.HtmlUtils</h2>
-<table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
-<tr><td><a href="HSB.Utils.HtmlUtils.PageBuilder.html"><code>PageBuilder</code></a></td><td>class</td><td></td></tr>
 </tbody></table>
 
 <nav class="pager" aria-label="Previous and next page"><span></span><a class="next" href="../api/HSB.OpenApi.Attributes.ApiDescription.html"><small>Next</small>ApiDescription</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#hsb">HSB</a></li><li class="l2"><a href="#hsb-components">HSB.Components</a></li><li class="l2"><a href="#hsb-components-attributes">HSB.Components.Attributes</a></li><li class="l2"><a href="#hsb-components-controller">HSB.Components.Controller</a></li><li class="l2"><a href="#hsb-components-websockets">HSB.Components.WebSockets</a></li><li class="l2"><a href="#hsb-constants">HSB.Constants</a></li><li class="l2"><a href="#hsb-constants-tls">HSB.Constants.TLS</a></li><li class="l2"><a href="#hsb-constants-tls-manual">HSB.Constants.TLS.Manual</a></li><li class="l2"><a href="#hsb-constants-websocket">HSB.Constants.WebSocket</a></li><li class="l2"><a href="#hsb-defaultpages">HSB.DefaultPages</a></li><li class="l2"><a href="#hsb-exceptions">HSB.Exceptions</a></li><li class="l2"><a href="#hsb-modules">HSB.Modules</a></li><li class="l2"><a href="#hsb-openapi">HSB.OpenApi</a></li><li class="l2"><a href="#hsb-openapi-attributes">HSB.OpenApi.Attributes</a></li><li class="l2"><a href="#hsb-openapi-models">HSB.OpenApi.models</a></li><li class="l2"><a href="#hsb-utils">HSB.Utils</a></li><li class="l2"><a href="#hsb-utils-htmlutils">HSB.Utils.HtmlUtils</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#hsb">HSB</a></li><li class="l2"><a href="#hsb-components">HSB.Components</a></li><li class="l2"><a href="#hsb-components-attributes">HSB.Components.Attributes</a></li><li class="l2"><a href="#hsb-components-controller">HSB.Components.Controller</a></li><li class="l2"><a href="#hsb-components-websockets">HSB.Components.WebSockets</a></li><li class="l2"><a href="#hsb-constants">HSB.Constants</a></li><li class="l2"><a href="#hsb-constants-tls">HSB.Constants.TLS</a></li><li class="l2"><a href="#hsb-exceptions">HSB.Exceptions</a></li><li class="l2"><a href="#hsb-modules">HSB.Modules</a></li><li class="l2"><a href="#hsb-openapi">HSB.OpenApi</a></li><li class="l2"><a href="#hsb-openapi-attributes">HSB.OpenApi.Attributes</a></li><li class="l2"><a href="#hsb-openapi-models">HSB.OpenApi.models</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 0.1.2 · GPL-3.0</span>
+  <span>HSB 0.2.0 · GPL-3.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

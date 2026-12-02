@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 
-public class OpenApi
+internal class OpenApi
 {
     public OpenApi(string openapi)
     {

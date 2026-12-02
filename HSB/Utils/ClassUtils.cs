@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace HSB.Utils;
 
-public static class ClassUtils
+internal static class ClassUtils
 {
     public static List<Type> GetClassesWithAttribute<T>() where T : Attribute
     {

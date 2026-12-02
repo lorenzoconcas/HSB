@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 
 namespace HSB.Components.WebSockets;
 
-public sealed class WebSocketRouter
+internal sealed class WebSocketRouter
 {
     private readonly ConcurrentDictionary<string, WebSocketEndpoint> endpoints =
         new(StringComparer.OrdinalIgnoreCase);

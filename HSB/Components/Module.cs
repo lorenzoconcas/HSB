@@ -48,7 +48,7 @@ public enum ModuleType
     Service, //Swagger/OpenApi, File List Page, Index Page
 }
 
-public class InternalModule(Type type, ModuleType moduleType, MethodInfo method, ModuleInfo info, uint priority = 0)
+internal class InternalModule(Type type, ModuleType moduleType, MethodInfo method, ModuleInfo info, uint priority = 0)
     : ModuleInfo(info.name, info.author, info.description)
 {
     public readonly Type type = type;
@@ -57,7 +57,7 @@ public class InternalModule(Type type, ModuleType moduleType, MethodInfo method,
     public readonly uint priority = priority;
 }
 
-public class ModuleManager
+internal class ModuleManager
 {
     private readonly List<InternalModule> _modules = [];
 

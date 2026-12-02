@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace HSB.Utils;
 
-public static class DebugUtils
+internal static class DebugUtils
 {
     public static void PrintLoadedAssemblies(bool filter = true)
     {

@@ -1,6 +1,6 @@
 namespace HSB.Utils;
 
-public static class InstanceManager<T> where T : class, new()
+internal static class InstanceManager<T> where T : class, new()
 {
     
     private static T? _instance = null;

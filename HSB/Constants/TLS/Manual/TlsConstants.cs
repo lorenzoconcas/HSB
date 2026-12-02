@@ -1,6 +1,6 @@
 namespace HSB.Constants.TLS.Manual;
 
-public enum ContentType : byte
+internal enum ContentType : byte
 {
     ChangeCipherSpec = 20,
     Alert = 21,
@@ -8,7 +8,7 @@ public enum ContentType : byte
     ApplicationData = 23
 }
 
-public enum HandshakeType : byte
+internal enum HandshakeType : byte
 {
     ClientHello = 1,
     ServerHello = 2,
@@ -21,7 +21,7 @@ public enum HandshakeType : byte
     Finished = 20
 }
 
-public static class TlsConstants
+internal static class TlsConstants
 {
     public const byte MajorVersion = 3;
     public const byte MinorVersion = 3; // TLS 1.2

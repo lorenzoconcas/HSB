@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.models;
 
-public class Parameter
+internal class Parameter
 {
     public Parameter(string name, string description)
     {

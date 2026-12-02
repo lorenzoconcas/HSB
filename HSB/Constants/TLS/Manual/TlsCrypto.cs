@@ -4,7 +4,7 @@ using System.Text;
 
 namespace HSB.Constants.TLS.Manual;
 
-public static class TlsCrypto
+internal static class TlsCrypto
 {
     /// <summary>
     /// Computes the TLS 1.2 Pseudo-Random Function (PRF) using HMAC-SHA256.

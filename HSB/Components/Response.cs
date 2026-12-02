@@ -16,20 +16,25 @@ using HSB.Utils;
 
 namespace HSB;
 
-public partial class Response(
-    Socket socket,
-    Request request,
-    Configuration c,
-    SslStream? sslStream,
-    Tls12Handler? tlsHandler = null)
+public partial class Response
 {
+    // Responses are created by the server (one per request); applications receive them in their handlers.
+    internal Response(Socket socket, Request request, Configuration c, SslStream? sslStream, Tls12Handler? tlsHandler = null)
+    {
+        this.socket = socket;
+        this.request = request;
+        config = c;
+        this.sslStream = sslStream;
+        _tlsHandler = tlsHandler;
+    }
+
     private const string NewLine = "\r\n";
 
-    private readonly Socket socket = socket;
-    private readonly SslStream? sslStream = sslStream;
-    private readonly Tls12Handler? _tlsHandler = tlsHandler;
-    private readonly Request request = request;
-    private readonly Configuration config = c;
+    private readonly Socket socket;
+    private readonly SslStream? sslStream;
+    private readonly Tls12Handler? _tlsHandler;
+    private readonly Request request;
+    private readonly Configuration config;
     readonly Dictionary<string, string> attributes = [];
     readonly Dictionary<string, string> responseHeaders = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<string> responseCookies = [];

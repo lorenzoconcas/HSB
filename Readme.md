@@ -3,12 +3,12 @@
 ![HSB banner](banner.png)
 
 [![.NET](https://img.shields.io/badge/.NET-net10.0-512BD4)](https://dotnet.microsoft.com/)
-[![Version](https://img.shields.io/badge/version-0.1.2-blue)](./VERSIONS.md)
+[![Version](https://img.shields.io/badge/version-0.2.0-blue)](./VERSIONS.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](./LICENSE.md)
 
 HSB, historically short for *HttpServerBoxed*, is an HTTP and WebSocket web/server framework written in C#. It started as a study project focused on understanding how a web server works, and has evolved into a lightweight framework for HTTP APIs, WebSocket communication, streaming, and embedded servers.
 
-> **Status: 0.1.2, pre-1.0.** APIs may still change between releases. For stable projects, pin a tagged release (see the repository's tags and GitHub Releases) and read [VERSIONS.md](./VERSIONS.md) before upgrading.
+> **Status: 0.2.0, pre-1.0.** APIs may still change between releases. For stable projects, pin a tagged release (see the repository's tags and GitHub Releases) and read [VERSIONS.md](./VERSIONS.md) before upgrading.
 
 > **License:** HSB is released under the [GNU GPL v3](./LICENSE.md). Applications that link HSB and are distributed must comply with its copyleft terms.
 
@@ -647,9 +647,10 @@ HTTP/1.1 keep-alive, CORS preflight, OpenAPI conformance tests.
 
 | Version | Goal |
 |---------|------|
-| 0.2 | Finish the custom TLS stack (TLS 1.3 and 1.2 with AEAD suites, certificate handling, ALPN) as a production-grade, framework-owned implementation, so HSB depends as little as possible on .NET's networking and TLS pieces |
+| 0.2 | Public API cleanup: internals hidden, consistent member names, generated API reference limited to the supported surface (done) |
 | 0.3 | HTTP/2 (HPACK, multiplexed streams, flow control) over TLS with ALPN, plus cleartext h2c for testing |
 | 0.4 | HTTP/3 over QUIC |
+| pre-1.0 | Finish the custom TLS stack (TLS 1.3 and 1.2 with AEAD suites, certificate handling, ALPN) as a framework-owned implementation, so HSB depends as little as possible on .NET's networking and TLS pieces |
 | 1.0 | Stable API surface, documented compatibility and target framework support |
 
 Also planned: HEAD responses without a body (so they can keep the connection open) and a stabilized controller system.

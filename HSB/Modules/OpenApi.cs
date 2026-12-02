@@ -6,7 +6,7 @@ namespace HSB.Modules;
 
 [Module(ModuleType.Service, name: "OpenApi Module", author: "The HSB Team",
     description: "This module scans sets up a complete OpenAPI json and a swagger endpoint")]
-public class OpenApi
+internal class OpenApi
 {
     private static readonly object FileWriteLock = new();
 

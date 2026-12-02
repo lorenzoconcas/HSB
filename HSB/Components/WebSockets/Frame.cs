@@ -7,7 +7,7 @@ using HSB.Utils;
 
 namespace HSB.Components.WebSockets;
 
-public sealed class Frame
+internal sealed class Frame
 {
     private bool fin;
     private bool rsv1;

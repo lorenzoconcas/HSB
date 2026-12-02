@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.models;
 
-public class Encoding(
+internal class Encoding(
     string contentType,
     Dictionary<string, Header> headers,
     string style,

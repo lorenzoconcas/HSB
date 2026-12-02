@@ -46,7 +46,7 @@
 <p class="crumbs"><a href="../index.html">Developers</a> › Guides</p>
 <h1 id="troubleshooting">Troubleshooting</h1>
 <h2 id="see-what-the-server-logs">See what the server logs</h2>
-<pre data-lang="C#"><code>config.<span class="tok-t">Debug</span>.enabled = <span class="tok-k">true</span>;     <span class="tok-c">// log requests, routes, rejections and errors to the console</span>
+<pre data-lang="C#"><code>config.<span class="tok-t">Debug</span>.<span class="tok-t">Enabled</span> = <span class="tok-k">true</span>;     <span class="tok-c">// log requests, routes, rejections and errors to the console</span>
 </code></pre>
 <p>Without it HSB only prints start-up information, and the details of a handler exception are not sent to the client (a <code>500</code> page with a generic message).</p>
 <h2 id="symptoms">Symptoms</h2>
@@ -146,7 +146,7 @@
 </table>
 <h2 id="reporting-a-problem">Reporting a problem</h2>
 <p>Include the HSB version (<code>Server</code> logs it at start), the request as sent (<code>curl -v</code> output), the response headers and what the server logged with
-<code>Debug.enabled = true</code>. Security issues should be reported privately, see <a href="https://github.com/lorenzoconcas/HSB/blob/main/SECURITY.md"><code>SECURITY.md</code></a>.</p>
+<code>Debug.Enabled = true</code>. Security issues should be reported privately, see <a href="https://github.com/lorenzoconcas/HSB/blob/main/SECURITY.md"><code>SECURITY.md</code></a>.</p>
 
 <p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/guides/troubleshooting.md" rel="noopener">Edit this page on GitHub</a></p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/performance.html"><small>Previous</small>Performance tuning</a><span></span></nav>
@@ -155,7 +155,7 @@
 <aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#see-what-the-server-logs">See what the server logs</a></li><li class="l2"><a href="#symptoms">Symptoms</a></li><li class="l2"><a href="#reporting-a-problem">Reporting a problem</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 0.1.2 · GPL-3.0</span>
+  <span>HSB 0.2.0 · GPL-3.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

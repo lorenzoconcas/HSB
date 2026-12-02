@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.models;
-public class Link(
+internal class Link(
     string operationRef,
     string operationId,
     Dictionary<string, object> parameters,

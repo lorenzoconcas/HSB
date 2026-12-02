@@ -1,6 +1,6 @@
 namespace HSB.Constants;
 
-public enum ServerErrors{
+internal enum ServerErrors{
     AddressNotFound = 100,
     AddressAlreadyInUse = 101,
     CannotCreateSslEndpoint = 200,

@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.models;
 
-public class Tag(string name, string description, ExternalDocs externalDocs)
+internal class Tag(string name, string description, ExternalDocs externalDocs)
 {
     [JsonPropertyName("name")]
     public string Name { get; set; } = name;

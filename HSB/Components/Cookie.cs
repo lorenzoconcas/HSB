@@ -1,83 +1,103 @@
-﻿// 
-// lore
 using HSB.Exceptions;
 
 namespace HSB;
 
+/// <summary>
+/// A cookie, either received from the client (<see cref="Request.Cookies"/> gives name and value) or built to be
+/// sent: <c>res.AddCookie(new Cookie("theme", "dark") { HttpOnly = true }.ToString())</c>.
+/// </summary>
 public class Cookie
 {
     public enum CookiePriority { LOW, MEDIUM, HIGH };
     public enum SameSite { Lax, Strict, None };
-    public string name;
-    public string value;
-    public DateTime? expiration;
-    public string? path;
-    public CookiePriority? priority;
-    public bool? secure;
-    public bool? HttpOnly;
-    public SameSite? sameSite;
+
+    public string Name { get; set; }
+    public string Value { get; set; }
+
+    /// <summary>When the cookie expires (sent as <c>Expires</c>); null makes it a session cookie.</summary>
+    public DateTime? Expires { get; set; }
+
+    public string? Path { get; set; }
+    public CookiePriority? Priority { get; set; }
+
+    /// <summary>Only send the cookie over HTTPS.</summary>
+    public bool? Secure { get; set; }
+
+    /// <summary>Hide the cookie from JavaScript.</summary>
+    public bool? HttpOnly { get; set; }
+
+    public SameSite? SameSitePolicy { get; set; }
 
     public Cookie()
     {
-        name = "";
-        value = "";
-        expiration = null;
-        path = null;
-        priority = null;
+        Name = "";
+        Value = "";
     }
 
     public Cookie(string name, string value)
     {
-        this.name = name;
-        this.value = value;
+        Name = name;
+        Value = value;
     }
 
     public Cookie(string name, string value, DateTime? expires, string? path, CookiePriority? priority)
     {
-        this.name = name;
-        this.value = value;
-        expiration = expires;
-        this.path = path;
-        this.priority = priority;
+        Name = name;
+        Value = value;
+        Expires = expires;
+        Path = path;
+        Priority = priority;
     }
 
+    /// <summary>Parses <c>name=value</c> as found in a Cookie request header.</summary>
     public Cookie(string cookieContent)
     {
         // Only the first "=" separates name and value: base64 values end in "=" signs of their own.
         var separator = cookieContent.IndexOf('=');
-        name = separator < 0 ? cookieContent : cookieContent[..separator];
-        value = separator < 0 ? "" : cookieContent[(separator + 1)..];
+        Name = separator < 0 ? cookieContent : cookieContent[..separator];
+        Value = separator < 0 ? "" : cookieContent[(separator + 1)..];
     }
 
+    /// <summary>The <c>Set-Cookie</c> header value. Names and values that could add attributes or lines are refused.</summary>
     public override string ToString()
     {
-        if (name == "" && value == "")
+        if (Name == "" && Value == "")
         {
             throw new CookieValuesNotSetException();
         }
 
-        string cookie = $"{name}={value}";
-
-        if (expiration.HasValue)
+        if (Name.Length == 0 || Name.Any(c => c <= ' ' || c == 0x7F || c is ';' or '=' or ',' or '"'))
         {
-            cookie += "; Expires=" + expiration.Value.ToUniversalTime()
+            throw new ArgumentException($"'{Name}' is not a valid cookie name", nameof(Name));
+        }
+
+        if (Value.Any(c => c < ' ' || c == 0x7F || c == ';'))
+        {
+            throw new ArgumentException("A cookie value cannot contain control characters or ';' (encode it, for example with Uri.EscapeDataString)", nameof(Value));
+        }
+
+        string cookie = $"{Name}={Value}";
+
+        if (Expires.HasValue)
+        {
+            cookie += "; Expires=" + Expires.Value.ToUniversalTime()
                 .ToString("ddd, dd MMM yyyy HH:mm:ss 'GMT'", System.Globalization.CultureInfo.InvariantCulture);
         }
 
-        if (path != null)
-            cookie += $"; Path={path}";
+        if (Path != null)
+            cookie += $"; Path={Path}";
 
-        if (priority.HasValue)
-            cookie += $"; Priority={PriorityToString(priority.Value)}";
+        if (Priority.HasValue)
+            cookie += $"; Priority={PriorityToString(Priority.Value)}";
 
-        if (secure == true)
+        if (Secure == true)
             cookie += "; Secure";
 
         if (HttpOnly == true)
             cookie += "; HttpOnly";
 
-        if (sameSite.HasValue)
-            cookie += $"; SameSite={SameSiteToString(sameSite.Value)}";
+        if (SameSitePolicy.HasValue)
+            cookie += $"; SameSite={SameSiteToString(SameSitePolicy.Value)}";
 
         return cookie;
     }
@@ -98,4 +118,3 @@ public class Cookie
         _ => throw new NotImplementedException(),
     };
 }
-

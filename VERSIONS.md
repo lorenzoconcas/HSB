@@ -1,8 +1,23 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.1.2
+## 0.2.0
 Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
+### Focus
+- The public API is now what an application is meant to use: 63 internal types stopped being public (146 public types became 83), members got consistent names and the generated API reference lists only what you can rely on. This is the release that lets 1.0 freeze the API. The custom TLS stack moved to the end of the roadmap, right before 1.0.
+### Breaking changes
+- **Types that are no longer public:** `Utils.*` (including `PathUtils`, `ResourceUtils`, `ClassUtils`...), `Constants.TLS.Manual.*` (`Tls12Handler`, `TlsCrypto`...), `TlsConnection`, `Constants.WebSocket.*`, `MimeTypeUtils`, `ServerErrors`, `DefaultPages.*`, the built-in modules (`Authentication`, `Filter`, `FileLister`, `OpenApi`), `InternalModule`, `ModuleManager`, `Frame`, `Message`, `WebSocketRouter`, the route tables (`Map`, `ExpressMap`, `RoutableMethod`, `RoutableMethodType`), `HttpUtils`, `OpenApiBuilder` and the OpenAPI model classes other than `Info`, `Contact` and `License`. The `Request` and `Response` constructors, `Configuration.GetDetectedRoutes` / `SetRoutes` / `WebSocketRouter` / `ExpressRouteAdded` and `Server.GetRoutes()` are internal too. If you used one of them, tell us what for: the supported way will be added to the public API.
+- **`Cookie`** members are properties with standard names: `name` -> `Name`, `value` -> `Value`, `expiration` -> `Expires`, `path` -> `Path`, `priority` -> `Priority`, `secure` -> `Secure`, `HttpOnly` stays, `sameSite` -> `SameSitePolicy`. `ToString()` now throws `ArgumentException` for a name or value that could add attributes or lines (`;`, control characters, spaces in the name).
+- **`Debugger`** (`config.Debug`) members are properties: `enabled` -> `Enabled`, `verbose` -> `Verbose`, `port` -> `Port`, `address` -> `Address`, `logPath` -> `LogPath`, `logLevel` -> `LogLevel`. Its JSON keys are optional and case-insensitive.
+- `Configuration`, `SslConfiguration`, `FormPart` and `Request` (`IsTls`, `IsValidRequest`, `ValidRequest`) expose properties instead of public fields (source compatible, binary incompatible). `Request.IsValidRequest` and `ValidRequest` can no longer be assigned by user code.
+- `Server.Main()` (a message for someone who ran the library as a program) and the commented-out `jwt.cs` were removed.
+- First-party applications of this repository (`Runner`, `Bootstrapper`, `Experiments/WebSockets`) see library internals through `InternalsVisibleTo`; this is not part of the API.
+### Changed
+- The experimental TLS handler stays opt-in and unfinished; finishing it is now the last item before 1.0 (the planned order is 0.3 HTTP/2, 0.4 HTTP/3, then the TLS stack).
+### Known limitations
+- `AuthenticationSettings.Instance`, `AuthenticationManager.Instance` and `SessionManager.GetInstance()` are still process-wide, so several servers in one process share them.
+## 0.1.2
+Previous version (tag `v0.1.2`).
 ### Focus
 - HTTP edge cases (HEAD, 100-continue, conditional requests, ranges, compression), the developer documentation site, and a round of fixes found while documenting.
 ### Added

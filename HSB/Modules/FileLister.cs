@@ -5,7 +5,7 @@ using HSB.Utils;
 namespace HSB.Modules;
 
 [Module(ModuleType.RequestInterceptor, name: "File Lister", author: "The HSB Team", description:"This module add the capability to show a a file list ")]
-public class FileLister
+internal class FileLister
 {
     [ModuleInvokeMethod]
     public ModuleExitCode Run(Configuration c, ref Request req, ref Response res)

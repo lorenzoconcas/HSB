@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.models;
 
-public class ServerVariable(List<string> @enum, string @default, string description)
+internal class ServerVariable(List<string> @enum, string @default, string description)
 {
     [JsonPropertyName("enum")]
     public List<string> Enum { get; set; } = @enum;

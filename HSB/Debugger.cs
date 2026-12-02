@@ -1,18 +1,30 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Text.Json;
 using HSB.Constants;
+using HSB.Utils;
 namespace HSB;
 
 public class Debugger
 {
 
-    public bool enabled;
-    public bool verbose;
-    public int port;
-    public string address;
-    public string logPath;
-    public LogLevel logLevel;
-    
+    /// <summary>Logs requests, routes, rejections and errors. Also makes 5xx pages show exception details: keep it off in production.</summary>
+    public bool Enabled { get; set; }
+
+    /// <summary>Write the log to the console as well.</summary>
+    public bool Verbose { get; set; }
+
+    /// <summary>Port of the (not yet written) debug server.</summary>
+    public int Port { get; set; }
+
+    /// <summary>Address of the (not yet written) debug server.</summary>
+    public string Address { get; set; }
+
+    /// <summary>Log file path.</summary>
+    public string LogPath { get; set; }
+
+    /// <summary>Minimum level written to the log file.</summary>
+    public LogLevel LogLevel { get; set; }
+
     public bool UseDebugCertificate;
 
     //Todo : add an authentication method to access the socket of the debugger
@@ -20,12 +32,12 @@ public class Debugger
 
     public Debugger()
     {
-        enabled = false;
-        verbose = true;
-        port = 8081;
-        address = "127.0.0.1";
-        logPath = Path.Combine(AppContext.BaseDirectory, $"log_{GetDateFormatted()}.txt");
-        logLevel = LogLevel.Info;
+        Enabled = false;
+        Verbose = true;
+        Port = 8081;
+        Address = "127.0.0.1";
+        LogPath = Path.Combine(AppContext.BaseDirectory, $"log_{GetDateFormatted()}.txt");
+        LogLevel = LogLevel.Info;
 
         StartDebugServer();
     }
@@ -34,19 +46,19 @@ public class Debugger
     public Debugger(bool enabled, bool verbose, int port, string address, string logPath = "",
         LogLevel logLevel = LogLevel.Info)
     {
-        this.enabled = enabled;
-        this.verbose = verbose;
-        this.port = port;
-        this.address = address;
-        this.logPath = logPath == "" ? $"{AppContext.BaseDirectory}log_{GetDateFormatted()}.txt" : logPath;
-        this.logLevel = logLevel;
+        this.Enabled = enabled;
+        this.Verbose = verbose;
+        this.Port = port;
+        this.Address = address;
+        this.LogPath = logPath == "" ? $"{AppContext.BaseDirectory}log_{GetDateFormatted()}.txt" : logPath;
+        this.LogLevel = logLevel;
 
         StartDebugServer();
     }
 
     private void StartDebugServer()
     {
-        if (enabled)
+        if (Enabled)
         {
             Terminal.Debug("Debug server has not been written yet");
             //The writing of this feature is complex as is the rest of the entire project
@@ -59,61 +71,63 @@ public class Debugger
         return DateTime.Now.ToString("yyyy_mm_dd_hh_MM");
     }
 
+    /// <summary>Reads the debugger settings; every key is optional and matched ignoring case.</summary>
     public static Debugger FromJson(JsonElement json)
     {
+        var defaults = new Debugger();
         return new Debugger(
-            json.GetProperty("enabled").GetBoolean(),
-            json.GetProperty("verbose").GetBoolean(),
-            json.GetProperty("port").GetInt16(),
-            json.GetProperty("address").GetString() ?? "127.0.0.1",
-            json.GetProperty("logPath").GetString() ?? "",
-            (LogLevel)json.GetProperty("logLevel").GetInt16()
+            JsonUtils.Find(json, "enabled", out var enabled) ? enabled.GetBoolean() : defaults.Enabled,
+            JsonUtils.Find(json, "verbose", out var verbose) ? verbose.GetBoolean() : defaults.Verbose,
+            JsonUtils.Find(json, "port", out var port) ? port.GetInt32() : defaults.Port,
+            JsonUtils.Find(json, "address", out var address) ? address.GetString() ?? "127.0.0.1" : defaults.Address,
+            JsonUtils.Find(json, "logPath", out var logPath) ? logPath.GetString() ?? "" : "",
+            JsonUtils.Find(json, "logLevel", out var logLevel) ? (LogLevel) logLevel.GetInt32() : defaults.LogLevel
         );
     }
 
     public void ERROR<T>(T o, bool printExtraInfo = true)
     {
-        if (verbose)
+        if (Verbose)
             Terminal.Error(o, printExtraInfo);
-        if ((int) logLevel > (int) LogLevel.Error || logLevel <= 0 || o == null) return;
+        if ((int) LogLevel > (int) LogLevel.Error || LogLevel <= 0 || o == null) return;
         var msg = o.ToString() ?? "";
         AppendToFile(GetMessage("W", msg));
     }
 
     public void WARNING<T>(T o, bool printExtraInfo = true)
     {
-        if (verbose)
+        if (Verbose)
             Terminal.Warning(o, printExtraInfo);
 
-        if ((int) logLevel > (int) LogLevel.Warning || logLevel <= 0 || o == null) return;
+        if ((int) LogLevel > (int) LogLevel.Warning || LogLevel <= 0 || o == null) return;
         var msg = o.ToString() ?? "";
         AppendToFile(GetMessage("W", msg));
     }
 
     public void INFO<T>(T o, bool printExtraInfo = true)
     {
-        if (verbose)
+        if (Verbose)
             Terminal.Info(o, printExtraInfo);
 
-        if ((int) logLevel > (int) LogLevel.Info || logLevel <= 0 || o == null) return;
+        if ((int) LogLevel > (int) LogLevel.Info || LogLevel <= 0 || o == null) return;
         var msg = o.ToString() ?? "";
         AppendToFile(GetMessage("I", msg));
     }
 
     public void DEBUG<T>(T o, bool printExtraInfo = true)
     {
-        if (verbose)
+        if (Verbose)
             Terminal.Debug(o, printExtraInfo);
-        if (logLevel != LogLevel.All || logLevel <= 0 || o == null) return;
+        if (LogLevel != LogLevel.All || LogLevel <= 0 || o == null) return;
         var msg = o.ToString() ?? "";
         AppendToFile(GetMessage("D", msg));
     }
 
     private void AppendToFile(string content)
     {
-        if (enabled)
+        if (Enabled)
         {
-            File.AppendAllText(logPath, content);
+            File.AppendAllText(LogPath, content);
         }
     }
 

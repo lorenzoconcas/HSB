@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.models;
 
-public class Schema
+internal class Schema
 {
     public Schema(){}
     public Schema(string title, Dictionary<string, Schema> properties)

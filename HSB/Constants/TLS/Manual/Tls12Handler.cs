@@ -6,7 +6,7 @@ using HSB.Exceptions;
 
 namespace HSB.Constants.TLS.Manual;
 
-public class Tls12Handler(Socket socket, X509Certificate2 serverCertificate)
+internal class Tls12Handler(Socket socket, X509Certificate2 serverCertificate)
 {
     private readonly List<byte> _handshakeMessages = new(); // Buffer for all handshake messages
     

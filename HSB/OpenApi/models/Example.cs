@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.models;
 
-public class Example(string summary, string description, object value, string externalValue)
+internal class Example(string summary, string description, object value, string externalValue)
 {
     [JsonPropertyName("summary")]
     public string Summary { get; set; } = summary;

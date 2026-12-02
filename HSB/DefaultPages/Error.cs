@@ -4,7 +4,7 @@ using HSB.Utils.HtmlUtils;
 
 namespace HSB;
 
-public class Error(Response res, Configuration config, string errorMessage, int errorCode)
+internal class Error(Response res, Configuration config, string errorMessage, int errorCode)
 {
     private string errId = "genericError";
 
@@ -34,7 +34,7 @@ public class Error(Response res, Configuration config, string errorMessage, int 
         {
             case >= 500 and <= 599:
             {
-                if (debugMode || config.Debug.enabled)
+                if (debugMode || config.Debug.Enabled)
                     content = GetStacktracePage();
                 else content = Get5XxPage();
 
@@ -57,7 +57,7 @@ public class Error(Response res, Configuration config, string errorMessage, int 
     /// </summary>
     private string BuildSafeMessage()
     {
-        if (errorCode >= 500 && !config.Debug.enabled)
+        if (errorCode >= 500 && !config.Debug.Enabled)
         {
             return "An internal error occurred while elaborating the request";
         }

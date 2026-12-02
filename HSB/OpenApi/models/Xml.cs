@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.models;
 
-public class Xml(string name, string ns, string prefix, bool? attribute, bool? wrapped)
+internal class Xml(string name, string ns, string prefix, bool? attribute, bool? wrapped)
 {
     [JsonPropertyName("name")]
     public string Name { get; set; } = name;

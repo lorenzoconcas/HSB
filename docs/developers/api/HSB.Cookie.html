@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cookie · HSB developers</title>
-<meta name="description" content="class HSB.Cookie of the HSB assembly.">
+<meta name="description" content="A cookie, either received from the client (Cookies gives name and value) or built to be sent: res.AddCookie(new Cookie(&quot;theme&quot;, &quot;dark&quot;) { HttpOnly = true }.ToString()).">
 <link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/api/HSB.Cookie.html">
 <meta property="og:title" content="Cookie · HSB developers">
-<meta property="og:description" content="class HSB.Cookie of the HSB assembly.">
+<meta property="og:description" content="A cookie, either received from the client (Cookies gives name and value) or built to be sent: res.AddCookie(new Cookie(&quot;theme&quot;, &quot;dark&quot;) { HttpOnly = true }.ToString()).">
 <meta property="og:type" content="article">
 <link rel="icon" type="image/png" href="../../icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,36 +47,37 @@
 <h1>Cookie</h1>
 <p><span class="badge">class</span> <code>HSB</code> · assembly <code>HSB</code></p>
 <pre class="api-sig"><code>public class Cookie</code></pre>
+<p class="lead">A cookie, either received from the client (<code>Cookies</code> gives name and value) or built to be sent: <code>res.AddCookie(new Cookie(&quot;theme&quot;, &quot;dark&quot;) { HttpOnly = true }.ToString())</code>.</p>
 <h2 id="constructors">Constructors</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>Cookie()</code></td><td></td></tr>
 <tr><td><code>Cookie(string name, string value)</code></td><td></td></tr>
 <tr><td><code>Cookie(string name, string value, DateTime? expires, string path, CookiePriority? priority)</code></td><td></td></tr>
-<tr><td><code>Cookie(string cookieContent)</code></td><td></td></tr>
+<tr><td><code>Cookie(string cookieContent)</code></td><td>Parses <code>name=value</code> as found in a Cookie request header.</td></tr>
 </tbody></table>
-<h2 id="fields">Fields</h2>
+<h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>DateTime? expiration</code></td><td></td></tr>
-<tr><td><code>bool? HttpOnly</code></td><td></td></tr>
-<tr><td><code>string name</code></td><td></td></tr>
-<tr><td><code>string path</code></td><td></td></tr>
-<tr><td><code>CookiePriority? priority</code></td><td></td></tr>
-<tr><td><code>SameSite? sameSite</code></td><td></td></tr>
-<tr><td><code>bool? secure</code></td><td></td></tr>
-<tr><td><code>string value</code></td><td></td></tr>
+<tr><td><code>DateTime? Expires { get; set; }</code></td><td>When the cookie expires (sent as <code>Expires</code>); null makes it a session cookie.</td></tr>
+<tr><td><code>bool? HttpOnly { get; set; }</code></td><td>Hide the cookie from JavaScript.</td></tr>
+<tr><td><code>string Name { get; set; }</code></td><td></td></tr>
+<tr><td><code>string Path { get; set; }</code></td><td></td></tr>
+<tr><td><code>CookiePriority? Priority { get; set; }</code></td><td></td></tr>
+<tr><td><code>SameSite? SameSitePolicy { get; set; }</code></td><td></td></tr>
+<tr><td><code>bool? Secure { get; set; }</code></td><td>Only send the cookie over HTTPS.</td></tr>
+<tr><td><code>string Value { get; set; }</code></td><td></td></tr>
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>virtual string ToString()</code></td><td></td></tr>
+<tr><td><code>virtual string ToString()</code></td><td>The <code>Set-Cookie</code> header value. Names and values that could add attributes or lines are refused.</td></tr>
 </tbody></table>
 
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.Components.Controller.Controller.html"><small>Previous</small>Controller</a><a class="next" href="../api/HSB.Exceptions.CookieValuesNotSetException.html"><small>Next</small>CookieValuesNotSetException</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#fields">Fields</a></li><li class="l2"><a href="#methods">Methods</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li><li class="l2"><a href="#methods">Methods</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 0.1.2 · GPL-3.0</span>
+  <span>HSB 0.2.0 · GPL-3.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

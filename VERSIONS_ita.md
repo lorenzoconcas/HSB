@@ -4,8 +4,23 @@
 
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.1.2
+## 0.2.0
 Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
+### Focus
+- L'API pubblica e' ora quella che un'applicazione deve usare: 63 tipi interni non sono piu' pubblici (da 146 a 83 tipi pubblici), i membri hanno nomi coerenti e il riferimento API generato elenca solo cio' su cui si puo' contare. E' la release che permette alla 1.0 di congelare l'API. Lo stack TLS personalizzato e' passato in fondo alla roadmap, subito prima della 1.0.
+### Breaking changes
+- **Tipi non piu' pubblici:** `Utils.*` (compresi `PathUtils`, `ResourceUtils`, `ClassUtils`...), `Constants.TLS.Manual.*` (`Tls12Handler`, `TlsCrypto`...), `TlsConnection`, `Constants.WebSocket.*`, `MimeTypeUtils`, `ServerErrors`, `DefaultPages.*`, i moduli incorporati (`Authentication`, `Filter`, `FileLister`, `OpenApi`), `InternalModule`, `ModuleManager`, `Frame`, `Message`, `WebSocketRouter`, le tabelle delle rotte (`Map`, `ExpressMap`, `RoutableMethod`, `RoutableMethodType`), `HttpUtils`, `OpenApiBuilder` e le classi del modello OpenAPI diverse da `Info`, `Contact` e `License`. Anche i costruttori di `Request` e `Response`, `Configuration.GetDetectedRoutes` / `SetRoutes` / `WebSocketRouter` / `ExpressRouteAdded` e `Server.GetRoutes()` sono interni. Se ne usavi uno, segnalaci per cosa: aggiungeremo il modo supportato all'API pubblica.
+- I membri di **`Cookie`** sono proprieta' con nomi standard: `name` -> `Name`, `value` -> `Value`, `expiration` -> `Expires`, `path` -> `Path`, `priority` -> `Priority`, `secure` -> `Secure`, `HttpOnly` resta, `sameSite` -> `SameSitePolicy`. `ToString()` ora lancia `ArgumentException` per un nome o un valore che potrebbe aggiungere attributi o righe (`;`, caratteri di controllo, spazi nel nome).
+- I membri di **`Debugger`** (`config.Debug`) sono proprieta': `enabled` -> `Enabled`, `verbose` -> `Verbose`, `port` -> `Port`, `address` -> `Address`, `logPath` -> `LogPath`, `logLevel` -> `LogLevel`. Le sue chiavi JSON sono opzionali e senza distinzione tra maiuscole e minuscole.
+- `Configuration`, `SslConfiguration`, `FormPart` e `Request` (`IsTls`, `IsValidRequest`, `ValidRequest`) espongono proprieta' invece di campi pubblici (compatibile a livello di sorgente, non di binario). `Request.IsValidRequest` e `ValidRequest` non sono piu' assegnabili dal codice utente.
+- Rimossi `Server.Main()` (un messaggio per chi eseguiva la libreria come programma) e `jwt.cs`, che era tutto commentato.
+- Le applicazioni di questo repository (`Runner`, `Bootstrapper`, `Experiments/WebSockets`) vedono gli interni della libreria tramite `InternalsVisibleTo`; non fa parte dell'API.
+### Changed
+- L'handler TLS sperimentale resta opt-in e incompleto; finirlo e' ora l'ultima voce prima della 1.0 (ordine previsto: 0.3 HTTP/2, 0.4 HTTP/3, poi lo stack TLS).
+### Known limitations
+- `AuthenticationSettings.Instance`, `AuthenticationManager.Instance` e `SessionManager.GetInstance()` sono ancora validi per l'intero processo, quindi piu' server nello stesso processo li condividono.
+## 0.1.2
+Versione precedente (tag `v0.1.2`).
 ### Focus
 - Casi limite HTTP (HEAD, 100-continue, richieste condizionali, range, compressione), il sito di documentazione per sviluppatori e una serie di correzioni emerse mentre lo si scriveva.
 ### Added

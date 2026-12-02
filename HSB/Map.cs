@@ -4,14 +4,14 @@ using HttpMethod = HSB.Constants.HttpMethod;
 
 namespace HSB;
 
-public enum RoutableMethodType
+internal enum RoutableMethodType
 {
     Method,
     Delegate
 }
 
 
-public struct ExpressMap(string path, HttpMethod httpMethod, Delegate @delegate)
+internal struct ExpressMap(string path, HttpMethod httpMethod, Delegate @delegate)
 {
     public string Path = path;
     public HttpMethod HttpMethod = httpMethod;
@@ -19,7 +19,7 @@ public struct ExpressMap(string path, HttpMethod httpMethod, Delegate @delegate)
 }
 
 
-public struct RoutableMethod
+internal struct RoutableMethod
 {
     public string Path;
     public HttpMethod HttpMethod;
@@ -32,7 +32,7 @@ public struct RoutableMethod
     public RoutableMethodType Type => MethodInfo != null ? RoutableMethodType.Method : RoutableMethodType.Delegate;
 }
 
-public struct Map
+internal struct Map
 {
     public string Path;
     public Type? Class;

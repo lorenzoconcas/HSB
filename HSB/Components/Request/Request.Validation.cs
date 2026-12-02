@@ -15,7 +15,7 @@ public partial class Request
     private void ResolveSession()
     {
         if (cookies.TryGetValue("hsbst", out Cookie? cookie) &&
-            SessionManager.GetInstance().TryGetValidSession(cookie.value, out var existingSession) &&
+            SessionManager.GetInstance().TryGetValidSession(cookie.Value, out var existingSession) &&
             existingSession != null)
         {
             session = existingSession;
@@ -36,14 +36,14 @@ public partial class Request
 
         Cookie c = new()
         {
-            name = "hsbst",
-            value = sessionToken,
-            expiration = DateTime.UtcNow.AddTicks((long)config.DefaultSessionExpirationTime),
-            path = "/",
-            priority = Cookie.CookiePriority.HIGH,
+            Name = "hsbst",
+            Value = sessionToken,
+            Expires = DateTime.UtcNow.AddTicks((long)config.DefaultSessionExpirationTime),
+            Path = "/",
+            Priority = Cookie.CookiePriority.HIGH,
             HttpOnly = true,
-            secure = IsTls ? true : null,
-            sameSite = Cookie.SameSite.Lax
+            Secure = IsTls ? true : null,
+            SameSitePolicy = Cookie.SameSite.Lax
         };
 
         if (SessionCookieSink != null)

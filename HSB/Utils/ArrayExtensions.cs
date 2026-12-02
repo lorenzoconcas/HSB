@@ -1,6 +1,6 @@
 namespace HSB.Utils;
 
-public static class ArrayExtensions
+internal static class ArrayExtensions
 {
     private static int[] ComputeFailure(byte[] sequence)
     {

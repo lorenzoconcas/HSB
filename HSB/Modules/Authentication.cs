@@ -368,7 +368,7 @@ public sealed class AuthenticationManager
     author: "The HSB Team",
     description: "Authentication and authorization middleware"
 )]
-public class Authentication
+internal class Authentication
 {
     /// <summary>
     /// Request interceptor executed before endpoint invocation.

@@ -9,9 +9,9 @@ namespace HSB.Components;
 /// </summary>
 public class FormPart
 {
-    public string ContentDisposition;
-    public string Name;
-    public byte[] Data;
+    public string ContentDisposition { get; set; }
+    public string Name { get; set; }
+    public byte[] Data { get; set; }
 
     public FormPart(byte[] data)
     {

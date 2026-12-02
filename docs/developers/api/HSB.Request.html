@@ -47,10 +47,6 @@
 <h1>Request</h1>
 <p><span class="badge">class</span> <code>HSB</code> · assembly <code>HSB</code></p>
 <pre class="api-sig"><code>public class Request : IDisposable</code></pre>
-<h2 id="constructors">Constructors</h2>
-<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>Request(byte[] data, Socket socket, Configuration config, bool isTls = false)</code></td><td></td></tr>
-</tbody></table>
 <h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>string Body { get; }</code></td><td>Return the body of the request parsed as string</td></tr>
@@ -63,6 +59,8 @@
 <tr><td><code>string InvalidReason { get; }</code></td><td></td></tr>
 <tr><td><code>int InvalidStatusCode { get; }</code></td><td></td></tr>
 <tr><td><code>bool IsAjaxRequest { get; }</code></td><td>Returns if the request is an ajax request</td></tr>
+<tr><td><code>bool IsTls { get; }</code></td><td></td></tr>
+<tr><td><code>bool IsValidRequest { get; }</code></td><td></td></tr>
 <tr><td><code>IDictionary&lt;string, object&gt; Items { get; }</code></td><td></td></tr>
 <tr><td><code>HttpMethod Method { get; }</code></td><td>Return the method of the request</td></tr>
 <tr><td><code>Dictionary&lt;string, string&gt; Parameters { get; }</code></td><td>Return the parameters</td></tr>
@@ -74,12 +72,7 @@
 <tr><td><code>string RawTarget { get; }</code></td><td></td></tr>
 <tr><td><code>IReadOnlyList&lt;Cookie&gt; ResponseCookies { get; }</code></td><td></td></tr>
 <tr><td><code>string Url { get; }</code></td><td>Return the url of the request</td></tr>
-</tbody></table>
-<h2 id="fields">Fields</h2>
-<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>readonly bool IsTls</code></td><td></td></tr>
-<tr><td><code>bool IsValidRequest</code></td><td></td></tr>
-<tr><td><code>bool ValidRequest</code></td><td></td></tr>
+<tr><td><code>bool ValidRequest { get; }</code></td><td></td></tr>
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
@@ -103,13 +96,13 @@
 <tr><td><code>bool TryGetItem&lt;T&gt;(string key, out T value)</code></td><td></td></tr>
 </tbody></table>
 
-<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.RateLimitOptions.html"><small>Previous</small>RateLimitOptions</a><a class="next" href="../api/HSB.OpenApi.models.RequestBody.html"><small>Next</small>RequestBody</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.RateLimitOptions.html"><small>Previous</small>RateLimitOptions</a><a class="next" href="../api/HSB.RequestContext.html"><small>Next</small>RequestContext</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li><li class="l2"><a href="#fields">Fields</a></li><li class="l2"><a href="#methods">Methods</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#properties">Properties</a></li><li class="l2"><a href="#methods">Methods</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 0.1.2 · GPL-3.0</span>
+  <span>HSB 0.2.0 · GPL-3.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

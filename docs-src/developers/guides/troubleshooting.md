@@ -10,7 +10,7 @@ description: Symptoms, causes and fixes for the problems people meet most often.
 ## See what the server logs
 
 ```csharp
-config.Debug.enabled = true;     // log requests, routes, rejections and errors to the console
+config.Debug.Enabled = true;     // log requests, routes, rejections and errors to the console
 ```
 
 Without it HSB only prints start-up information, and the details of a handler exception are not sent to the client (a `500` page with a generic message).
@@ -44,4 +44,4 @@ Without it HSB only prints start-up information, and the details of a handler ex
 ## Reporting a problem
 
 Include the HSB version (`Server` logs it at start), the request as sent (`curl -v` output), the response headers and what the server logged with
-`Debug.enabled = true`. Security issues should be reported privately, see [`SECURITY.md`](https://github.com/lorenzoconcas/HSB/blob/main/SECURITY.md).
+`Debug.Enabled = true`. Security issues should be reported privately, see [`SECURITY.md`](https://github.com/lorenzoconcas/HSB/blob/main/SECURITY.md).

@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.models;
 
-public class SecurityScheme(
+internal class SecurityScheme(
     string type,
     string description,
     string name,

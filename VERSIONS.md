@@ -1,19 +1,29 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.1.2 (in preparation)
-Next release: HTTP edge cases (HEAD, 100-continue, conditional requests, ranges, compression).
+## 0.1.2
+Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
+### Focus
+- HTTP edge cases (HEAD, 100-continue, conditional requests, ranges, compression), the developer documentation site, and a round of fixes found while documenting.
 ### Added
+- **Developer documentation** at <https://lorenzoconcas.github.io/HSB/developers/>: guides, a configuration reference generated from the code, HTTP behaviour, recommendations and an API reference generated from the XML documentation. Sources are in `docs-src/developers`, `Tools/DocsBuilder` generates `docs/developers`; the code in the pages is compiled and tested (`Tests/HSB.Tests/Samples`). `SECURITY.md` describes how to report vulnerabilities.
+- `Request.Cookies` (the cookies the client sent) and `Form.Keys` / `Form.TryGet`.
 - **HEAD**: a HEAD request without its own route is served by the GET route, with the GET headers (including `Content-Length`) and no body; the connection stays open. An explicit `config.Head(...)` route wins.
 - **`Expect: 100-continue`**: the server sends `100 Continue` before the body is read (after the size limit check); any other expectation gets `417`.
 - **Static files**: `ETag` and `Last-Modified` from the file, `If-None-Match`/`If-Modified-Since` answered with `304`, single byte ranges answered with `206` (`If-Range` supported, `416` with `Content-Range: bytes */N` when unsatisfiable), `Accept-Ranges: bytes`, and an optional `Configuration.StaticCacheControl`. This applies to every `Response.SendFile(path)`.
 - **Response compression** (gzip and Brotli), opt-in through `Configuration.Compression` (`Enabled`, `MinSizeBytes`, `MimeTypes`, `Level`, `MaxStaticFileBytes`, JSON key `compression`). Negotiated with `Accept-Encoding` q-values; adds `Vary: Accept-Encoding` and a separate ETag per coding for static files. Streams, ranges and already encoded content are never compressed. See the BREACH note in the documentation before enabling it for pages that mix secrets and user input.
 ### Fixed
+- `Configuration.SaveToJson` wrote a file that `LoadFromJson` could not read, and a parse error ended the process. JSON keys are now optional (a file lists only what it changes) and case-insensitive, `maxBodySize` and `MaxBodySizeBytes` style names both work, and a bad file throws `InvalidDataException` naming the property. A configuration loaded from JSON no longer gets an allow-everything CORS policy unless CORS keys are present.
+- `config.Use(async (ctx, next) => ...)` (the form shown in the README) did not compile because two overloads matched.
+- `Form` threw on a field without a value, truncated values containing `=` and did not percent-decode; cookie values containing `=` (base64) were truncated.
+- CORS compared header names case-sensitively, but browsers send them in lower case, so preflights failed for configured `Content-Type`.
+- OpenAPI wrote route parameters as `:id`; they are now `{id}` and declared as required path parameters.
+- `BlockMode`, `IpAutoblock`, `CustomServerName`, `PublicUrl`, `ServeEmbeddedResource`, `EmbeddedResourcePrefix` and `DefaultSessionExpirationTime` could only be set from a JSON file; they are now ordinary settable members.
 - Registering two methods on the same path (for example `config.Get("/users")` and `config.Post("/users")`) made the `Server` constructor throw while building the OpenAPI document; the operations are now merged into one path item.
 - `304 Not Modified` was treated as a redirect and failed with a missing `Location`; only 301/302/303/307/308 need one.
 - Status lines used the placeholder reason phrase `Status` for most codes (206, 416, 417, 505, ...); all registered codes now have their standard phrase.
 ## 0.1.1
-Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
+Previous version (tag `v0.1.1`).
 ### Focus
 - Server lifecycle (start/stop/drain) and a 10x throughput gain from creating sessions on demand.
 ### Added

@@ -4,19 +4,29 @@
 
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.1.2 (in preparazione)
-Prossima release: casi limite HTTP (HEAD, 100-continue, richieste condizionali, range, compressione).
+## 0.1.2
+Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
+### Focus
+- Casi limite HTTP (HEAD, 100-continue, richieste condizionali, range, compressione), il sito di documentazione per sviluppatori e una serie di correzioni emerse mentre lo si scriveva.
 ### Added
+- **Documentazione per sviluppatori** su <https://lorenzoconcas.github.io/HSB/developers/>: guide, un riferimento della configurazione generato dal codice, il comportamento HTTP, raccomandazioni e un riferimento API generato dalla documentazione XML. I sorgenti sono in `docs-src/developers`, `Tools/DocsBuilder` genera `docs/developers`; il codice nelle pagine e' compilato e testato (`Tests/HSB.Tests/Samples`). `SECURITY.md` spiega come segnalare le vulnerabilita'.
+- `Request.Cookies` (i cookie inviati dal client) e `Form.Keys` / `Form.TryGet`.
 - **HEAD**: una richiesta HEAD senza rotta propria e' servita dalla rotta GET, con gli header del GET (compreso `Content-Length`) e senza body; la connessione resta aperta. Una rotta esplicita `config.Head(...)` ha la precedenza.
 - **`Expect: 100-continue`**: il server invia `100 Continue` prima di leggere il body (dopo il controllo del limite di dimensione); ogni altra aspettativa riceve `417`.
 - **File statici**: `ETag` e `Last-Modified` derivati dal file, `If-None-Match`/`If-Modified-Since` risolti con `304`, range di byte singoli con `206` (`If-Range` supportato, `416` con `Content-Range: bytes */N` se non soddisfacibile), `Accept-Ranges: bytes` e un opzionale `Configuration.StaticCacheControl`. Vale per ogni `Response.SendFile(path)`.
 - **Compressione delle risposte** (gzip e Brotli), opt-in con `Configuration.Compression` (`Enabled`, `MinSizeBytes`, `MimeTypes`, `Level`, `MaxStaticFileBytes`, chiave JSON `compression`). Negoziata con i q-value di `Accept-Encoding`; aggiunge `Vary: Accept-Encoding` e un ETag distinto per codifica nei file statici. Stream, range e contenuti gia' codificati non vengono mai compressi. Leggi la nota sull'attacco BREACH nella documentazione prima di attivarla per pagine che mescolano segreti e input dell'utente.
 ### Fixed
+- `Configuration.SaveToJson` scriveva un file che `LoadFromJson` non riusciva a leggere e un errore di parsing terminava il processo. Le chiavi JSON ora sono opzionali (un file elenca solo cio' che cambia) e senza distinzione tra maiuscole e minuscole, valgono sia `maxBodySize` sia `MaxBodySizeBytes` e un file errato lancia `InvalidDataException` indicando la proprieta'. Una configurazione caricata da JSON non riceve piu' una policy CORS che permette tutto, salvo chiavi CORS esplicite.
+- `config.Use(async (ctx, next) => ...)` (la forma del README) non compilava perche' due overload corrispondevano.
+- `Form` andava in errore con un campo senza valore, troncava i valori con `=` e non decodificava i percent; i valori dei cookie con `=` (base64) venivano troncati.
+- CORS confrontava i nomi degli header con distinzione tra maiuscole e minuscole, ma i browser li inviano in minuscolo: i preflight fallivano per `Content-Type` configurato.
+- OpenAPI scriveva i parametri di percorso come `:id`; ora sono `{id}` e dichiarati come parametri di percorso obbligatori.
+- `BlockMode`, `IpAutoblock`, `CustomServerName`, `PublicUrl`, `ServeEmbeddedResource`, `EmbeddedResourcePrefix` e `DefaultSessionExpirationTime` si potevano impostare solo da JSON; ora sono membri impostabili.
 - Registrare due metodi sullo stesso percorso (per esempio `config.Get("/users")` e `config.Post("/users")`) faceva lanciare un'eccezione al costruttore di `Server` durante la generazione del documento OpenAPI; le operazioni ora sono unite in un solo path item.
 - `304 Not Modified` era trattato come un redirect e falliva per `Location` mancante; solo 301/302/303/307/308 ne hanno bisogno.
 - Le status line usavano la frase segnaposto `Status` per la maggior parte dei codici (206, 416, 417, 505, ...); ora tutti i codici registrati hanno la frase standard.
 ## 0.1.1
-Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
+Versione precedente (tag `v0.1.1`).
 ### Focus
 - Ciclo di vita del server (avvio/arresto/drenaggio) e un guadagno di throughput di 10x creando le sessioni su richiesta.
 ### Added

@@ -57,7 +57,7 @@ configuration.Get("/api/meta", (Response response) =>
     response.SendJson(new
     {
         app = "BackofficeDemo",
-        version = "0.1.1",
+        version = "0.1.2",
         websocket = "/ws/notifications",
         swagger = "/swagger/index.html"
     });

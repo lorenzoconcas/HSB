@@ -4,8 +4,15 @@
 
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.1.0 (in preparazione)
-Prossima release stabile: gli interventi [MEDIUM] e [LOW] pianificati dopo la alpha. `AssemblyInfo.cs` indica ancora 0.1.0-alpha fino al tag.
+## 0.1.0
+Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
+### Focus
+- Prima release dopo la revisione di sicurezza della 0.1.0-alpha: keep-alive HTTP/1.1, preflight CORS, benchmark riproducibili, file sorgente grandi divisi per responsabilita' e gli interventi [MEDIUM]/[LOW] rimanenti.
+### Breaking changes (rispetto alla 0.1.0-alpha)
+- Le connessioni sono persistenti di default: client e proxy devono rispettare `Connection: close`; con `Http.EnableKeepAlive = false` si torna al comportamento precedente.
+- Il codice che scrive byte grezzi con `Response.Send(byte[])` continua a funzionare ma poi chiude la connessione; i metodi con framing (`Send`, `SendFile`, `SendJson`, ...) la mantengono aperta.
+### Migration notes
+- Aggiornando dalla 0.0.22 leggi anche i "Breaking changes" della 0.1.0-alpha qui sotto (default sicuri, policy same-origin dei WebSocket, parsing delle richieste piu' rigido).
 ### Added
 - **Keep-alive HTTP/1.1** (connessioni persistenti), attivo di default: piu' richieste sulla stessa connessione, le richieste in pipeline ricevono risposta in ordine e `Http.EnableKeepAlive`, `Http.MaxRequestsPerConnection` (default 1000) e `Http.KeepAliveTimeoutSeconds` (inattivita' tra richieste) lo controllano. HEAD, upgrade WebSocket, errori e `Response.Send(byte[])` grezzo chiudono la connessione. Benchmark su `/health`: da circa 2.400 a 6.400 richieste/s senza richieste fallite.
 - Preflight CORS: le richieste `OPTIONS` con `Origin` e `Access-Control-Request-Method` ricevono `204`, `Access-Control-Allow-Methods`/`-Headers` e `Access-Control-Max-Age`; gli `ExposedHeaders` configurati sono inviati come `Access-Control-Expose-Headers`.
@@ -24,7 +31,7 @@ Prossima release stabile: gli interventi [MEDIUM] e [LOW] pianificati dopo la al
 - Le risposte a HEAD contengono ancora un body e quindi chiudono la connessione.
 - Lo stack TLS personalizzato e' incompleto (previsto per la 0.2).
 ## 0.1.0-alpha
-Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
+Versione precedente (tag `v0.1.0-alpha`).
 ### Focus
 - Prima alpha verso la 0.1.0: revisione di sicurezza della pipeline delle richieste, con correzioni, e prima vera suite di test automatici con CI.
 ### Security

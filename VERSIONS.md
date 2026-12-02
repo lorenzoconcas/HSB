@@ -1,8 +1,15 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.1.0 (in preparation)
-Next stable release: the [MEDIUM] and [LOW] items planned after the alpha. `AssemblyInfo.cs` still reads 0.1.0-alpha until it is tagged.
+## 0.1.0
+Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
+### Focus
+- First release after the 0.1.0-alpha security review: HTTP/1.1 keep-alive, CORS preflight, reproducible benchmarks, the large source files split by responsibility, and the remaining [MEDIUM]/[LOW] items.
+### Breaking changes (since 0.1.0-alpha)
+- Connections are persistent by default: clients and proxies must honour `Connection: close`; set `Http.EnableKeepAlive = false` for the old behaviour.
+- Code that writes raw bytes with `Response.Send(byte[])` still works but closes the connection afterwards; use the framed senders (`Send`, `SendFile`, `SendJson`, ...) to keep it open.
+### Migration notes
+- Upgrading from 0.0.22: read the "Breaking changes" of 0.1.0-alpha below as well (secure defaults, WebSocket same-origin policy, stricter request parsing).
 ### Added
 - **HTTP/1.1 keep-alive** (persistent connections), enabled by default: several requests are served on one connection, pipelined requests are answered in order, and `Http.EnableKeepAlive`, `Http.MaxRequestsPerConnection` (default 1000) and `Http.KeepAliveTimeoutSeconds` (idle time between requests) control it. HEAD requests, WebSocket upgrades, errors and raw `Response.Send(byte[])` close the connection. Benchmark on `/health`: about 2,400 -> 6,400 requests/s with no failed requests.
 - CORS preflight: `OPTIONS` requests with `Origin` and `Access-Control-Request-Method` are answered with `204`, `Access-Control-Allow-Methods`/`-Headers` and `Access-Control-Max-Age`; configured `ExposedHeaders` are sent as `Access-Control-Expose-Headers`.
@@ -21,7 +28,7 @@ Next stable release: the [MEDIUM] and [LOW] items planned after the alpha. `Asse
 - HEAD responses still carry a body and therefore close the connection.
 - The custom TLS stack is unfinished (planned for 0.2).
 ## 0.1.0-alpha
-Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
+Previous version (tag `v0.1.0-alpha`).
 ### Focus
 - First alpha toward 0.1.0: a security review of the request pipeline, with fixes, and the first real automated test suite and CI.
 ### Security

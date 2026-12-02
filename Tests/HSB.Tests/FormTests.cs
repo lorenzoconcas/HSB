@@ -1,0 +1,62 @@
+using System.Text;
+using HSB.Components;
+using Xunit;
+
+namespace HSB.Tests;
+
+public sealed class FormTests
+{
+    [Fact]
+    public void ParsesNamesAndValues_WithPercentDecoding()
+    {
+        var form = new Form("name=Ada+Lovelace&city=New%20York&token=abc%3D%3D");
+
+        Assert.Equal("Ada Lovelace", form.Get("name"));
+        Assert.Equal("New York", form.Get("city"));
+        Assert.Equal("abc==", form.Get("token"));
+    }
+
+    [Fact]
+    public void ValuesMayContainEqualsSigns()
+    {
+        Assert.Equal("a=b=c", new Form("v=a=b=c").Get("v"));
+    }
+
+    [Theory]
+    [InlineData("a=1&b")]
+    [InlineData("a=1&&b=2&")]
+    [InlineData("=orphan&a=1")]
+    [InlineData("")]
+    [InlineData("a=%zz")]
+    public void MalformedBodies_DoNotThrow(string body)
+    {
+        var form = new Form(body);
+
+        Assert.Equal("", form.Get("missing"));
+    }
+
+    [Fact]
+    public void FieldWithoutAValue_IsEmpty_AndTheFirstDuplicateWins()
+    {
+        var form = new Form("flag&a=1&a=2");
+
+        Assert.True(form.TryGet("flag", out var flag));
+        Assert.Equal("", flag);
+        Assert.Equal("1", form.Get("a"));
+        Assert.Equal(["flag", "a"], form.Keys);
+    }
+
+    [Fact]
+    public async Task AFormPost_WithAKeyOnly_IsNotRejectedAsABadRequest()
+    {
+        var server = TestServer.Start(config => config.Post("/form", (Request req, Response res) =>
+            res.Send(req.GetFormData().Get("name") + "|" + req.GetFormData().Get("flag"))));
+        var body = "name=Ada+B&flag";
+
+        var response = await server.SendRawAsync(
+            $"POST /form HTTP/1.1\r\nHost: x\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: {Encoding.UTF8.GetByteCount(body)}\r\n\r\n{body}");
+
+        Assert.Equal(200, TestServer.StatusOf(response));
+        Assert.EndsWith("Ada B|", response);
+    }
+}

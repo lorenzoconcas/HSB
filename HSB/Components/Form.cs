@@ -1,22 +1,51 @@
 namespace HSB.Components;
 
+/// <summary>
+/// An <c>application/x-www-form-urlencoded</c> body: names and values are percent-decoded (<c>+</c> is a space),
+/// a name without a value is an empty value, and when a name repeats the first occurrence wins.
+/// </summary>
 public class Form
 {
-    private readonly Dictionary<string, string> parts = [];
+    private readonly Dictionary<string, string> parts = new(StringComparer.Ordinal);
+
     public Form(string body)
     {
-        var values = body.Split("&");
-        foreach (var v in values)
+        foreach (var pair in body.Split('&', StringSplitOptions.RemoveEmptyEntries))
         {
-            var d = v.Split("=");
+            var separator = pair.IndexOf('=');
+            var name = Decode(separator < 0 ? pair : pair[..separator]);
+            var value = separator < 0 ? "" : Decode(pair[(separator + 1)..]);
 
-            if (!parts.ContainsKey(d[0]))
-                parts.Add(d[0], d[1]);
+            if (name.Length > 0)
+            {
+                parts.TryAdd(name, value);
+            }
         }
     }
 
+    /// <summary>The names present in the form, in the order they first appeared.</summary>
+    public IReadOnlyCollection<string> Keys => parts.Keys;
+
+    /// <summary>The value of a field, or an empty string when the field is absent.</summary>
     public string Get(string value)
     {
-        return parts[value] ?? "";
+        return parts.TryGetValue(value, out var found) ? found : "";
+    }
+
+    public bool TryGet(string name, out string value)
+    {
+        return parts.TryGetValue(name, out value!);
+    }
+
+    private static string Decode(string text)
+    {
+        try
+        {
+            return Uri.UnescapeDataString(text.Replace('+', ' '));
+        }
+        catch (UriFormatException)
+        {
+            return text; // a malformed escape is kept as typed instead of failing the whole request
+        }
     }
 }

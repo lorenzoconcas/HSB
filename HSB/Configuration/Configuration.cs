@@ -360,6 +360,11 @@ public class Configuration
         MiddlewareAdded?.Invoke();
     }
 
+    /// <summary>
+    /// Adds a middleware written as an <c>async</c> lambda: <c>config.Use(async (ctx, next) => { ...; await next(); })</c>.
+    /// Without the priority an async lambda matches both overloads and the call does not compile.
+    /// </summary>
+    [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
     public void Use(Func<RequestContext, MiddlewareNext, Task> requestMiddleware)
     {
         Use(new RequestMiddleware(async (ctx, next) => await requestMiddleware(ctx, next)));

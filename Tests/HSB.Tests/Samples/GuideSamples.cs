@@ -1,0 +1,359 @@
+using System.Diagnostics;
+using HSB;
+using HSB.Components;
+using HSB.Components.Controller;
+using HSB.Components.WebSockets;
+using HSB.Constants.TLS;
+using HSB.Modules;
+using HSB.OpenApi;
+using HSB.OpenApi.Attributes;
+using HSB.OpenApi.models;
+
+namespace HSB.Tests.Samples;
+
+public static class GuideSamples
+{
+    // ---- middleware ---------------------------------------------------------------------------------
+
+    public static void MiddlewareTiming(Configuration config)
+    {
+        #region docs:middleware-timing
+        config.Use(async (RequestContext ctx, MiddlewareNext next) =>
+        {
+            var started = Stopwatch.GetTimestamp();
+
+            await next();   // the rest of the pipeline, handler included
+
+            var ms = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+            Console.WriteLine($"{ctx.Request.Method} {ctx.Request.Url} took {ms:0.0} ms");
+        });
+        #endregion
+    }
+
+    public static void MiddlewareShortCircuit(Configuration config, Func<bool> inMaintenance)
+    {
+        #region docs:middleware-short-circuit
+        config.Use(async (RequestContext ctx, MiddlewareNext next) =>
+        {
+            if (inMaintenance())
+            {
+                ctx.Response.SetHeader("Retry-After", "120");
+                ctx.Response.Send("Back soon", "text/plain", 503);
+                return;                 // not calling next() stops the request here
+            }
+
+            await next();
+        });
+        #endregion
+    }
+
+    public static void MiddlewareItems(Configuration config)
+    {
+        #region docs:middleware-items
+        config.Use(async (RequestContext ctx, MiddlewareNext next) =>
+        {
+            ctx.Request.SetItem("request-id", Guid.NewGuid().ToString("N"));   // per-request data
+            await next();
+        });
+
+        config.Get("/whoami", (Request req, Response res) =>
+        {
+            req.TryGetItem<string>("request-id", out var id);
+            res.Send($"request {id}");
+        });
+        #endregion
+    }
+
+    // ---- authentication -----------------------------------------------------------------------------
+
+    public static void AuthenticationSetup()
+    {
+        #region docs:auth-setup
+        AuthenticationSettings.Instance.EnableBearer = true;
+        AuthenticationSettings.Instance.EnableApiKey = true;
+        AuthenticationSettings.Instance.ApiKeyHeaderName = "X-Api-Key";
+
+        // identities: the token (or key, or user) maps to a name and roles
+        AuthenticationManager.Instance.AddBearerToken("t0ken-ada", "ada", roles: ["admin"]);
+        AuthenticationManager.Instance.AddBearerToken("t0ken-bob", "bob", roles: ["reader"]);
+        AuthenticationManager.Instance.AddApiKey("key-for-service-x", "service-x", roles: ["reader"]);
+        #endregion
+    }
+
+    public static void AuthenticationCustom()
+    {
+        #region docs:auth-custom
+        AuthenticationSettings.Instance.EnableCustom = true;
+        AuthenticationManager.Instance.CustomContextValidator = request =>
+        {
+            // return null to refuse the request, or the identity of the caller
+            if (!request.Headers.TryGetValue("X-Internal-Token", out var token) || token != "internal")
+            {
+                return null!;
+            }
+
+            return new AuthContext { Username = "internal-job", AuthType = AuthType.Custom, Roles = ["reader"] };
+        };
+        #endregion
+    }
+
+    // ---- websocket (minimal) --------------------------------------------------------------------------
+
+    public static void WebSocketMinimal(Configuration config)
+    {
+        #region docs:ws-minimal
+        config.WebSocket("/echo", socket =>
+        {
+            socket.OnOpen(() => socket.Send("connected"));
+            socket.OnMessage(message => socket.Send(message.IsText ? "echo: " + message.Text : "binary frame"));
+            socket.OnClose(() => Console.WriteLine($"{socket.Id} left"));
+        });
+        #endregion
+    }
+
+    public static void WebSocketOrigins(Configuration config)
+    {
+        #region docs:ws-origins
+        // browsers may only connect from these origins (a request without an Origin header, such as a native client, is fine)
+        config.WebSocketOptions.AllowedOrigins = ["https://app.example.com"];
+
+        // protect each connection from floods and cap the number of sockets
+        config.WebSocketOptions.MaxMessagesPerSecond = 50;
+        config.WebSocketOptions.MaxConnectionsPerIp = 20;
+        #endregion
+    }
+
+    // ---- streaming ----------------------------------------------------------------------------------------
+
+    public static void Streaming(Configuration config)
+    {
+        #region docs:streaming-ndjson
+        config.Get("/events", async (Request req, Response res) =>
+        {
+            await res.InitStream("application/x-ndjson");
+
+            for (var i = 0; i < 5; i++)
+            {
+                await res.AddStreamChunk($"{{\"tick\":{i}}}\n");
+                await Task.Delay(100);
+            }
+
+            await res.EndStream();      // always finish a stream, it sends the terminating chunk
+        });
+        #endregion
+    }
+
+    // ---- uploads ------------------------------------------------------------------------------------------
+
+    public static void Upload(Configuration config)
+    {
+        #region docs:upload
+        config.Upload.MaxFileSizeBytes = 20 * Configuration.MEGABYTE;
+        config.Upload.TempPath = "./temp";
+
+        config.Post("/upload", (Request req, Response res) =>
+        {
+            var form = req.GetMultiPartFormData();
+            if (form is null)
+            {
+                res.Json(new { error = "multipart/form-data expected" }, 400);
+                return;
+            }
+
+            var saved = new List<string>();
+            foreach (var file in form.GetFiles())
+            {
+                file.SaveToDisk("./uploads");       // the client's file name is reduced to a safe one
+                saved.Add(file.FileName);
+            }
+
+            res.Json(new { saved });
+        });
+        #endregion
+    }
+
+    // ---- static files -------------------------------------------------------------------------------------
+
+    public static void StaticFiles(Configuration config)
+    {
+        #region docs:static-files
+        config.StaticFolderPath = "./www";
+        config.StaticCacheControl = "public, max-age=3600";   // optional: lets browsers reuse files without asking
+        config.Compression.Enabled = true;                    // small text files are sent gzip/Brotli compressed
+        #endregion
+    }
+
+    // ---- sessions -----------------------------------------------------------------------------------------
+
+    public static void Sessions(Configuration config)
+    {
+        #region docs:sessions
+        config.Get("/visit", (Request req, Response res) =>
+        {
+            var session = req.GetSession();              // creates the session and its cookie on first use
+            var visits = session.GetAttribute<int>("visits") + 1;
+            session.SetAttribute("visits", visits);
+
+            res.Send($"visit number {visits}");           // the cookie goes out with this response
+        });
+        #endregion
+    }
+
+    // ---- cors ---------------------------------------------------------------------------------------------
+
+    public static void CorsPolicy(Configuration config)
+    {
+        #region docs:cors
+        config.GlobalCors = new Cors(
+            origins: ["https://app.example.com"],
+            methods: ["GET", "POST"],
+            headers: ["Content-Type", "Authorization"],
+            exposed: ["X-Total-Count"]);
+        #endregion
+    }
+
+    // ---- security -----------------------------------------------------------------------------------------
+
+    public static void SecurityHardening(Configuration config)
+    {
+        #region docs:security
+        // already on: nosniff, X-Frame-Options, Referrer-Policy and request validation. Tighten them:
+        config.Security.Headers.AddStrictTransportSecurityHeader = true;     // only if the whole site is HTTPS
+        config.Security.Headers.AddPermissionsPolicyHeader = true;
+        config.Security.Validation.AllowedHosts = ["api.example.com"];     // refuse any other Host header
+
+        // opt in to per-IP throttling
+        config.Security.RateLimit.Enabled = true;
+        config.Security.RateLimit.PermitLimit = 120;       // requests per refill period...
+        config.Security.RateLimit.BurstLimit = 200;        // ...with room for short bursts
+        config.Security.RateLimit.RefillPeriodSeconds = 60;
+        config.Security.RateLimit.AddResponseHeaders = true;
+
+        // limits that bound memory and time per connection
+        config.Http.MaxBodySizeBytes = 5 * Configuration.MEGABYTE;
+        config.Http.MaxConcurrentConnections = 2000;
+        #endregion
+    }
+
+    // ---- tls ------------------------------------------------------------------------------------------------
+
+    public static void Tls(Configuration config)
+    {
+        #region docs:tls
+        config.SslSettings = new SslConfiguration("certificate.p12", "password")
+        {
+            PortMode = SSL_PORT_MODE.DUAL_PORT,   // HTTP on Port, HTTPS on SslPort
+            SslPort = 8443,
+            UpgradeUnsecureRequests = true,       // redirect plain HTTP requests to HTTPS
+            SslHandler = SslHandler.Native        // the .NET TLS implementation (default)
+        };
+        #endregion
+    }
+
+    // ---- openapi --------------------------------------------------------------------------------------------
+
+    public static void OpenApiInfo(Configuration config)
+    {
+        #region docs:openapi-info
+        config.OpenApiSettings.Info = new Info("Orders API", "Create and query orders") { Version = "1.2.0" };
+        config.OpenApiSettings.Path = "/docs";                    // Swagger page (default: /api)
+        config.OpenApiSettings.Mode = Mode.Full;                  // Disabled | SwaggerOnly | FileOnly | Full
+        #endregion
+    }
+
+    // ---- shutdown ---------------------------------------------------------------------------------------------
+
+    public static void GracefulShutdown(Configuration config)
+    {
+        #region docs:shutdown
+        using var server = new Server(config);
+
+        Console.CancelKeyPress += (_, e) =>
+        {
+            e.Cancel = true;                                   // do not kill the process, stop the server instead
+            server.Stop(TimeSpan.FromSeconds(10));             // wait up to 10 s for requests in progress
+        };
+
+        server.Start();                                        // returns after Stop()
+        #endregion
+    }
+}
+
+#region docs:module-custom
+// Only classes in the HSB.Modules namespace are enabled by default: enable yours explicitly
+// (config.EnabledModules.Add(typeof(RejectBotsModule).FullName!)).
+[Module(ModuleType.RequestInterceptor, priority: 10, name: "Reject bots", author: "me", description: "Refuses known bad crawlers")]
+public class RejectBotsModule
+{
+    [ModuleInvokeMethod]
+    public ModuleExitCode Run(Request req, Response res)
+    {
+        if (req.Headers.TryGetValue("User-Agent", out var agent) && agent.Contains("BadBot", StringComparison.OrdinalIgnoreCase))
+        {
+            res.Send("Forbidden", "text/plain", 403);
+            return ModuleExitCode.Reject;           // stops the request: nothing after this module runs
+        }
+
+        return ModuleExitCode.Continue;
+    }
+}
+#endregion
+
+#region docs:auth-controller
+[Controller("/api/admin")]
+public class AdminController
+{
+    [Get("/stats")]
+    [RequireAuth(AuthType.Bearer | AuthType.ApiKey, Roles = ["admin"])]
+    public void Stats(Request req, Response res)
+    {
+        var caller = req.GetAuthContext();          // who is calling, as registered with the AuthenticationManager
+        res.Json(new { user = caller.Username, roles = caller.Roles });
+    }
+
+    [Get("/ping")]
+    [RequireAuth(AuthType.Bearer)]                  // any valid bearer token, no role needed
+    public void Ping(Request req, Response res) => res.Send("pong");
+}
+#endregion
+
+#region docs:ws-controller
+[Controller("/realtime")]
+public class ChatController
+{
+    [Ws("/chat")]
+    public void Chat(WebSocketConnection socket)
+    {
+        socket.OnMessage(message =>
+        {
+            // tell everyone else on this endpoint
+            socket.BroadcastExceptSelf($"{socket.RemoteIp}: {message.Text}");
+        });
+    }
+}
+#endregion
+
+#region docs:ws-auth
+[Controller("/realtime")]
+public class PrivateFeedController
+{
+    // [RequireAuth] is checked during the handshake: an anonymous client gets 401 instead of a socket
+    [Ws("/private")]
+    [RequireAuth(AuthType.Bearer)]
+    public void Feed(WebSocketConnection socket) => socket.OnOpen(() => socket.Send("welcome"));
+}
+#endregion
+
+#region docs:openapi-attributes
+[Controller("/api/orders")]
+[ApiTag("Orders")]
+public class OrdersController
+{
+    [Get("/:id")]
+    [ApiSummary("Get one order")]
+    [ApiDescription("Returns the order with the given identifier.")]
+    [ApiResponse(200, "The order")]
+    [ApiResponse(404, "No such order")]
+    public void Get(Request req, Response res) => res.Json(new { id = req.Parameters["id"] });
+}
+#endregion

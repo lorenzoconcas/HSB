@@ -93,6 +93,7 @@ public sealed class IpFilterTests : IDisposable
         Assert.Equal(200, TestServer.StatusOf(await Ping(server)));
 
         File.WriteAllText(BanFile, "10.9.9.9\n127.0.0.1\n::ffff:127.0.0.1\n::1\n");
+        await Task.Delay(1200); // lists are re-read at most once per second
         Assert.Equal(403, TestServer.StatusOf(await Ping(server)));
     }
 }
@@ -128,7 +129,19 @@ public sealed class IpListStoreTests : IDisposable
         File.WriteAllText(path, "1.1.1.1\n");
         Assert.True(Utils.IpListStore.Contains(path, "1.1.1.1"));
 
-        File.WriteAllText(path, "2.2.2.2\n");
+        File.WriteAllText(path, "2.2.2.2\n3.3.3.3\n"); // different length: seen immediately
+        Assert.False(Utils.IpListStore.Contains(path, "1.1.1.1"));
+        Assert.True(Utils.IpListStore.Contains(path, "2.2.2.2"));
+    }
+
+    [Fact]
+    public async Task Contains_SeesSameLengthEditsWithinASecond()
+    {
+        File.WriteAllText(path, "1.1.1.1\n");
+        Assert.True(Utils.IpListStore.Contains(path, "1.1.1.1"));
+
+        File.WriteAllText(path, "2.2.2.2\n"); // same length, possibly the same timestamp tick
+        await Task.Delay(1200);
         Assert.False(Utils.IpListStore.Contains(path, "1.1.1.1"));
         Assert.True(Utils.IpListStore.Contains(path, "2.2.2.2"));
     }

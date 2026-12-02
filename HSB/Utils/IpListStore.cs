@@ -11,7 +11,13 @@ internal static class IpListStore
     /// <summary>Upper bound for auto-appended entries, so an attacker cannot grow the file without limit.</summary>
     public const int MaxEntries = 100_000;
 
-    private sealed record Snapshot(DateTime LastWriteUtc, long Length, HashSet<string> Entries);
+    /// <summary>
+    /// A snapshot is also refreshed after this long even when size and timestamp look unchanged: file systems with
+    /// coarse timestamps (or an edit of the same length within one tick) would otherwise serve a stale list.
+    /// </summary>
+    private static readonly long MaxSnapshotAgeTicks = TimeSpan.FromSeconds(1).Ticks;
+
+    private sealed record Snapshot(DateTime LastWriteUtc, long Length, long LoadedAtTicks, HashSet<string> Entries);
 
     private static readonly ConcurrentDictionary<string, Snapshot> Cache = new();
     private static readonly object WriteLock = new();
@@ -66,7 +72,8 @@ internal static class IpListStore
 
         if (Cache.TryGetValue(path, out var snapshot) &&
             snapshot.LastWriteUtc == info.LastWriteTimeUtc &&
-            snapshot.Length == info.Length)
+            snapshot.Length == info.Length &&
+            DateTime.UtcNow.Ticks - snapshot.LoadedAtTicks < MaxSnapshotAgeTicks)
         {
             return snapshot.Entries;
         }
@@ -79,7 +86,7 @@ internal static class IpListStore
                     .Where(line => line.Length > 0 && !line.StartsWith('#')),
                 StringComparer.OrdinalIgnoreCase);
 
-            Cache[path] = new Snapshot(info.LastWriteTimeUtc, info.Length, entries);
+            Cache[path] = new Snapshot(info.LastWriteTimeUtc, info.Length, DateTime.UtcNow.Ticks, entries);
             return entries;
         }
         catch (IOException)

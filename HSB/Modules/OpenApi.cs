@@ -8,6 +8,8 @@ namespace HSB.Modules;
     description: "This module scans sets up a complete OpenAPI json and a swagger endpoint")]
 public class OpenApi
 {
+    private static readonly object FileWriteLock = new();
+
     [ModuleInvokeMethod]
     public ModuleExitCode Run(Configuration config)
     {
@@ -20,8 +22,21 @@ public class OpenApi
 
         if (config.OpenApiSettings.Mode is Mode.Full or Mode.FileOnly)
         {
-            File.WriteAllText(config.OpenApiSettings.FilePath,
-                config.GetSharedObject("openapi.json") as string);
+            // The file is a convenience copy (the endpoints serve the document from memory), so a locked or
+            // read-only target must never stop the server from starting; several servers in one process
+            // (tests, multi-host setups) share the same default path, hence the lock.
+            try
+            {
+                lock (FileWriteLock)
+                {
+                    File.WriteAllText(config.OpenApiSettings.FilePath,
+                        config.GetSharedObject("openapi.json") as string);
+                }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                config.Debug.WARNING($"Could not write {config.OpenApiSettings.FilePath}: {e.Message}");
+            }
         }
 
         if (config.OpenApiSettings.Mode is Mode.SwaggerOnly or Mode.Full)

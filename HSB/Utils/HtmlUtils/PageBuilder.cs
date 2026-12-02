@@ -70,8 +70,12 @@ public class PageBuilder(string title)
 
     public static string GetFooterString(Configuration c)
     {
+        // The exact version is only shown when debugging: it tells an attacker which known issues apply.
+        var version = c.Debug.enabled
+            ? $" v{Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "1.0.0"}"
+            : "";
         return c.CustomServerName ??
-               $"HSB v{Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "1.0.0"} &bull; Copyright &copy 2021-{DateTime.Now.Year} HSB Team";
+               $"HSB{version} &bull; Copyright &copy 2021-{DateTime.Now.Year} HSB Team";
     }
 
     public string Render()

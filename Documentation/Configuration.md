@@ -84,12 +84,16 @@ The middleware context exposes:
 
 ##### Security
 
-The `Security` property contains three opt-in groups:
+The `Security` property contains three groups:
 
-| Property | Description |
-| -------- | ----------- |
-| `Security.Headers` | Adds configurable security headers to responses |
-| `Security.Validation` | Enforces host/path/query/cookie validation rules |
-| `Security.RateLimit` | Enables per-IP token-bucket throttling with optional response headers |
+| Property | Default | Description |
+| -------- | ------- | ----------- |
+| `Security.Headers` | **on** | Adds `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer` (HSTS, COOP/CORP and Permissions-Policy are opt-in) |
+| `Security.Validation` | **on** | Bounds path, query and cookie sizes; refuses backslashes and encoded traversal in the path; optional `AllowedHosts` |
+| `Security.RateLimit` | off | Per-IP token-bucket throttling with optional response headers; needs tuning per application, so it is not enabled by default |
+
+Set `Security.Headers.Enabled = false` or `Security.Validation.Enabled = false` to opt out, for example when your pages are embedded in iframes.
+
+Other protections with their own options: `Http` (`MaxBodySizeBytes`, `HeaderReadTimeoutSeconds` as a total header deadline, `MaxConcurrentConnections`), `Upload` (`MaxFileSizeBytes`, `MaxParts`), `WebSocketOptions` (see [WebSockets.md](./WebSockets.md)) and `SessionManager.GetInstance().MaxSessions`.
 
 ---

@@ -225,3 +225,17 @@ public sealed class ErrorPageTests
         }
     }
 }
+
+public sealed class VersionDisclosureTests
+{
+    private static readonly TestServer Server = TestServer.Start(_ => { });
+
+    [Fact]
+    public async Task ErrorPage_DoesNotAnnounceTheExactVersion()
+    {
+        var response = await Server.SendRawAsync("GET /nope HTTP/1.1\r\nHost: x\r\n\r\n");
+
+        Assert.Equal(404, TestServer.StatusOf(response));
+        Assert.DoesNotMatch(@"HSB v?\d+\.\d+\.\d+", response);
+    }
+}

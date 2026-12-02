@@ -307,6 +307,8 @@ public sealed class AuthenticationManager
 
         if (!_basicUsers.TryGetValue(username, out var credential))
         {
+            // Spend the same time as for a wrong password so response timing does not reveal which user names exist.
+            FixedTimeEquals(DummyPassword, password);
             return false;
         }
 
@@ -338,6 +340,8 @@ public sealed class AuthenticationManager
                 : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         };
     }
+
+    private const string DummyPassword = "hsb-unknown-user-placeholder";
 
     private static bool FixedTimeEquals(string left, string right)
     {

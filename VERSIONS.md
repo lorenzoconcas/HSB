@@ -1,6 +1,23 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
+## 0.1.0 (in preparation)
+Next stable release: the [MEDIUM] and [LOW] items planned after the alpha. `AssemblyInfo.cs` still reads 0.1.0-alpha until it is tagged.
+### Added
+- CORS preflight: `OPTIONS` requests with `Origin` and `Access-Control-Request-Method` are answered with `204`, `Access-Control-Allow-Methods`/`-Headers` and `Access-Control-Max-Age`; configured `ExposedHeaders` are sent as `Access-Control-Expose-Headers`.
+- `Scripts/benchmark.sh`: reproducible k6 benchmark that stores the environment next to the result in `Documentation/benchmarks/`; `Documentation/Benchmark.md` replaces the old unreproducible throughput claim with a measured figure and its limits.
+- OpenAPI tests, `Documentation/README.md` (index) and `Experiments/README.md`.
+### Changed
+- `Server`, `Request` and `Response` are split into partial classes by responsibility (no behavior change); `Server.cs` went from 1740 to about 410 lines.
+- The OpenAPI document always contains a valid `info` object (default title and version `1.0.0`); generated `openapi.json` files are no longer tracked.
+- Request heads are always decoded as UTF-8 (the reader had already validated them), and error pages show the HSB version only when the debugger is enabled.
+- Shipped plans, the old 0.0.19 benchmark notes and the removed Servlet documentation moved to `Documentation/archive/`; `tag-build.yml` runs the tests before uploading artifacts.
+### Fixed
+- `SendCode`/`Redirect` no longer append two stray bytes after the headers of an empty response.
+- Basic authentication takes the same time for unknown users as for a wrong password.
+### Known limitations
+- HTTP/1.1 keep-alive is not implemented: every response closes the connection, which caps benchmark throughput.
+- The custom TLS stack is unfinished (planned for 0.2).
 ## 0.1.0-alpha
 Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
 ### Focus

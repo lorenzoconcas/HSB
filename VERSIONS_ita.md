@@ -1,6 +1,26 @@
 # HSB Versions
+
+> Traduzione italiana di [VERSIONS.md](./VERSIONS.md). Il riferimento e' la versione inglese: in caso di differenze vale quella. Ultimo allineamento: 0.1.0-alpha.
+
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
+## 0.1.0 (in preparazione)
+Prossima release stabile: gli interventi [MEDIUM] e [LOW] pianificati dopo la alpha. `AssemblyInfo.cs` indica ancora 0.1.0-alpha fino al tag.
+### Added
+- Preflight CORS: le richieste `OPTIONS` con `Origin` e `Access-Control-Request-Method` ricevono `204`, `Access-Control-Allow-Methods`/`-Headers` e `Access-Control-Max-Age`; gli `ExposedHeaders` configurati sono inviati come `Access-Control-Expose-Headers`.
+- `Scripts/benchmark.sh`: benchmark k6 riproducibile che salva l'ambiente accanto al risultato in `Documentation/benchmarks/`; `Documentation/Benchmark.md` sostituisce la vecchia cifra non riproducibile con un valore misurato e i suoi limiti.
+- Test OpenAPI, `Documentation/README.md` (indice) e `Experiments/README.md`.
+### Changed
+- `Server`, `Request` e `Response` sono divisi in classi parziali per responsabilita' (nessun cambio di comportamento); `Server.cs` e' passato da 1740 a circa 410 righe.
+- Il documento OpenAPI contiene sempre un oggetto `info` valido (titolo e versione `1.0.0` di default); i file `openapi.json` generati non sono piu' tracciati.
+- Le request head sono sempre decodificate come UTF-8 (il reader le aveva gia' validate) e le pagine di errore mostrano la versione di HSB solo con il debugger attivo.
+- Piani gia' rilasciati, note del benchmark 0.0.19 e documentazione del Servlet rimosso sono in `Documentation/archive/`; `tag-build.yml` esegue i test prima di caricare gli artifact.
+### Fixed
+- `SendCode`/`Redirect` non aggiungono piu' due byte spuri dopo gli header di una risposta vuota.
+- L'autenticazione Basic impiega lo stesso tempo per utenti sconosciuti e per password errate.
+### Known limitations
+- Il keep-alive HTTP/1.1 non e' implementato: ogni risposta chiude la connessione, il che limita il throughput nei benchmark.
+- Lo stack TLS personalizzato e' incompleto (previsto per la 0.2).
 ## 0.1.0-alpha
 Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
 ### Focus

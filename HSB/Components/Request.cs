@@ -93,18 +93,9 @@ public partial class Request : IDisposable
             ClientIpVersion = rIEP.AddressFamily;
         }
 
-        switch (EncodingUtils.GetEncoding(headerData))
-        {
-            case UTF8Encoding:
-                reqText = Encoding.UTF8.GetString(headerData);
-                break;
-            case UTF32Encoding:
-                reqText = Encoding.UTF32.GetString(headerData);
-                break;
-            case ASCIIEncoding:
-                reqText = Encoding.ASCII.GetString(headerData);
-                break;
-        }
+        // HttpRequestReader has already validated the head as UTF-8; sniffing other encodings here would only
+        // give a second, different interpretation of the same bytes.
+        reqText = Encoding.UTF8.GetString(headerData);
 
         if (reqText.Replace("\0", "") == "")
         {
@@ -303,7 +294,7 @@ public partial class Request : IDisposable
         if (oAuth10Information != null)
             Terminal.Info(oAuth10Information);
 
-        Terminal.Info($"Has oAuth2.0? {oAuth20Token != ""} {oAuth20Token}");
+        Terminal.Info($"Has oAuth2.0? {oAuth20Token != ""}"); // never log the token itself
 
     }
     public override string ToString()

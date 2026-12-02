@@ -1,0 +1,101 @@
+(function () {
+  var script = document.currentScript || document.querySelector('script[data-root]');
+  var root = script ? script.getAttribute('data-root') || '' : '';
+  var html = document.documentElement;
+
+  document.getElementById('theme').addEventListener('click', function () {
+    var dark = html.classList.toggle('dark');
+    try { localStorage.theme = dark ? 'dark' : 'light'; } catch (e) {}
+  });
+
+  var menu = document.getElementById('menu'), sidebar = document.getElementById('sidebar');
+  menu.addEventListener('click', function () {
+    var open = sidebar.classList.toggle('open');
+    menu.setAttribute('aria-expanded', open);
+  });
+
+  // copy buttons on code blocks
+  document.querySelectorAll('pre').forEach(function (pre) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+    b.addEventListener('click', function () {
+      var text = pre.querySelector('code').innerText;
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+        b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+      }, function () { b.textContent = 'Press Ctrl+C'; });
+    });
+    pre.appendChild(b);
+  });
+
+  // table of contents: highlight the section being read
+  var links = [].slice.call(document.querySelectorAll('.toc a'));
+  if (links.length && 'IntersectionObserver' in window) {
+    var map = {};
+    links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting && map[e.target.id]) {
+          links.forEach(function (a) { a.classList.remove('on'); });
+          map[e.target.id].classList.add('on');
+        }
+      });
+    }, { rootMargin: '-70px 0px -70% 0px' });
+    Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  }
+
+  // search
+  var input = document.getElementById('q'), box = document.getElementById('results'), index = null, selected = -1;
+  function load() {
+    if (index) return Promise.resolve(index);
+    return fetch(root + 'assets/search-index.json').then(function (r) { return r.json(); }).then(function (d) { return index = d; });
+  }
+  function score(item, terms) {
+    var s = 0, title = item.title.toLowerCase(), heads = item.headings.toLowerCase(), text = item.text.toLowerCase();
+    for (var i = 0; i < terms.length; i++) {
+      var t = terms[i], hit = 0;
+      if (title.indexOf(t) >= 0) hit += 10;
+      if (heads.indexOf(t) >= 0) hit += 4;
+      if (text.indexOf(t) >= 0) hit += 1;
+      if (!hit) return 0;
+      s += hit;
+    }
+    return s;
+  }
+  function render(items) {
+    box.innerHTML = '';
+    if (!items.length) { box.innerHTML = '<p>No results.</p>'; box.hidden = false; return; }
+    items.forEach(function (it) {
+      var a = document.createElement('a');
+      a.href = root + it.url;
+      a.innerHTML = '<b></b><small></small>';
+      a.firstChild.textContent = it.title; a.lastChild.textContent = it.section;
+      box.appendChild(a);
+    });
+    box.hidden = false; selected = -1;
+  }
+  input.addEventListener('input', function () {
+    var q = input.value.trim().toLowerCase();
+    if (!q) { box.hidden = true; return; }
+    var terms = q.split(/\s+/);
+    load().then(function (data) {
+      var ranked = data.map(function (d) { return { d: d, s: score(d, terms) }; })
+        .filter(function (x) { return x.s > 0; })
+        .sort(function (a, b) { return b.s - a.s; }).slice(0, 8).map(function (x) { return x.d; });
+      render(ranked);
+    });
+  });
+  input.addEventListener('keydown', function (e) {
+    var items = [].slice.call(box.querySelectorAll('a'));
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      selected = (selected + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % (items.length || 1);
+      items.forEach(function (a, i) { a.classList.toggle('sel', i === selected); });
+    } else if (e.key === 'Enter' && items.length) {
+      location.href = (items[selected] || items[0]).href;
+    } else if (e.key === 'Escape') { box.hidden = true; input.blur(); }
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.search')) box.hidden = true; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); input.focus(); }
+  });
+})();

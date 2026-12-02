@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request · HSB developers</title>
+<meta name="description" content="class HSB.Request of the HSB assembly.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/api/HSB.Request.html">
+<meta property="og:title" content="Request · HSB developers">
+<meta property="og:description" content="class HSB.Request of the HSB assembly.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html" aria-current="page">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › API reference</p>
+<h1>Request</h1>
+<p><span class="badge">class</span> <code>HSB</code> · assembly <code>HSB</code></p>
+<pre class="api-sig"><code>public class Request : IDisposable</code></pre>
+<h2 id="constructors">Constructors</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>Request(byte[] data, Socket socket, Configuration config, bool isTls = false)</code></td><td></td></tr>
+</tbody></table>
+<h2 id="properties">Properties</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>string Body { get; }</code></td><td>Return the body of the request parsed as string</td></tr>
+<tr><td><code>string ClientIp { get; }</code></td><td>Return the ip of the client (request source ip)</td></tr>
+<tr><td><code>AddressFamily ClientIpVersion { get; }</code></td><td>Return the ip version of the client (request source ip version (v4 or v6))</td></tr>
+<tr><td><code>int ClientPort { get; }</code></td><td>Return the port of the client (request source port)</td></tr>
+<tr><td><code>string GetRawRequestText { get; }</code></td><td></td></tr>
+<tr><td><code>Dictionary&lt;string, string&gt; Headers { get; }</code></td><td>Return the headers</td></tr>
+<tr><td><code>string InvalidReason { get; }</code></td><td></td></tr>
+<tr><td><code>int InvalidStatusCode { get; }</code></td><td></td></tr>
+<tr><td><code>bool IsAjaxRequest { get; }</code></td><td>Returns if the request is an ajax request</td></tr>
+<tr><td><code>IDictionary&lt;string, object&gt; Items { get; }</code></td><td></td></tr>
+<tr><td><code>HttpMethod Method { get; }</code></td><td>Return the method of the request</td></tr>
+<tr><td><code>Dictionary&lt;string, string&gt; Parameters { get; }</code></td><td>Return the parameters</td></tr>
+<tr><td><code>string Path { get; }</code></td><td></td></tr>
+<tr><td><code>HttpProtocol Protocol { get; }</code></td><td>Return the protocol of the request</td></tr>
+<tr><td><code>string QueryString { get; }</code></td><td></td></tr>
+<tr><td><code>byte[] RawBody { get; }</code></td><td>Return the raw body of the request</td></tr>
+<tr><td><code>List&lt;string&gt; RawHeaders { get; }</code></td><td>Return the unparsed headers</td></tr>
+<tr><td><code>string RawTarget { get; }</code></td><td></td></tr>
+<tr><td><code>IReadOnlyList&lt;Cookie&gt; ResponseCookies { get; }</code></td><td></td></tr>
+<tr><td><code>string Url { get; }</code></td><td>Return the url of the request</td></tr>
+</tbody></table>
+<h2 id="fields">Fields</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>readonly bool IsTls</code></td><td></td></tr>
+<tr><td><code>bool IsValidRequest</code></td><td></td></tr>
+<tr><td><code>bool ValidRequest</code></td><td></td></tr>
+</tbody></table>
+<h2 id="methods">Methods</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>void Dispose()</code></td><td></td></tr>
+<tr><td><code>void DumpBody(string path = &quot;./body.txt&quot;)</code></td><td></td></tr>
+<tr><td><code>void DumpRequest(string path = &quot;./request.txt&quot;)</code></td><td></td></tr>
+<tr><td><code>void FullPrint()</code></td><td></td></tr>
+<tr><td><code>Tuple&lt;string, string&gt; GetBasicAuthInformation()</code></td><td></td></tr>
+<tr><td><code>Form GetFormData()</code></td><td>Returns the form data if the request is a form upload, else null</td></tr>
+<tr><td><code>MultiPartFormData GetMultiPartFormData()</code></td><td>Returns the form data if the request is a multipart form data upload, else null</td></tr>
+<tr><td><code>OAuth10Information? GetOAuth1_0Information()</code></td><td></td></tr>
+<tr><td><code>Session GetSession()</code></td><td>Returns the session of the request, creating it on first use. A new session adds the <code>hsbst</code> cookie to the response, so call this before the response is sent. Requests that never ask for a session cost nothing: no store entry, no cookie.</td></tr>
+<tr><td><code>Socket GetSocket()</code></td><td></td></tr>
+<tr><td><code>bool IsFileUpload()</code></td><td>Returns true if the request is a file upload</td></tr>
+<tr><td><code>bool IsFormUpload()</code></td><td>Returns true if the request is a form upload</td></tr>
+<tr><td><code>bool IsJson()</code></td><td>Test if a request contains a JSON document in the body</td></tr>
+<tr><td><code>bool IsWebSocket()</code></td><td>Returns true if the request is a websocket request</td></tr>
+<tr><td><code>bool RemoveItem(string key)</code></td><td></td></tr>
+<tr><td><code>void SetItem(string key, object value)</code></td><td></td></tr>
+<tr><td><code>virtual string ToString()</code></td><td></td></tr>
+<tr><td><code>bool TryGetItem&lt;T&gt;(string key, out T value)</code></td><td></td></tr>
+</tbody></table>
+
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.RateLimitOptions.html"><small>Previous</small>RateLimitOptions</a><a class="next" href="../api/HSB.OpenApi.models.RequestBody.html"><small>Next</small>RequestBody</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li><li class="l2"><a href="#fields">Fields</a></li><li class="l2"><a href="#methods">Methods</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

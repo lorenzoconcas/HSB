@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PathUtils · HSB developers</title>
+<meta name="description" content="static class HSB.Utils.PathUtils of the HSB assembly.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/api/HSB.Utils.PathUtils.html">
+<meta property="og:title" content="PathUtils · HSB developers">
+<meta property="og:description" content="static class HSB.Utils.PathUtils of the HSB assembly.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html" aria-current="page">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › API reference</p>
+<h1>PathUtils</h1>
+<p><span class="badge">static class</span> <code>HSB.Utils</code> · assembly <code>HSB</code></p>
+<pre class="api-sig"><code>public static class PathUtils</code></pre>
+<h2 id="methods">Methods</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>static bool IsUnsafePath(string path)</code></td><td>Returns true when the path contains a parent-directory segment (&quot;..&quot;) in raw or percent-decoded form (any mix of &#39;/&#39; and &#39;\\&#39; separators), or a NUL character.</td></tr>
+<tr><td><code>static string JoinPath(params string[] parts)</code></td><td></td></tr>
+<tr><td><code>static bool SafeRequestOrBan(Configuration c, Request req, Response res)</code></td><td>Check if a path on disk is safe, if not return false and block if autoblock is true<ul><li><code>c</code>: </li><li><code>req</code>: </li><li><code>res</code>: </li></ul></td></tr>
+<tr><td><code>static bool TryResolveUnderRoot(string root, string requestPath, out string fullPath)</code></td><td>Resolves a request path against a root folder and guarantees the result stays inside it.</td></tr>
+</tbody></table>
+
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.OpenApi.models.PathItem.html"><small>Previous</small>PathItem</a><a class="next" href="../api/HSB.Components.Controller.Post.html"><small>Next</small>Post</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

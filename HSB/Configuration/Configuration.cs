@@ -224,110 +224,69 @@ public class Configuration
     /// Instantiate configuration from a JSON file (content passed as string)
     /// </summary>
     /// <param name="content">The content of the JSON file</param>
-    public Configuration(string content)
+    public Configuration(string content) : this()
     {
+        // The default constructor above provides the defaults: a JSON file only has to list what it changes.
+        // Keys are matched ignoring case; unknown keys (SaveToJson also writes read-only state) are ignored.
         using var doc = JsonDocument.Parse(content);
         var root = doc.RootElement;
         var lastProp = "";
+
+        bool Has(string name, out JsonElement value)
+        {
+            lastProp = name;
+            return JsonUtils.Find(root, name, out value) && value.ValueKind != JsonValueKind.Null;
+        }
+
         try
         {
-            lastProp = "Address";
-            Address = root.GetProperty("Address").GetString() ?? "";
-            lastProp = "Port";
-            Port = root.GetProperty("Port").GetUInt16();
-            lastProp = "MaxConnections";
-            MaxConnections = root.GetProperty("MaxConnections").GetUInt16();
-            lastProp = "PublicURL";
-            PublicUrl = root.GetProperty("PublicURL").GetString() ?? "";
-            lastProp = "StaticFolderPath";
-            StaticFolderPath = root.GetProperty("StaticFolderPath").GetString() ?? "";
-            lastProp = "Debug";
-            Debug = Debugger.FromJson(root.GetProperty("Debug"));
-            lastProp = "SslSettings";
-            SslSettings = SslConfiguration.FromJSON(root.GetProperty("SslSettings"));
-            lastProp = "RequestMaxSize";
-            RequestMaxSize = root.GetProperty("RequestMaxSize").GetInt32();
-            lastProp = "BlockMode";
-            BlockMode = (BLOCK_MODE) root.GetProperty("BlockMode").GetInt32();
-            lastProp = "HideBranding";
-            HideBranding = root.GetProperty("HideBranding").GetBoolean();
-            lastProp = "IPAutoblock";
-            IpAutoblock = root.GetProperty("IPAutoblock").GetBoolean();
-            lastProp = "ListeningMode";
-            ListeningMode = (IpMode) root.GetProperty(nameof(ListeningMode)).GetInt32();
-            lastProp = "CustomServerName";
-            CustomServerName = root.GetProperty("CustomServerName").GetString() ?? "";
-            lastProp = "ServeEmbeddedResource";
-            ServeEmbeddedResource = root.GetProperty("ServeEmbeddedResource").GetBoolean();
-            lastProp = "EmbeddedResourcePrefix";
-            EmbeddedResourcePrefix = root.GetProperty("EmbeddedResourcePrefix").GetString() ?? "";
-            lastProp = "DefaultSessionExpirationTime";
-            DefaultSessionExpirationTime = root.GetProperty("DefaultSessionExpirationTime").GetUInt64();
-            lastProp = "GlobalCORS";
-            GlobalCors = Cors.FromJson(root);
-            lastProp = "ModulesList";
-            EnabledModules = root.GetProperty("EnabledModules").EnumerateArray().Select(item => item.GetString())
-                .OfType<string>().ToList();
-            lastProp = "PermanentIPList";
+            if (Has("Address", out var v)) Address = v.GetString() ?? "";
+            if (Has("Port", out v)) Port = v.GetUInt16();
+            if (Has("MaxConnections", out v)) MaxConnections = v.GetUInt16();
+            if (Has("PublicUrl", out v)) PublicUrl = v.GetString() ?? "";
+            if (Has("StaticFolderPath", out v)) StaticFolderPath = v.GetString() ?? "";
+            if (Has("StaticCacheControl", out v)) StaticCacheControl = v.GetString();
+            if (Has("Debug", out v)) Debug = Debugger.FromJson(v);
+            if (Has("SslSettings", out v)) SslSettings = SslConfiguration.FromJSON(v);
+            if (Has("RequestMaxSize", out v)) RequestMaxSize = v.GetInt32();
+            if (Has("BlockMode", out v)) BlockMode = (BLOCK_MODE) v.GetInt32();
+            if (Has("HideBranding", out v)) HideBranding = v.GetBoolean();
+            if (Has("IpAutoblock", out v)) IpAutoblock = v.GetBoolean();
+            if (Has("ListeningMode", out v)) ListeningMode = (IpMode) v.GetInt32();
+            if (Has("CustomServerName", out v)) CustomServerName = v.GetString() ?? "";
+            if (Has("ServeEmbeddedResource", out v)) ServeEmbeddedResource = v.GetBoolean();
+            if (Has("EmbeddedResourcePrefix", out v)) EmbeddedResourcePrefix = v.GetString() ?? "";
+            if (Has("DefaultSessionExpirationTime", out v)) DefaultSessionExpirationTime = v.GetUInt64();
 
-            PermanentIpList = root.GetProperty("PermanentIPList").EnumerateArray().Select(item => item.GetString())
-                .OfType<string>().ToList();
-
-            if (root.TryGetProperty(nameof(WebSocketOptions), out var webSocketOptions))
+            // CORS: either a "GlobalCors" object, or the allowedOrigins/allowedMethods/... keys directly in the root
+            if (Has("GlobalCors", out v) && v.ValueKind == JsonValueKind.Object)
             {
-                lastProp = nameof(WebSocketOptions);
-                WebSocketOptions = WebSocketOptions.FromJson(webSocketOptions);
+                GlobalCors = Cors.FromJson(v);
             }
-            else
+            else if (new[] {"AllowedOrigins", "AllowedMethods", "AllowedHeaders", "ExposedHeaders"}.Any(k => JsonUtils.Find(root, k, out _)))
             {
-                WebSocketOptions = new WebSocketOptions();
+                GlobalCors = Cors.FromJson(root);
             }
 
-            if (TryGetProperty(root, "http", out var httpOptions))
-            {
-                lastProp = nameof(Http);
-                Http = HttpOptions.FromJson(httpOptions, RequestMaxSize);
-            }
-            else
-            {
-                Http = new HttpOptions();
-                Http.ApplyLegacyRequestMaxSize(RequestMaxSize);
-            }
+            if (Has("EnabledModules", out v))
+                EnabledModules = v.EnumerateArray().Select(item => item.GetString()).OfType<string>().ToList();
+            if (Has("PermanentIpList", out v))
+                PermanentIpList = v.EnumerateArray().Select(item => item.GetString()).OfType<string>().ToList();
 
-            if (TryGetProperty(root, "upload", out var uploadOptions))
-            {
-                lastProp = nameof(Upload);
-                Upload = UploadOptions.FromJson(uploadOptions);
-            }
-            else
-            {
-                Upload = new UploadOptions();
-            }
+            if (Has(nameof(WebSocketOptions), out v)) WebSocketOptions = WebSocketOptions.FromJson(v);
 
-            if (TryGetProperty(root, "security", out var securityOptions))
-            {
-                lastProp = nameof(Security);
-                Security = SecurityOptions.FromJson(securityOptions);
-            }
-            else
-            {
-                Security = new SecurityOptions();
-            }
-
-            Compression = TryGetProperty(root, "compression", out var compressionOptions)
-                ? CompressionOptions.FromJson(compressionOptions)
-                : new CompressionOptions();
-            
+            Http = Has("Http", out v) ? HttpOptions.FromJson(v, RequestMaxSize) : Http;
+            if (!Has("Http", out _)) Http.ApplyLegacyRequestMaxSize(RequestMaxSize);
+            if (Has("Upload", out v)) Upload = UploadOptions.FromJson(v);
+            if (Has("Security", out v)) Security = SecurityOptions.FromJson(v);
+            if (Has("Compression", out v)) Compression = CompressionOptions.FromJson(v);
         }
         catch (Exception e)
         {
-            Terminal.Error("Cannot parse configuration file");
-            Terminal.Error(e);
-            Terminal.Error($"Last property that was being parsed: {lastProp}");
-            Environment.Exit(1);
+            // A library must not end the process: the caller decides what a bad configuration file means.
+            throw new InvalidDataException($"Cannot parse the configuration (last property read: {lastProp}): {e.Message}", e);
         }
     }
-
 
     /// <summary>
     /// Instantiate a configuration with the minimal settings

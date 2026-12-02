@@ -1,4 +1,5 @@
 using System.Text.Json;
+using HSB.Utils;
 
 namespace HSB;
 
@@ -158,7 +159,7 @@ public class Cors
     public static Cors FromJson(JsonElement json)
     {
         var cors = new Cors();
-        if (json.TryGetProperty("allowedOrigins", out var allowedOrigins))
+        if (JsonUtils.Find(json, "allowedOrigins", out var allowedOrigins))
         {
             foreach (var origin in allowedOrigins.EnumerateArray())
             {
@@ -169,7 +170,7 @@ public class Cors
                 }
             }
         }
-        if (json.TryGetProperty("allowedMethods", out var allowedMethods))
+        if (JsonUtils.Find(json, "allowedMethods", out var allowedMethods))
         {
             foreach (var method in allowedMethods.EnumerateArray())
             {
@@ -180,7 +181,7 @@ public class Cors
                 }
             }
         }
-        if (json.TryGetProperty("allowedHeaders", out var allowedHeaders))
+        if (JsonUtils.Find(json, "allowedHeaders", out var allowedHeaders))
         {
             foreach (
                 var headerString in allowedHeaders
@@ -193,7 +194,7 @@ public class Cors
             }
         }
 
-        if (!json.TryGetProperty("exposedHeaders", out var exposedHeaders))
+        if (!JsonUtils.Find(json, "exposedHeaders", out var exposedHeaders))
             return cors;
         {
             foreach (var header in exposedHeaders.EnumerateArray())

@@ -1,4 +1,4 @@
-/*
+﻿/*
  * This class contains all parameters needed to configure a SSL connection.
  * */
 
@@ -160,52 +160,36 @@ public class SslConfiguration
 
     public static SslConfiguration FromJSON(JsonElement json)
     {
-        //IsEnabled 
-
-        var lastProp = "SslPort";
+        // Every key is optional (the defaults of a new SslConfiguration apply) and matched ignoring case.
+        var lastProp = "";
         try
         {
-            var sslPort = GenericUtils.Safe(json.GetProperty("SslPort").GetUInt16(), (ushort) 8443);
-            lastProp = "PortMode";
-            var portMode = (SSL_PORT_MODE) GenericUtils.Safe(json.GetProperty("PortMode").GetInt16(),
-                (int) SSL_PORT_MODE.DUAL_PORT);
-            lastProp = "upgradeUnsecureRequests";
-            var upgradeUnsecureRequests =
-                GenericUtils.Safe(json.GetProperty("UpgradeUnsecureRequests").GetBoolean(), true);
-            lastProp = "CertificatePath";
-            var certificatePath = json.GetProperty("CertificatePath").GetString();
-            lastProp = "CertificatePassword";
-            var certificatePassword = json.GetProperty("CertificatePassword").GetString();
-            lastProp = "CheckCertificateRevocation";
-            var checkCertificateRevocation =
-                GenericUtils.Safe(json.GetProperty("CheckCertificateRevocation").GetBoolean(), true);
-            lastProp = "ValidateClientCertificate";
-            var validateClientCertificate =
-                GenericUtils.Safe(json.GetProperty("ValidateClientCertificate").GetBoolean(), false);
-            lastProp = "ClientCertificateRequired";
-            var clientCertificateRequired =
-                GenericUtils.Safe(json.GetProperty("ClientCertificateRequired").GetBoolean(), false);
-            lastProp = "tlsVersions";
-            var tlsVersions = json.GetProperty("TLSVersions").EnumerateArray().Select(x => (TLSVersion) x.GetInt16())
-                .ToList();
+            var result = new SslConfiguration();
 
-            return new SslConfiguration()
+            bool Has(string name, out JsonElement value)
             {
-                PortMode = portMode,
-                SslPort = sslPort,
-                UpgradeUnsecureRequests = upgradeUnsecureRequests,
-                CertificatePath = certificatePath,
-                CertificatePassword = certificatePassword,
-                TLSVersions = tlsVersions,
-                CheckCertificateRevocation = checkCertificateRevocation,
-                ValidateClientCertificate = validateClientCertificate,
-                ClientCertificateRequired = clientCertificateRequired
-            };
+                lastProp = name;
+                return JsonUtils.Find(json, name, out value) && value.ValueKind != JsonValueKind.Null;
+            }
+
+            if (Has("SslPort", out var v)) result.SslPort = v.GetUInt16();
+            if (Has("PortMode", out v)) result.PortMode = (SSL_PORT_MODE) v.GetInt16();
+            if (Has("UpgradeUnsecureRequests", out v)) result.UpgradeUnsecureRequests = v.GetBoolean();
+            if (Has("SslHandler", out v)) result.SslHandler = (SslHandler) v.GetInt32();
+            if (Has("AllowExperimentalHsbTls", out v)) result.AllowExperimentalHsbTls = v.GetBoolean();
+            if (Has("UseDebugCertificate", out v)) result.UseDebugCertificate = v.GetBoolean();
+            if (Has("CertificatePath", out v)) result.CertificatePath = v.GetString();
+            if (Has("CertificatePassword", out v)) result.CertificatePassword = v.GetString();
+            if (Has("CheckCertificateRevocation", out v)) result.CheckCertificateRevocation = v.GetBoolean();
+            if (Has("ValidateClientCertificate", out v)) result.ValidateClientCertificate = v.GetBoolean();
+            if (Has("ClientCertificateRequired", out v)) result.ClientCertificateRequired = v.GetBoolean();
+            if (Has("TLSVersions", out v)) result.TLSVersions = v.EnumerateArray().Select(x => (TLSVersion) x.GetInt16()).ToList();
+
+            return result;
         }
         catch (Exception e)
         {
-            Terminal.Error("Error while parsing SslSettings property: " + lastProp + " " + e.Message);
-            return new SslConfiguration();
+            throw new InvalidDataException($"Cannot parse SslSettings (last property read: {lastProp}): {e.Message}", e);
         }
     }
 

@@ -85,7 +85,6 @@ public static class PathUtils
     /// <summary>
     /// Check if a path on disk is safe, if not return false and block if autoblock is true
     /// </summary>
-    /// <param name="path">The path on disk</param>
     /// <param name="c"></param>
     /// <param name="req"></param>
     /// <param name="res"></param>

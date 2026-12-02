@@ -269,13 +269,6 @@ public partial class Response(
         Send(content, MimeTypeUtils.TEXT_HTML + $"; charset={encoding}", statusCode, customHeaders);
     }
 
-    /// <summary>
-    /// Loads a file from a given path and sends an HTTP Response
-    /// </summary>
-    /// <param name="absPath">Path (absolute) of the file</param>
-    /// <param name="mimeType">MimeType of the file</param>
-    /// <param name="statusCode">Response status code</param>
-    /// <param name="customHeaders"></param> 
     // SendFile(string, ...) lives in Response.Files.cs (validators, conditional requests and byte ranges).
 
     /// <summary>

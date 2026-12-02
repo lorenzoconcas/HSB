@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration · HSB developers</title>
+<meta name="description" content="This class contains all the settings of the server">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/api/HSB.Configuration.html">
+<meta property="og:title" content="Configuration · HSB developers">
+<meta property="og:description" content="This class contains all the settings of the server">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html" aria-current="page">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › API reference</p>
+<h1>Configuration</h1>
+<p><span class="badge">class</span> <code>HSB</code> · assembly <code>HSB</code></p>
+<pre class="api-sig"><code>public class Configuration</code></pre>
+<p class="lead">This class contains all the settings of the server</p>
+<h2 id="constructors">Constructors</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>Configuration()</code></td><td>Creates a default fail-safe configuration (still, the port could be in use)</td></tr>
+<tr><td><code>Configuration(string content)</code></td><td>Instantiate configuration from a JSON file (content passed as string)<ul><li><code>content</code>: The content of the JSON file</li></ul></td></tr>
+<tr><td><code>Configuration(string address, ushort port, string staticPath, Debugger debugInfo = null, IpMode ipMode = Any, int requestMaxSize = 1024, ulong? defaultSessionExpirationTime = null, SslConfiguration sslConfiguration = null)</code></td><td>Instantiate a configuration with the minimal settings<ul><li><code>address</code>: Listening address (es: &quot;127.0.0.1&quot; or &quot;192.168.1.2&quot; or &quot;&quot; for any)</li><li><code>port</code>: Listening port</li><li><code>staticPath</code>: Path of the static folder</li><li><code>debugInfo</code>: Class holding debugging information</li><li><code>ipMode</code>: Sets whether listen only to ipv6 addresses</li><li><code>requestMaxSize</code>: </li><li><code>defaultSessionExpirationTime</code>: </li><li><code>sslConfiguration</code>: </li></ul></td></tr>
+</tbody></table>
+<h2 id="properties">Properties</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>Dictionary&lt;string, Cookie&gt; CustomGlobalCookies { get; }</code></td><td>Gets all global cookies</td></tr>
+<tr><td><code>Dictionary&lt;string, string&gt; CustomGlobalHeaders { get; }</code></td><td>Gets all global HTTP Response headers</td></tr>
+<tr><td><code>List&lt;ExpressMap&gt; ExpressRoutes { get; }</code></td><td></td></tr>
+<tr><td><code>IpMode ListeningMode { get; set; }</code></td><td>Set server listening mode to any, only ipv4 or only ipv6. This is valid only if the address is set to &quot;&quot;</td></tr>
+<tr><td><code>WebSocketRouter WebSocketRouter { get; }</code></td><td></td></tr>
+</tbody></table>
+<h2 id="fields">Fields</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>string Address</code></td><td>The server listening address, ex : &quot;127.0.0.1&quot; or &quot;192.168.1.2&quot; or &quot;&quot; (for any address)</td></tr>
+<tr><td><code>readonly BLOCK_MODE BlockMode</code></td><td>Setting this to BlockMode.WhiteList will make the server accept only requests from ip presents in ip_whitelist.txt if set to BlockMode.BlackList will ban requests from ip presents in ip_blacklist.txt</td></tr>
+<tr><td><code>readonly CompressionOptions Compression</code></td><td>Response compression (gzip/Brotli); off by default.</td></tr>
+<tr><td><code>readonly string CustomServerName</code></td><td>When set, the server will use this name instead of the default one (default is: HSB-#/assembly_version (os_version)) This value will also override the server name inside the error pages</td></tr>
+<tr><td><code>Debugger Debug</code></td><td>Holds all debug information and routines</td></tr>
+<tr><td><code>readonly ulong DefaultSessionExpirationTime</code></td><td>Sets the expiration time of the session</td></tr>
+<tr><td><code>string[] EmbeddedPaths</code></td><td>If this is not empty the server will map any embedded resource with the prefix in this list as paths for example the folder ./dist/ is included as embedded resources and this folder contains the following files: ./dist/index.html ./dist/file.js ./dist/style.css those files will have this resource identifier: YourApplicationNameSpace.dist.FILE_NAME setting this prefix will make convert automatically those files in paths, ex ./dist/file.js -&gt; /file.js and so on WIP!</td></tr>
+<tr><td><code>readonly string EmbeddedResourcePrefix</code></td><td>If ServeEmbeddedResource is set to true, this will be prepended to the requested resource ex: if the requested resource is /index.html and the prefix is set to &quot;www&quot; the server will search for the resource in the assembly resources at www/index.html</td></tr>
+<tr><td><code>readonly List&lt;string&gt; EnabledModules</code></td><td></td></tr>
+<tr><td><code>Cors GlobalCors</code></td><td></td></tr>
+<tr><td><code>bool HideBranding</code></td><td>Hide the HSB logo on startup</td></tr>
+<tr><td><code>readonly HttpOptions Http</code></td><td></td></tr>
+<tr><td><code>readonly bool IpAutoblock</code></td><td>If this is set, the server will block the IP of the client if they try to access unsafe paths</td></tr>
+<tr><td><code>const int KILOBYTE</code></td><td>Defines the size of a kilobyte in bytes, useful to set the requestMaxSize</td></tr>
+<tr><td><code>readonly ushort MaxConnections</code></td><td>The max number of concurrent connections, by default is 100</td></tr>
+<tr><td><code>const int MEGABYTE</code></td><td>Defines the size of a megabyte in bytes, useful to set the requestMaxSize</td></tr>
+<tr><td><code>OpenApiSettings OpenApiSettings</code></td><td>Contains all the settings related to OpenApi, if OpenApiSettings.IsEnabled is set to true, the server will automatically generate an OpenApi specification and serve it at the path specified in OpenApiSettings.FilePath, also a documentation page will be served at OpenApiSettings.Path</td></tr>
+<tr><td><code>readonly List&lt;string&gt; PermanentIpList</code></td><td>This list contains all the IP addresses that will be allowed/denied to access the server, it&#39;s behavior depends on the blockMode If BlockMode is set to BlockMode.OKLIST, only the IP addresses in this list will be allowed to access the server If BlockMode is set to BlockMode.BANLIST, the IP addresses in this list will be banned from accessing the server</td></tr>
+<tr><td><code>ushort Port</code></td><td>The server listening port</td></tr>
+<tr><td><code>readonly string PublicUrl</code></td><td>When this field is set, it will be used for Unsecure SSL requests upgrade</td></tr>
+<tr><td><code>int RequestMaxSize</code></td><td>Specifies the size in bytes of the buffer that will contain the HTTP request</td></tr>
+<tr><td><code>readonly SecurityOptions Security</code></td><td></td></tr>
+<tr><td><code>readonly bool ServeEmbeddedResource</code></td><td>If set to true, the server will try to search for the requested resource in the assembly resources if fails to find it, the usual chain of execution will be followed</td></tr>
+<tr><td><code>SslConfiguration SslSettings</code></td><td>Contains the SSL configuration properties</td></tr>
+<tr><td><code>string StaticCacheControl</code></td><td>Optional <code>Cache-Control</code> value for files served by <code>SendFile</code>, for example <code>public, max-age=3600</code>.</td></tr>
+<tr><td><code>string StaticFolderPath</code></td><td>Indicates the location where all static files will be searched and served from</td></tr>
+<tr><td><code>readonly UploadOptions Upload</code></td><td></td></tr>
+<tr><td><code>readonly WebSocketOptions WebSocketOptions</code></td><td></td></tr>
+</tbody></table>
+<h2 id="methods">Methods</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>void AddCustomGlobalCookie(Cookie cookie)</code></td><td>Add (Or replaces) a cookie that will be added to ALL the responses<ul><li><code>cookie</code>: The cookie to add or replace</li></ul></td></tr>
+<tr><td><code>void AddCustomGlobalHeader(string name, string value)</code></td><td>Add an HTTP Response header that will be added to ALL the responses<ul><li><code>name</code>: Name of the header</li><li><code>value</code>: Value of the header</li></ul></td></tr>
+<tr><td><code>void AddExpressMapping(string path, HttpMethod method, Delegate func)</code></td><td></td></tr>
+<tr><td><code>void AddSharedObject(string name, object o)</code></td><td>Add an object shared between all servlet<ul><li><code>name</code>: Name of the object</li><li><code>o</code>: Object to share</li></ul></td></tr>
+<tr><td><code>void Connect(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a CONNECT response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
+<tr><td><code>void Delete(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a DELETE response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
+<tr><td><code>void Get(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a GET response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
+<tr><td><code>Cookie GetCustomGlobalCookie(string name)</code></td><td>Gets the value of a global cookie previously added<ul><li><code>name</code>: Name of the cookie</li></ul></td></tr>
+<tr><td><code>string GetCustomGlobalHeader(string name)</code></td><td>Gets the value of a global HTTP Response header previously added<ul><li><code>name</code>: Name of the header</li></ul></td></tr>
+<tr><td><code>List&lt;Map&gt; GetDetectedRoutes()</code></td><td></td></tr>
+<tr><td><code>List&lt;string&gt; GetRawArguments()</code></td><td></td></tr>
+<tr><td><code>object GetSharedObject(string name)</code></td><td>Get an object shared between all servlet<ul><li><code>name</code>: Name of the shared object</li></ul></td></tr>
+<tr><td><code>void Head(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a HEAD response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
+<tr><td><code>void HideBrandingOnStartup()</code></td><td></td></tr>
+<tr><td><code>static Configuration LoadFromJson(string path)</code></td><td>Instantiate configuration from a JSON file passed as parameter<ul><li><code>path</code>: </li></ul></td></tr>
+<tr><td><code>void Options(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a OPTIONS response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
+<tr><td><code>void Patch(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a PATCH response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
+<tr><td><code>void Post(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a POST response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
+<tr><td><code>void Put(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a HEAD response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
+<tr><td><code>void Query(string path, Delegate func)</code></td><td>Map a function to a path that will process a safe, idempotent QUERY request. QUERY requests carry their query representation in the request body.<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
+<tr><td><code>void RemoveCustomGlobalCookie(string name)</code></td><td>Remove a global cookie previously added<ul><li><code>name</code>: Name of the cookie</li></ul></td></tr>
+<tr><td><code>void RemoveCustomGlobalHeader(string name)</code></td><td>Remove a global HTTP Response header previously added<ul><li><code>name</code>: Name of the header</li></ul></td></tr>
+<tr><td><code>void RemoveSharedObject(string name)</code></td><td>Remove an object shared between all servlet<ul><li><code>name</code>: Name of the shared object</li></ul></td></tr>
+<tr><td><code>void SaveToJson(string path)</code></td><td>Save the current configuration to a JSON file<ul><li><code>path</code>: </li></ul></td></tr>
+<tr><td><code>void SetRoutes(List&lt;Map&gt; r)</code></td><td></td></tr>
+<tr><td><code>virtual string ToString()</code></td><td>String representing the configuration</td></tr>
+<tr><td><code>void Trace(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a TRACE response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
+<tr><td><code>void Use(RequestMiddleware requestMiddleware)</code></td><td></td></tr>
+<tr><td><code>void Use(Func&lt;RequestContext, MiddlewareNext, Task&gt; requestMiddleware)</code></td><td></td></tr>
+<tr><td><code>WebSocketEndpoint WebSocket(string path, Action&lt;WebSocketConnection&gt; handler)</code></td><td></td></tr>
+<tr><td><code>WebSocketEndpoint WebSocket(string path, Func&lt;WebSocketConnection, Task&gt; handler)</code></td><td></td></tr>
+</tbody></table>
+<h2 id="events">Events</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>event Action&lt;ExpressMap&gt; ExpressRouteAdded</code></td><td></td></tr>
+<tr><td><code>event Action&lt;WebSocketEndpoint&gt; WebSocketRouteAdded</code></td><td></td></tr>
+</tbody></table>
+
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.CompressionOptions.html"><small>Previous</small>CompressionOptions</a><a class="next" href="../api/HSB.OpenApi.models.Contact.html"><small>Next</small>Contact</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li><li class="l2"><a href="#fields">Fields</a></li><li class="l2"><a href="#methods">Methods</a></li><li class="l2"><a href="#events">Events</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

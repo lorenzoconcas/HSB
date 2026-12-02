@@ -48,6 +48,18 @@ public sealed class CompressionOptions
             options.MinSizeBytes = Math.Max(0, min.GetInt32());
         }
 
+        if (json.TryGetProperty(nameof(MaxStaticFileBytes), out var maxStatic) || json.TryGetProperty("maxStaticFileBytes", out maxStatic))
+        {
+            options.MaxStaticFileBytes = Math.Max(0, maxStatic.GetInt32());
+        }
+
+        if (json.TryGetProperty(nameof(Level), out var level) || json.TryGetProperty("level", out level))
+        {
+            options.Level = level.ValueKind == JsonValueKind.String
+                ? Enum.Parse<CompressionLevel>(level.GetString()!, ignoreCase: true)
+                : (CompressionLevel) level.GetInt32();
+        }
+
         if ((json.TryGetProperty(nameof(MimeTypes), out var types) || json.TryGetProperty("mimeTypes", out types)) &&
             types.ValueKind == JsonValueKind.Array)
         {

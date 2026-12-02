@@ -9,7 +9,9 @@
 		<Deterministic>false</Deterministic>
 		<Description>Http Server Boxed</Description>
 		<Configurations>Debug;Release</Configurations>
-		<GenerateDocumentationFile>false</GenerateDocumentationFile>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<!-- CS1591: not every public member is documented yet; the API reference shows what is -->
+		<NoWarn>$(NoWarn);1591</NoWarn>
 		<Copyright>(c) 2021-2025 Lorenzo L. Concas</Copyright>
 		<LangVersion>14</LangVersion>
 	</PropertyGroup>
@@ -22,7 +24,7 @@
 	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
 		<DebugType>none</DebugType>
 		<WarningLevel>9999</WarningLevel>
-		<DocumentationFile>bin\Release\net8.0\HSB.xml</DocumentationFile>
+
 		<SignAssembly>true</SignAssembly>
 		<TreatWarningsAsErrors>True</TreatWarningsAsErrors>
 	</PropertyGroup>

@@ -123,8 +123,11 @@ public sealed class HttpOptions
 
     private static bool TryGetProperty(JsonElement json, string camelName, out JsonElement value)
     {
-        var pascalName = char.ToUpperInvariant(camelName[0]) + camelName[1..];
-        return json.TryGetProperty(camelName, out value) || json.TryGetProperty(pascalName, out value);
+        // The serializer writes "MaxBodySizeBytes" and "KeepAliveTimeoutSeconds"; hand-written files use the short
+        // "maxBodySize" / "keepAliveTimeout". Both work, in any letter case.
+        return JsonUtils.Find(json, camelName, out value) ||
+               JsonUtils.Find(json, camelName + "Bytes", out value) ||
+               JsonUtils.Find(json, camelName + "Seconds", out value);
     }
 
     private static long ReadByteValue(JsonElement value, long fallbackValue)

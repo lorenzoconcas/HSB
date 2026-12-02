@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>DocsBuilder</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Markdig" Version="0.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- the API reference is generated from the compiled library and its XML documentation -->
+    <ProjectReference Include="..\..\HSB\HSB.csproj" />
+  </ItemGroup>
+</Project>

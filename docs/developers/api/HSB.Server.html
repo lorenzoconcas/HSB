@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server · HSB developers</title>
+<meta name="description" content="class HSB.Server of the HSB assembly.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/api/HSB.Server.html">
+<meta property="og:title" content="Server · HSB developers">
+<meta property="og:description" content="class HSB.Server of the HSB assembly.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html" aria-current="page">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › API reference</p>
+<h1>Server</h1>
+<p><span class="badge">class</span> <code>HSB</code> · assembly <code>HSB</code></p>
+<pre class="api-sig"><code>public class Server : IDisposable</code></pre>
+<h2 id="constructors">Constructors</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>Server(Configuration config = null)</code></td><td></td></tr>
+</tbody></table>
+<h2 id="properties">Properties</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>bool IsRunning { get; }</code></td><td>True between a successful start and the call to <code>Stop</code>.</td></tr>
+<tr><td><code>int OpenConnections { get; }</code></td><td>Number of client connections currently open (idle persistent connections included).</td></tr>
+</tbody></table>
+<h2 id="methods">Methods</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>void Dispose()</code></td><td>Stops the server immediately, without waiting for requests in progress.</td></tr>
+<tr><td><code>Configuration GetConfiguration()</code></td><td></td></tr>
+<tr><td><code>List&lt;Map&gt; GetRoutes()</code></td><td></td></tr>
+<tr><td><code>static void Main()</code></td><td></td></tr>
+<tr><td><code>void Start(bool openInBrowser = false)</code></td><td>Starts the server and blocks until <code>Stop</code> (or <code>Dispose</code>) is called from another thread. Start-up errors, such as a port that is already in use, are logged and end the call.</td></tr>
+<tr><td><code>Task StartAsync(bool openInBrowser = false)</code></td><td>Starts the server in the background: the returned task completes once the sockets are listening, and failures (port in use, ...) are thrown. Use <code>StopAsync</code> to shut it down.</td></tr>
+<tr><td><code>void Stop(TimeSpan? drainTimeout = null)</code></td><td>Blocking version of <code>StopAsync</code>.</td></tr>
+<tr><td><code>Task StopAsync(TimeSpan? drainTimeout = null)</code></td><td>Stops accepting connections, lets requests that are being answered finish (idle persistent connections are closed at once, WebSockets are closed) and force-closes whatever is left after <code>drainTimeout</code> (default 10 seconds). Safe to call more than once.</td></tr>
+</tbody></table>
+
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.OpenApi.models.Server.html"><small>Previous</small>Server</a><a class="next" href="../api/HSB.Constants.ServerErrors.html"><small>Next</small>ServerErrors</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li><li class="l2"><a href="#methods">Methods</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

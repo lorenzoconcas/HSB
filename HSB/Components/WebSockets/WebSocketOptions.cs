@@ -1,4 +1,5 @@
 using System.Text.Json;
+using HSB.Utils;
 
 namespace HSB.Components.WebSockets;
 
@@ -38,87 +39,87 @@ public sealed class WebSocketOptions
     {
         var options = new WebSocketOptions();
 
-        if (json.TryGetProperty(nameof(ReceiveChunkSize), out var receiveChunkSize))
+        if (JsonUtils.Find(json, nameof(ReceiveChunkSize), out var receiveChunkSize))
         {
             options.ReceiveChunkSize = receiveChunkSize.GetInt32();
         }
 
-        if (json.TryGetProperty(nameof(ReceivePollTimeoutMilliseconds), out var receivePollTimeoutMilliseconds))
+        if (JsonUtils.Find(json, nameof(ReceivePollTimeoutMilliseconds), out var receivePollTimeoutMilliseconds))
         {
             options.ReceivePollTimeoutMilliseconds = receivePollTimeoutMilliseconds.GetInt32();
         }
 
-        if (json.TryGetProperty(nameof(IdleTimeoutMilliseconds), out var idleTimeoutMilliseconds))
+        if (JsonUtils.Find(json, nameof(IdleTimeoutMilliseconds), out var idleTimeoutMilliseconds))
         {
             options.IdleTimeoutMilliseconds = idleTimeoutMilliseconds.GetInt32();
         }
 
-        if (json.TryGetProperty(nameof(HeartbeatIntervalMilliseconds), out var heartbeatIntervalMilliseconds))
+        if (JsonUtils.Find(json, nameof(HeartbeatIntervalMilliseconds), out var heartbeatIntervalMilliseconds))
         {
             options.HeartbeatIntervalMilliseconds = heartbeatIntervalMilliseconds.GetInt32();
         }
 
-        if (json.TryGetProperty(nameof(MaxFramePayloadBytes), out var maxFramePayloadBytes))
+        if (JsonUtils.Find(json, nameof(MaxFramePayloadBytes), out var maxFramePayloadBytes))
         {
             options.MaxFramePayloadBytes = maxFramePayloadBytes.GetInt32();
         }
 
-        if (json.TryGetProperty(nameof(MaxMessagePayloadBytes), out var maxMessagePayloadBytes))
+        if (JsonUtils.Find(json, nameof(MaxMessagePayloadBytes), out var maxMessagePayloadBytes))
         {
             options.MaxMessagePayloadBytes = maxMessagePayloadBytes.GetInt32();
         }
 
-        if (json.TryGetProperty(nameof(MaxConnectionsPerEndpoint), out var maxConnectionsPerEndpoint))
+        if (JsonUtils.Find(json, nameof(MaxConnectionsPerEndpoint), out var maxConnectionsPerEndpoint))
         {
             options.MaxConnectionsPerEndpoint = maxConnectionsPerEndpoint.GetInt32();
         }
 
-        if (json.TryGetProperty(nameof(MaxConnectionsTotal), out var maxConnectionsTotal))
+        if (JsonUtils.Find(json, nameof(MaxConnectionsTotal), out var maxConnectionsTotal))
         {
             options.MaxConnectionsTotal = maxConnectionsTotal.GetInt32();
         }
 
-        if (json.TryGetProperty(nameof(MaxConnectionsPerIp), out var maxConnectionsPerIp))
+        if (JsonUtils.Find(json, nameof(MaxConnectionsPerIp), out var maxConnectionsPerIp))
         {
             options.MaxConnectionsPerIp = maxConnectionsPerIp.GetInt32();
         }
 
-        if (json.TryGetProperty(nameof(ValidateOriginWithCors), out var validateOriginWithCors))
+        if (JsonUtils.Find(json, nameof(ValidateOriginWithCors), out var validateOriginWithCors))
         {
             options.ValidateOriginWithCors = validateOriginWithCors.GetBoolean();
         }
 
-        if (json.TryGetProperty(nameof(RequireOriginHeader), out var requireOriginHeader))
+        if (JsonUtils.Find(json, nameof(RequireOriginHeader), out var requireOriginHeader))
         {
             options.RequireOriginHeader = requireOriginHeader.GetBoolean();
         }
 
-        if (json.TryGetProperty(nameof(AllowAnyOrigin), out var allowAnyOrigin))
+        if (JsonUtils.Find(json, nameof(AllowAnyOrigin), out var allowAnyOrigin))
         {
             options.AllowAnyOrigin = allowAnyOrigin.GetBoolean();
         }
 
-        if (json.TryGetProperty(nameof(MaxMessagesPerSecond), out var maxMessagesPerSecond))
+        if (JsonUtils.Find(json, nameof(MaxMessagesPerSecond), out var maxMessagesPerSecond))
         {
             options.MaxMessagesPerSecond = maxMessagesPerSecond.GetInt32();
         }
 
-        if (json.TryGetProperty(nameof(MaxControlFramesPerSecond), out var maxControlFramesPerSecond))
+        if (JsonUtils.Find(json, nameof(MaxControlFramesPerSecond), out var maxControlFramesPerSecond))
         {
             options.MaxControlFramesPerSecond = maxControlFramesPerSecond.GetInt32();
         }
 
-        if (json.TryGetProperty(nameof(RequireKnownSubProtocol), out var requireKnownSubProtocol))
+        if (JsonUtils.Find(json, nameof(RequireKnownSubProtocol), out var requireKnownSubProtocol))
         {
             options.RequireKnownSubProtocol = requireKnownSubProtocol.GetBoolean();
         }
 
-        if (json.TryGetProperty(nameof(SuppressExpectedDisconnectErrors), out var suppressExpectedDisconnectErrors))
+        if (JsonUtils.Find(json, nameof(SuppressExpectedDisconnectErrors), out var suppressExpectedDisconnectErrors))
         {
             options.SuppressExpectedDisconnectErrors = suppressExpectedDisconnectErrors.GetBoolean();
         }
 
-        if (json.TryGetProperty(nameof(AllowedOrigins), out var allowedOrigins) &&
+        if (JsonUtils.Find(json, nameof(AllowedOrigins), out var allowedOrigins) &&
             allowedOrigins.ValueKind == JsonValueKind.Array)
         {
             options.AllowedOrigins = allowedOrigins.EnumerateArray()
@@ -127,7 +128,7 @@ public sealed class WebSocketOptions
                 .ToArray();
         }
 
-        if (json.TryGetProperty(nameof(AllowedSubProtocols), out var allowedSubProtocols) &&
+        if (JsonUtils.Find(json, nameof(AllowedSubProtocols), out var allowedSubProtocols) &&
             allowedSubProtocols.ValueKind == JsonValueKind.Array)
         {
             options.AllowedSubProtocols = allowedSubProtocols.EnumerateArray()

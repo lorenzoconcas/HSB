@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AuthenticationSettings · HSB developers</title>
+<meta name="description" content="Authentication configuration singleton.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/api/HSB.Modules.AuthenticationSettings.html">
+<meta property="og:title" content="AuthenticationSettings · HSB developers">
+<meta property="og:description" content="Authentication configuration singleton.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<nav>
+<p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li></ul>
+<p class="group">API reference</p><ul><li><a href="../api/index.html" aria-current="page">All types</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Developers</a> › API reference</p>
+<h1>AuthenticationSettings</h1>
+<p><span class="badge">sealed class</span> <code>HSB.Modules</code> · assembly <code>HSB</code></p>
+<pre class="api-sig"><code>public sealed class AuthenticationSettings</code></pre>
+<p class="lead">Authentication configuration singleton.</p>
+<h2 id="properties">Properties</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>string ApiKeyHeaderName { get; set; }</code></td><td>API Key header name.</td></tr>
+<tr><td><code>string AuthorizationHeaderName { get; set; }</code></td><td>Authorization header name for Bearer and Basic schemes.</td></tr>
+<tr><td><code>string BasicRealm { get; set; }</code></td><td>Basic realm used inside WWW-Authenticate responses.</td></tr>
+<tr><td><code>string BearerRealm { get; set; }</code></td><td>Bearer realm used inside WWW-Authenticate responses.</td></tr>
+<tr><td><code>bool EnableApiKey { get; set; }</code></td><td>Enables API Key authentication.</td></tr>
+<tr><td><code>bool EnableBasic { get; set; }</code></td><td>Enables Basic authentication.</td></tr>
+<tr><td><code>bool EnableBearer { get; set; }</code></td><td>Enables Bearer authentication.</td></tr>
+<tr><td><code>bool EnableCustom { get; set; }</code></td><td>Enables custom authentication callback.</td></tr>
+<tr><td><code>static AuthenticationSettings Instance { get; }</code></td><td></td></tr>
+<tr><td><code>bool WriteAuthenticateHeader { get; set; }</code></td><td>Adds WWW-Authenticate challenge headers to unauthorized responses.</td></tr>
+</tbody></table>
+
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.Modules.AuthenticationRequestExtensions.html"><small>Previous</small>AuthenticationRequestExtensions</a><a class="next" href="../api/HSB.Modules.AuthType.html"><small>Next</small>AuthType</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"></aside>
+</div>
+<footer>
+  <span>HSB 0.1.1 · GPL-3.0</span>
+  <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

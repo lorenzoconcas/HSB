@@ -81,6 +81,7 @@
 <tr><td><code>MaxRequestLineSizeBytes</code></td><td><code>int</code></td><td><code>8192 (8 KB)</code></td><td>Longest request line (method, target and version), in bytes; longer gets 414.</td></tr>
 <tr><td><code>MaxRequestsPerConnection</code></td><td><code>int</code></td><td><code>1000</code></td><td>Requests served on one persistent connection before it is closed (0 = unlimited).</td></tr>
 <tr><td><code>ReadBufferSizeBytes</code></td><td><code>int</code></td><td><code>16384 (16 KB)</code></td><td>Size of the buffer used to read from a connection, in bytes.</td></tr>
+<tr><td><code>Versions</code></td><td><code>HttpVersions</code></td><td><code>Http11</code></td><td>Protocol versions the server accepts. Over TLS the version is negotiated with ALPN, so clients that do not speak a version simply use another one. Only <code>Http11</code> is available today: asking for <code>Http2</code> throws <code>NotSupportedException</code>.</td></tr>
 </tbody></table>
 <h2 id="upload">Upload</h2>
 <p><code>config.Upload</code>: multipart/form-data uploads.</p>

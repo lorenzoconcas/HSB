@@ -98,38 +98,7 @@ public partial class Response
             return;
         try
         {
-            if (_tlsHandler != null)
-            {
-                if (MemoryMarshal.TryGetArray(data, out var segment) && segment.Array != null)
-                {
-                    _tlsHandler.Write(segment.Array, segment.Offset, segment.Count);
-                }
-                else
-                {
-                    var bytes = data.ToArray();
-                    _tlsHandler.Write(bytes, 0, bytes.Length);
-                }
-
-                return;
-            }
-
-            if (sslStream != null)
-            {
-                await sslStream.WriteAsync(data);
-                await sslStream.FlushAsync();
-            }
-            else
-            {
-                int sent = 0;
-
-                while (sent < data.Length)
-                {
-                    sent += await socket.SendAsync(
-                        data[sent..],
-                        SocketFlags.None
-                    );
-                }
-            }
+            await transport.WriteAsync(data);
         }
         catch (SocketException ex) when (
             ex.SocketErrorCode == SocketError.ConnectionReset ||

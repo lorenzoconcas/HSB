@@ -272,42 +272,7 @@ public partial class Response
             return;
         }
 
-        FinishResponse(SafeCloseSslStream);
-    }
-
-    private void SafeCloseSocket()
-    {
-        try
-        {
-            socket.Shutdown(SocketShutdown.Both);
-        }
-        catch
-        {
-            // ignored
-        }
-
-        try
-        {
-            socket.Close();
-        }
-        catch
-        {
-            // ignored
-        }
-    }
-
-    private void SafeCloseSslStream()
-    {
-        try
-        {
-            sslStream?.Close();
-        }
-        catch
-        {
-            // ignored
-        }
-
-        SafeCloseSocket();
+        FinishResponse(transport.Close);
     }
 
     private static bool IsExpectedDisconnect(Exception exception)

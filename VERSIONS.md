@@ -1,6 +1,12 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
+## 0.3.0 (in progress)
+### Added
+- `config.Http.Versions` (`HttpVersions`, JSON key `versions`): the protocol versions the server speaks. Only `Http11` (the default) is available; asking for `Http2` throws `NotSupportedException` until HTTP/2 lands in this release line. HTTP/1.1 cannot be disabled.
+### Changed
+- Internal: `Response` no longer talks to the socket or the TLS stream; it writes through an `IResponseTransport`. This is the groundwork for HTTP/2, where several responses share one connection. No behaviour change (the 338 existing tests pass unchanged; the benchmark stays within noise of 0.2.0).
+
 ## 0.2.0
 Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
 ### Focus

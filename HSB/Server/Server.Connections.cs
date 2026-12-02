@@ -163,7 +163,7 @@ public partial class Server
             _config.Debug.WARNING("Unsecure request received, redirecting to SSL");
 
             Request rq = new([], socket, _config);
-            Response res = new(socket, rq, _config, null);
+            Response res = new(new ConnectionResponseTransport(socket, null, null), rq, _config);
 
             var redirectEndpoint =
                 _config.SslSettings.PortMode == SSL_PORT_MODE.DUAL_PORT
@@ -210,7 +210,7 @@ public partial class Server
                     _config,
                     sslMode,
                     envelope.MultipartFormData);
-                Response res = new(socket, req, _config, sslStream, hsbTls);
+                Response res = new(new ConnectionResponseTransport(socket, sslStream, hsbTls), req, _config);
                 served++;
                 // Reusable only if the request body was consumed completely (Leftover != null) and nothing about the
                 // request, the response or the server policy asks for the connection to be closed.

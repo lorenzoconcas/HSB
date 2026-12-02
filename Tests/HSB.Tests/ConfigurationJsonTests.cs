@@ -106,3 +106,29 @@ public sealed class ConfigurationJsonTests : IDisposable
         Assert.ThrowsAny<System.Text.Json.JsonException>(() => new Configuration("{ not json"));
     }
 }
+
+public sealed class HttpVersionsOptionTests
+{
+    [Fact]
+    public void Default_IsHttp11Only()
+    {
+        Assert.Equal(HttpVersions.Http11, new HttpOptions().Versions);
+    }
+
+    [Fact]
+    public void Http2_IsRefusedUntilImplemented_AndHttp11CannotBeDisabled()
+    {
+        var options = new HttpOptions();
+        Assert.Throws<NotSupportedException>(() => options.Versions = HttpVersions.Http11 | HttpVersions.Http2);
+        Assert.Throws<ArgumentException>(() => options.Versions = HttpVersions.Http2);
+    }
+
+    [Fact]
+    public void Json_AcceptsNames_AndRejectsUnknownOnes()
+    {
+        using var ok = System.Text.Json.JsonDocument.Parse("""{ "Versions": ["http/1.1"] }""");
+        Assert.Equal(HttpVersions.Http11, HttpOptions.FromJson(ok.RootElement).Versions);
+        using var bad = System.Text.Json.JsonDocument.Parse("""{ "versions": ["spdy"] }""");
+        Assert.Throws<InvalidDataException>(() => HttpOptions.FromJson(bad.RootElement));
+    }
+}

@@ -64,6 +64,7 @@
 <tr><td><code>int MaxRequestLineSizeBytes { get; set; }</code></td><td>Longest request line (method, target and version), in bytes; longer gets 414.</td></tr>
 <tr><td><code>int MaxRequestsPerConnection { get; set; }</code></td><td>Requests served on one persistent connection before it is closed (0 = unlimited).</td></tr>
 <tr><td><code>int ReadBufferSizeBytes { get; set; }</code></td><td>Size of the buffer used to read from a connection, in bytes.</td></tr>
+<tr><td><code>HttpVersions Versions { get; set; }</code></td><td>Protocol versions the server accepts. Over TLS the version is negotiated with ALPN, so clients that do not speak a version simply use another one. Only <code>Http11</code> is available today: asking for <code>Http2</code> throws <code>NotSupportedException</code>.</td></tr>
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>

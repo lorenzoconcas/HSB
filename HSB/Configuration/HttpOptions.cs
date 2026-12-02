@@ -1,10 +1,47 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using HSB.Utils;
 
 namespace HSB;
 
+/// <summary>HTTP protocol versions a server can speak.</summary>
+[Flags]
+public enum HttpVersions
+{
+    /// <summary>HTTP/1.0 and HTTP/1.1 (they are always served together).</summary>
+    Http11 = 1,
+
+    /// <summary>HTTP/2. Not implemented yet: planned for 0.3.</summary>
+    Http2 = 2
+}
+
 public sealed class HttpOptions
 {
+    private HttpVersions versions = HttpVersions.Http11;
+
+    /// <summary>
+    /// Protocol versions the server accepts. Over TLS the version is negotiated with ALPN, so clients that do not
+    /// speak a version simply use another one. Only <see cref="HttpVersions.Http11"/> is available today:
+    /// asking for <see cref="HttpVersions.Http2"/> throws <see cref="NotSupportedException"/>.
+    /// </summary>
+    public HttpVersions Versions
+    {
+        get => versions;
+        set
+        {
+            if ((value & HttpVersions.Http11) == 0)
+            {
+                throw new ArgumentException("HTTP/1.1 cannot be disabled: it is the fallback every client understands", nameof(value));
+            }
+
+            if ((value & HttpVersions.Http2) != 0)
+            {
+                throw new NotSupportedException("HTTP/2 is not implemented yet (planned for 0.3)");
+            }
+
+            versions = value;
+        }
+    }
+
     /// <summary>Largest request body accepted, in bytes. Larger bodies get 413 before they are read (also while reading a chunked body). The whole body is buffered in memory or, for multipart uploads, in a temporary file.</summary>
     public long MaxBodySizeBytes { get; set; } = 64L * 1024L * 1024L;
     /// <summary>Largest number of header fields in one request head; more get 431.</summary>
@@ -82,6 +119,34 @@ public sealed class HttpOptions
         if (TryGetProperty(json, "maxConcurrentConnections", out var maxConnectionsElement))
         {
             options.MaxConcurrentConnections = maxConnectionsElement.GetInt32();
+        }
+
+        if (TryGetProperty(json, "versions", out var versionsElement))
+        {
+            var parsed = (HttpVersions) 0;
+            // SaveToJson writes the flags as a number; hand-written files use names
+            var names = versionsElement.ValueKind switch
+            {
+                JsonValueKind.Number => [],
+                JsonValueKind.Array => versionsElement.EnumerateArray().Select(e => e.GetString() ?? "").ToList(),
+                _ => [versionsElement.GetString() ?? ""]
+            };
+            if (versionsElement.ValueKind == JsonValueKind.Number)
+            {
+                parsed = (HttpVersions) versionsElement.GetInt32();
+            }
+
+            foreach (var item in names)
+            {
+                parsed |= item.Trim().ToLowerInvariant() switch
+                {
+                    "http/1.1" or "http1.1" or "http11" or "1.1" => HttpVersions.Http11,
+                    "h2" or "http/2" or "http2" or "2" => HttpVersions.Http2,
+                    _ => throw new InvalidDataException($"Unknown HTTP version '{item}' (use \"http/1.1\" or \"h2\")")
+                };
+            }
+
+            options.Versions = parsed;
         }
 
         if (TryGetProperty(json, "enableKeepAlive", out var enableKeepAliveElement))

@@ -19,20 +19,16 @@ namespace HSB;
 public partial class Response
 {
     // Responses are created by the server (one per request); applications receive them in their handlers.
-    internal Response(Socket socket, Request request, Configuration c, SslStream? sslStream, Tls12Handler? tlsHandler = null)
+    internal Response(IResponseTransport transport, Request request, Configuration c)
     {
-        this.socket = socket;
+        this.transport = transport;
         this.request = request;
         config = c;
-        this.sslStream = sslStream;
-        _tlsHandler = tlsHandler;
     }
 
     private const string NewLine = "\r\n";
 
-    private readonly Socket socket;
-    private readonly SslStream? sslStream;
-    private readonly Tls12Handler? _tlsHandler;
+    private readonly IResponseTransport transport;
     private readonly Request request;
     private readonly Configuration config;
     readonly Dictionary<string, string> attributes = [];
@@ -98,52 +94,10 @@ public partial class Response
     {
         try
         {
-            if (_tlsHandler != null)
+            transport.Write(data);
+            if (disconnect)
             {
-                if (data.IsEmpty)
-                {
-                    // nothing to write (empty body, HEAD): only the end-of-response handling below applies
-                }
-                else if (MemoryMarshal.TryGetArray(data, out var segment) && segment.Array != null)
-                {
-                    _tlsHandler.Write(segment.Array, segment.Offset, segment.Count);
-                }
-                else
-                {
-                    var bytes = data.ToArray();
-                    _tlsHandler.Write(bytes, 0, bytes.Length);
-                }
-
-                if (disconnect)
-                    FinishResponse(SafeCloseSocket);
-            }
-            else if (sslStream != null)
-            {
-                if (!data.IsEmpty)
-                {
-                    sslStream.Write(data.Span);
-                }
-                if (disconnect)
-                    FinishResponse(SafeCloseSslStream);
-            }
-            else
-            {
-                var totalSent = 0;
-                while (totalSent < data.Length)
-                {
-                    var sent = socket.Send(data.Span[totalSent..], SocketFlags.None);
-                    if (sent <= 0)
-                    {
-                        throw new SocketException((int) SocketError.ConnectionReset);
-                    }
-
-                    totalSent += sent;
-                }
-
-                if (disconnect)
-                {
-                    FinishResponse(SafeCloseSocket);
-                }
+                FinishResponse(transport.Close);
             }
         }
         catch (Exception e) when (!throwOnError && IsExpectedDisconnect(e))
@@ -162,57 +116,15 @@ public partial class Response
         }
     }
 
-    internal int Read(byte[] buffer, int offset, int count)
-    {
-        if (_tlsHandler != null)
-        {
-            return _tlsHandler.Read(buffer, offset, count);
-        }
-
-        if (sslStream != null)
-        {
-            return sslStream.Read(buffer, offset, count);
-        }
-
-        return socket.Receive(buffer, offset, count, SocketFlags.None);
-    }
+    internal int Read(byte[] buffer, int offset, int count) => transport.Read(buffer, offset, count);
 
     /// <summary>Asynchronous read: a WebSocket waiting for data no longer parks a thread.</summary>
     internal ValueTask<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken = default)
-    {
-        if (_tlsHandler != null)
-        {
-            // The experimental handler has no async API; keep it off the caller's thread.
-            return new ValueTask<int>(Task.Run(() => _tlsHandler.Read(buffer, offset, count), cancellationToken));
-        }
+        => transport.ReadAsync(buffer, offset, count, cancellationToken);
 
-        if (sslStream != null)
-        {
-            return sslStream.ReadAsync(buffer.AsMemory(offset, count), cancellationToken);
-        }
+    internal void SetReadTimeout(int timeoutMilliseconds) => transport.SetReadTimeout(timeoutMilliseconds);
 
-        return socket.ReceiveAsync(buffer.AsMemory(offset, count), SocketFlags.None, cancellationToken);
-    }
-
-    internal void SetReadTimeout(int timeoutMilliseconds)
-    {
-        socket.ReceiveTimeout = timeoutMilliseconds;
-
-        if (sslStream != null)
-        {
-            sslStream.ReadTimeout = timeoutMilliseconds;
-        }
-    }
-
-    internal void SetWriteTimeout(int timeoutMilliseconds)
-    {
-        socket.SendTimeout = timeoutMilliseconds;
-
-        if (sslStream != null)
-        {
-            sslStream.WriteTimeout = timeoutMilliseconds;
-        }
-    }
+    internal void SetWriteTimeout(int timeoutMilliseconds) => transport.SetWriteTimeout(timeoutMilliseconds);
 
     /// <summary>
     /// Sends an HTTP Response with the body passed as parameter

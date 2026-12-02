@@ -221,7 +221,7 @@ public partial class Response(
     {
         var mime = mimeType;
 
-        byte[] bodyBytes = Encoding.UTF8.GetBytes(data);
+        byte[] bodyBytes = NegotiateBody(Encoding.UTF8.GetBytes(data), mime, statusCode, ref customHeaders);
         var resp = GetHeaders(statusCode, bodyBytes.Length, mime, customHeaders);
         SendInternal(Encoding.UTF8.GetBytes(resp), disconnect: false, throwOnError: false);
         SendInternal(OmitBody ? ReadOnlyMemory<byte>.Empty : bodyBytes, disconnect: true, throwOnError: false);
@@ -289,6 +289,7 @@ public partial class Response(
         Dictionary<string, string>? customHeaders = null)
     {
         var mime = mimeType;
+        data = NegotiateBody(data, mime, statusCode, ref customHeaders);
         var headers = GetHeaders(statusCode, data.Length, mime, customHeaders);
         SendInternal(Encoding.UTF8.GetBytes(headers), disconnect: false, throwOnError: false);
         SendInternal(OmitBody ? ReadOnlyMemory<byte>.Empty : data, disconnect: true, throwOnError: false);

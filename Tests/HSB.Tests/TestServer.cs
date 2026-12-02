@@ -109,6 +109,9 @@ internal sealed class TestServer
 
 internal sealed record HttpReply(int Status, string Head, string Body, IReadOnlyDictionary<string, string> Headers, bool TimedOut)
 {
+    /// <summary>The body exactly as received (binary-safe, for compressed or non-text responses).</summary>
+    public byte[] BodyBytes { get; init; } = [];
+
     public string Text => Head + "\r\n\r\n" + Body + (TimedOut ? "[[client-timeout]]" : "");
     public string? Header(string name) => Headers.TryGetValue(name, out var v) ? v : null;
 }
@@ -220,7 +223,7 @@ internal sealed class HttpTestClient : IDisposable
             buffer.Clear();
         }
 
-        return new HttpReply(status, head, Encoding.UTF8.GetString(body), headers, timedOut);
+        return new HttpReply(status, head, Encoding.UTF8.GetString(body), headers, timedOut) { BodyBytes = body };
     }
 
     /// <summary>True when the server closes (or has closed) the connection within the given time.</summary>

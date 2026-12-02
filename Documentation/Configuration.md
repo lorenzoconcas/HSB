@@ -97,3 +97,21 @@ Set `Security.Headers.Enabled = false` or `Security.Validation.Enabled = false` 
 Other protections with their own options: `Http` (`MaxBodySizeBytes`, `HeaderReadTimeoutSeconds` as a total header deadline, `MaxConcurrentConnections`, `EnableKeepAlive`, `MaxRequestsPerConnection`, `KeepAliveTimeoutSeconds` as the idle time between requests on a persistent connection), `Upload` (`MaxFileSizeBytes`, `MaxParts`), `WebSocketOptions` (see [WebSockets.md](./WebSockets.md)) and `SessionManager.GetInstance().MaxSessions`.
 
 ---
+
+
+##### Compression and static-file caching
+
+| Property | Default | Description |
+| -------- | ------- | ----------- |
+| `Compression.Enabled` | off | gzip/Brotli for full-body responses and small static text files, negotiated with `Accept-Encoding` |
+| `Compression.MinSizeBytes` | 1024 | Smaller bodies are sent as they are |
+| `Compression.MimeTypes` | `text/*`, JSON, JavaScript, XML, SVG, NDJSON | Types to compress (`type/*` prefixes allowed) |
+| `Compression.Level` | `Fastest` | `System.IO.Compression.CompressionLevel` |
+| `Compression.MaxStaticFileBytes` | 1 MB | Larger static files are streamed uncompressed |
+| `StaticCacheControl` | none | `Cache-Control` value for files sent with `SendFile(path)` |
+
+Static files always carry `ETag` and `Last-Modified`, answer conditional requests with `304` and support single byte ranges.
+
+> **BREACH.** Compressing a response that contains both a secret (a CSRF token, a session identifier) and text an attacker can
+> influence lets the attacker guess the secret from the compressed size. Keep compression for public content, or mask secrets
+> differently on every response.

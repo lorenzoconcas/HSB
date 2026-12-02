@@ -1,6 +1,17 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
+## 0.1.2 (in preparation)
+Next release: HTTP edge cases (HEAD, 100-continue, conditional requests, ranges, compression).
+### Added
+- **HEAD**: a HEAD request without its own route is served by the GET route, with the GET headers (including `Content-Length`) and no body; the connection stays open. An explicit `config.Head(...)` route wins.
+- **`Expect: 100-continue`**: the server sends `100 Continue` before the body is read (after the size limit check); any other expectation gets `417`.
+- **Static files**: `ETag` and `Last-Modified` from the file, `If-None-Match`/`If-Modified-Since` answered with `304`, single byte ranges answered with `206` (`If-Range` supported, `416` with `Content-Range: bytes */N` when unsatisfiable), `Accept-Ranges: bytes`, and an optional `Configuration.StaticCacheControl`. This applies to every `Response.SendFile(path)`.
+- **Response compression** (gzip and Brotli), opt-in through `Configuration.Compression` (`Enabled`, `MinSizeBytes`, `MimeTypes`, `Level`, `MaxStaticFileBytes`, JSON key `compression`). Negotiated with `Accept-Encoding` q-values; adds `Vary: Accept-Encoding` and a separate ETag per coding for static files. Streams, ranges and already encoded content are never compressed. See the BREACH note in the documentation before enabling it for pages that mix secrets and user input.
+### Fixed
+- Registering two methods on the same path (for example `config.Get("/users")` and `config.Post("/users")`) made the `Server` constructor throw while building the OpenAPI document; the operations are now merged into one path item.
+- `304 Not Modified` was treated as a redirect and failed with a missing `Location`; only 301/302/303/307/308 need one.
+- Status lines used the placeholder reason phrase `Status` for most codes (206, 416, 417, 505, ...); all registered codes now have their standard phrase.
 ## 0.1.1
 Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
 ### Focus

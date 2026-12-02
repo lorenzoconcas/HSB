@@ -184,6 +184,9 @@ public class Configuration
     public readonly HttpOptions Http = new();
     public readonly UploadOptions Upload = new();
     public readonly SecurityOptions Security = new();
+
+    /// <summary>Response compression (gzip/Brotli); off by default.</summary>
+    public readonly CompressionOptions Compression = new();
     
     public readonly List<string> EnabledModules = ClassUtils.ListClassWithPrefix("HSB.Modules");
     
@@ -214,6 +217,7 @@ public class Configuration
         Http = new HttpOptions();
         Upload = new UploadOptions();
         Security = new SecurityOptions();
+        Compression = new CompressionOptions();
     }
 
     /// <summary>
@@ -309,6 +313,10 @@ public class Configuration
             {
                 Security = new SecurityOptions();
             }
+
+            Compression = TryGetProperty(root, "compression", out var compressionOptions)
+                ? CompressionOptions.FromJson(compressionOptions)
+                : new CompressionOptions();
             
         }
         catch (Exception e)
@@ -351,6 +359,7 @@ public class Configuration
         Http.ApplyLegacyRequestMaxSize(RequestMaxSize);
         Upload = new UploadOptions();
         Security = new SecurityOptions();
+        Compression = new CompressionOptions();
     }
 
     /// <summary>

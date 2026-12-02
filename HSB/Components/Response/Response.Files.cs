@@ -41,6 +41,7 @@ public partial class Response
         var length = info.Length;
         var status = statusCode;
 
+        var coding = ContentCoding.None;
         var plainGet = statusCode == HttpCodes.OK &&
                        request.Method is HSB.Constants.HttpMethod.Get or HSB.Constants.HttpMethod.Head;
         if (plainGet)
@@ -50,6 +51,24 @@ public partial class Response
             headers["Last-Modified"] = FormatHttpDate(lastModified);
             headers["ETag"] = etag;
             headers["Accept-Ranges"] = "bytes";
+            // Small text-like files can be compressed on the fly; the validator is per content coding, as RFC 9110 requires.
+            var compression = config.Compression;
+            if (compression.Enabled && info.Length >= compression.MinSizeBytes &&
+                info.Length <= compression.MaxStaticFileBytes && compression.IsCompressible(mime) &&
+                !request.Headers.ContainsKey("Range"))
+            {
+                headers["Vary"] = headers.TryGetValue("Vary", out var vary) &&
+                                  !vary.Contains("Accept-Encoding", StringComparison.OrdinalIgnoreCase)
+                    ? vary + ", Accept-Encoding"
+                    : "Accept-Encoding";
+                coding = SelectCoding(mime, info.Length);
+                if (coding != ContentCoding.None)
+                {
+                    etag = etag[..^1] + "-" + CodingName(coding) + "\"";
+                    headers["ETag"] = etag;
+                }
+            }
+
             if (!string.IsNullOrWhiteSpace(config.StaticCacheControl) && !headers.ContainsKey("Cache-Control"))
             {
                 headers["Cache-Control"] = config.StaticCacheControl;
@@ -74,6 +93,19 @@ public partial class Response
                     length = last - first + 1;
                     headers["Content-Range"] = $"bytes {first}-{last}/{info.Length}";
                     break;
+            }
+        }
+
+        if (coding != ContentCoding.None && status == HttpCodes.OK)
+        {
+            var compressed = Compress(File.ReadAllBytes(absPath), coding);
+            if (compressed.Length < info.Length)
+            {
+                headers["Content-Encoding"] = CodingName(coding);
+                var text = GetHeaders(status, compressed.Length, mime, headers);
+                SendInternal(System.Text.Encoding.UTF8.GetBytes(text), disconnect: false, throwOnError: false);
+                SendInternal(OmitBody ? ReadOnlyMemory<byte>.Empty : compressed, disconnect: true, throwOnError: false);
+                return;
             }
         }
 

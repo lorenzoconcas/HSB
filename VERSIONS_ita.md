@@ -4,6 +4,18 @@
 
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
+## 0.1.1 (in preparazione)
+Prossima release dopo il tag 0.1.0. `AssemblyInfo.cs` indica ancora 0.1.0 fino al tag.
+### Added
+- **Ciclo di vita del server:** `Server.StartAsync()` (ritorna quando i socket sono in ascolto, lancia eccezione se il bind fallisce), `Stop()`/`StopAsync(drainTimeout)` e `Dispose()`. Lo stop chiude i listener, chiude subito connessioni persistenti inattive e WebSocket, lascia finire le richieste in corso (le loro risposte dicono `Connection: close`) e chiude a forza il resto dopo il timeout di drenaggio (default 10 s). Per il monitoraggio ci sono `IsRunning` e `OpenConnections`. `Start()` continua a bloccare, ora fino a quando il server viene fermato; un server fermato non si puo' riavviare.
+### Changed
+- **Le sessioni sono create su richiesta.** Ogni richiesta senza cookie di sessione creava una sessione nello store e un `Set-Cookie`; ora la sessione nasce alla prima chiamata a `Request.GetSession()` (da chiamare prima di inviare la risposta), quindi il traffico API non costa nulla. Uno store pieno non si riesamina piu' da capo per ogni nuovo visitatore. Insieme al keep-alive ha portato `/health` da circa 2.400 a circa 64.000 richieste/s nel benchmark riproducibile.
+- Un WebSocket chiuso dal server viene interrotto dopo 1 s se il peer non risponde al frame Close.
+### Fixed
+- L'accept loop sopravvive agli errori transitori di accept (per esempio file descriptor esauriti) invece di terminare in silenzio.
+- Uno store di sessioni pieno non si riesamina piu' da capo per ogni nuovo visitatore.
+### Breaking changes
+- `Request.GetSession()` crea la sessione (e il suo cookie) al primo uso: chiamalo prima di inviare la risposta, altrimenti il cookie non puo' essere aggiunto.
 ## 0.1.0
 Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
 ### Focus
@@ -14,7 +26,6 @@ Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
 ### Migration notes
 - Aggiornando dalla 0.0.22 leggi anche i "Breaking changes" della 0.1.0-alpha qui sotto (default sicuri, policy same-origin dei WebSocket, parsing delle richieste piu' rigido).
 ### Added
-- **Le sessioni sono create su richiesta.** Ogni richiesta senza cookie di sessione creava una sessione nello store e un `Set-Cookie`; ora la sessione nasce alla prima chiamata a `Request.GetSession()` (da chiamare prima di inviare la risposta), quindi il traffico API non costa nulla. Uno store pieno non si riesamina piu' da capo per ogni nuovo visitatore. Insieme al keep-alive ha portato `/health` da circa 2.400 a circa 64.000 richieste/s nel benchmark riproducibile.
 - **Keep-alive HTTP/1.1** (connessioni persistenti), attivo di default: piu' richieste sulla stessa connessione, le richieste in pipeline ricevono risposta in ordine e `Http.EnableKeepAlive`, `Http.MaxRequestsPerConnection` (default 1000) e `Http.KeepAliveTimeoutSeconds` (inattivita' tra richieste) lo controllano. HEAD, upgrade WebSocket, errori e `Response.Send(byte[])` grezzo chiudono la connessione. Benchmark su `/health`: da circa 2.400 a 6.400 richieste/s senza richieste fallite.
 - Preflight CORS: le richieste `OPTIONS` con `Origin` e `Access-Control-Request-Method` ricevono `204`, `Access-Control-Allow-Methods`/`-Headers` e `Access-Control-Max-Age`; gli `ExposedHeaders` configurati sono inviati come `Access-Control-Expose-Headers`.
 - `Scripts/benchmark.sh`: benchmark k6 riproducibile che salva l'ambiente accanto al risultato in `Documentation/benchmarks/`; `Documentation/Benchmark.md` sostituisce la vecchia cifra non riproducibile con un valore misurato e i suoi limiti.

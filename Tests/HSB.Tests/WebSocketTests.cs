@@ -386,18 +386,42 @@ public sealed class WebSocketHardeningTests
 
     // ---- flood protection -------------------------------------------------------------------
 
+    /// <summary>Sends frames until done or until the server cuts the connection (a reset on write is the cut).</summary>
+    private static async Task FloodAsync(Func<Task> sendOne, int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            try
+            {
+                await sendOne();
+            }
+            catch (Exception ex) when (ex is IOException or System.Net.Sockets.SocketException)
+            {
+                return;
+            }
+        }
+    }
+
+    /// <summary>
+    /// The server answers a flood with close code 1008 and then drops the connection. Depending on the OS the
+    /// client may see the close frame or only the reset (Windows discards unread data on reset): both mean the
+    /// flood was refused, anything else (a normal echo stream going on) is a failure.
+    /// </summary>
+    private static async Task AssertClosedByPolicyAsync(RawWsClient ws)
+    {
+        var code = await ws.ReadCloseCodeAsync();
+        Assert.True(code is 1008 or null, $"expected close code 1008 or a dropped connection, got {code}");
+    }
+
     [Fact]
     public async Task MessageFlood_ClosesWith1008()
     {
         var server = StartEcho(config => config.WebSocketOptions.MaxMessagesPerSecond = 5);
         using var ws = await RawWsClient.ConnectAsync(server.Port);
 
-        for (var i = 0; i < 40; i++)
-        {
-            await ws.SendTextAsync("x");
-        }
+        await FloodAsync(() => ws.SendTextAsync("x"), 40);
 
-        Assert.Equal(1008, await ws.ReadCloseCodeAsync());
+        await AssertClosedByPolicyAsync(ws);
     }
 
     [Fact]
@@ -406,12 +430,9 @@ public sealed class WebSocketHardeningTests
         var server = StartEcho(config => config.WebSocketOptions.MaxControlFramesPerSecond = 3);
         using var ws = await RawWsClient.ConnectAsync(server.Port);
 
-        for (var i = 0; i < 30; i++)
-        {
-            await ws.SendFrameAsync(HSB.Constants.WebSocket.Opcode.PING, []);
-        }
+        await FloodAsync(() => ws.SendFrameAsync(HSB.Constants.WebSocket.Opcode.PING, []), 30);
 
-        Assert.Equal(1008, await ws.ReadCloseCodeAsync());
+        await AssertClosedByPolicyAsync(ws);
     }
 
     [Fact]

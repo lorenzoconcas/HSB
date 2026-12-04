@@ -271,17 +271,16 @@ public sealed class ServerSecurityTests : IDisposable
             config.Get("/ping", (Request req, Response res) => res.Send("pong"));
         });
 
-        using var first = new TcpClient();
-        using var second = new TcpClient();
-        await first.ConnectAsync(IPAddress.Loopback, capped.Port);
-        await second.ConnectAsync(IPAddress.Loopback, capped.Port);
-        // let the accept loop register both idle connections (polled: a loaded CI machine can take longer than any fixed delay)
-        for (var i = 0; i < 100 && capped.Server.OpenConnections < 2; i++)
-        {
-            await Task.Delay(50);
-        }
+        // The probe TestServer used to see that the server listens may still hold one of the two slots. Connections are
+        // accepted in order, so once a request is answered the probe has been accepted: then wait for it to be released.
+        using var first = await HttpTestClient.ConnectAsync(capped.Port);
+        await first.SendAsync("GET /ping HTTP/1.1\r\nHost: x\r\n\r\n");
+        Assert.Equal(200, (await first.ReadReplyAsync())!.Status);
+        await WaitForConnections(1);
 
-        Assert.Equal(2, capped.Server.OpenConnections);
+        using var second = new TcpClient();
+        await second.ConnectAsync(IPAddress.Loopback, capped.Port);
+        await WaitForConnections(2);
 
         using var third = new TcpClient();
         await third.ConnectAsync(IPAddress.Loopback, capped.Port);
@@ -299,5 +298,16 @@ public sealed class ServerSecurityTests : IDisposable
         }
 
         Assert.Equal(0, read);
+
+        // polled: a loaded CI machine can take longer than any fixed delay
+        async Task WaitForConnections(int expected)
+        {
+            for (var i = 0; i < 100 && capped.Server.OpenConnections != expected; i++)
+            {
+                await Task.Delay(50);
+            }
+
+            Assert.Equal(expected, capped.Server.OpenConnections);
+        }
     }
 }

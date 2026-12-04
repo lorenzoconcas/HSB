@@ -29,8 +29,7 @@ public class SslConfiguration
     public ushort SslPort { get; set; } = 8443;
 
     /// <summary>DualPort: HTTP on Port and HTTPS on SslPort. SinglePort: HTTPS only, on Port.</summary>
-    public SslPortMode
-        PortMode = SslPortMode.DualPort; //by default we use two ports, one for HTTP and one for HTTPS
+    public SslPortMode PortMode { get; set; } = SslPortMode.DualPort;
 
     /// <summary>Redirect plain HTTP requests to the HTTPS address.</summary>
     public bool UpgradeUnsecureRequests { get; set; } = true;

@@ -19,7 +19,7 @@ public class Configuration
         new() {WriteIndented = true, IncludeFields = true};
     
     internal event Action<ExpressMap>? ExpressRouteAdded;
-    public event Action<WebSocketEndpoint>? WebSocketRouteAdded;
+    internal event Action<WebSocketEndpoint>? WebSocketRouteAdded;
     internal event Action? MiddlewareAdded;
     /// <summary>
     /// The server listening address, ex : "127.0.0.1" or "192.168.1.2" or "" (for any address)

@@ -8,6 +8,7 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 ### Security
 - `Http.BodyReadTimeoutSeconds` e `Upload.TimeoutSeconds` non scattavano mai, perché i timeout di ricezione del socket non valgono per le letture asincrone: un client che annunciava un corpo e poi taceva teneva aperta la connessione (e un posto per gli upload) a tempo indeterminato. Ora entrambi sono applicati tra una lettura e l'altra, con `408`.
 ### Added
+- Regole di compatibilità per la 1.0 e un test che tiene l'elenco dell'API pubblica.
 - `Response.JsonText` e `config.Log.Sink` per collegare un'altra libreria di log.
 - `RequestContext.Handler`: i middleware possono leggere gli attributi dell'handler che risponderà; i parametri di rotta sono già valorizzati.
 - La registrazione dei controller si può scegliere per server: `config.DiscoverControllers`, `config.AddController<T>()`, `[Controller(AutoDiscover = false)]`. I controller disposable vengono rilasciati dopo la richiesta; gli handler minimali accettano `Configuration` e valori `[NamedParameter]`.
@@ -21,6 +22,7 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 - Controller: `[Controller(..., enabled: false)]` veniva servito comunque; un metodo con due attributi di rotta impediva l'avvio; un controller sotto `/` o con una rotta senza `/` iniziale non era raggiungibile; due controller con lo stesso prefisso potevano nascondersi a vicenda; un prefisso combaciava anche a metà di un segmento.
 - Più server avviati insieme con `UseDebugCertificate` potevano fallire mentre uno creava il certificato che un altro stava leggendo.
 ### Breaking changes
+- `SslConfiguration.PortMode` è una proprietà; `Configuration.WebSocketRouteAdded` non è più pubblico.
 - Richieste e sessioni: rimosso `Request.Url` (usare `Path`); `Headers` e `Parameters` sono in sola lettura; `GetBasicAuthInformation` restituisce una tupla con nomi; rimosso OAuth 1.0; `Session.ExpirationTime` è `ExpiresAt`; `DefaultSessionExpirationTime` è `SessionLifetime`; rimosso `SessionManager.CreateSession(uuid, dati)`; `Server.GetConfiguration()` è la proprietà `Configuration`.
 - Risposte: `Json(object, status, options)` è l'unico modo di serializzare e `JsonText` invia JSON già pronto (`Json(string)` è ora un errore di compilazione); rimossi `SendJson`, `Send(int)`, `E400`, `E401`, `E404`, `E500`, `SendObject`; `Send(byte[])` è `SendRaw`.
 - Rinominati: le classi degli attributi finiscono in `Attribute`; `HSB.Components.Controller` e `HSB.Components.Attributes` sono `HSB.Routing`; `HSB.OpenApi.models` è `HSB.OpenApi.Models`; `Debugger`/`config.Debug` sono `Logger`/`config.Log` con `Error`, `Warning`, `Info`, `Debug`; `SslSettings`, `GlobalCors`, `OpenApiSettings`, `WebSocketOptions` (proprietà di `Configuration`) sono `Ssl`, `Cors`, `OpenApi`, `WebSockets`; i nomi degli enum seguono le convenzioni .NET (`SslPortMode.DualPort`, `BlockMode.AllowList`, `TlsVersion.Tls12`, `HttpProtocol.Http11`, `CookiePriority.Low`); i campi pubblici sono diventati proprietà. Le vecchie chiavi JSON sono ancora lette.

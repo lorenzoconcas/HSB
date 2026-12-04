@@ -1,0 +1,649 @@
+class HSB.Auth.AuthContext
+    HSB.Auth.AuthType AuthType { get; set; }
+    System.Boolean HasAnyRole(System.Collections.Generic.IEnumerable<System.String> roles)
+    System.Collections.Generic.Dictionary<System.String, System.String> Claims { get; set; }
+    System.Collections.Generic.List<System.String> Roles { get; set; }
+    System.String ApiKey { get; set; }
+    System.String Token { get; set; }
+    System.String Username { get; set; }
+    new()
+enum HSB.Auth.AuthType
+    None = 0
+    Bearer = 1
+    Basic = 2
+    ApiKey = 4
+    Custom = 8
+    All = 15
+sealed class HSB.Auth.AuthenticationManager
+    System.Boolean RemoveApiKey(System.String apiKey)
+    System.Boolean RemoveBasicUser(System.String username)
+    System.Boolean RemoveBearerToken(System.String token)
+    System.Boolean ValidateApiKey(System.String apiKey)
+    System.Boolean ValidateBasic(System.String username, System.String password)
+    System.Boolean ValidateBearer(System.String token)
+    System.Func<HSB.Request, HSB.Auth.AuthContext> CustomContextValidator { get; set; }
+    System.Func<HSB.Request, System.Boolean> CustomValidator { get; set; }
+    System.Void AddApiKey(System.String apiKey)
+    System.Void AddApiKey(System.String apiKey, System.String username, System.Collections.Generic.IEnumerable<System.String> roles = optional, System.Collections.Generic.IDictionary<System.String, System.String> claims = optional)
+    System.Void AddBasicUser(System.String username, System.String password)
+    System.Void AddBasicUser(System.String username, System.String password, System.Collections.Generic.IEnumerable<System.String> roles, System.Collections.Generic.IDictionary<System.String, System.String> claims = optional)
+    System.Void AddBearerToken(System.String token)
+    System.Void AddBearerToken(System.String token, System.String username, System.Collections.Generic.IEnumerable<System.String> roles = optional, System.Collections.Generic.IDictionary<System.String, System.String> claims = optional)
+    new()
+static class HSB.Auth.AuthenticationRequestExtensions
+    const System.String AuthContextItemKey
+    static HSB.Auth.AuthContext GetAuthContext(HSB.Request request)
+    static System.Boolean TryGetAuthContext(HSB.Request request, ref HSB.Auth.AuthContext context)
+    static System.Void SetAuthContext(HSB.Request request, HSB.Auth.AuthContext context)
+sealed class HSB.Auth.AuthenticationSettings
+    System.Boolean EnableApiKey { get; set; }
+    System.Boolean EnableBasic { get; set; }
+    System.Boolean EnableBearer { get; set; }
+    System.Boolean EnableCustom { get; set; }
+    System.Boolean WriteAuthenticateHeader { get; set; }
+    System.String ApiKeyHeaderName { get; set; }
+    System.String AuthorizationHeaderName { get; set; }
+    System.String BasicRealm { get; set; }
+    System.String BearerRealm { get; set; }
+    new()
+class HSB.Auth.RequireAuthAttribute : System.Attribute
+    HSB.Auth.AuthType AuthType { get; }
+    System.String[] Roles { get; set; }
+    new(HSB.Auth.AuthType authType = optional)
+class HSB.Components.FilePart : HSB.Components.FormPart
+    System.Byte[] GetBytes()
+    System.Int64 Length { get; }
+    System.String ContentType { get; }
+    System.String FileName { get; }
+    System.String GetMimeType()
+    System.String ToString()
+    System.Void SaveToDisk(System.String path)
+class HSB.Components.Form
+    System.Boolean TryGet(System.String name, ref System.String value)
+    System.Collections.Generic.IReadOnlyCollection<System.String> Keys { get; }
+    System.String Get(System.String value)
+class HSB.Components.FormPart
+    System.Byte[] Data { get; set; }
+    System.Int64 Length { get; }
+    System.String ContentDisposition { get; set; }
+    System.String Name { get; set; }
+    System.String ToString()
+sealed class HSB.Components.MultiPartFormData : System.IDisposable
+    System.Collections.Generic.List<HSB.Components.FilePart> GetFiles()
+    System.Collections.Generic.List<HSB.Components.FormPart> GetParts()
+    System.Void Dispose()
+sealed class HSB.Components.WebSockets.WebSocketConnection
+    HSB.Request Request { get; }
+    HSB.Response Response { get; }
+    System.Boolean IsOpen { get; }
+    System.Collections.Generic.Dictionary<System.String, System.String> Headers { get; }
+    System.Collections.Generic.Dictionary<System.String, System.String> Query { get; }
+    System.DateTime ConnectedAtUtc { get; }
+    System.String Id { get; }
+    System.String Path { get; }
+    System.String RemoteIp { get; }
+    System.Threading.Tasks.Task BroadcastAsync(System.Byte[] data)
+    System.Threading.Tasks.Task BroadcastAsync(System.String message)
+    System.Threading.Tasks.Task BroadcastExceptSelfAsync(System.Byte[] data)
+    System.Threading.Tasks.Task BroadcastExceptSelfAsync(System.String message)
+    System.Threading.Tasks.Task CloseAsync()
+    System.Threading.Tasks.Task SendAsync(System.Byte[] data)
+    System.Threading.Tasks.Task SendAsync(System.String message)
+    System.Void Broadcast(System.Byte[] data)
+    System.Void Broadcast(System.String message)
+    System.Void BroadcastExceptSelf(System.Byte[] data)
+    System.Void BroadcastExceptSelf(System.String message)
+    System.Void Close()
+    System.Void OnClose(System.Action handler)
+    System.Void OnClose(System.Func<System.Threading.Tasks.Task> handler)
+    System.Void OnError(System.Action<System.Exception> handler)
+    System.Void OnError(System.Func<System.Exception, System.Threading.Tasks.Task> handler)
+    System.Void OnMessage(System.Action<HSB.Components.WebSockets.WebSocketMessage> handler)
+    System.Void OnMessage(System.Func<HSB.Components.WebSockets.WebSocketMessage, System.Threading.Tasks.Task> handler)
+    System.Void OnOpen(System.Action handler)
+    System.Void OnOpen(System.Func<System.Threading.Tasks.Task> handler)
+    System.Void Send(System.Byte[] data)
+    System.Void Send(System.String message)
+sealed class HSB.Components.WebSockets.WebSocketEndpoint
+    System.Collections.Generic.IReadOnlyCollection<HSB.Components.WebSockets.WebSocketConnection> Connections { get; }
+    System.Int32 ConnectionCount { get; }
+    System.String Path { get; }
+    System.Threading.Tasks.Task BroadcastAsync(System.Byte[] data, HSB.Components.WebSockets.WebSocketConnection except = optional)
+    System.Threading.Tasks.Task BroadcastAsync(System.String message, HSB.Components.WebSockets.WebSocketConnection except = optional)
+class HSB.Components.WebSockets.WebSocketMessage
+    System.Boolean IsBinary { get; }
+    System.Boolean IsText { get; }
+    System.Byte[] Raw { get; }
+    System.String Text { get; }
+    new(System.Byte[] raw, System.Boolean isText)
+sealed class HSB.Components.WebSockets.WebSocketOptions
+    System.Boolean AllowAnyOrigin { get; set; }
+    System.Boolean RequireKnownSubProtocol { get; set; }
+    System.Boolean RequireOriginHeader { get; set; }
+    System.Boolean SuppressExpectedDisconnectErrors { get; set; }
+    System.Boolean ValidateOriginWithCors { get; set; }
+    System.Int32 HeartbeatIntervalMilliseconds { get; set; }
+    System.Int32 IdleTimeoutMilliseconds { get; set; }
+    System.Int32 MaxConnectionsPerEndpoint { get; set; }
+    System.Int32 MaxConnectionsPerIp { get; set; }
+    System.Int32 MaxConnectionsTotal { get; set; }
+    System.Int32 MaxControlFramesPerSecond { get; set; }
+    System.Int32 MaxFramePayloadBytes { get; set; }
+    System.Int32 MaxMessagePayloadBytes { get; set; }
+    System.Int32 MaxMessagesPerSecond { get; set; }
+    System.Int32 ReceiveChunkSize { get; set; }
+    System.Int32 ReceivePollTimeoutMilliseconds { get; set; }
+    System.String[] AllowedOrigins { get; set; }
+    System.String[] AllowedSubProtocols { get; set; }
+    new()
+sealed class HSB.CompressionOptions
+    System.Boolean Enabled { get; set; }
+    System.IO.Compression.CompressionLevel Level { get; set; }
+    System.Int32 MaxStaticFileBytes { get; set; }
+    System.Int32 MinSizeBytes { get; set; }
+    System.String[] MimeTypes { get; set; }
+    new()
+class HSB.Configuration
+    HSB.Auth.AuthenticationManager Credentials { get; set; }
+    HSB.Auth.AuthenticationSettings Authentication { get; set; }
+    HSB.Components.WebSockets.WebSocketEndpoint WebSocket(System.String path, System.Action<HSB.Components.WebSockets.WebSocketConnection> handler)
+    HSB.Components.WebSockets.WebSocketEndpoint WebSocket(System.String path, System.Func<HSB.Components.WebSockets.WebSocketConnection, System.Threading.Tasks.Task> handler)
+    HSB.Components.WebSockets.WebSocketOptions WebSockets { get; }
+    HSB.CompressionOptions Compression { get; }
+    HSB.Constants.BlockMode BlockMode { get; set; }
+    HSB.Constants.IpMode ListeningMode { get; set; }
+    HSB.Cookie GetCustomGlobalCookie(System.String name)
+    HSB.Cors Cors { get; set; }
+    HSB.HttpOptions Http { get; }
+    HSB.Logger Log { get; set; }
+    HSB.OpenApi.OpenApiSettings OpenApi { get; set; }
+    HSB.SecurityOptions Security { get; }
+    HSB.SessionManager Sessions { get; set; }
+    HSB.SslConfiguration Ssl { get; set; }
+    HSB.UploadOptions Upload { get; }
+    System.Boolean DiscoverControllers { get; set; }
+    System.Boolean HideBranding { get; set; }
+    System.Boolean IpAutoblock { get; set; }
+    System.Boolean ListFiles { get; set; }
+    System.Boolean ServeEmbeddedResource { get; set; }
+    System.Collections.Generic.Dictionary<System.String, HSB.Cookie> CustomGlobalCookies { get; }
+    System.Collections.Generic.Dictionary<System.String, System.String> CustomGlobalHeaders { get; }
+    System.Collections.Generic.List<System.String> PermanentIpList { get; }
+    System.String Address { get; set; }
+    System.String CustomServerName { get; set; }
+    System.String EmbeddedResourcePrefix { get; set; }
+    System.String GetCustomGlobalHeader(System.String name)
+    System.String PublicUrl { get; set; }
+    System.String StaticCacheControl { get; set; }
+    System.String StaticFolderPath { get; set; }
+    System.String ToString()
+    System.TimeSpan SessionLifetime { get; set; }
+    System.UInt16 Port { get; set; }
+    System.Void AddController(System.Type controller)
+    System.Void AddController<T>()
+    System.Void AddCustomGlobalCookie(HSB.Cookie cookie)
+    System.Void AddCustomGlobalHeader(System.String name, System.String value)
+    System.Void Connect(System.String path, System.Delegate func)
+    System.Void Delete(System.String path, System.Delegate func)
+    System.Void Get(System.String path, System.Delegate func)
+    System.Void Head(System.String path, System.Delegate func)
+    System.Void Options(System.String path, System.Delegate func)
+    System.Void Patch(System.String path, System.Delegate func)
+    System.Void Post(System.String path, System.Delegate func)
+    System.Void Put(System.String path, System.Delegate func)
+    System.Void Query(System.String path, System.Delegate func)
+    System.Void RemoveCustomGlobalCookie(System.String name)
+    System.Void RemoveCustomGlobalHeader(System.String name)
+    System.Void SaveToJson(System.String path)
+    System.Void Trace(System.String path, System.Delegate func)
+    System.Void Use(HSB.RequestMiddleware requestMiddleware)
+    System.Void Use(System.Func<HSB.RequestContext, HSB.MiddlewareNext, System.Threading.Tasks.Task> requestMiddleware)
+    const System.Int32 KILOBYTE
+    const System.Int32 MEGABYTE
+    new()
+    new(System.String content)
+    static HSB.Configuration LoadFromJson(System.String path)
+enum HSB.Constants.BlockMode
+    None = 0
+    AllowList = 1
+    BanList = 2
+static class HSB.Constants.HttpCodes
+    const System.Int32 ACCEPTED
+    const System.Int32 ALREADY_REPORTED
+    const System.Int32 BAD_GATEWAY
+    const System.Int32 BAD_REQUEST
+    const System.Int32 CONFLICT
+    const System.Int32 CONTINUE
+    const System.Int32 CREATED
+    const System.Int32 EARLY_HINTS
+    const System.Int32 EXPECTATION_FAILED
+    const System.Int32 FORBIDDEN
+    const System.Int32 FOUND
+    const System.Int32 GATEWAY_TIMEOUT
+    const System.Int32 GONE
+    const System.Int32 HTTP_VERSION_NOT_SUPPORTED
+    const System.Int32 IM_USED
+    const System.Int32 INSUFFICIENT_STORAGE
+    const System.Int32 INTERNAL_SERVER_ERROR
+    const System.Int32 I_M_A_TEAPOT
+    const System.Int32 LENGTH_REQUIRED
+    const System.Int32 LOCKED
+    const System.Int32 LOOP_DETECTED
+    const System.Int32 METHOD_NOT_ALLOWED
+    const System.Int32 MISDIRECTED_REQUEST
+    const System.Int32 MOVED_PERMANENTLY
+    const System.Int32 MULTIPLE_CHOICES
+    const System.Int32 MULTI_STATUS
+    const System.Int32 NETWORK_AUTHENTICATION_REQUIRED
+    const System.Int32 NON_AUTHORITATIVE_INFORMATION
+    const System.Int32 NOT_ACCEPTABLE
+    const System.Int32 NOT_EXTENDED
+    const System.Int32 NOT_FOUND
+    const System.Int32 NOT_IMPLEMENTED
+    const System.Int32 NOT_MODIFIED
+    const System.Int32 NO_CONTENT
+    const System.Int32 OK
+    const System.Int32 PARTIAL_CONTENT
+    const System.Int32 PAYLOAD_TOO_LARGE
+    const System.Int32 PAYMENT_REQUIRED
+    const System.Int32 PERMANENT_REDIRECT
+    const System.Int32 PRECONDITION_FAILED
+    const System.Int32 PRECONDITION_REQUIRED
+    const System.Int32 PROCESSING
+    const System.Int32 PROXY_AUTHENTICATION_REQUIRED
+    const System.Int32 RANGE_NOT_SATISFIABLE
+    const System.Int32 REQUEST_HEADER_FIELDS_TOO_LARGE
+    const System.Int32 REQUEST_TIMEOUT
+    const System.Int32 RESET_CONTENT
+    const System.Int32 SEE_OTHER
+    const System.Int32 SERVICE_UNAVAILABLE
+    const System.Int32 SWITCHING_PROTOCOLS
+    const System.Int32 TEMPORARY_REDIRECT
+    const System.Int32 TOO_EARLY
+    const System.Int32 TOO_MANY_REQUESTS
+    const System.Int32 UNAUTHORIZED
+    const System.Int32 UNAVAILABLE_FOR_LEGAL_REASONS
+    const System.Int32 UNPROCESSABLE_ENTITY
+    const System.Int32 UNSUPPORTED_MEDIA_TYPE
+    const System.Int32 UNUSED
+    const System.Int32 UPGRADE_REQUIRED
+    const System.Int32 URI_TOO_LONG
+    const System.Int32 USE_PROXY
+    const System.Int32 VARIANT_ALSO_NEGOTIATES
+enum HSB.Constants.HttpMethod
+    Get = 0
+    Post = 1
+    Put = 2
+    Delete = 3
+    Head = 4
+    Patch = 5
+    Trace = 6
+    Options = 7
+    Connect = 8
+    Query = 9
+    Unknown = 10
+enum HSB.Constants.HttpProtocol
+    Http10 = 0
+    Http11 = 1
+    Http2 = 2
+    Http3 = 3
+    Unknown = 4
+enum HSB.Constants.IpMode
+    Any = 0
+    Ipv4 = 1
+    Ipv6 = 2
+enum HSB.Constants.LogLevel
+    None = 0
+    Error = 1
+    Warning = 2
+    Info = 3
+    All = 4
+enum HSB.Constants.TLS.SslPortMode
+    SinglePort = 0
+    DualPort = 1
+enum HSB.Constants.TLS.TlsVersion
+    NotSet = 0
+    Tls10 = 769
+    Tls11 = 770
+    Tls12 = 771
+    Tls13 = 772
+class HSB.Cookie
+    System.Nullable<HSB.Cookie+CookiePriority> Priority { get; set; }
+    System.Nullable<HSB.Cookie+SameSite> SameSitePolicy { get; set; }
+    System.Nullable<System.Boolean> HttpOnly { get; set; }
+    System.Nullable<System.Boolean> Secure { get; set; }
+    System.Nullable<System.DateTime> Expires { get; set; }
+    System.String Name { get; set; }
+    System.String Path { get; set; }
+    System.String ToString()
+    System.String Value { get; set; }
+    new()
+    new(System.String cookieContent)
+    new(System.String name, System.String value)
+    new(System.String name, System.String value, System.Nullable<System.DateTime> expires, System.String path, System.Nullable<HSB.Cookie+CookiePriority> priority)
+enum HSB.Cookie+CookiePriority
+    Low = 0
+    Medium = 1
+    High = 2
+enum HSB.Cookie+SameSite
+    Lax = 0
+    Strict = 1
+    None = 2
+class HSB.Cors
+    System.Boolean IsExposedHeaderAllowed(HSB.Request req, System.String header)
+    System.Boolean IsExposedHeaderAllowed(System.String header)
+    System.Boolean IsHeaderAllowed(HSB.Request req, System.String header)
+    System.Boolean IsHeaderAllowed(System.String header)
+    System.Boolean IsMethodAllowed(System.String method)
+    System.Boolean IsOriginAllowed(System.String origin)
+    System.Boolean IsRequestAllowed(HSB.Request req)
+    System.Collections.Generic.List<System.String> AllowedHeaders { get; set; }
+    System.Collections.Generic.List<System.String> AllowedMethods { get; set; }
+    System.Collections.Generic.List<System.String> AllowedOrigins { get; set; }
+    System.Collections.Generic.List<System.String> ExposedHeaders { get; set; }
+    new()
+    new(System.Collections.Generic.List<System.String> origins, System.Collections.Generic.List<System.String> methods, System.Collections.Generic.List<System.String> headers, System.Collections.Generic.List<System.String> exposed)
+sealed class HSB.Http2Options
+    System.Int32 ConnectionWindowSizeBytes { get; set; }
+    System.Int32 InitialStreamWindowSizeBytes { get; set; }
+    System.Int32 MaxConcurrentStreams { get; set; }
+    System.Int32 MaxControlFramesPer10Seconds { get; set; }
+    System.Int32 MaxFrameSizeBytes { get; set; }
+    System.Int32 MaxHeaderBlockBytes { get; set; }
+    System.Int32 MaxStreamResetsPer10Seconds { get; set; }
+    new()
+sealed class HSB.Http3Options
+    System.Boolean AdvertiseAltSvc { get; set; }
+    System.Int32 AltSvcMaxAgeSeconds { get; set; }
+    System.Int32 IdleTimeoutSeconds { get; set; }
+    System.Int32 MaxConcurrentStreams { get; set; }
+    System.Int32 MaxStreamAbortsPer10Seconds { get; set; }
+    new()
+sealed class HSB.HttpOptions
+    HSB.Http2Options Http2 { get; set; }
+    HSB.Http3Options Http3 { get; set; }
+    HSB.HttpVersions Versions { get; set; }
+    System.Boolean AllowCleartextHttp2 { get; set; }
+    System.Boolean EnableKeepAlive { get; set; }
+    System.Int32 BodyReadTimeoutSeconds { get; set; }
+    System.Int32 HeaderReadTimeoutSeconds { get; set; }
+    System.Int32 KeepAliveTimeoutSeconds { get; set; }
+    System.Int32 MaxConcurrentConnections { get; set; }
+    System.Int32 MaxHeaderSizeBytes { get; set; }
+    System.Int32 MaxHeaders { get; set; }
+    System.Int32 MaxRequestLineSizeBytes { get; set; }
+    System.Int32 MaxRequestsPerConnection { get; set; }
+    System.Int32 ReadBufferSizeBytes { get; set; }
+    System.Int64 MaxBodySizeBytes { get; set; }
+    new()
+enum HSB.HttpVersions
+    Http11 = 1
+    Http2 = 2
+    Http3 = 4
+class HSB.Logger
+    HSB.Constants.LogLevel LogLevel { get; set; }
+    System.Action<HSB.Constants.LogLevel, System.String> Sink { get; set; }
+    System.Boolean Enabled { get; set; }
+    System.Boolean Verbose { get; set; }
+    System.String LogPath { get; set; }
+    System.Void Debug<T>(T o, System.Boolean printExtraInfo = optional)
+    System.Void Error<T>(T o, System.Boolean printExtraInfo = optional)
+    System.Void Info<T>(T o, System.Boolean printExtraInfo = optional)
+    System.Void Warning<T>(T o, System.Boolean printExtraInfo = optional)
+    new()
+    new(System.Boolean enabled, System.Boolean verbose, System.String logPath = optional, HSB.Constants.LogLevel logLevel = optional)
+delegate HSB.MiddlewareNext : System.MulticastDelegate, System.ICloneable, System.Runtime.Serialization.ISerializable
+    System.IAsyncResult BeginInvoke(System.AsyncCallback callback, System.Object object)
+    System.Threading.Tasks.ValueTask EndInvoke(System.IAsyncResult result)
+    System.Threading.Tasks.ValueTask Invoke()
+    new(System.Object object, System.IntPtr method)
+class HSB.OpenApi.Attributes.ApiDescriptionAttribute : System.Attribute
+    System.String Description { get; }
+    new(System.String description)
+class HSB.OpenApi.Attributes.ApiParameterAttribute : System.Attribute
+    System.Boolean Required { get; }
+    System.String Description { get; }
+    System.String Name { get; }
+    System.String Type { get; }
+    new(System.String name, System.String description, System.Boolean required, System.String type)
+class HSB.OpenApi.Attributes.ApiResponseAttribute : System.Attribute
+    System.Int32 StatusCode { get; }
+    System.String Description { get; }
+    System.String ResponseType { get; }
+    new(System.Int32 statusCode, System.String description, System.Type responseType = optional)
+class HSB.OpenApi.Attributes.ApiResponseModelAttribute : System.Attribute
+    System.String Name { get; }
+    new(System.String name = optional)
+class HSB.OpenApi.Attributes.ApiSummaryAttribute : System.Attribute
+    System.String Summary { get; }
+    new(System.String summary)
+class HSB.OpenApi.Attributes.ApiTagAttribute : System.Attribute
+    System.String Tag { get; }
+    new(System.String tag)
+enum HSB.OpenApi.Mode
+    Disabled = 0
+    SwaggerOnly = 1
+    FileOnly = 2
+    Full = 3
+class HSB.OpenApi.Models.Contact
+    System.String Email { get; set; }
+    System.String Name { get; set; }
+    System.String Url { get; set; }
+    new()
+class HSB.OpenApi.Models.Info
+    HSB.OpenApi.Models.Contact Contact { get; set; }
+    HSB.OpenApi.Models.License License { get; set; }
+    System.String Description { get; set; }
+    System.String TermsOfService { get; set; }
+    System.String Title { get; set; }
+    System.String Version { get; set; }
+    new(System.String title, System.String description)
+    new(System.String title, System.String description, System.String termsOfService, HSB.OpenApi.Models.Contact contact, HSB.OpenApi.Models.License license, System.String version)
+class HSB.OpenApi.Models.License
+    System.String Name { get; set; }
+    System.String Url { get; set; }
+    new(System.String name, System.String url)
+class HSB.OpenApi.OpenApiSettings
+    HSB.OpenApi.Mode Mode { get; set; }
+    HSB.OpenApi.Models.Info Info { get; set; }
+    System.String FilePath { get; set; }
+    System.String Path { get; set; }
+    new()
+sealed class HSB.RateLimitOptions
+    System.Boolean AddResponseHeaders { get; set; }
+    System.Boolean ApplyToWebSocketHandshake { get; set; }
+    System.Boolean Enabled { get; set; }
+    System.Int32 BlockDurationSeconds { get; set; }
+    System.Int32 BurstLimit { get; set; }
+    System.Int32 MaxTrackedClients { get; set; }
+    System.Int32 PermitLimit { get; set; }
+    System.Int32 RefillPeriodSeconds { get; set; }
+    System.String[] IgnoredIps { get; set; }
+    new()
+class HSB.Request
+    HSB.Auth.AuthenticationManager Credentials { get; }
+    HSB.Components.Form GetFormData()
+    HSB.Components.MultiPartFormData GetMultiPartFormData()
+    HSB.Constants.HttpMethod Method { get; }
+    HSB.Constants.HttpProtocol Protocol { get; }
+    HSB.Session GetSession()
+    HSB.SessionManager Sessions { get; }
+    System.Boolean IsAjaxRequest { get; }
+    System.Boolean IsBodyStreamed { get; }
+    System.Boolean IsFileUpload()
+    System.Boolean IsFormUpload()
+    System.Boolean IsJson()
+    System.Boolean IsTls { get; }
+    System.Boolean IsWebSocket()
+    System.Boolean RemoveItem(System.String key)
+    System.Boolean TryGetItem<T>(System.String key, ref T value)
+    System.Byte[] RawBody { get; }
+    System.Collections.Generic.IDictionary<System.String, System.Object> Items { get; }
+    System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> Cookies { get; }
+    System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> Headers { get; }
+    System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> Parameters { get; }
+    System.Collections.Generic.IReadOnlyList<HSB.Cookie> ResponseCookies { get; }
+    System.IO.Stream BodyStream { get; }
+    System.Int32 ClientPort { get; }
+    System.Net.Sockets.AddressFamily ClientIpVersion { get; }
+    System.Net.Sockets.Socket GetSocket()
+    System.Nullable<System.ValueTuple<System.String, System.String>> GetBasicAuthInformation()
+    System.String Body { get; }
+    System.String ClientIp { get; }
+    System.String Path { get; }
+    System.String QueryString { get; }
+    System.String RawTarget { get; }
+    System.String ToString()
+    System.Void SetItem(System.String key, System.Object value)
+sealed class HSB.RequestContext
+    HSB.Configuration Configuration { get; }
+    HSB.Request Request { get; }
+    HSB.Response Response { get; }
+    System.Collections.Generic.IDictionary<System.String, System.Object> Items { get; }
+    System.Reflection.MethodInfo Handler { get; }
+delegate HSB.RequestMiddleware : System.MulticastDelegate, System.ICloneable, System.Runtime.Serialization.ISerializable
+    System.IAsyncResult BeginInvoke(HSB.RequestContext context, HSB.MiddlewareNext next, System.AsyncCallback callback, System.Object object)
+    System.Threading.Tasks.ValueTask EndInvoke(System.IAsyncResult result)
+    System.Threading.Tasks.ValueTask Invoke(HSB.RequestContext context, HSB.MiddlewareNext next)
+    new(System.Object object, System.IntPtr method)
+sealed class HSB.RequestValidationOptions
+    System.Boolean Enabled { get; set; }
+    System.Boolean RejectBackslashInPath { get; set; }
+    System.Boolean RejectEncodedPathTraversal { get; set; }
+    System.Boolean RequireHostHeaderForHttp11 { get; set; }
+    System.Int32 MaxCookieCount { get; set; }
+    System.Int32 MaxCookieLengthBytes { get; set; }
+    System.Int32 MaxPathLength { get; set; }
+    System.Int32 MaxQueryParameterCount { get; set; }
+    System.Int32 MaxQueryStringLength { get; set; }
+    System.String[] AllowedHosts { get; set; }
+    new()
+class HSB.Response
+    System.Boolean TryGetHeader(System.String name, ref System.String value)
+    System.String GetAttribute(System.String name)
+    System.Threading.Tasks.Task AddStreamChunk(System.String data)
+    System.Threading.Tasks.Task EndStream()
+    System.Threading.Tasks.Task InitStream(System.String mimeType = optional, System.Int32 statusCode = optional, System.Collections.Generic.Dictionary<System.String, System.String> customHeaders = optional)
+    System.Void AddAttribute(System.String name, System.String value)
+    System.Void AddCookie(System.String cookie)
+    System.Void Json(System.Object value, System.Int32 statusCode = optional, System.Text.Json.JsonSerializerOptions options = optional)
+    System.Void JsonText(System.String json, System.Int32 statusCode = optional)
+    System.Void Redirect(System.String route, System.Int32 statusCode = optional)
+    System.Void RemoveAttribute(System.String name)
+    System.Void RemoveHeader(System.String name)
+    System.Void Send(System.String data, System.String mimeType = optional, System.Int32 statusCode = optional, System.Collections.Generic.Dictionary<System.String, System.String> customHeaders = optional)
+    System.Void SendCode(System.Int32 statusCode)
+    System.Void SendFile(HSB.Components.FilePart filePart, System.Int32 statusCode = optional, System.Collections.Generic.Dictionary<System.String, System.String> customHeaders = optional)
+    System.Void SendFile(System.Byte[] data, System.String mimeType, System.Int32 statusCode = optional, System.Collections.Generic.Dictionary<System.String, System.String> customHeaders = optional)
+    System.Void SendFile(System.String absPath, System.String mimeType = optional, System.Int32 statusCode = optional, System.Collections.Generic.Dictionary<System.String, System.String> customHeaders = optional)
+    System.Void SendHtmlContent(System.String content, System.Boolean process = optional, System.Int32 statusCode = optional, System.String encoding = optional, System.Collections.Generic.Dictionary<System.String, System.String> customHeaders = optional)
+    System.Void SendHtmlFile(System.String path, System.Boolean process = optional, System.Collections.Generic.Dictionary<System.String, System.String> customHeaders = optional)
+    System.Void SendRaw(System.Byte[] data, System.Boolean disconnect = optional)
+    System.Void SetCors(HSB.Cors cors)
+    System.Void SetHeader(System.String name, System.String value)
+    [Obsolete error] System.Void Json(System.String json, System.Int32 statusCode = optional)
+sealed class HSB.ResponseSecurityHeadersOptions
+    System.Boolean AddContentTypeOptionsHeader { get; set; }
+    System.Boolean AddCrossOriginOpenerPolicyHeader { get; set; }
+    System.Boolean AddCrossOriginResourcePolicyHeader { get; set; }
+    System.Boolean AddFrameOptionsHeader { get; set; }
+    System.Boolean AddPermissionsPolicyHeader { get; set; }
+    System.Boolean AddReferrerPolicyHeader { get; set; }
+    System.Boolean AddStrictTransportSecurityHeader { get; set; }
+    System.Boolean Enabled { get; set; }
+    System.Collections.Generic.Dictionary<System.String, System.String> CustomHeaders { get; set; }
+    System.String CrossOriginOpenerPolicyValue { get; set; }
+    System.String CrossOriginResourcePolicyValue { get; set; }
+    System.String FrameOptionsValue { get; set; }
+    System.String PermissionsPolicyValue { get; set; }
+    System.String ReferrerPolicyValue { get; set; }
+    System.String StrictTransportSecurityValue { get; set; }
+    new()
+class HSB.Routing.ControllerAttribute : System.Attribute
+    System.Boolean AutoDiscover { get; set; }
+    System.Boolean Enabled { get; set; }
+    System.String Path { get; }
+    new(System.String path, System.Boolean enabled = optional)
+class HSB.Routing.DeleteAttribute : HSB.Routing.RouteAttribute
+    new(System.String path)
+class HSB.Routing.GetAttribute : HSB.Routing.RouteAttribute
+    new(System.String path)
+class HSB.Routing.HeadAttribute : HSB.Routing.RouteAttribute
+    new(System.String path)
+class HSB.Routing.NamedParameterAttribute : System.Attribute
+    System.Boolean Body { get; set; }
+    System.Boolean Required { get; set; }
+    System.String Name { get; }
+    new(System.String name, System.Boolean required = optional, System.Boolean body = optional)
+class HSB.Routing.OptionsAttribute : HSB.Routing.RouteAttribute
+    new(System.String path)
+class HSB.Routing.PatchAttribute : HSB.Routing.RouteAttribute
+    new(System.String path)
+class HSB.Routing.PostAttribute : HSB.Routing.RouteAttribute
+    new(System.String path)
+class HSB.Routing.PutAttribute : HSB.Routing.RouteAttribute
+    new(System.String path)
+class HSB.Routing.QueryAttribute : HSB.Routing.RouteAttribute
+    new(System.String path)
+class HSB.Routing.RouteAttribute : System.Attribute
+    HSB.Constants.HttpMethod Method { get; }
+    System.String Path { get; }
+    new(System.String path, HSB.Constants.HttpMethod method)
+sealed class HSB.Routing.StreamBodyAttribute : System.Attribute
+    System.Int64 MaxBytes { get; set; }
+    new()
+class HSB.Routing.WsAttribute : System.Attribute
+    System.String Path { get; }
+    new(System.String path)
+sealed class HSB.SecurityOptions
+    HSB.RateLimitOptions RateLimit { get; set; }
+    HSB.RequestValidationOptions Validation { get; set; }
+    HSB.ResponseSecurityHeadersOptions Headers { get; set; }
+    new()
+class HSB.Server : System.IDisposable
+    HSB.Configuration Configuration { get; }
+    System.Boolean IsRunning { get; }
+    System.Int32 Http3Port { get; }
+    System.Int32 OpenConnections { get; }
+    System.Threading.Tasks.Task StartAsync(System.Boolean openInBrowser = optional)
+    System.Threading.Tasks.Task StopAsync(System.Nullable<System.TimeSpan> drainTimeout = optional)
+    System.Void Dispose()
+    System.Void Start(System.Boolean openInBrowser = optional)
+    System.Void Stop(System.Nullable<System.TimeSpan> drainTimeout = optional)
+    new(HSB.Configuration config = optional)
+class HSB.Session
+    System.Nullable<System.DateTimeOffset> ExpiresAt { get; set; }
+    System.Void SetAttribute<T>(System.String name, T item)
+    T GetAttribute<T>(System.String name)
+    new()
+    new(System.Nullable<System.DateTimeOffset> expiresAt)
+class HSB.SessionManager
+    HSB.Session GetSession(System.String token)
+    System.Int32 Count { get; }
+    System.Int32 MaxSessions { get; set; }
+    System.String CreateSession(HSB.Session sessionData)
+    new()
+class HSB.SslConfiguration
+    HSB.Constants.TLS.SslPortMode PortMode { get; set; }
+    System.Boolean CheckCertificateRevocation { get; set; }
+    System.Boolean ClientCertificateRequired { get; set; }
+    System.Boolean IsEnabled()
+    System.Boolean UpgradeUnsecureRequests { get; set; }
+    System.Boolean UseDebugCertificate { get; set; }
+    System.Boolean ValidateClientCertificate { get; set; }
+    System.UInt16 SslPort { get; set; }
+    System.Void SetCertificate(System.Byte[] bytes)
+    System.Void SetCertificate(System.String path)
+    System.Void SetCertificatePassword(System.String password)
+    new()
+    new(System.String certificatePath, System.String certificatePassword)
+    new(System.String certificatePath, System.String certificatePassword, System.Collections.Generic.List<HSB.Constants.TLS.TlsVersion> tlsVersions, System.Boolean checkCertificateRevocation = optional, System.Boolean validateClientCertificate = optional, System.Boolean clientCertificateRequired = optional)
+sealed class HSB.UploadOptions
+    System.Boolean RejectInvalidMimeType { get; set; }
+    System.Int32 MaxConcurrentUploads { get; set; }
+    System.Int32 MaxParts { get; set; }
+    System.Int32 TimeoutSeconds { get; set; }
+    System.Int64 MaxFileSizeBytes { get; set; }
+    System.Int64 MaxFormFieldSizeBytes { get; set; }
+    System.String TempPath { get; set; }
+    new()

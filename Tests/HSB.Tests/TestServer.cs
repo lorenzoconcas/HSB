@@ -92,13 +92,29 @@ internal sealed class TestServer
         return parts.Length > 1 && int.TryParse(parts[1], out var code) ? code : 0;
     }
 
+    /// <summary>A port that is free both for TCP and for UDP: HTTP/3 listens on the UDP port with the same number.</summary>
     public static int GetFreePort()
     {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-        return port;
+        while (true)
+        {
+            var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            try
+            {
+                using var udp = new Socket(AddressFamily.InterNetworkV6, SocketType.Dgram, ProtocolType.Udp) { DualMode = true };
+                udp.Bind(new IPEndPoint(IPAddress.IPv6Any, port));
+                return port;
+            }
+            catch (SocketException)
+            {
+                // taken on UDP: ask for another one
+            }
+            finally
+            {
+                listener.Stop();
+            }
+        }
     }
 
     private static void WaitUntilListening(int port)

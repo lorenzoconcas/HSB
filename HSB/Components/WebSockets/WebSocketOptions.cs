@@ -50,7 +50,7 @@ public sealed class WebSocketOptions
     /// <summary>Subprotocols the server is willing to speak; the first one the client offers is selected.</summary>
     public string[] AllowedSubProtocols { get; set; } = [];
 
-    public static WebSocketOptions FromJson(JsonElement json)
+    internal static WebSocketOptions FromJson(JsonElement json)
     {
         var options = new WebSocketOptions();
 

@@ -11,7 +11,7 @@ public sealed class SecurityOptions
     /// <summary>Per-client-IP request rate limiting.</summary>
     public RateLimitOptions RateLimit { get; set; } = new();
 
-    public static SecurityOptions FromJson(JsonElement json)
+    internal static SecurityOptions FromJson(JsonElement json)
     {
         var options = new SecurityOptions();
 
@@ -81,7 +81,7 @@ public sealed class ResponseSecurityHeadersOptions
     /// <summary>Extra headers added with the security headers.</summary>
     public Dictionary<string, string> CustomHeaders { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
-    public static ResponseSecurityHeadersOptions FromJson(JsonElement json)
+    internal static ResponseSecurityHeadersOptions FromJson(JsonElement json)
     {
         var options = new ResponseSecurityHeadersOptions();
 
@@ -221,7 +221,7 @@ public sealed class RequestValidationOptions
     /// <summary>Host header values accepted (port ignored). Empty accepts any host; others get 403.</summary>
     public string[] AllowedHosts { get; set; } = [];
 
-    public static RequestValidationOptions FromJson(JsonElement json)
+    internal static RequestValidationOptions FromJson(JsonElement json)
     {
         var options = new RequestValidationOptions();
 
@@ -324,7 +324,7 @@ public sealed class RateLimitOptions
     /// <summary>Client IPs that are never limited.</summary>
     public string[] IgnoredIps { get; set; } = [];
 
-    public static RateLimitOptions FromJson(JsonElement json)
+    internal static RateLimitOptions FromJson(JsonElement json)
     {
         var options = new RateLimitOptions();
 

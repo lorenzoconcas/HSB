@@ -21,7 +21,7 @@ public sealed class UploadOptions
     /// <summary>Maximum number of parts (fields + files) in one multipart request.</summary>
     public int MaxParts { get; set; } = 1000;
 
-    public static UploadOptions FromJson(JsonElement json)
+    internal static UploadOptions FromJson(JsonElement json)
     {
         var options = new UploadOptions();
 

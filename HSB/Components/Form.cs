@@ -8,7 +8,7 @@ public class Form
 {
     private readonly Dictionary<string, string> parts = new(StringComparer.Ordinal);
 
-    public Form(string body)
+    internal Form(string body)
     {
         foreach (var pair in body.Split('&', StringSplitOptions.RemoveEmptyEntries))
         {

@@ -34,7 +34,7 @@ public sealed class CompressionOptions
         "image/svg+xml"
     ];
 
-    public static CompressionOptions FromJson(JsonElement json)
+    internal static CompressionOptions FromJson(JsonElement json)
     {
         var options = new CompressionOptions();
 

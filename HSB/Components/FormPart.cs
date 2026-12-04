@@ -13,7 +13,7 @@ public class FormPart
     public string Name { get; set; }
     public byte[] Data { get; set; }
 
-    public FormPart(byte[] data)
+    internal FormPart(byte[] data)
     {
         int offset = ArrayExtensions.IndexOf(data, Encoding.UTF8.GetBytes("\r\n")) + 2;
         ContentDisposition = Encoding.UTF8.GetString(data[..offset]);
@@ -36,7 +36,7 @@ public class FormPart
         return "FormPart : " + ContentDisposition;
     }
 
-    public static FormPart Build(byte[] data)
+    internal static FormPart Build(byte[] data)
     {
         var formPart = new FormPart(data);
         if (formPart.ContentDisposition.Contains("filename"))

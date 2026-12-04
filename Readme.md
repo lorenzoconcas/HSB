@@ -313,7 +313,7 @@ public class ChatController
 
         socket.OnClose(() =>
         {
-            Terminal.Info("WebSocket closed");
+            Console.WriteLine("WebSocket closed");
         });
     }
 }

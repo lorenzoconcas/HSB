@@ -58,7 +58,6 @@ The groups of options:
 ## Shared objects and global headers
 
 * `config.AddCustomGlobalHeader("X-Name", "value")` adds a header to every response; `AddCustomGlobalCookie` does the same for a cookie.
-* `config.AddSharedObject("key", obj)` / `GetSharedObject("key")` store application-wide state reachable from every handler.
 
 ## Several servers in one process
 

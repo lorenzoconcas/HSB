@@ -157,7 +157,7 @@ public class Cors
         return false;
     }
 
-    public static Cors FromJson(JsonElement json)
+    internal static Cors FromJson(JsonElement json)
     {
         var cors = new Cors();
         if (JsonUtils.Find(json, "allowedOrigins", out var allowedOrigins))

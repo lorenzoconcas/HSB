@@ -15,7 +15,7 @@ public class FilePart : FormPart
     private readonly bool ownsTempFile;
     private readonly long size;
 
-    public FilePart(byte[] data) : base(data)
+    internal FilePart(byte[] data) : base(data)
     {
         //first line is Content-Disposition
         //second line is Content-Type

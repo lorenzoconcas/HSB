@@ -1,4 +1,3 @@
-using HSB.Exceptions;
 
 namespace HSB;
 
@@ -63,7 +62,7 @@ public class Cookie
     {
         if (Name == "" && Value == "")
         {
-            throw new CookieValuesNotSetException();
+            throw new InvalidOperationException("A cookie needs a name and a value");
         }
 
         if (Name.Length == 0 || Name.Any(c => c <= ' ' || c == 0x7F || c is ';' or '=' or ',' or '"'))

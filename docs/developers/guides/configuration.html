@@ -157,7 +157,6 @@ configuration in code from your secrets store or environment variables instead. 
 <h2 id="shared-objects-and-global-headers">Shared objects and global headers</h2>
 <ul>
 <li><code>config.AddCustomGlobalHeader(&quot;X-Name&quot;, &quot;value&quot;)</code> adds a header to every response; <code>AddCustomGlobalCookie</code> does the same for a cookie.</li>
-<li><code>config.AddSharedObject(&quot;key&quot;, obj)</code> / <code>GetSharedObject(&quot;key&quot;)</code> store application-wide state reachable from every handler.</li>
 </ul>
 <h2 id="several-servers-in-one-process">Several servers in one process</h2>
 <p>Each <code>Server</code> has its own <code>Configuration</code>, sockets and routes. Sessions (<code>Sessions</code>) and identities (<code>Authentication</code>,

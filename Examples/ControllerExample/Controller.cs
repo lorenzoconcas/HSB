@@ -124,7 +124,7 @@ public class ExampleController
     [Route("/test", HttpMethod.Get)]
     private void TestClassReqAndRes()
     {
-        Terminal.Info(res);
+        Console.WriteLine(res);
         res?.Json(new
         {
             message = "Hello, this is a custom route with PUT method!",

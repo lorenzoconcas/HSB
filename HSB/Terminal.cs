@@ -1,6 +1,6 @@
 ﻿namespace HSB
 {
-    public enum BgColor
+    internal enum BgColor
     {
         Default,
         Black,
@@ -12,7 +12,7 @@
         Cyan,
         White
     }
-    public enum FgColor
+    internal enum FgColor
     {
         Default,
         Black,
@@ -25,7 +25,7 @@
         White
     }
 
-    public static class Terminal
+    internal static class Terminal
     {
         public static readonly string RESET = "\e[0m";
         /* private static string BRIGHT = "\e[1m";

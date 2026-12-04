@@ -46,7 +46,7 @@
 <p class="crumbs"><a href="../index.html">Developers</a> › API reference</p>
 <h1>Request</h1>
 <p><span class="badge">class</span> <code>HSB</code> · assembly <code>HSB</code></p>
-<pre class="api-sig"><code>public class Request : IDisposable</code></pre>
+<pre class="api-sig"><code>public class Request</code></pre>
 <h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>string Body { get; }</code></td><td>Return the body of the request parsed as string</td></tr>
@@ -56,14 +56,10 @@
 <tr><td><code>int ClientPort { get; }</code></td><td>Return the port of the client (request source port)</td></tr>
 <tr><td><code>IReadOnlyDictionary&lt;string, string&gt; Cookies { get; }</code></td><td>The cookies the client sent (name to value; names are case-insensitive).</td></tr>
 <tr><td><code>AuthenticationManager Credentials { get; }</code></td><td>The identities of the server that received the request, for example to register a token at login.</td></tr>
-<tr><td><code>string GetRawRequestText { get; }</code></td><td></td></tr>
 <tr><td><code>Dictionary&lt;string, string&gt; Headers { get; }</code></td><td>Return the headers</td></tr>
-<tr><td><code>string InvalidReason { get; }</code></td><td></td></tr>
-<tr><td><code>int InvalidStatusCode { get; }</code></td><td></td></tr>
 <tr><td><code>bool IsAjaxRequest { get; }</code></td><td>Returns if the request is an ajax request</td></tr>
 <tr><td><code>bool IsBodyStreamed { get; }</code></td><td>True on a route marked <code>StreamBody</code> whose request has a body.</td></tr>
 <tr><td><code>bool IsTls { get; }</code></td><td></td></tr>
-<tr><td><code>bool IsValidRequest { get; }</code></td><td></td></tr>
 <tr><td><code>IDictionary&lt;string, object&gt; Items { get; }</code></td><td></td></tr>
 <tr><td><code>HttpMethod Method { get; }</code></td><td>Return the method of the request</td></tr>
 <tr><td><code>Dictionary&lt;string, string&gt; Parameters { get; }</code></td><td>Return the parameters</td></tr>
@@ -71,19 +67,13 @@
 <tr><td><code>HttpProtocol Protocol { get; }</code></td><td>Return the protocol of the request</td></tr>
 <tr><td><code>string QueryString { get; }</code></td><td></td></tr>
 <tr><td><code>byte[] RawBody { get; }</code></td><td>Return the raw body of the request</td></tr>
-<tr><td><code>List&lt;string&gt; RawHeaders { get; }</code></td><td>Return the unparsed headers</td></tr>
 <tr><td><code>string RawTarget { get; }</code></td><td></td></tr>
 <tr><td><code>IReadOnlyList&lt;Cookie&gt; ResponseCookies { get; }</code></td><td></td></tr>
 <tr><td><code>SessionManager Sessions { get; }</code></td><td>The session store of the server that received the request.</td></tr>
 <tr><td><code>string Url { get; }</code></td><td>Return the url of the request</td></tr>
-<tr><td><code>bool ValidRequest { get; }</code></td><td></td></tr>
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>void Dispose()</code></td><td></td></tr>
-<tr><td><code>void DumpBody(string path = &quot;./body.txt&quot;)</code></td><td></td></tr>
-<tr><td><code>void DumpRequest(string path = &quot;./request.txt&quot;)</code></td><td></td></tr>
-<tr><td><code>void FullPrint()</code></td><td></td></tr>
 <tr><td><code>Tuple&lt;string, string&gt; GetBasicAuthInformation()</code></td><td></td></tr>
 <tr><td><code>Form GetFormData()</code></td><td>Returns the form data if the request is a form upload, else null</td></tr>
 <tr><td><code>MultiPartFormData GetMultiPartFormData()</code></td><td>Returns the form data if the request is a multipart form data upload, else null</td></tr>

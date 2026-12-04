@@ -47,7 +47,7 @@ description: The pieces of HSB and the life of a request, from the socket to you
 * **Handlers can be `async`.** Return a `Task` and `await` freely. A blocking handler works too, but it holds a thread-pool thread for
   as long as it blocks.
 * **A new controller instance is created for every request**, and it needs a public parameterless constructor. Keep state in
-  `static` members, in a service you create yourself, or in `Configuration.AddSharedObject`.
+  `static` members, in a service you create yourself.
 * **Use `Request.Items` for per-request data** shared between middleware and handlers.
 * **Read sessions before you send.** `Request.GetSession()` creates the session cookie on first use, which has to happen before the
   headers are written. See [Sessions](guides/sessions.md).

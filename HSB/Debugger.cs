@@ -43,7 +43,7 @@ public class Debugger
     }
 
     /// <summary>Reads the debugger settings; every key is optional and matched ignoring case.</summary>
-    public static Debugger FromJson(JsonElement json)
+    internal static Debugger FromJson(JsonElement json)
     {
         var defaults = new Debugger();
         return new Debugger(

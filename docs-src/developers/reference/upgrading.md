@@ -19,6 +19,7 @@ The complete history is in the [changelog](https://github.com/lorenzoconcas/HSB/
 | Modules | Removed: use [middleware](../guides/middleware.md). `RequestInterceptor` becomes `config.Use(...)`; a handler interceptor becomes `config.Use(...)` reading `ctx.Handler`; global and service modules become code around `new Server(config)`. `"EnabledModules"` is ignored |
 | Namespaces | `HSB.Modules` (authentication) is now `HSB.Auth` |
 | Start-up | Errors are thrown by `new Server` and `Start()` |
+| Internal members | `Terminal`, the shared objects, the debugging helpers of `Request` and a few others are no longer public; `HSB.Exceptions` is gone. The full list is in the changelog |
 | Experimental TLS | Removed, with `SslHandler` and `AllowExperimentalHsbTls` |
 | Controllers and handlers | A handler HSB cannot call now stops the server at start-up; see [Checked at start-up](../guides/routing.md#checked-at-start-up). Prefix and route are always joined with one slash and match whole segments; route values are percent-decoded; literal routes win over `:name` ones |
 

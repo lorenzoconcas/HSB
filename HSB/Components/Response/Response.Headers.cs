@@ -9,7 +9,6 @@ using System.Text;
 using System.Text.Json;
 using HSB.Constants;
 using HSB.Components;
-using HSB.Exceptions;
 using System.Net.Security;
 using HSB.Utils;
 
@@ -131,7 +130,7 @@ public partial class Response
         // Only the redirecting 3xx codes need a Location; 304 Not Modified (and 300, 305) are not redirects.
         if (responseCode is 301 or 302 or 303 or 307 or 308 && !mergedHeaders.ContainsKey("Location"))
         {
-            throw new InvalidRedirectRoute();
+            throw new InvalidOperationException($"A {responseCode} response needs a Location header");
         }
 
         foreach (var header in mergedHeaders)

@@ -9,7 +9,6 @@ using System.Text;
 using System.Text.Json;
 using HSB.Constants;
 using HSB.Components;
-using HSB.Exceptions;
 using System.Net.Security;
 using HSB.Utils;
 
@@ -29,7 +28,7 @@ public partial class Response
     {
         HeaderSafety.EnsureSafe("Location", route);
         if (statusCode < 300 || statusCode > 399)
-            throw new InvalidHttpCodeException(statusCode);
+            throw new ArgumentOutOfRangeException(nameof(statusCode), statusCode, "A redirect needs a 3xx status code");
 
         var response = GetHeaders(
             statusCode,

@@ -446,19 +446,19 @@ public class Configuration
     /// </summary>
     /// <param name="name">Name of the object</param>
     /// <param name="o">Object to share</param>
-    public void AddSharedObject(string name, object o) => SharedObjects.Add(name, o);
+    internal void AddSharedObject(string name, object o) => SharedObjects.Add(name, o);
 
     /// <summary>
     /// Get an object shared between all servlet
     /// </summary>
     /// <param name="name">Name of the shared object</param>
-    public object GetSharedObject(string name) => SharedObjects[name];
+    internal object GetSharedObject(string name) => SharedObjects[name];
 
     /// <summary>
     /// Remove an object shared between all servlet
     /// </summary>
     /// <param name="name">Name of the shared object</param>
-    public void RemoveSharedObject(string name) => SharedObjects.Remove(name);
+    internal void RemoveSharedObject(string name) => SharedObjects.Remove(name);
 
     /// <summary>
     /// Add an HTTP Response header that will be added to ALL the responses

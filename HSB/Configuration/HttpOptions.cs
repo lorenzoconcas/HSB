@@ -77,7 +77,7 @@ public sealed class HttpOptions
     /// <summary>Requests served on one persistent connection before it is closed (0 = unlimited).</summary>
     public int MaxRequestsPerConnection { get; set; } = 1000;
 
-    public static HttpOptions FromJson(JsonElement json, int legacyRequestMaxSize = 0)
+    internal static HttpOptions FromJson(JsonElement json, int legacyRequestMaxSize = 0)
     {
         var options = new HttpOptions();
 

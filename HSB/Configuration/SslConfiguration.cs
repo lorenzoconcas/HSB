@@ -9,7 +9,6 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using HSB.Constants.TLS;
-using HSB.Exceptions;
 using HSB.Utils;
 
 namespace HSB;
@@ -86,7 +85,7 @@ public class SslConfiguration
     public bool IsEnabled() => (CertificatePath != null || CertificateBytes != null) && CertificatePassword != null &&
                                File.Exists(CertificatePath);
 
-    public bool IsDebugModeEnabled() => UseDebugCertificate;
+    internal bool IsDebugModeEnabled() => UseDebugCertificate;
 
 
     // On macOS msquic can only use a private key that can be exported: without this every HTTP/3 handshake fails.
@@ -98,7 +97,7 @@ public class SslConfiguration
     /// If a certificate in form of bytes is provided, it will be used instead of the path.
     /// </summary>
     /// <returns></returns>
-    public X509Certificate2 GetCertificate()
+    internal X509Certificate2 GetCertificate()
     {
         return CertificateBytes != null
             ? X509CertificateLoader.LoadPkcs12(CertificateBytes, CertificatePassword, KeyStorageFlags)
@@ -136,7 +135,7 @@ public class SslConfiguration
     /// Returns the TLS protocols to use in a SSL Stream
     /// </summary>
     /// <returns></returns>
-    /// <exception cref="DeprecatedTLSVersionException"></exception>
+    /// <exception cref="NotSupportedException"></exception>
     internal SslProtocols GetProtocols()
     {
         if (TLSVersions.Count == 0)
@@ -149,11 +148,11 @@ public class SslConfiguration
             TLSVersion.TLS_1_2 => SslProtocols.Tls12,
             TLSVersion.TLS_1_3 => SslProtocols.Tls13,
             TLSVersion.NOT_SET => SslProtocols.None,
-            _ => throw new DeprecatedTLSVersionException(version)
+            _ => throw new NotSupportedException($"TLS version {version} is not supported: use TLS 1.2 or 1.3")
         });
     }
 
-    public static SslConfiguration FromJSON(JsonElement json)
+    internal static SslConfiguration FromJSON(JsonElement json)
     {
         // Every key is optional (the defaults of a new SslConfiguration apply) and matched ignoring case.
         var lastProp = "";
@@ -364,7 +363,7 @@ public class SslConfiguration
         return true;
     }
 
-    public static X509Certificate2? TryLoadDebugCertificate(bool create = true, Configuration? c = null)
+    internal static X509Certificate2? TryLoadDebugCertificate(bool create = true, Configuration? c = null)
     {
         // One at a time: creating the certificate rewrites the files another server may be about to read.
         lock (DebugCertificateLock)

@@ -12,7 +12,7 @@ using HttpMethod = HSB.Constants.HttpMethod;
 
 namespace HSB;
 
-public partial class Request : IDisposable
+public partial class Request
 {
     private static readonly HashSet<string> NonRepeatableHeaders = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -55,7 +55,7 @@ public partial class Request : IDisposable
 
 
     //Request variables
-    public bool ValidRequest { get; private set; }
+    internal bool ValidRequest { get; private set; }
     private string body = "";
     readonly Dictionary<string, string> headers = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, string> parameters = new(StringComparer.OrdinalIgnoreCase);
@@ -79,9 +79,9 @@ public partial class Request : IDisposable
     private string queryString = string.Empty;
     private string rawTarget = string.Empty;
 
-    public bool IsValidRequest { get; private set; } = true;
-    public int InvalidStatusCode { get; private set; } = HttpCodes.BAD_REQUEST;
-    public string InvalidReason { get; private set; } = "Invalid Request";
+    internal bool IsValidRequest { get; private set; } = true;
+    internal int InvalidStatusCode { get; private set; } = HttpCodes.BAD_REQUEST;
+    internal string InvalidReason { get; private set; } = "Invalid Request";
 
     internal Request(byte[] data, Socket socket, Configuration config, bool isTls = false)
         : this(data, [], null, socket, config, isTls)
@@ -196,7 +196,7 @@ public partial class Request : IDisposable
     /// <summary>
     /// Return the unparsed headers
     /// </summary>
-    public List<string> RawHeaders => rawHeaders;
+    internal List<string> RawHeaders => rawHeaders;
     /// <summary>
     /// Return the parameters
     /// </summary>
@@ -291,7 +291,7 @@ public partial class Request : IDisposable
         return false;
     }
 
-    public void Dispose()
+    internal void Dispose()
     {
         multiPartFormData?.Dispose();
 
@@ -317,12 +317,12 @@ public partial class Request : IDisposable
 
     public Socket GetSocket() => connectionSocket ?? throw new NotSupportedException("This request did not arrive on a socket (HTTP/2 and HTTP/3 requests are multiplexed); WebSockets use HTTP/1.1");
 
-    public string GetRawRequestText => reqText;
-    public void DumpRequest(string path = "./request.txt")
+    internal string GetRawRequestText => reqText;
+    internal void DumpRequest(string path = "./request.txt")
     {
         File.WriteAllBytes(path, rawData);
     }
-    public void DumpBody(string path = "./body.txt")
+    internal void DumpBody(string path = "./body.txt")
     {
         File.WriteAllText(path, Body);
     }
@@ -332,7 +332,7 @@ public partial class Request : IDisposable
         : requestContent[0].Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? string.Empty;
 
     //utilities functions
-    public void FullPrint()
+    internal void FullPrint()
     {
         Terminal.Debug("PRINTING RAW REQUEST\n====================");
         Terminal.Info(reqText);

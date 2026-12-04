@@ -23,7 +23,7 @@ public static class WebSocketHandler
                     return;
                 }
 
-                Terminal.Info(
+                Console.WriteLine(
                     $"WebSocket connected: {clientId} | Total: {Clients.Count}"
                 );
 
@@ -39,7 +39,7 @@ public static class WebSocketHandler
             {
                 string text = msg.Text;
 
-                Terminal.Debug($"[{clientId}] {text}");
+                Console.WriteLine($"[{clientId}] {text}");
 
                 var payload = JsonSerializer.Serialize(new
                 {
@@ -76,7 +76,7 @@ public static class WebSocketHandler
             {
                 Clients.TryRemove(clientId, out _);
 
-                Terminal.Info(
+                Console.WriteLine(
                     $"WebSocket disconnected: {clientId} | Total: {Clients.Count}"
                 );
             });

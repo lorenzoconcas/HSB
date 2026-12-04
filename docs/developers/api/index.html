@@ -45,16 +45,14 @@
 <article>
 <p class="crumbs"><a href="../index.html">Developers</a> › API reference</p>
 <h1>API reference</h1>
-<p class="lead">Every public type of the <code>HSB</code> assembly, generated from the compiled library and its XML documentation. 23 of 77 types have a summary; the rest are listed by signature.</p>
+<p class="lead">Every public type of the <code>HSB</code> assembly, generated from the compiled library and its XML documentation. 23 of 70 types have a summary; the rest are listed by signature.</p>
 <h2 id="hsb">HSB</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
-<tr><td><a href="HSB.BgColor.html"><code>BgColor</code></a></td><td>enum</td><td></td></tr>
 <tr><td><a href="HSB.CompressionOptions.html"><code>CompressionOptions</code></a></td><td>sealed class</td><td>Response compression (gzip and Brotli), negotiated with the client&#39;s Accept-Encoding.</td></tr>
 <tr><td><a href="HSB.Configuration.html"><code>Configuration</code></a></td><td>class</td><td>This class contains all the settings of the server</td></tr>
 <tr><td><a href="HSB.Cookie.html"><code>Cookie</code></a></td><td>class</td><td>A cookie, either received from the client (Cookies gives name and value) or built to be sent: res.AddCookie(new Cookie(&quot;theme&quot;, &quot;dark&quot;) { HttpOnly = true }.ToString()).</td></tr>
 <tr><td><a href="HSB.Cors.html"><code>Cors</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.Debugger.html"><code>Debugger</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.FgColor.html"><code>FgColor</code></a></td><td>enum</td><td></td></tr>
 <tr><td><a href="HSB.Http2Options.html"><code>Http2Options</code></a></td><td>sealed class</td><td>Limits and tuning of HTTP/2 connections (see Versions).</td></tr>
 <tr><td><a href="HSB.Http3Options.html"><code>Http3Options</code></a></td><td>sealed class</td><td>Limits and tuning of HTTP/3 connections (see Versions).</td></tr>
 <tr><td><a href="HSB.HttpOptions.html"><code>HttpOptions</code></a></td><td>sealed class</td><td></td></tr>
@@ -72,7 +70,6 @@
 <tr><td><a href="HSB.Session.html"><code>Session</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.SessionManager.html"><code>SessionManager</code></a></td><td>class</td><td>In-memory session store of a server (Sessions).</td></tr>
 <tr><td><a href="HSB.SslConfiguration.html"><code>SslConfiguration</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Terminal.html"><code>Terminal</code></a></td><td>static class</td><td></td></tr>
 <tr><td><a href="HSB.UploadOptions.html"><code>UploadOptions</code></a></td><td>sealed class</td><td></td></tr>
 </tbody></table>
 <h2 id="hsb-auth">HSB.Auth</h2>
@@ -132,13 +129,6 @@
 <tr><td><a href="HSB.Constants.TLS.SSL_PORT_MODE.html"><code>SSL_PORT_MODE</code></a></td><td>enum</td><td>This enum is used to determine if the server should listen on a single port for both HTTP and HTTPS or if it should listen on two different ports Note that when SSL is not set this setting is ignored (and is considered analog to a single port)</td></tr>
 <tr><td><a href="HSB.Constants.TLS.TLSVersion.html"><code>TLSVersion</code></a></td><td>enum</td><td></td></tr>
 </tbody></table>
-<h2 id="hsb-exceptions">HSB.Exceptions</h2>
-<table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
-<tr><td><a href="HSB.Exceptions.CookieValuesNotSetException.html"><code>CookieValuesNotSetException</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Exceptions.DeprecatedTLSVersionException.html"><code>DeprecatedTLSVersionException</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Exceptions.InvalidHttpCodeException.html"><code>InvalidHttpCodeException</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Exceptions.InvalidRedirectRoute.html"><code>InvalidRedirectRoute</code></a></td><td>class</td><td></td></tr>
-</tbody></table>
 <h2 id="hsb-openapi">HSB.OpenApi</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
 <tr><td><a href="HSB.OpenApi.Mode.html"><code>Mode</code></a></td><td>enum</td><td></td></tr>
@@ -163,7 +153,7 @@
 <nav class="pager" aria-label="Previous and next page"><span></span><a class="next" href="../api/HSB.OpenApi.Attributes.ApiDescription.html"><small>Next</small>ApiDescription</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#hsb">HSB</a></li><li class="l2"><a href="#hsb-auth">HSB.Auth</a></li><li class="l2"><a href="#hsb-components">HSB.Components</a></li><li class="l2"><a href="#hsb-components-attributes">HSB.Components.Attributes</a></li><li class="l2"><a href="#hsb-components-controller">HSB.Components.Controller</a></li><li class="l2"><a href="#hsb-components-websockets">HSB.Components.WebSockets</a></li><li class="l2"><a href="#hsb-constants">HSB.Constants</a></li><li class="l2"><a href="#hsb-constants-tls">HSB.Constants.TLS</a></li><li class="l2"><a href="#hsb-exceptions">HSB.Exceptions</a></li><li class="l2"><a href="#hsb-openapi">HSB.OpenApi</a></li><li class="l2"><a href="#hsb-openapi-attributes">HSB.OpenApi.Attributes</a></li><li class="l2"><a href="#hsb-openapi-models">HSB.OpenApi.models</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#hsb">HSB</a></li><li class="l2"><a href="#hsb-auth">HSB.Auth</a></li><li class="l2"><a href="#hsb-components">HSB.Components</a></li><li class="l2"><a href="#hsb-components-attributes">HSB.Components.Attributes</a></li><li class="l2"><a href="#hsb-components-controller">HSB.Components.Controller</a></li><li class="l2"><a href="#hsb-components-websockets">HSB.Components.WebSockets</a></li><li class="l2"><a href="#hsb-constants">HSB.Constants</a></li><li class="l2"><a href="#hsb-constants-tls">HSB.Constants.TLS</a></li><li class="l2"><a href="#hsb-openapi">HSB.OpenApi</a></li><li class="l2"><a href="#hsb-openapi-attributes">HSB.OpenApi.Attributes</a></li><li class="l2"><a href="#hsb-openapi-models">HSB.OpenApi.models</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.4.2 · GPL-3.0</span>

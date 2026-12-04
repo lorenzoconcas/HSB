@@ -108,7 +108,7 @@ reply); sending twice is a bug.</li>
 <li><strong>Handlers can be <code>async</code>.</strong> Return a <code>Task</code> and <code>await</code> freely. A blocking handler works too, but it holds a thread-pool thread for
 as long as it blocks.</li>
 <li><strong>A new controller instance is created for every request</strong>, and it needs a public parameterless constructor. Keep state in
-<code>static</code> members, in a service you create yourself, or in <code>Configuration.AddSharedObject</code>.</li>
+<code>static</code> members, in a service you create yourself.</li>
 <li><strong>Use <code>Request.Items</code> for per-request data</strong> shared between middleware and handlers.</li>
 <li><strong>Read sessions before you send.</strong> <code>Request.GetSession()</code> creates the session cookie on first use, which has to happen before the
 headers are written. See <a href="guides/sessions.html">Sessions</a>.</li>

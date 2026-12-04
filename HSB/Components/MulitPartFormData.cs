@@ -19,7 +19,7 @@ public sealed class MultiPartFormData : IDisposable
     private bool parsed;
     private bool disposed;
 
-    public MultiPartFormData(byte[] body, string boundary)
+    internal MultiPartFormData(byte[] body, string boundary)
         : this(body, boundary, new UploadOptions(), new HttpOptions())
     {
     }

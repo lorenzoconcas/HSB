@@ -4,7 +4,18 @@
 
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## Non rilasciato
+## 0.5.3
+Correzioni per le pagine statiche: il charset che dichiarano e i metodi che accettano.
+
+### Modifiche incompatibili
+- File statici, risorse incorporate e `/` (se nessuna rotta lo gestisce) rispondevano a qualsiasi metodo con il contenuto, come a una `GET`. I metodi diversi da `GET` e `HEAD` ora ricevono `405` con `Allow: GET, HEAD`.
+
+### Corretto
+
+- `/` serviva l'`index.html` statico dichiarando `charset=us-ascii` pur inviando UTF-8, rompendo gli accenti nella pagina e nei suoi script. Ora è servito come ogni altro file statico (così com'è, con validatori, intervalli e compressione).
+- `SendHtmlFile` dichiara sempre l'UTF-8 che invia, e non risponde più `500` per file più corti di quattro byte.
+- `SendHtmlContent` scrive la pagina nella codifica che dichiara.
+- Senza cartella statica configurata, `/` poteva servire un `index.html` trovato nella radice del disco.
 
 ### Documentation
 - Undici nuovi esempi, ognuno come minimal routes o come controller, con un unico selettore per tutto il sito; i test verificano che le due versioni si comportino allo stesso modo.

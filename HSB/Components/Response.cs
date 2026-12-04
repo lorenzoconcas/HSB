@@ -191,9 +191,9 @@ public partial class Response
             var content = File.ReadAllText(path);
             if (process)
                 content = ProcessContent(content);
-            var encoding = EncodingUtils.GetEncoding(path);
 
-            Send(content, MimeTypeUtils.TEXT_HTML + $"; charset={encoding.BodyName}", customHeaders: customHeaders);
+            // whatever the encoding of the file (a BOM tells), the text just read goes out as UTF-8
+            Send(content, MimeTypeUtils.TEXT_HTML + "; charset=utf-8", customHeaders: customHeaders);
         }
         catch (Exception)
         {
@@ -209,14 +209,15 @@ public partial class Response
     /// <param name="content">HTML content</param>
     /// <param name="process">Whether process the document before sending</param>
     /// <param name="statusCode">Response status code</param>
-    /// <param name="encoding">Encoding of the document</param>
+    /// <param name="encoding">Name of the encoding the page is sent in, declared as its charset</param>
     /// <param name="customHeaders">Optional headers</param>
     public void SendHtmlContent(string content, bool process = false, int statusCode = HttpCodes.OK,
         string encoding = "UTF-8", Dictionary<string, string>? customHeaders = null)
     {
         if (process)
             content = ProcessContent(content);
-        Send(content, MimeTypeUtils.TEXT_HTML + $"; charset={encoding}", statusCode, customHeaders);
+        SendFile(Encoding.GetEncoding(encoding).GetBytes(content), MimeTypeUtils.TEXT_HTML + $"; charset={encoding}",
+            statusCode, customHeaders);
     }
 
     // SendFile(string, ...) lives in Response.Files.cs (validators, conditional requests and byte ranges).

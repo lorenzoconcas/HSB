@@ -219,10 +219,16 @@ public partial class Server
 
         if (req.Path == "/")
         {
-            if (File.Exists(_config.StaticFolderPath + "/index.html"))
+            if (RefuseUnlessReading(req, res))
+            {
+                return;
+            }
+
+            // an empty folder means no static files: it must not become "/index.html" at the root of the disk
+            if (_config.StaticFolderPath != "" && File.Exists(_config.StaticFolderPath + "/index.html"))
             {
                 _config.Log.Info($"{req.Method} '{req.Path}' 200");
-                res.SendHtmlFile(_config.StaticFolderPath + "/index.html");
+                res.SendFile(_config.StaticFolderPath + "/index.html");
             }
             else
             {
@@ -243,12 +249,22 @@ public partial class Server
             && PathUtils.TryResolveUnderRoot(_config.StaticFolderPath, fileName, out var staticFilePath)
             && File.Exists(staticFilePath))
         {
+            if (RefuseUnlessReading(req, res))
+            {
+                return;
+            }
+
             _config.Log.Info($"{req.Method} '{req.Path}' 200 (Static file)");
             res.SendFile(staticFilePath);
         }
         else if (_config.ServeEmbeddedResource &&
                  ResourceUtils.IsEmbeddedResource(req.Path, _config.EmbeddedResourcePrefix))
         {
+            if (RefuseUnlessReading(req, res))
+            {
+                return;
+            }
+
             _config.Log.Info($"{req.Method} '{req.Path}' 200 (Embedded resource)");
             var resource = ResourceUtils.LoadResource<object>(req.Path, _config.EmbeddedResourcePrefix) ??
                            throw new Exception("Resource not found");
@@ -259,6 +275,20 @@ public partial class Server
             _config.Log.Info($"{req.Method} '{req.Path}' 404 (Resource not found)");
             new Error(res, _config, "Page not found", HttpCodes.NOT_FOUND).Throw();
         }
+    }
+
+    /// <summary>Files and the home page can only be read: any other method gets a <c>405</c>, and true is returned.</summary>
+    private bool RefuseUnlessReading(Request req, Response res)
+    {
+        if (req.Method is HttpMethod.Get or HttpMethod.Head)
+        {
+            return false;
+        }
+
+        _config.Log.Warning($"{req.Method} '{req.Path}' {HttpCodes.METHOD_NOT_ALLOWED} (only GET and HEAD)");
+        res.SetHeader("Allow", "GET, HEAD");
+        new Error(res, _config, "Method not allowed", HttpCodes.METHOD_NOT_ALLOWED).Throw();
+        return true;
     }
 
     internal List<Map> GetRoutes()

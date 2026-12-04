@@ -14,6 +14,8 @@ Set `StaticFolderPath` and HSB serves the files in it whenever no route matches 
 * `GET /` serves `index.html` of the folder if it exists (otherwise the HSB home page).
 * The path is resolved **inside** the folder: `..` segments (also percent-encoded) and absolute paths are refused, so `/../secret.txt` is a `404`.
 * The content type comes from the file extension.
+* Files and the home page answer `GET` and `HEAD` only; any other method gets a `405` with `Allow: GET, HEAD`, unless a route
+  handles it.
 * A relative `StaticFolderPath` is relative to the **current directory of the process**, not to your executable.
 * Directory listings are not served, unless the development file server below is on.
 

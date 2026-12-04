@@ -255,8 +255,7 @@ public static class GuideSamples
         {
             PortMode = SSL_PORT_MODE.DUAL_PORT,   // HTTP on Port, HTTPS on SslPort
             SslPort = 8443,
-            UpgradeUnsecureRequests = true,       // redirect plain HTTP requests to HTTPS
-            SslHandler = SslHandler.Native        // the .NET TLS implementation (default)
+            UpgradeUnsecureRequests = true        // redirect plain HTTP requests to HTTPS
         };
         #endregion
     }

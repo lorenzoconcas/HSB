@@ -17,7 +17,7 @@ description: What HSB accepts, what it refuses and with which status, the limits
 | HTTP/3 | **Yes, opt-in** (`HttpVersions.Http3`, see [HTTP/3](../guides/http3.md)): QUIC on the HTTPS port (UDP), needs TLS and QUIC support in .NET (Linux with libmsquic, Windows 11 / Server 2022; not macOS) |
 | WebSocket (RFC 6455) | Yes, version 13, text and binary, fragmentation, ping/pong, close codes |
 | Methods | `GET POST PUT DELETE PATCH HEAD OPTIONS TRACE CONNECT` and `QUERY` ([RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.html)); anything else `400` |
-| TLS | TLS 1.2 and 1.3 through .NET (`SslHandler.Native`); see [TLS](../guides/tls.md) |
+| TLS | TLS 1.2 and 1.3 through .NET; see [TLS](../guides/tls.md) |
 
 ## What the parser refuses
 

@@ -175,11 +175,9 @@
 <h2 id="ssl">SslSettings</h2>
 <p><code>config.SslSettings</code>: HTTPS.</p>
 <table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>AllowExperimentalHsbTls</code></td><td><code>bool</code></td><td><code>false</code></td><td>The HSB TLS handler (<code>Hsb</code>) is a hand-written, experimental TLS 1.2 implementation meant for study and research only. It has not been audited and must not be used in production. Selecting it requires setting this flag to true explicitly.</td></tr>
 <tr><td><code>CheckCertificateRevocation</code></td><td><code>bool</code></td><td><code>true</code></td><td>Check whether the certificate has been revoked.</td></tr>
 <tr><td><code>ClientCertificateRequired</code></td><td><code>bool</code></td><td><code>false</code></td><td>Require clients to present a certificate.</td></tr>
 <tr><td><code>PortMode</code></td><td><code>SSL_PORT_MODE</code></td><td><code>DUAL_PORT</code></td><td>DUAL_PORT: HTTP on Port and HTTPS on SslPort. SINGLE_PORT: HTTPS only, on Port.</td></tr>
-<tr><td><code>SslHandler</code></td><td><code>SslHandler</code></td><td><code>Native</code></td><td></td></tr>
 <tr><td><code>SslPort</code></td><td><code>ushort</code></td><td><code>8443</code></td><td>Port for HTTPS when PortMode is DUAL_PORT.</td></tr>
 <tr><td><code>UpgradeUnsecureRequests</code></td><td><code>bool</code></td><td><code>true</code></td><td>Redirect plain HTTP requests to the HTTPS address.</td></tr>
 <tr><td><code>UseDebugCertificate</code></td><td><code>bool</code></td><td><code>false</code></td><td>When set, a developer certificate valid only for 1 month and for localhost will be created (if doesn&#39;t exist or is expired) and used. OpenSSL is required to use this feature.</td></tr>

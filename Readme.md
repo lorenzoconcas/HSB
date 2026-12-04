@@ -25,7 +25,7 @@ HSB currently provides:
 | Streaming | Chunked responses with `InitStream`, `AddStreamChunk`, `EndStream` |
 | Security | Header/request limits, timeouts, anti-Slowloris hardening, CORS, IP filters, TLS |
 | Middleware/hooks | Global modules, request interceptors, request handler interceptors, service modules |
-| TLS | `SslConfiguration`, `.p12`/`.pkcs12` certificates, native .NET TLS and experimental HSB handler |
+| TLS | `SslConfiguration`, `.p12`/`.pkcs12` certificates, TLS provided by .NET |
 | OpenAPI | Attributes and dedicated handlers for API documentation |
 | Runtime hardening | Optional middleware pipeline, security headers, request validation, rate limiting, stricter WebSocket admission controls |
 
@@ -484,8 +484,7 @@ SslConfiguration ssl = new("certificate.p12", "password")
 {
     PortMode = SSL_PORT_MODE.DUAL_PORT,
     SslPort = 8443,
-    UpgradeUnsecureRequests = true,
-    SslHandler = SslHandler.Native
+    UpgradeUnsecureRequests = true
 };
 
 Configuration config = new()
@@ -502,8 +501,7 @@ Features:
 * `.p12` or `.pkcs12` certificates;
 * dual-port HTTP/HTTPS or single-port mode;
 * automatic redirect of insecure requests when `UpgradeUnsecureRequests` is enabled;
-* native .NET TLS as the recommended path;
-* **experimental** HSB TLS handler, for development and research only: do not use it in production;
+* TLS provided by .NET (`SslStream`);
 * TLS 1.0 and TLS 1.1 are deprecated: using obsolete versions throws exceptions.
 
 For local development you can use `UseDebugCertificate`, which creates/loads a temporary certificate if OpenSSL is available.

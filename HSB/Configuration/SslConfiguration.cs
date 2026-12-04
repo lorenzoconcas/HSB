@@ -14,12 +14,6 @@ using HSB.Utils;
 
 namespace HSB;
 
-public enum SslHandler
-{
-    Native, //DOTNET NATIVE SSL HANDLER
-    Hsb
-}
-
 public class SslConfiguration
 {
     private static readonly string DebugCertFolderPath =
@@ -41,15 +35,6 @@ public class SslConfiguration
 
     /// <summary>Redirect plain HTTP requests to the HTTPS address.</summary>
     public bool UpgradeUnsecureRequests { get; set; } = true;
-
-    public SslHandler SslHandler { get; set; } = SslHandler.Native;
-
-    /// <summary>
-    /// The HSB TLS handler (<see cref="SslHandler.Hsb"/>) is a hand-written, experimental TLS 1.2
-    /// implementation meant for study and research only. It has not been audited and must not be
-    /// used in production. Selecting it requires setting this flag to true explicitly.
-    /// </summary>
-    public bool AllowExperimentalHsbTls { get; set; } = false;
 
     private string? CertificatePath;
 
@@ -185,8 +170,6 @@ public class SslConfiguration
             if (Has("SslPort", out var v)) result.SslPort = v.GetUInt16();
             if (Has("PortMode", out v)) result.PortMode = (SSL_PORT_MODE) v.GetInt16();
             if (Has("UpgradeUnsecureRequests", out v)) result.UpgradeUnsecureRequests = v.GetBoolean();
-            if (Has("SslHandler", out v)) result.SslHandler = (SslHandler) v.GetInt32();
-            if (Has("AllowExperimentalHsbTls", out v)) result.AllowExperimentalHsbTls = v.GetBoolean();
             if (Has("UseDebugCertificate", out v)) result.UseDebugCertificate = v.GetBoolean();
             if (Has("CertificatePath", out v)) result.CertificatePath = v.GetString();
             if (Has("CertificatePassword", out v)) result.CertificatePassword = v.GetString();

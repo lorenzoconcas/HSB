@@ -55,8 +55,7 @@ config.<span class="tok-t">SslSettings</span> = <span class="tok-k">new</span> <
 <h2 id="how-the-version-is-chosen">How the version is chosen</h2>
 <ul>
 <li><strong>Over TLS</strong> the client and the server agree with ALPN, during the TLS handshake. A client that does not speak HTTP/2 simply gets
-HTTP/1.1 from the same port. This needs the native TLS handler (<code>SslHandler.Native</code>, the default): the experimental HSB handler has no
-ALPN and always serves HTTP/1.1.</li>
+HTTP/1.1 from the same port.</li>
 <li><strong>Without TLS</strong> browsers never use HTTP/2. HSB can still accept it from tools and proxies that start the connection with the HTTP/2
 preface (&quot;prior knowledge&quot;, also called h2c) if you set <code>config.Http.AllowCleartextHttp2 = true</code>. Leave it off unless you need it:
 a client of an untrusted network gains nothing from it.</li>

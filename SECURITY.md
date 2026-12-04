@@ -23,5 +23,4 @@ as soon as the maintainer can read it; this is a single-maintainer project, so a
 ## Scope
 
 In scope: the HSB library (parser, server, WebSocket, sessions, authentication helpers, static files, uploads).
-Out of scope: the examples (`Examples/`, `Runner/`), the `Experiments/` folder, the experimental HSB TLS handler (documented as unfinished,
-disabled unless explicitly enabled) and the npm dependencies of the demo application.
+Out of scope: the examples (`Examples/`, `Runner/`), the `Experiments/` folder and the npm dependencies of the demo application.

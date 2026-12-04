@@ -3,19 +3,13 @@ using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
-using HSB.Constants.TLS.Manual;
 
 namespace HSB.Http;
 
 internal static class TransportConnectionFactory
 {
-    public static ITransportConnection Create(Socket socket, SslStream? sslStream, Tls12Handler? tlsHandler)
+    public static ITransportConnection Create(Socket socket, SslStream? sslStream)
     {
-        if (tlsHandler != null)
-        {
-            return new ManualTlsTransportConnection(socket, tlsHandler);
-        }
-
         if (sslStream != null)
         {
             return new SslTransportConnection(socket, sslStream);
@@ -170,96 +164,3 @@ internal sealed class SslTransportConnection : ITransportConnection
     }
 }
 
-internal sealed class ManualTlsTransportConnection : ITransportConnection
-{
-    private readonly Socket socket;
-    private readonly Tls12Handler tlsHandler;
-    private int closed;
-
-    public ManualTlsTransportConnection(Socket socket, Tls12Handler tlsHandler)
-    {
-        this.socket = socket;
-        this.tlsHandler = tlsHandler;
-    }
-
-    public Socket Socket => socket;
-    public EndPoint? RemoteEndPoint => socket.RemoteEndPoint;
-
-    public async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        var rented = ArrayPool<byte>.Shared.Rent(buffer.Length);
-        try
-        {
-            var read = await Task.Run(() => tlsHandler.Read(rented, 0, buffer.Length), cancellationToken);
-            if (read > 0)
-            {
-                rented.AsMemory(0, read).CopyTo(buffer);
-            }
-
-            return read;
-        }
-        finally
-        {
-            ArrayPool<byte>.Shared.Return(rented);
-        }
-    }
-
-    public async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        if (MemoryMarshal.TryGetArray(buffer, out var segment) && segment.Array != null)
-        {
-            await Task.Run(() => tlsHandler.Write(segment.Array, segment.Offset, segment.Count), cancellationToken);
-            return;
-        }
-
-        var rented = ArrayPool<byte>.Shared.Rent(buffer.Length);
-        try
-        {
-            buffer.CopyTo(rented);
-            await Task.Run(() => tlsHandler.Write(rented, 0, buffer.Length), cancellationToken);
-        }
-        finally
-        {
-            ArrayPool<byte>.Shared.Return(rented);
-        }
-    }
-
-    public void SetTimeouts(int receiveTimeoutMilliseconds, int sendTimeoutMilliseconds)
-    {
-        socket.ReceiveTimeout = receiveTimeoutMilliseconds;
-        socket.SendTimeout = sendTimeoutMilliseconds;
-    }
-
-    public void Close()
-    {
-        if (Interlocked.Exchange(ref closed, 1) == 1)
-        {
-            return;
-        }
-
-        try
-        {
-            socket.Shutdown(SocketShutdown.Both);
-        }
-        catch
-        {
-            // ignored
-        }
-
-        try
-        {
-            socket.Close();
-        }
-        catch
-        {
-            // ignored
-        }
-    }
-
-    public void Dispose()
-    {
-        Close();
-    }
-}

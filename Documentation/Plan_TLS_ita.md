@@ -21,10 +21,9 @@ Sostituire il gestore TLS sperimentale (`SslHandler.Hsb`) con uno stack TLS comp
 
 ## 2. Punto di partenza
 
-* `HSB/Constants/TLS/Manual/` (circa 750 righe): TLS 1.2 con scambio chiavi RSA, MAC dei record non verificato, niente ALPN, I/O
+* Il vecchio gestore (`HSB/Constants/TLS/Manual/`, circa 750 righe, rimosso nella 0.5 e disponibile al tag `v0.4.2`): TLS 1.2 con scambio chiavi RSA, MAC dei record non verificato, niente ALPN, I/O
   sincrono avvolto in `Task.Run`. **Va riscritto, non esteso:** TLS 1.3 non ha quasi nulla in comune con questo codice.
-* Il resto del server distingue tre casi (socket, `SslStream`, gestore manuale) in `TransportConnections.cs`, `ResponseTransport.cs`,
-  `Server.Connections.cs` e `Server.Http2.cs`.
+* Dalla 0.5 il server distingue solo socket e `SslStream`, in `TransportConnections.cs` e `ResponseTransport.cs`.
 
 ## 3. Decisioni
 

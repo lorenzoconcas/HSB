@@ -23,7 +23,7 @@ The complete history is in the [changelog](https://github.com/lorenzoconcas/HSB/
 | Connections | HTTP/1.1 keep-alive is on; `Response.Send(byte[])` (raw bytes) closes the connection |
 | Headers | `SetHeader`, `AddCookie`, `Redirect` throw `ArgumentException` for values with CR/LF/NUL |
 | Errors | `5xx` pages no longer include exception text; enable the debugger to see it |
-| Experimental TLS | `SslHandler.Hsb` requires `AllowExperimentalHsbTls = true` |
+| Experimental TLS | `SslHandler.Hsb` requires `AllowExperimentalHsbTls = true` (both were removed in 0.5) |
 | Configuration files | Keys are optional and case-insensitive; a bad file throws `InvalidDataException` instead of ending the process |
 
 ## Checklist for any upgrade

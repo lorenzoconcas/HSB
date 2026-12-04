@@ -1,7 +1,5 @@
 using System.Net.Security;
 using System.Net.Sockets;
-using System.Runtime.InteropServices;
-using HSB.Constants.TLS.Manual;
 
 namespace HSB;
 
@@ -23,8 +21,8 @@ internal interface IResponseTransport
     void Close();
 }
 
-/// <summary>HTTP/1.x over one connection: a plain socket, a native <see cref="SslStream"/> or the experimental TLS handler.</summary>
-internal sealed class ConnectionResponseTransport(Socket socket, SslStream? sslStream, Tls12Handler? tlsHandler)
+/// <summary>HTTP/1.x over one connection: a plain socket, or an <see cref="SslStream"/>.</summary>
+internal sealed class ConnectionResponseTransport(Socket socket, SslStream? sslStream)
     : IResponseTransport
 {
     public void Write(ReadOnlyMemory<byte> data)
@@ -34,19 +32,7 @@ internal sealed class ConnectionResponseTransport(Socket socket, SslStream? sslS
             return;
         }
 
-        if (tlsHandler != null)
-        {
-            if (MemoryMarshal.TryGetArray(data, out var segment) && segment.Array != null)
-            {
-                tlsHandler.Write(segment.Array, segment.Offset, segment.Count);
-            }
-            else
-            {
-                var bytes = data.ToArray();
-                tlsHandler.Write(bytes, 0, bytes.Length);
-            }
-        }
-        else if (sslStream != null)
+        if (sslStream != null)
         {
             sslStream.Write(data.Span);
         }
@@ -68,11 +54,7 @@ internal sealed class ConnectionResponseTransport(Socket socket, SslStream? sslS
 
     public async ValueTask WriteAsync(ReadOnlyMemory<byte> data)
     {
-        if (tlsHandler != null)
-        {
-            Write(data);
-        }
-        else if (sslStream != null)
+        if (sslStream != null)
         {
             await sslStream.WriteAsync(data);
             await sslStream.FlushAsync();
@@ -89,11 +71,6 @@ internal sealed class ConnectionResponseTransport(Socket socket, SslStream? sslS
 
     public int Read(byte[] buffer, int offset, int count)
     {
-        if (tlsHandler != null)
-        {
-            return tlsHandler.Read(buffer, offset, count);
-        }
-
         return sslStream != null
             ? sslStream.Read(buffer, offset, count)
             : socket.Receive(buffer, offset, count, SocketFlags.None);
@@ -101,12 +78,6 @@ internal sealed class ConnectionResponseTransport(Socket socket, SslStream? sslS
 
     public ValueTask<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
     {
-        if (tlsHandler != null)
-        {
-            // The experimental handler has no async API; keep it off the caller's thread.
-            return new ValueTask<int>(Task.Run(() => tlsHandler.Read(buffer, offset, count), cancellationToken));
-        }
-
         return sslStream != null
             ? sslStream.ReadAsync(buffer.AsMemory(offset, count), cancellationToken)
             : socket.ReceiveAsync(buffer.AsMemory(offset, count), SocketFlags.None, cancellationToken);

@@ -1,6 +1,10 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
+## 0.5.0 (in development)
+### Breaking changes
+- The experimental TLS handler was removed, with `SslConfiguration.SslHandler`, `SslConfiguration.AllowExperimentalHsbTls`, the `SslHandler` enum and `NonHttpRequestException`. Delete those assignments: TLS is provided by .NET. The same keys in a JSON configuration are ignored. A TLS stack owned by the framework is planned for 2.0.
+
 ## 0.4.2
 Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
 ### Security

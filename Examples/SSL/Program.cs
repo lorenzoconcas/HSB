@@ -1,15 +1,12 @@
 ﻿using HSB;
 
 /*
-* This example shows how to set HSB in SSL mode using Manual TLS Handshake (POC).
-* It uses the OpenSSL-generated debug certificate.
+* This example shows how to serve HTTPS with HSB, using the OpenSSL-generated debug certificate.
 * */
 
 var sslConfig = new SslConfiguration
 {
     UseDebugCertificate = true, // Uses OpenSSL to generate/load debug cert
-    SslHandler = SslHandler.Hsb,
-    AllowExperimentalHsbTls = true, // experimental handler: study/research only, never production
     UpgradeUnsecureRequests = false,
     SslPort = 8443
 };
@@ -20,5 +17,5 @@ Configuration c = new()
     SslSettings = sslConfig,
 };
 
-Console.WriteLine("Starting server with Manual TLS (POC)... (OpenSSL required for cert generation)");
+Console.WriteLine("Starting server with TLS... (OpenSSL required for cert generation)");
 new Server(c).Start();

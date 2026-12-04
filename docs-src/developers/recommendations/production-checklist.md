@@ -12,7 +12,6 @@ Tick these off before you go live. The ones marked **must** are cheap and preven
 ## Network and TLS
 
 - [ ] **Must:** HTTPS everywhere, either in HSB ([TLS](../guides/tls.md)) or at a reverse proxy ([Hosting](../guides/hosting.md))
-- [ ] **Must:** `SslHandler.Native` (never the experimental `Hsb` handler)
 - [ ] HSB listens only on the interface the proxy uses (`Address = "127.0.0.1"`)
 - [ ] HSTS enabled once HTTPS works for the whole site (`Security.Headers.AddStrictTransportSecurityHeader`)
 - [ ] `Security.Validation.AllowedHosts` lists your public names

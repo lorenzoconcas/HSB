@@ -13,7 +13,6 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using HSB.Components.Attributes;
 using HSB.Components.Controller;
-using HSB.Constants.TLS.Manual;
 using HSB.Exceptions;
 using HSB.Components;
 using HSB.Http;
@@ -99,57 +98,36 @@ public partial class Server
         socket.SendTimeout = _config.Http.KeepAliveTimeoutSeconds * 1000;
 
         SslStream? sslStream = null;
-        Tls12Handler? hsbTls = null;
         Request? req = null;
         RequestEnvelope? envelope = null;
 
         if (sslMode)
         {
-            if (_config.SslSettings.SslHandler == SslHandler.Hsb)
+            if (_tlsConnection == null)
             {
+                _config.Debug.ERROR("SSL Mode requested but TlsConnection is not initialized");
+
                 try
                 {
-                    if (_serverCertificate == null)
-                        throw new Exception("Server certificate is null");
-
-                    hsbTls = new Tls12Handler(socket, _serverCertificate);
-                    hsbTls.PerformHandshake();
+                    socket.Shutdown(SocketShutdown.Both);
                 }
-                catch (Exception e)
+                catch
                 {
-                    _config.Debug.ERROR($"Manual TLS Handshake/Read Failed: {e.Message}");
-                    CloseTransport(socket, sslStream);
-                    return;
+                    // ignored
                 }
+
+                socket.Close();
+                return;
             }
-            else
+
+            sslStream = _tlsConnection.EstablishSsl(socket);
+
+            // Never go on without TLS: the bytes that follow a failed handshake are not a request.
+            if (sslStream == null)
             {
-                if (_tlsConnection == null)
-                {
-                    _config.Debug.ERROR("SSL Mode requested but TlsConnection is not initialized");
-
-                    try
-                    {
-                        socket.Shutdown(SocketShutdown.Both);
-                    }
-                    catch
-                    {
-                        // ignored
-                    }
-
-                    socket.Close();
-                    return;
-                }
-
-                sslStream = _tlsConnection.EstablishSsl(socket);
-
-                // Never go on without TLS: the bytes that follow a failed handshake are not a request.
-                if (sslStream == null)
-                {
-                    _config.Debug.DEBUG("TLS handshake failed, connection closed");
-                    CloseTransport(socket, sslStream);
-                    return;
-                }
+                _config.Debug.DEBUG("TLS handshake failed, connection closed");
+                CloseTransport(socket, sslStream);
+                return;
             }
         }
         else if (_config.SslSettings.IsEnabled() &&
@@ -158,7 +136,7 @@ public partial class Server
             _config.Debug.WARNING("Unsecure request received, redirecting to SSL");
 
             Request rq = new([], socket, _config);
-            Response res = new(new ConnectionResponseTransport(socket, null, null), rq, _config);
+            Response res = new(new ConnectionResponseTransport(socket, null), rq, _config);
 
             var redirectEndpoint =
                 _config.SslSettings.PortMode == SSL_PORT_MODE.DUAL_PORT
@@ -178,9 +156,9 @@ public partial class Server
 
         try
         {
-            using var rawTransport = TransportConnectionFactory.Create(socket, sslStream, hsbTls);
+            using var rawTransport = TransportConnectionFactory.Create(socket, sslStream);
             var transport = new PushbackTransportConnection(rawTransport);
-            if (await TryServeHttp2Async(transport, socket, sslStream, hsbTls, sslMode))
+            if (await TryServeHttp2Async(transport, socket, sslStream, sslMode))
             {
                 return;
             }
@@ -210,7 +188,7 @@ public partial class Server
                     _config,
                     sslMode,
                     envelope.MultipartFormData);
-                Response res = new(new ConnectionResponseTransport(socket, sslStream, hsbTls), req, _config);
+                Response res = new(new ConnectionResponseTransport(socket, sslStream), req, _config);
                 served++;
                 // Reusable only if the request body was consumed completely (Leftover != null) and nothing about the
                 // request, the response or the server policy asks for the connection to be closed.

@@ -26,8 +26,6 @@ public sealed class ConfigurationJsonTests : IDisposable
         original.WebSocketOptions.AllowAnyOrigin = true;
         original.SslSettings.SslPort = 9443;
         original.SslSettings.PortMode = SSL_PORT_MODE.SINGLE_PORT;
-        original.SslSettings.SslHandler = SslHandler.Hsb;
-        original.SslSettings.AllowExperimentalHsbTls = true;
         original.SaveToJson(path);
 
         var loaded = Configuration.LoadFromJson(path);
@@ -49,8 +47,6 @@ public sealed class ConfigurationJsonTests : IDisposable
         Assert.True(loaded.WebSocketOptions.AllowAnyOrigin);
         Assert.Equal(9443, loaded.SslSettings.SslPort);
         Assert.Equal(SSL_PORT_MODE.SINGLE_PORT, loaded.SslSettings.PortMode);
-        Assert.Equal(SslHandler.Hsb, loaded.SslSettings.SslHandler);
-        Assert.True(loaded.SslSettings.AllowExperimentalHsbTls);
     }
 
     [Fact]

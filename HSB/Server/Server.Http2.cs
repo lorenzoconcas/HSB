@@ -3,7 +3,6 @@ using System.Net.Security;
 using System.Net.Sockets;
 using System.Text;
 using HSB.Components;
-using HSB.Constants.TLS.Manual;
 using HSB.Http;
 using HSB.Http.Http2;
 
@@ -16,7 +15,7 @@ public partial class Server
 
     /// <summary>Serves the connection with HTTP/2 when it negotiated or announced it; false means "use HTTP/1.1".</summary>
     private async Task<bool> TryServeHttp2Async(PushbackTransportConnection transport, Socket socket, SslStream? sslStream,
-        Tls12Handler? hsbTls, bool sslMode)
+        bool sslMode)
     {
         if (!Http2Enabled)
         {
@@ -31,7 +30,7 @@ public partial class Server
                 return false;
             }
         }
-        else if (hsbTls == null && _config.Http.AllowCleartextHttp2)
+        else if (_config.Http.AllowCleartextHttp2)
         {
             switch (await DetectCleartextHttp2Async(transport))
             {

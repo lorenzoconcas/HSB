@@ -21,8 +21,7 @@ config.SslSettings = new SslConfiguration("cert.p12", "password");   // browsers
 ## How the version is chosen
 
 * **Over TLS** the client and the server agree with ALPN, during the TLS handshake. A client that does not speak HTTP/2 simply gets
-  HTTP/1.1 from the same port. This needs the native TLS handler (`SslHandler.Native`, the default): the experimental HSB handler has no
-  ALPN and always serves HTTP/1.1.
+  HTTP/1.1 from the same port.
 * **Without TLS** browsers never use HTTP/2. HSB can still accept it from tools and proxies that start the connection with the HTTP/2
   preface ("prior knowledge", also called h2c) if you set `config.Http.AllowCleartextHttp2 = true`. Leave it off unless you need it:
   a client of an untrusted network gains nothing from it.

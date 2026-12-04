@@ -49,7 +49,6 @@
 <h2 id="network-and-tls">Network and TLS</h2>
 <ul class="contains-task-list">
 <li class="task-list-item"><input disabled="disabled" type="checkbox" /> <strong>Must:</strong> HTTPS everywhere, either in HSB (<a href="../guides/tls.html">TLS</a>) or at a reverse proxy (<a href="../guides/hosting.html">Hosting</a>)</li>
-<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <strong>Must:</strong> <code>SslHandler.Native</code> (never the experimental <code>Hsb</code> handler)</li>
 <li class="task-list-item"><input disabled="disabled" type="checkbox" /> HSB listens only on the interface the proxy uses (<code>Address = &quot;127.0.0.1&quot;</code>)</li>
 <li class="task-list-item"><input disabled="disabled" type="checkbox" /> HSTS enabled once HTTPS works for the whole site (<code>Security.Headers.AddStrictTransportSecurityHeader</code>)</li>
 <li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>Security.Validation.AllowedHosts</code> lists your public names</li>

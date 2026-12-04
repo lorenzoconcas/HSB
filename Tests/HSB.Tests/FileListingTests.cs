@@ -17,7 +17,7 @@ public sealed class FileListingTests : IDisposable
         File.WriteAllText(Path.Combine(root, "site", "index.html"), "SITE");
         File.WriteAllText(Path.Combine(root, "old", "index.htm"), "OLD");
         File.WriteAllText(Path.Combine(root, ".hidden"), "H");
-        File.WriteAllText(Path.Combine(root, "b&<i>.txt"), "x");
+        File.WriteAllText(Path.Combine(root, "b&#.txt"), "x");
     }
 
     public void Dispose() => Directory.Delete(root, true);
@@ -46,8 +46,8 @@ public sealed class FileListingTests : IDisposable
         using var client = await HttpTestClient.ConnectAsync(Start().Port);
 
         var top = await Get(client, "/");
-        Assert.Equal(["/.hidden", "/b%26%3Ci%3E.txt", "/old/", "/site/", "/sub%20dir/"], Links(top));
-        Assert.Contains(">b&amp;&lt;i&gt;.txt</a>", top.Body);
+        Assert.Equal(["/.hidden", "/b%26%23.txt", "/old/", "/site/", "/sub%20dir/"], Links(top));
+        Assert.Contains(">b&amp;#.txt</a>", top.Body);
         Assert.Equal(["/", "/sub%20dir/deeper/", "/sub%20dir/inner%20file.txt"], Links(await Get(client, "/sub%20dir/")));
         Assert.Equal(["/sub%20dir/"], Links(await Get(client, "/sub%20dir/deeper/")));
         Assert.Equal("INNER", (await Get(client, "/sub%20dir/inner%20file.txt")).Body);

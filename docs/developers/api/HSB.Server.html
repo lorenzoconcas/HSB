@@ -61,7 +61,7 @@
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>void Dispose()</code></td><td>Stops the server immediately, without waiting for requests in progress.</td></tr>
 <tr><td><code>Configuration GetConfiguration()</code></td><td></td></tr>
-<tr><td><code>void Start(bool openInBrowser = false)</code></td><td>Starts the server and blocks until <code>Stop</code> (or <code>Dispose</code>) is called from another thread. Start-up errors, such as a port that is already in use, are logged and end the call.</td></tr>
+<tr><td><code>void Start(bool openInBrowser = false)</code></td><td>Starts the server and blocks until <code>Stop</code> (or <code>Dispose</code>) is called from another thread. Start-up errors, such as a port that is already in use, are thrown.</td></tr>
 <tr><td><code>Task StartAsync(bool openInBrowser = false)</code></td><td>Starts the server in the background: the returned task completes once the sockets are listening, and failures (port in use, ...) are thrown. Use <code>StopAsync</code> to shut it down.</td></tr>
 <tr><td><code>void Stop(TimeSpan? drainTimeout = null)</code></td><td>Blocking version of <code>StopAsync</code>.</td></tr>
 <tr><td><code>Task StopAsync(TimeSpan? drainTimeout = null)</code></td><td>Stops accepting connections, lets requests that are being answered finish (idle persistent connections are closed at once, WebSockets are closed) and force-closes whatever is left after <code>drainTimeout</code> (default 10 seconds). Safe to call more than once.</td></tr>

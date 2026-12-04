@@ -93,6 +93,11 @@ internal sealed class Http2Connection
     private MemoryStream? pendingBlock;
     private bool pendingEndStream;
     private bool pendingRefused;
+    private bool pendingDiscard;
+
+    // streams we reset while the client could still be sending on them; guarded by streams
+    private readonly HashSet<int> resetByUs = [];
+    private readonly Queue<int> resetOrder = new();
 
     public Http2Connection(ITransportConnection transport, HttpOptions http, Func<Http2Request, StreamResponseTransport, Task> handler,
         CancellationToken shutdown, bool prefaceConsumed = false, Func<string, string, long?>? streamedBodyLimit = null)
@@ -531,6 +536,31 @@ internal sealed class Http2Connection
         SignalWindow();
     }
 
+    private void RememberReset(int streamId)
+    {
+        lock (streams)
+        {
+            if (!resetByUs.Add(streamId))
+            {
+                return;
+            }
+
+            resetOrder.Enqueue(streamId);
+            if (resetOrder.Count > Math.Max(100, options.MaxConcurrentStreams * 2))
+            {
+                resetByUs.Remove(resetOrder.Dequeue());
+            }
+        }
+    }
+
+    private bool WasResetByUs(int streamId)
+    {
+        lock (streams)
+        {
+            return resetByUs.Contains(streamId);
+        }
+    }
+
     private bool IsIdle(int streamId) => streamId > lastClientStream;
 
     private async Task HandleRstStreamAsync(Http2Frame frame)
@@ -629,7 +659,12 @@ internal sealed class Http2Connection
         }
 
         var refused = false;
-        if (existing == null)
+        var discard = existing?.Reset ?? WasResetByUs(frame.StreamId);
+        if (discard)
+        {
+            // sent before our RST_STREAM arrived (trailers, typically): decoded for the shared HPACK table, then ignored
+        }
+        else if (existing == null)
         {
             if (frame.StreamId % 2 == 0 || frame.StreamId <= lastClientStream)
             {
@@ -660,6 +695,7 @@ internal sealed class Http2Connection
         pendingStream = frame.StreamId;
         pendingEndStream = endStream;
         pendingRefused = refused;
+        pendingDiscard = discard;
         pendingBlock = new MemoryStream();
         AppendBlock(fragment);
         if ((frame.Flags & Http2Flags.EndHeaders) != 0)
@@ -698,10 +734,15 @@ internal sealed class Http2Connection
         var block = pendingBlock!.ToArray();
         var endStream = pendingEndStream;
         var refused = pendingRefused;
+        var discard = pendingDiscard;
         pendingBlock = null;
 
         // always decode: the HPACK table is shared by every stream of the connection
         var headers = decoder.Decode(block);
+        if (discard)
+        {
+            return;
+        }
 
         Http2Stream? existing;
         lock (streams)
@@ -1025,6 +1066,7 @@ internal sealed class Http2Connection
         try
         {
             await SendHeadersAsync(stream, [(":status", "413"), ("content-length", "0")], endStream: true);
+            RememberReset(stream.Id);
             await WriteFrameAsync(Http2FrameType.RstStream, 0, stream.Id, RstPayload(Http2Error.NoError));
         }
         catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException or SocketException)
@@ -1137,6 +1179,7 @@ internal sealed class Http2Connection
     private async Task AbortStreamAsync(Http2Stream stream, Http2Error error)
     {
         stream.Reset = true;
+        RememberReset(stream.Id);
         lock (streams)
         {
             streams.Remove(stream.Id);
@@ -1347,6 +1390,7 @@ internal sealed class Http2Connection
     internal Task ResetStreamAsync(Http2Stream stream, Http2Error error)
     {
         stream.Reset = true;
+        RememberReset(stream.Id);
         return WriteFrameAsync(Http2FrameType.RstStream, 0, stream.Id, RstPayload(error));
     }
 }

@@ -23,7 +23,6 @@ public class Runner
         {
             Address = "", //listen any address
             Port = 8080,
-            RequestMaxSize = Configuration.MEGABYTE * 2,
             ListeningMode = IpMode.Ipv4, //valid only if address == "",
             StaticFolderPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "static"),
             //CustomServerName = "Runner powered by HSB",

@@ -208,7 +208,6 @@ internal static class Program
         Configuration config = new()
         {
             Port = ushort.Parse(Environment.GetEnvironmentVariable("HSB_BENCH_PORT") ?? "8080"),
-            RequestMaxSize = 100 * HSB.Configuration.MEGABYTE,
             Http =
             {
                 MaxBodySizeBytes = 2L * 1024 * 1024 * 1024

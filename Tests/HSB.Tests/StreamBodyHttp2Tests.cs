@@ -269,6 +269,36 @@ public sealed class StreamBodyHttp2Tests
         Assert.Equal("complete 100", await probe.Outcome.Task.WaitAsync(TimeSpan.FromSeconds(5)));
     }
 
+    [Theory]
+    [InlineData("/ignore")]
+    [InlineData("/small")]
+    public async Task TrailersSentAfterAnEarlyAnswer_AreIgnored(string path)
+    {
+        var server = Start(new Probe());
+        using var client = await RawH2Client.ConnectAsync(server.Port);
+        await client.SendHeadersAsync(1, Upload(path), endStream: false);
+        if (path == "/small")
+        {
+            // past the limit: the server answers 413 while the request is still open
+            for (var i = 0; i < 20; i++)
+            {
+                await client.SendAsync(Http2FrameType.Data, 0, 1, new byte[13107]);
+            }
+        }
+
+        Assert.NotNull(await client.ReadUntilAsync(Http2FrameType.RstStream));
+        await client.SendHeadersAsync(1, RawH2Client.Block(("x-checksum", "1")));
+        await client.SendHeadersAsync(3, RawH2Client.GetRequest());
+
+        Http2Frame? answer;
+        do
+        {
+            answer = await client.ReadAsync();
+            Assert.NotNull(answer);
+            Assert.NotEqual(Http2FrameType.GoAway, answer.Value.Type);
+        } while (answer.Value.StreamId != 3);
+    }
+
     private sealed class Unsized(byte[] data) : MemoryStream(data)
     {
         public override bool CanSeek => false;

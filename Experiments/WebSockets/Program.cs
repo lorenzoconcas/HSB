@@ -17,7 +17,6 @@ Configuration c = new()
 {
     Port = 8081,
     Address = "127.0.0.1",
-    RequestMaxSize = Configuration.KILOBYTE * 1,
 };
 
 c.Get("/", (Request req, Response res) =>

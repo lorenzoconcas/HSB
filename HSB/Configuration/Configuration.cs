@@ -33,12 +33,6 @@ public class Configuration
     public ushort Port { get; set; }
 
     /// <summary>
-    /// Legacy hint for the size of the socket listen queue. The number of connections served at the same time is
-    /// limited by <see cref="HttpOptions.MaxConcurrentConnections"/>.
-    /// </summary>
-    public ushort MaxConnections { get; } = 100;
-
-    /// <summary>
     /// When this field is set, it will be used for Unsecure SSL requests upgrade 
     /// </summary>
     public string PublicUrl { get; set; } = "";
@@ -62,19 +56,20 @@ public class Configuration
     public Debugger Debug { get; set; }
 
     /// <summary>
-    /// Specifies the size in bytes of the buffer that will contain the HTTP request
-    /// </summary>
-    public int RequestMaxSize { get; set; }
-
-    /// <summary>
-    /// Defines the size of a kilobyte in bytes, useful to set the requestMaxSize
+    /// Bytes in a kilobyte, for the limits
     /// </summary>
     public const int KILOBYTE = 1024;
 
     /// <summary>
-    /// Defines the size of a megabyte in bytes, useful to set the requestMaxSize
+    /// Bytes in a megabyte, for the limits
     /// </summary>
     public const int MEGABYTE = KILOBYTE * KILOBYTE; //1024 * KILOBYTE;
+
+    /// <summary>
+    /// Development aid: answer requests for a folder under <see cref="StaticFolderPath"/> with the list of its files.
+    /// Also switched on by the <c>--listFiles</c> command line argument. Never enable it in production.
+    /// </summary>
+    public bool ListFiles { get; set; }
 
     /// <summary>
     /// Hide the HSB logo on startup
@@ -149,27 +144,6 @@ public class Configuration
     /// the server will search for the resource in the assembly resources at www/index.html
     /// </summary>
     public string EmbeddedResourcePrefix { get; set; } = "";
-
-    /// <summary>
-    /// If this is not empty the server will map any embedded resource with the prefix in this list as paths
-    /// for example the folder ./dist/ is included as embedded resources and this folder contains the following files:
-    /// ./dist/index.html
-    /// ./dist/file.js
-    /// ./dist/style.css
-    ///
-    ///  those files will have this resource identifier:
-    /// YourApplicationNameSpace.dist.FILE_NAME
-    /// setting this prefix will make convert automatically those files in paths, ex
-    /// ./dist/file.js -> /file.js and so on
-    ///
-    /// WIP!
-    /// </summary>
-    public string[] EmbeddedPaths { get; set; } = [];
-
-    /// <summary>
-    /// Contains the arguments passed from the command line
-    /// </summary>
-    private readonly List<string> rawArguments = [.. Environment.GetCommandLineArgs()];
 
     /// <summary>
     /// Contains the SSL configuration properties
@@ -253,7 +227,6 @@ public class Configuration
 
         StaticFolderPath = ""; //no static file support if not set
         Debug = new Debugger();
-        RequestMaxSize = KILOBYTE; //max 1KB Requests default
         ListeningMode = IpMode.Any; //listen to both ipv6 and ipv4
         //default one day
         DefaultSessionExpirationTime = (ulong) TimeSpan.FromDays(1).Ticks;
@@ -288,15 +261,14 @@ public class Configuration
         {
             if (Has("Address", out var v)) Address = v.GetString() ?? "";
             if (Has("Port", out v)) Port = v.GetUInt16();
-            if (Has("MaxConnections", out v)) MaxConnections = v.GetUInt16();
             if (Has("PublicUrl", out v)) PublicUrl = v.GetString() ?? "";
             if (Has("StaticFolderPath", out v)) StaticFolderPath = v.GetString() ?? "";
             if (Has("StaticCacheControl", out v)) StaticCacheControl = v.GetString();
             if (Has("Debug", out v)) Debug = Debugger.FromJson(v);
             if (Has("SslSettings", out v)) SslSettings = SslConfiguration.FromJSON(v);
-            if (Has("RequestMaxSize", out v)) RequestMaxSize = v.GetInt32();
             if (Has("BlockMode", out v)) BlockMode = (BLOCK_MODE) v.GetInt32();
             if (Has("HideBranding", out v)) HideBranding = v.GetBoolean();
+            if (Has("ListFiles", out v)) ListFiles = v.GetBoolean();
             if (Has("DiscoverControllers", out v)) DiscoverControllers = v.GetBoolean();
             if (Has("IpAutoblock", out v)) IpAutoblock = v.GetBoolean();
             if (Has("ListeningMode", out v)) ListeningMode = (IpMode) v.GetInt32();
@@ -322,8 +294,10 @@ public class Configuration
 
             if (Has(nameof(WebSocketOptions), out v)) WebSocketOptions = WebSocketOptions.FromJson(v);
 
-            Http = Has("Http", out v) ? HttpOptions.FromJson(v, RequestMaxSize) : Http;
-            if (!Has("Http", out _)) Http.ApplyLegacyRequestMaxSize(RequestMaxSize);
+            // "RequestMaxSize" is the old name of the body limit: still read, so that old files keep their meaning
+            var legacyRequestMaxSize = Has("RequestMaxSize", out v) ? v.GetInt32() : 0;
+            Http = Has("Http", out v) ? HttpOptions.FromJson(v, legacyRequestMaxSize) : Http;
+            if (!Has("Http", out _)) Http.ApplyLegacyRequestMaxSize(legacyRequestMaxSize);
             if (Has("Upload", out v)) Upload = UploadOptions.FromJson(v);
             if (Has("Security", out v)) Security = SecurityOptions.FromJson(v);
             if (Has("Compression", out v)) Compression = CompressionOptions.FromJson(v);
@@ -334,39 +308,6 @@ public class Configuration
             // A library must not end the process: the caller decides what a bad configuration file means.
             throw new InvalidDataException($"Cannot parse the configuration (last property read: {lastProp}): {e.Message}", e);
         }
-    }
-
-    /// <summary>
-    /// Instantiate a configuration with the minimal settings
-    /// </summary>
-    /// <param name="address">Listening address (es: "127.0.0.1" or "192.168.1.2" or "" for any)</param>
-    /// <param name="port">Listening port</param>
-    /// <param name="staticPath">Path of the static folder</param>
-    /// <param name="debugInfo">Class holding debugging information</param>
-    /// <param name="ipMode">Sets whether listen only to ipv6 addresses</param>
-    /// <param name="requestMaxSize"></param>
-    /// <param name="defaultSessionExpirationTime"></param>
-    /// <param name="sslConfiguration"></param>
-    public Configuration(string address, ushort port, string staticPath, Debugger? debugInfo = null,
-        IpMode ipMode = IpMode.Any, int requestMaxSize = KILOBYTE, ulong? defaultSessionExpirationTime = null,
-        SslConfiguration? sslConfiguration = null)
-    {
-        Address = address;
-        Port = port;
-        StaticFolderPath = staticPath;
-        Debug = debugInfo ?? new Debugger();
-        ListeningMode = ipMode;
-        //default 1KB max requests
-        RequestMaxSize = requestMaxSize;
-        //default one day
-        DefaultSessionExpirationTime = defaultSessionExpirationTime ?? (ulong) TimeSpan.FromDays(1).Ticks;
-        SslSettings = sslConfiguration ?? new SslConfiguration();
-        WebSocketOptions = new WebSocketOptions();
-        Http = new HttpOptions();
-        Http.ApplyLegacyRequestMaxSize(RequestMaxSize);
-        Upload = new UploadOptions();
-        Security = new SecurityOptions();
-        Compression = new CompressionOptions();
     }
 
     /// <summary>
@@ -390,7 +331,7 @@ public class Configuration
         File.WriteAllText(path, json);
     }
 
-    public void AddExpressMapping(string path, HttpMethod method, Delegate func)
+    private void AddExpressMapping(string path, HttpMethod method, Delegate func)
     {
         var map = new ExpressMap(path, method, func);
         expressMapping.Add(map);
@@ -574,10 +515,6 @@ public class Configuration
     /// Gets all global cookies
     /// </summary>
     public Dictionary<string, Cookie> CustomGlobalCookies => customGlobalCookies;
-
-    public List<string> GetRawArguments() => rawArguments;
-
-    public void HideBrandingOnStartup() => HideBranding = true;
 
     /// <summary>
     /// String representing the configuration

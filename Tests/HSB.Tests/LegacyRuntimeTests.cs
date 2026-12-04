@@ -205,7 +205,7 @@ public class LegacyRuntimeTests
         using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         var configuration = new HSB.Configuration
         {
-            Debug = new HSB.Debugger(false, false, 8081, "127.0.0.1")
+            Debug = new HSB.Debugger(false, false)
         };
         var rawRequest = Encoding.UTF8.GetBytes(
             "POST /upload HTTP/1.1\r\n" +

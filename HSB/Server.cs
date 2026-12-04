@@ -25,6 +25,8 @@ namespace HSB;
 
 public partial class Server : IDisposable
 {
+    private const int ListenBacklog = 8192;
+
     private IPAddress? _ipAddress;
     private IPEndPoint? _localEndPoint;
     private IPEndPoint? _sslLocalEndPoint;
@@ -79,8 +81,7 @@ public partial class Server : IDisposable
             }
             else
             {
-                _config.Debug.ERROR("Cannot determine address to listen to");
-                Environment.Exit((int) ServerErrors.AddressNotFound);
+                throw new InvalidOperationException($"Cannot determine the address to listen to: '{_config.Address}'");
             }
         }
     }
@@ -117,8 +118,8 @@ public partial class Server : IDisposable
             cert = SslConfiguration.TryLoadDebugCertificate(c: _config);
             if (cert == null)
             {
-                _config.Debug.ERROR("Cannot load debug certificate, server cannot start with this configuration!");
-                Environment.Exit((int) ServerErrors.CannotLoadDebugCertificate);
+                throw new InvalidOperationException(
+                    "The debug certificate cannot be loaded or created (OpenSSL is needed to create it)");
             }
         }
         else if (sslConf.IsEnabled())
@@ -145,11 +146,6 @@ public partial class Server : IDisposable
 
         if (sslConf.PortMode != SSL_PORT_MODE.DUAL_PORT) return;
         _sslLocalEndPoint = new IPEndPoint(_ipAddress!, _config.SslSettings.SslPort);
-        if (_sslLocalEndPoint == null)
-        {
-            _config.Debug.ERROR("Cannot create SSL endpoint");
-            Environment.Exit((int) ServerErrors.CannotCreateSslEndpoint);
-        }
 
         _sslListener = new Socket(_ipAddress!.AddressFamily,
             SocketType.Stream, ProtocolType.Tcp);
@@ -158,10 +154,6 @@ public partial class Server : IDisposable
         {
             _sslListener.DualMode = true;
         }
-
-        if (_sslListener != null) return;
-        _config.Debug.ERROR("Cannot create SSL listener");
-        Environment.Exit((int) ServerErrors.CannotCreateSslListener);
     }
 
     private void PrintFinalInfo()
@@ -215,7 +207,6 @@ public partial class Server : IDisposable
 
         _config = config;
 
-        _config.Http.ApplyLegacyRequestMaxSize(_config.RequestMaxSize);
         _config.Upload.Clamp();
         _config.Security.Clamp();
         _uploadConcurrencyLimiter =
@@ -337,27 +328,11 @@ public partial class Server : IDisposable
 
     /// <summary>
     /// Starts the server and blocks until <see cref="Stop"/> (or <see cref="Dispose"/>) is called from another thread.
-    /// Start-up errors, such as a port that is already in use, are logged and end the call.
+    /// Start-up errors, such as a port that is already in use, are thrown.
     /// </summary>
     public void Start(bool openInBrowser = false)
     {
-        if (_localEndPoint == null)
-        {
-            _config.Debug.ERROR("An error occurred while initializing the server (local endpoint is null)");
-            Environment.Exit((int) ServerErrors.CannotCreateLocalEndpoint);
-            return;
-        }
-
-        try
-        {
-            StartListening(openInBrowser);
-        }
-        catch (Exception e)
-        {
-            _config.Debug.ERROR(e);
-            return;
-        }
-
+        StartListening(openInBrowser);
         _stopped.Task.GetAwaiter().GetResult();
     }
 
@@ -396,7 +371,7 @@ public partial class Server : IDisposable
         try
         {
             _listener.Bind(_localEndPoint);
-            _listener.Listen(Math.Max(8192, Convert.ToInt32(_config.MaxConnections)));
+            _listener.Listen(ListenBacklog);
 
             var sslConf = _config.SslSettings;
 
@@ -406,7 +381,7 @@ public partial class Server : IDisposable
                 if (_sslListener != null)
                 {
                     _sslListener!.Bind(_sslLocalEndPoint!);
-                    _sslListener.Listen(8192);
+                    _sslListener.Listen(ListenBacklog);
                 }
             }
 

@@ -52,7 +52,6 @@
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>Configuration()</code></td><td>Creates a default fail-safe configuration (still, the port could be in use)</td></tr>
 <tr><td><code>Configuration(string content)</code></td><td>Instantiate configuration from a JSON file (content passed as string)<ul><li><code>content</code>: The content of the JSON file</li></ul></td></tr>
-<tr><td><code>Configuration(string address, ushort port, string staticPath, Debugger debugInfo = null, IpMode ipMode = Any, int requestMaxSize = 1024, ulong? defaultSessionExpirationTime = null, SslConfiguration sslConfiguration = null)</code></td><td>Instantiate a configuration with the minimal settings<ul><li><code>address</code>: Listening address (es: &quot;127.0.0.1&quot; or &quot;192.168.1.2&quot; or &quot;&quot; for any)</li><li><code>port</code>: Listening port</li><li><code>staticPath</code>: Path of the static folder</li><li><code>debugInfo</code>: Class holding debugging information</li><li><code>ipMode</code>: Sets whether listen only to ipv6 addresses</li><li><code>requestMaxSize</code>: </li><li><code>defaultSessionExpirationTime</code>: </li><li><code>sslConfiguration</code>: </li></ul></td></tr>
 </tbody></table>
 <h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
@@ -66,7 +65,6 @@
 <tr><td><code>Debugger Debug { get; set; }</code></td><td>Holds all debug information and routines</td></tr>
 <tr><td><code>ulong DefaultSessionExpirationTime { get; set; }</code></td><td>How long a session lives, in ticks (default: one day, <code>TimeSpan.FromDays(1).Ticks</code>).</td></tr>
 <tr><td><code>bool DiscoverControllers { get; set; }</code></td><td>Whether the server serves every class marked <code>[Controller]</code> found in the loaded assemblies (default). Turn it off to serve only the ones given to <code>AddController``1</code>.</td></tr>
-<tr><td><code>string[] EmbeddedPaths { get; set; }</code></td><td>If this is not empty the server will map any embedded resource with the prefix in this list as paths for example the folder ./dist/ is included as embedded resources and this folder contains the following files: ./dist/index.html ./dist/file.js ./dist/style.css those files will have this resource identifier: YourApplicationNameSpace.dist.FILE_NAME setting this prefix will make convert automatically those files in paths, ex ./dist/file.js -&gt; /file.js and so on WIP!</td></tr>
 <tr><td><code>string EmbeddedResourcePrefix { get; set; }</code></td><td>If ServeEmbeddedResource is set to true, this will be prepended to the requested resource ex: if the requested resource is /index.html and the prefix is set to &quot;www&quot; the server will search for the resource in the assembly resources at www/index.html</td></tr>
 <tr><td><code>List&lt;string&gt; EnabledModules { get; }</code></td><td>The modules that run: by default every class in the HSB.Modules namespace. Add your own modules by full type name.</td></tr>
 <tr><td><code>Cors GlobalCors { get; set; }</code></td><td></td></tr>
@@ -74,12 +72,11 @@
 <tr><td><code>HttpOptions Http { get; }</code></td><td></td></tr>
 <tr><td><code>bool IpAutoblock { get; set; }</code></td><td>If this is set, the server will block the IP of the client if they try to access unsafe paths</td></tr>
 <tr><td><code>IpMode ListeningMode { get; set; }</code></td><td>Set server listening mode to any, only ipv4 or only ipv6. This is valid only if the address is set to &quot;&quot;</td></tr>
-<tr><td><code>ushort MaxConnections { get; }</code></td><td>Legacy hint for the size of the socket listen queue. The number of connections served at the same time is limited by <code>MaxConcurrentConnections</code>.</td></tr>
+<tr><td><code>bool ListFiles { get; set; }</code></td><td>Development aid: answer requests for a folder under <code>StaticFolderPath</code> with the list of its files. Also switched on by the <code>--listFiles</code> command line argument. Never enable it in production.</td></tr>
 <tr><td><code>OpenApiSettings OpenApiSettings { get; set; }</code></td><td>Contains all the settings related to OpenApi, if OpenApiSettings.IsEnabled is set to true, the server will automatically generate an OpenApi specification and serve it at the path specified in OpenApiSettings.FilePath, also a documentation page will be served at OpenApiSettings.Path</td></tr>
 <tr><td><code>List&lt;string&gt; PermanentIpList { get; }</code></td><td>This list contains all the IP addresses that will be allowed/denied to access the server, it&#39;s behavior depends on the blockMode If BlockMode is set to BlockMode.OKLIST, only the IP addresses in this list will be allowed to access the server If BlockMode is set to BlockMode.BANLIST, the IP addresses in this list will be banned from accessing the server</td></tr>
 <tr><td><code>ushort Port { get; set; }</code></td><td>The server listening port</td></tr>
 <tr><td><code>string PublicUrl { get; set; }</code></td><td>When this field is set, it will be used for Unsecure SSL requests upgrade</td></tr>
-<tr><td><code>int RequestMaxSize { get; set; }</code></td><td>Specifies the size in bytes of the buffer that will contain the HTTP request</td></tr>
 <tr><td><code>SecurityOptions Security { get; }</code></td><td></td></tr>
 <tr><td><code>bool ServeEmbeddedResource { get; set; }</code></td><td>If set to true, the server will try to search for the requested resource in the assembly resources if fails to find it, the usual chain of execution will be followed</td></tr>
 <tr><td><code>SessionManager Sessions { get; set; }</code></td><td>The sessions of the server. Each configuration has its own store; assign the same one to two configurations to share it.</td></tr>
@@ -92,8 +89,8 @@
 <h2 id="fields">Fields</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>string Address</code></td><td>The server listening address, ex : &quot;127.0.0.1&quot; or &quot;192.168.1.2&quot; or &quot;&quot; (for any address)</td></tr>
-<tr><td><code>const int KILOBYTE</code></td><td>Defines the size of a kilobyte in bytes, useful to set the requestMaxSize</td></tr>
-<tr><td><code>const int MEGABYTE</code></td><td>Defines the size of a megabyte in bytes, useful to set the requestMaxSize</td></tr>
+<tr><td><code>const int KILOBYTE</code></td><td>Bytes in a kilobyte, for the limits</td></tr>
+<tr><td><code>const int MEGABYTE</code></td><td>Bytes in a megabyte, for the limits</td></tr>
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
@@ -101,17 +98,14 @@
 <tr><td><code>void AddController(Type controller)</code></td><td></td></tr>
 <tr><td><code>void AddCustomGlobalCookie(Cookie cookie)</code></td><td>Add (Or replaces) a cookie that will be added to ALL the responses<ul><li><code>cookie</code>: The cookie to add or replace</li></ul></td></tr>
 <tr><td><code>void AddCustomGlobalHeader(string name, string value)</code></td><td>Add an HTTP Response header that will be added to ALL the responses<ul><li><code>name</code>: Name of the header</li><li><code>value</code>: Value of the header</li></ul></td></tr>
-<tr><td><code>void AddExpressMapping(string path, HttpMethod method, Delegate func)</code></td><td></td></tr>
 <tr><td><code>void AddSharedObject(string name, object o)</code></td><td>Add an object shared between all servlet<ul><li><code>name</code>: Name of the object</li><li><code>o</code>: Object to share</li></ul></td></tr>
 <tr><td><code>void Connect(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a CONNECT response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
 <tr><td><code>void Delete(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a DELETE response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
 <tr><td><code>void Get(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a GET response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
 <tr><td><code>Cookie GetCustomGlobalCookie(string name)</code></td><td>Gets the value of a global cookie previously added<ul><li><code>name</code>: Name of the cookie</li></ul></td></tr>
 <tr><td><code>string GetCustomGlobalHeader(string name)</code></td><td>Gets the value of a global HTTP Response header previously added<ul><li><code>name</code>: Name of the header</li></ul></td></tr>
-<tr><td><code>List&lt;string&gt; GetRawArguments()</code></td><td></td></tr>
 <tr><td><code>object GetSharedObject(string name)</code></td><td>Get an object shared between all servlet<ul><li><code>name</code>: Name of the shared object</li></ul></td></tr>
 <tr><td><code>void Head(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a HEAD response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
-<tr><td><code>void HideBrandingOnStartup()</code></td><td></td></tr>
 <tr><td><code>static Configuration LoadFromJson(string path)</code></td><td>Instantiate configuration from a JSON file passed as parameter<ul><li><code>path</code>: </li></ul></td></tr>
 <tr><td><code>void Options(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a OPTIONS response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
 <tr><td><code>void Patch(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a PATCH response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>

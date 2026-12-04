@@ -66,6 +66,17 @@ public static class CoreSamples
         #endregion
     }
 
+    public static void RouteParameters(Configuration config)
+    {
+        #region docs:routing-parameters
+        // the value is in req.Parameters...
+        config.Get("/users/:id", (Request req, Response res) => res.Send($"User {req.Parameters["id"]}"));
+
+        // ...or arrives typed: /orders/abc is answered with 400 before the handler runs
+        config.Delete("/orders/:id", ([NamedParameter("id")] int id, Response res) => res.Send($"Order {id} deleted"));
+        #endregion
+    }
+
     public static void RequestAccess(Configuration config)
     {
         #region docs:request-basics

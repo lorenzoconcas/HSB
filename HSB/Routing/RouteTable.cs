@@ -48,13 +48,13 @@ internal sealed class RouteTable
     }
 
     /// <summary>Adds a route; false when an earlier one already takes every request this one could take.</summary>
-    public bool Add(RouteEntry entry, bool withParameters)
+    public bool Add(RouteEntry entry)
     {
         lock (gate)
         {
             var current = snapshot;
             var segments = entry.Pattern[1..].Split('/');
-            if (!withParameters || !segments.Any(IsParameter))
+            if (!segments.Any(IsParameter))
             {
                 var literal = new Dictionary<(HttpMethod, string), RouteEntry>(current.Literal);
                 if (!literal.TryAdd((entry.Method, entry.Pattern), entry))

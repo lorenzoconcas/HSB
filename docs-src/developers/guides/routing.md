@@ -18,8 +18,10 @@ One call per route on the `Configuration`: `Get`, `Post`, `Put`, `Delete`, `Patc
 
 A handler is a delegate whose parameters are usually `Request` and `Response`, in any order.
 It can be `async` (return `Task`, never `async void`). It may also take `Configuration`, and
-[`[NamedParameter]`](#values-as-parameters) values from the query string or the body. Minimal routes have no `:id` parameters: use the
-query string or a controller for that.
+[`[NamedParameter]`](#values-as-parameters) values from the route, the query string or the body. Paths may have
+[`:name` segments](#route-parameters), as in controllers:
+
+@sample routing-parameters
 
 ## Controllers
 
@@ -44,12 +46,6 @@ config.AddController<UsersController>();
 | `[Route("/p", HttpMethod.X)]` | The same with an explicit method |
 | `[Ws("/p")]` | A [WebSocket endpoint](websockets.md) |
 | `[RequireAuth(...)]` | [Authentication and roles](authentication.md) |
-
-### Route parameters
-
-A `:name` segment matches one non-empty path segment and its value lands, percent-decoded, in `req.Parameters["name"]`, together with
-the query string parameters (`/api/users/7?verbose=1` gives `id` and `verbose`). An encoded slash stays `%2F`. The value is whatever the
-client sent: check it before using it in a file path or a query.
 
 ### Field injection
 
@@ -80,6 +76,12 @@ The server refuses to start, with an `InvalidOperationException` naming the meth
 unsupported parameter type, `async void` or a return value, a `static` route method, no public parameterless constructor, two controller
 routes taking the same method and path, or a `[StreamBody]` route that wants values from the body.
 
+## Route parameters
+
+In both kinds of route a `:name` segment matches one non-empty path segment and its value lands, percent-decoded, in `req.Parameters["name"]`, together with
+the query string parameters (`/api/users/7?verbose=1` gives `id` and `verbose`). An encoded slash stays `%2F`. The value is whatever the
+client sent: check it before using it in a file path or a query.
+
 ## How a path is matched
 
 1. A route whose path is written out wins over one with `:name` segments (`/users/me` before `/users/:id`); among those with segments to
@@ -93,5 +95,5 @@ routes taking the same method and path, or a `[StreamBody]` route that wants val
 
 * A string that already is JSON is sent with `res.JsonText(json)`; `res.Json(...)` serializes objects.
 * Between two minimal routes with the same method and path, or a minimal route and a controller route, the minimal one registered first
-  wins; the server logs a warning.
+  wins; the server logs a warning. Names do not tell routes apart: `/items/:id` and `/items/:name` are the same path.
 * Handlers must send exactly one response. See [How HSB works](../concepts.md#rules-to-keep-in-mind).

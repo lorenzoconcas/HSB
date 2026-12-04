@@ -32,7 +32,7 @@ public partial class Server
     private void MapMinimalRoute(ExpressMap route)
     {
         var action = RouteAction.ForDelegate(route.Delegate, route.Path);
-        if (!_routeTable.Add(new RouteEntry(RouteTable.Normalize(route.Path), route.HttpMethod, action), withParameters: false))
+        if (!_routeTable.Add(new RouteEntry(RouteTable.Normalize(route.Path), route.HttpMethod, action)))
         {
             _config.Log.Warning($"Route {route.HttpMethod} '{route.Path}' is registered twice: the first registration stays");
             return;
@@ -81,7 +81,7 @@ public partial class Server
                 var pattern = RouteTable.Join(controller.Path, route.Path);
                 var entry = new RouteEntry(pattern, route.Method, RouteAction.ForMethod(type, method));
                 var name = $"{type.FullName}.{method.Name}";
-                if (!_routeTable.Add(entry, withParameters: true))
+                if (!_routeTable.Add(entry))
                 {
                     var other = declared.FirstOrDefault(d => d.Key.Method == route.Method && SameShape(d.Key.Pattern, pattern)).Value;
                     if (other != null)

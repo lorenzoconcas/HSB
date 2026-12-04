@@ -1,6 +1,14 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
+## Unreleased
+
+### Added
+- Minimal routes accept `:name` segments, as controller routes do: `config.Get("/items/:id", ...)`.
+
+### Breaking changes
+- A minimal route with a segment starting with `:` used to match that text literally; the segment is now a parameter.
+
 ## 0.5.0
 The candidate for 1.0: the public API has been reviewed and closed. Upgrading from 0.4 needs changes, listed under "Breaking changes" and in the upgrading guide.
 ### Security

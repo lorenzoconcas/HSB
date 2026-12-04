@@ -74,8 +74,14 @@ config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/slow&quot;</spa
 </code></pre>
 <p>A handler is a delegate whose parameters are usually <code>Request</code> and <code>Response</code>, in any order.
 It can be <code>async</code> (return <code>Task</code>, never <code>async void</code>). It may also take <code>Configuration</code>, and
-<a href="#values-as-parameters"><code>[NamedParameter]</code></a> values from the query string or the body. Minimal routes have no <code>:id</code> parameters: use the
-query string or a controller for that.</p>
+<a href="#values-as-parameters"><code>[NamedParameter]</code></a> values from the route, the query string or the body. Paths may have
+<a href="#route-parameters"><code>:name</code> segments</a>, as in controllers:</p>
+<pre data-lang="C#"><code><span class="tok-c">// the value is in req.Parameters...</span>
+config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/users/:id&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Send</span>(<span class="tok-s">$&quot;User {req.Parameters[&quot;</span>id<span class="tok-s">&quot;]}&quot;</span>));
+
+<span class="tok-c">// ...or arrives typed: /orders/abc is answered with 400 before the handler runs</span>
+config.<span class="tok-t">Delete</span>(<span class="tok-s">&quot;/orders/:id&quot;</span>, ([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;id&quot;</span>)] <span class="tok-k">int</span> id, <span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Send</span>(<span class="tok-s">$&quot;Order {id} deleted&quot;</span>));
+</code></pre>
 <h2 id="controllers">Controllers</h2>
 <p>A controller is a plain class marked <code>[Controller(&quot;/prefix&quot;)]</code> with one method per route. Every controller found in the loaded
 assemblies is registered when the server is created.</p>
@@ -139,10 +145,6 @@ config.<span class="tok-t">AddController</span>&lt;<span class="tok-t">UsersCont
 </tr>
 </tbody>
 </table>
-<h3 id="route-parameters">Route parameters</h3>
-<p>A <code>:name</code> segment matches one non-empty path segment and its value lands, percent-decoded, in <code>req.Parameters[&quot;name&quot;]</code>, together with
-the query string parameters (<code>/api/users/7?verbose=1</code> gives <code>id</code> and <code>verbose</code>). An encoded slash stays <code>%2F</code>. The value is whatever the
-client sent: check it before using it in a file path or a query.</p>
 <h3 id="field-injection">Field injection</h3>
 <p>Fields of type <code>Request</code> and <code>Response</code>, inherited ones too, are filled in before your method runs:</p>
 <pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/api/reports&quot;</span>)]
@@ -203,6 +205,10 @@ your own.</p>
 <p>The server refuses to start, with an <code>InvalidOperationException</code> naming the method, if a controller or handler could never work: an
 unsupported parameter type, <code>async void</code> or a return value, a <code>static</code> route method, no public parameterless constructor, two controller
 routes taking the same method and path, or a <code>[StreamBody]</code> route that wants values from the body.</p>
+<h2 id="route-parameters">Route parameters</h2>
+<p>In both kinds of route a <code>:name</code> segment matches one non-empty path segment and its value lands, percent-decoded, in <code>req.Parameters[&quot;name&quot;]</code>, together with
+the query string parameters (<code>/api/users/7?verbose=1</code> gives <code>id</code> and <code>verbose</code>). An encoded slash stays <code>%2F</code>. The value is whatever the
+client sent: check it before using it in a file path or a query.</p>
 <h2 id="how-a-path-is-matched">How a path is matched</h2>
 <ol>
 <li>A route whose path is written out wins over one with <code>:name</code> segments (<code>/users/me</code> before <code>/users/:id</code>); among those with segments to
@@ -216,7 +222,7 @@ with exactly one slash, however you write them.</li>
 <ul>
 <li>A string that already is JSON is sent with <code>res.JsonText(json)</code>; <code>res.Json(...)</code> serializes objects.</li>
 <li>Between two minimal routes with the same method and path, or a minimal route and a controller route, the minimal one registered first
-wins; the server logs a warning.</li>
+wins; the server logs a warning. Names do not tell routes apart: <code>/items/:id</code> and <code>/items/:name</code> are the same path.</li>
 <li>Handlers must send exactly one response. See <a href="../concepts.html#rules-to-keep-in-mind">How HSB works</a>.</li>
 </ul>
 
@@ -224,7 +230,7 @@ wins; the server logs a warning.</li>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/configuration.html"><small>Previous</small>Configuration</a><a class="next" href="../guides/requests.html"><small>Next</small>Requests</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#minimal-routes">Minimal routes</a></li><li class="l2"><a href="#controllers">Controllers</a></li><li class="l3"><a href="#route-parameters">Route parameters</a></li><li class="l3"><a href="#field-injection">Field injection</a></li><li class="l3"><a href="#values-as-parameters">Values as parameters</a></li><li class="l3"><a href="#checked-at-start-up">Checked at start-up</a></li><li class="l2"><a href="#how-a-path-is-matched">How a path is matched</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#minimal-routes">Minimal routes</a></li><li class="l2"><a href="#controllers">Controllers</a></li><li class="l3"><a href="#field-injection">Field injection</a></li><li class="l3"><a href="#values-as-parameters">Values as parameters</a></li><li class="l3"><a href="#checked-at-start-up">Checked at start-up</a></li><li class="l2"><a href="#route-parameters">Route parameters</a></li><li class="l2"><a href="#how-a-path-is-matched">How a path is matched</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.5.0 · GPL-3.0</span>

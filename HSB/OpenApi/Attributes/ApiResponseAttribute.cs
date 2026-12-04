@@ -9,4 +9,5 @@ public class ApiResponseAttribute(int statusCode, string description, Type? resp
     public int StatusCode { get; } = statusCode;
     public string Description { get; } = description;
     public string? ResponseType { get; } = responseType?.Name;
+    internal Type? BodyType { get; } = responseType;
 }

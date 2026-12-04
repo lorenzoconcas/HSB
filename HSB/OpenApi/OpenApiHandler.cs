@@ -27,7 +27,7 @@ internal static partial class OpenApiBuilder
         target.Query ??= source.Query;
     }
 
-    private static Dictionary<string, PathItem> GetPaths(List<Map> routes)
+    private static Dictionary<string, PathItem> GetPaths(List<Map> routes, SchemaRegistry schemas)
     {
         var paths = new Dictionary<string, PathItem>();
 
@@ -42,15 +42,15 @@ internal static partial class OpenApiBuilder
 
                 var pathItem = new PathItem()
                 {
-                    Get = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Get)),
-                    Post = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Post)),
-                    Put = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Put)),
-                    Delete = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Delete)),
-                    Patch = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Patch)),
-                    Options = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Options)),
-                    Head = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Head)),
-                    Trace = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Trace)),
-                    Query = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Query))
+                    Get = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Get), schemas),
+                    Post = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Post), schemas),
+                    Put = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Put), schemas),
+                    Delete = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Delete), schemas),
+                    Patch = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Patch), schemas),
+                    Options = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Options), schemas),
+                    Head = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Head), schemas),
+                    Trace = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Trace), schemas),
+                    Query = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Query), schemas)
                 };
                 
                 var suggestedTag = route.Class?.GetCustomAttribute<ApiTagAttribute>()?.Tag ?? "default";
@@ -77,6 +77,13 @@ internal static partial class OpenApiBuilder
                 {
                     if (operation == null) continue;
                     operation.Parameters ??= [];
+                    // a parameter described with [ApiParameter] that is part of the path is that path parameter
+                    foreach (var described in operation.Parameters.Where(p => pathParameters.Contains(p.Name)))
+                    {
+                        described.In = "path";
+                        described.Required = true;
+                    }
+
                     foreach (var name in pathParameters.Where(n => !operation.Parameters.Any(p => p.Name == n && p.In == "path")))
                     {
                         operation.Parameters.Add(new Parameter(name, "Path parameter")
@@ -102,51 +109,21 @@ internal static partial class OpenApiBuilder
         return paths;
     }
 
-    private static Dictionary<string, Schema> CollectAllResponseModels()
+    private static void CollectAllResponseModels(SchemaRegistry schemas)
     {
         string[] excludeList = ["System", "Microsoft", "Internal", "HSB"];
-        var assemblies = AppDomain.CurrentDomain.GetAssemblies()
-            .Where(a => !excludeList.Any(e => a.FullName!.StartsWith(e)));
-
-        var models = assemblies.SelectMany(assembly => assembly.GetTypes(), (assembly, type) => new {assembly, type})
-            .Where(@t => @t.type.IsClass || @t.type.IsInterface)
-            .Select(@t => @t.type)
-            .Where(@t => @t.GetCustomAttribute<ApiResponseModelAttribute>() != null)
-            .ToList();
-
-
-        var components = new Dictionary<string, Schema>();
+        var models = AppDomain.CurrentDomain.GetAssemblies()
+            .Where(a => !excludeList.Any(e => a.FullName!.StartsWith(e)))
+            .SelectMany(assembly => assembly.GetTypes())
+            .Where(type => (type.IsClass || type.IsInterface) && type.GetCustomAttribute<ApiResponseModelAttribute>() != null);
 
         foreach (var model in models)
         {
-            //convert class/interface to schema
-            /*
-             *  ["IResponse"] = new Schema("IResponse", new Dictionary<string, Schema>()
-                          {
-                              ["message"] = new Schema("message", []) {Type = "string"}
-                          })
-             */
-
-            var modelSchema = new Dictionary<string, Schema>();
-            foreach (var prop in model.GetProperties())
-            {
-                var propSchema = new Schema()
-                {
-                    Type = TypeUtils.MapTypeToOpenApiType(prop.PropertyType)
-                };
-                modelSchema.Add(prop.Name, propSchema);
-            }
-
-            var suggestedName = model.GetCustomAttribute<ApiResponseModelAttribute>()?.Name ?? model.Name;
-
-            components.Add(model.Name, new Schema(suggestedName, modelSchema));
+            schemas.Define(model);
         }
-
-
-        return components;
     }
 
-    private static Operation? GetOperation(RoutableMethod routableMethod)
+    private static Operation? GetOperation(RoutableMethod routableMethod, SchemaRegistry schemas)
     {
 
         if (routableMethod.MethodInfo is null && routableMethod.Delegate is null) return null;
@@ -163,16 +140,14 @@ internal static partial class OpenApiBuilder
             {
                 In = "query", // Default to query, can be adjusted based on attribute
                 Required = p.Required,
-                Schema = new Schema() {Type = p.Type}
+                Schema = new Schema() {Type = SchemaType(p.Type)}
             })
             .ToList();
 
-        var responses = method?
+        var responses = (del?.Method ?? method)?
             .GetCustomAttributes<ApiResponseAttribute>()
-            .ToDictionary(r => r.StatusCode.ToString(), r => new HSB.OpenApi.Models.Response(r.Description)
-            {
-                Ref = $"#/components/schemas/{r.ResponseType}"
-            });
+            .GroupBy(r => r.StatusCode)
+            .ToDictionary(group => group.Key.ToString(), group => Describe(group.First(), schemas));
 
         var operation = new Operation(
             summary,
@@ -185,6 +160,27 @@ internal static partial class OpenApiBuilder
     }
 
 
+    /// <summary>A documented response; its body is described only when the attribute names a type.</summary>
+    private static Models.Response Describe(ApiResponseAttribute attribute, SchemaRegistry schemas)
+    {
+        var response = new Models.Response(attribute.Description);
+        if (attribute.BodyType is { } type)
+        {
+            response.Content = new Dictionary<string, MediaType> {["application/json"] = new(schemas.For(type))};
+        }
+
+        return response;
+    }
+
+    /// <summary>The C# names people write for a parameter type, as OpenAPI calls them.</summary>
+    private static string SchemaType(string type) => type switch
+    {
+        "int" or "long" => "integer",
+        "bool" => "boolean",
+        "float" or "double" or "decimal" => "number",
+        _ => type
+    };
+
     public static void BuildOpenApiYaml(Configuration configuration)
     {
         // "info" with a title and a version is mandatory in an OpenAPI document: never emit an invalid one.
@@ -194,12 +190,16 @@ internal static partial class OpenApiBuilder
             info.Version = "1.0.0";
         }
 
+        var schemas = new SchemaRegistry();
+        CollectAllResponseModels(schemas);
+        var paths = GetPaths(configuration.GetDetectedRoutes(), schemas);
+
         var api = new Models.OpenApi("3.2.0")
         {
             Info = info,
             Servers = [],
-            Paths = GetPaths(configuration.GetDetectedRoutes()),
-            Components = new Models.Components(CollectAllResponseModels()),
+            Paths = paths,
+            Components = new Models.Components(schemas.Components),
         };
 
         var json = System.Text.Json.JsonSerializer.Serialize(api,

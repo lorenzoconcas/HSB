@@ -25,6 +25,9 @@ Attributes on controller methods add a summary, a description, parameters and do
 
 @sample openapi-attributes
 
+`[ApiResponse(200, "The order", typeof(Order))]` describes the JSON body of a response (use `typeof(Order[])` or `typeof(List<Order>)` for
+a list). Without a type the response has only its description. The same attributes work on the lambda of a minimal route.
+
 Route parameters (`/:id`) are written as `{id}` and declared as required path parameters automatically. Several methods on the same path
 (`GET /orders` and `POST /orders`) share one path item.
 

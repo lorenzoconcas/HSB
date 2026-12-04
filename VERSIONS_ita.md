@@ -4,13 +4,18 @@
 
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## Non rilasciato
+## 0.5.1
+La pagina delle API torna a funzionare, e le rotte minimali accettano parametri.
 
 ### Added
 - Le rotte minimali accettano segmenti `:nome`, come quelle dei controller: `config.Get("/items/:id", ...)`.
 
 ### Breaking changes
 - Una rotta minimale con un segmento che inizia per `:` prima corrispondeva a quel testo alla lettera; ora il segmento è un parametro.
+
+### Fixed
+- Le risposte documentate con `[ApiResponse]` producevano riferimenti irrisolvibili ("Resolver error at responses.200.$ref"). Una risposta con un tipo ora descrive il corpo JSON, liste comprese, e una senza tipo ha solo la descrizione. Vengono letti anche gli attributi sulle rotte minimali, e due classi con lo stesso nome non impediscono più l'avvio del server.
+- La pagina delle API (`/api`) mostrava "Unable to render this definition": caricava una Swagger UI precedente a OpenAPI 3.2. Ora carica la 5.36.0, con hash di integrità.
 
 ## 0.5.0
 La candidata alla 1.0: l'API pubblica è stata rivista e chiusa. L'aggiornamento dalla 0.4 richiede modifiche, elencate sotto "Breaking changes" e nella guida all'aggiornamento.

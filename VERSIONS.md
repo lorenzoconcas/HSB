@@ -1,13 +1,18 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## Unreleased
+## 0.5.1
+The API page works again, and minimal routes accept parameters.
 
 ### Added
 - Minimal routes accept `:name` segments, as controller routes do: `config.Get("/items/:id", ...)`.
 
 ### Breaking changes
 - A minimal route with a segment starting with `:` used to match that text literally; the segment is now a parameter.
+
+### Fixed
+- Responses documented with `[ApiResponse]` produced references that could not be resolved ("Resolver error at responses.200.$ref"). A response with a type now describes its JSON body, lists included, and one without a type has only its description. Attributes on minimal routes are read too, and two classes with the same name no longer stop the server from starting.
+- The API page (`/api`) showed "Unable to render this definition": it loaded a Swagger UI older than OpenAPI 3.2. It now loads 5.36.0, with integrity hashes.
 
 ## 0.5.0
 The candidate for 1.0: the public API has been reviewed and closed. Upgrading from 0.4 needs changes, listed under "Breaking changes" and in the upgrading guide.

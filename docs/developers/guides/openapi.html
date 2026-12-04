@@ -91,6 +91,8 @@ config.<span class="tok-t">OpenApi</span>.<span class="tok-t">Mode</span> = <spa
     <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Get</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { id = req.<span class="tok-t">Parameters</span>[<span class="tok-s">&quot;id&quot;</span>] });
 }
 </code></pre>
+<p><code>[ApiResponse(200, &quot;The order&quot;, typeof(Order))]</code> describes the JSON body of a response (use <code>typeof(Order[])</code> or <code>typeof(List&lt;Order&gt;)</code> for
+a list). Without a type the response has only its description. The same attributes work on the lambda of a minimal route.</p>
 <p>Route parameters (<code>/:id</code>) are written as <code>{id}</code> and declared as required path parameters automatically. Several methods on the same path
 (<code>GET /orders</code> and <code>POST /orders</code>) share one path item.</p>
 <h2 id="advice">Advice</h2>
@@ -109,7 +111,7 @@ show <code>No summary provided</code>.</li>
 <aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#enrich-the-document">Enrich the document</a></li><li class="l2"><a href="#advice">Advice</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 0.5.0 · GPL-3.0</span>
+  <span>HSB 0.5.1 · GPL-3.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

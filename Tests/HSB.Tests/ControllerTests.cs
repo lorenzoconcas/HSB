@@ -1,7 +1,7 @@
 using System.Globalization;
 using HSB.Components.Attributes;
 using HSB.Components.Controller;
-using HSB.Modules;
+using HSB.Auth;
 using Xunit;
 
 namespace HSB.Tests;

@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using HSB.Components.Attributes;
 using HSB.Constants.TLS;
 using HSB.Http.Http3;
-using HSB.Modules;
+using HSB.Auth;
 using Xunit;
 
 namespace HSB.Tests;

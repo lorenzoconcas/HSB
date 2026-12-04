@@ -5,7 +5,7 @@ using BackofficeDemo.Backend.Contracts.Responses;
 using BackofficeDemo.Backend.Infrastructure;
 using BackofficeDemo.Backend.Models;
 using HSB.Components;
-using HSB.Modules;
+using HSB.Auth;
 
 namespace BackofficeDemo.Backend.Services;
 

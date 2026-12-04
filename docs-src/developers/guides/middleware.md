@@ -7,7 +7,7 @@ description: Code that wraps every request: timing, request ids, maintenance mod
 
 # Middleware
 
-Middleware wraps every request. It runs in the order it was registered, before the built-in rate limiter and the security headers,
+Middleware wraps every request, and is how HSB is extended. It runs in the order it was registered, before the built-in rate limiter and the security headers,
 and before routing.
 
 @sample middleware-timing
@@ -23,12 +23,22 @@ ends the request: it must send the response itself.
 
 @sample middleware-items
 
+## Knowing which handler will answer
+
+The route is chosen before the middleware runs: `ctx.Handler` is its method (for a `[Ws]` controller, the WebSocket method), so a
+middleware can act on the attributes you put on handlers.
+
+@sample middleware-attribute
+
+@sample middleware-handler
+
 ## What to use for what
 
 | Need | Use |
 |---|---|
 | Logging, timing, request ids, headers on every response | Middleware |
-| Refusing a class of requests before routing (IP, user agent) | A request interceptor [module](modules.md) |
+| Refusing a class of requests (user agent, a header, a maintenance window) | Middleware that does not call `next()` |
+| Allowing or banning IP addresses | `BlockMode` and `PermanentIpList` ([security](security.md)), applied before any middleware |
 | Protecting a route | [`[RequireAuth]`](authentication.md) |
 | Cross-origin rules | [`GlobalCors`](cors.md) |
 

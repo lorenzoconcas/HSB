@@ -21,6 +21,8 @@ using HSB.Utils;
 using HttpMethod = HSB.Constants.HttpMethod;
 using Index = HSB.DefaultPages.Index;
 
+using HSB.OpenApi;
+
 namespace HSB;
 
 public partial class Server : IDisposable
@@ -239,77 +241,11 @@ public partial class Server : IDisposable
         _config.SetRoutes(routes);
         
                 
-        ExecuteModule(ModuleType.Global, _config);
-        ExecuteModule(ModuleType.Service, _config);
+        OpenApiStartup.Run(_config);
         RebuildRequestPipeline();
         _config.MiddlewareAdded += RebuildRequestPipeline;
         
         //end of the server initialization
-    }
-
-    private static bool ExecuteModule(ModuleType type, Configuration config, Request? req = null, Response? res = null,
-        MethodInfo? @delegate = null)
-    {
-        var modules = InstanceManager<ModuleManager>.GetInstance().GetModules(type, config.EnabledModules);
-        foreach (var m in modules)
-        {
-            //    var r = m.InvokeMember("Process", BindingFlags., null, null, [req, res]);
-
-            var method = m.method;
-            var parameters = method.GetParameters();
-            List<object> callingParams = [];
-
-            foreach (var field in parameters)
-            {
-                var parameterType = field.ParameterType;
-
-                if (parameterType.IsByRef)
-                {
-                    parameterType = parameterType.GetElementType()!;
-                }
-
-                if (parameterType == typeof(Request))
-                {
-                    callingParams.Add(req!);
-                }
-                else if (parameterType == typeof(Response))
-                {
-                    callingParams.Add(res!);
-                }
-                else if (parameterType == typeof(Configuration))
-                {
-                    callingParams.Add(config);
-                }
-                else if (parameterType == typeof(MethodInfo))
-                {
-                    callingParams.Add(@delegate!);
-                }
-            }
-
-            var instance = Activator.CreateInstance(m.type);
-            var result = method.Invoke(instance, callingParams.ToArray());
-            if (result is not ModuleExitCode r)
-            {
-                throw new InvalidModuleResponseException(m);
-            }
-
-            switch (r)
-            {
-                case ModuleExitCode.Reject: return false;
-                case ModuleExitCode.Error:
-                    Terminal.Info($"An error occured with module {m.name}");
-                    break;
-                default:
-                case ModuleExitCode.Success:
-                case ModuleExitCode.Continue:
-                    // Keep going: every module of this type gets its say, only Reject stops the chain.
-                    // (This used to "return true" here, so only the first module of each type ever ran and
-                    // the IP filter was never executed.)
-                    break;
-            }
-        }
-
-        return true;
     }
 
     // ---- lifecycle ------------------------------------------------------------------------------

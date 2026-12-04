@@ -1,6 +1,6 @@
 ﻿using HSB;
 using HSB.Components.Controller;
-using HSB.Modules;
+using HSB.Auth;
 using HSB.Utils;
 
 var c = new Configuration();

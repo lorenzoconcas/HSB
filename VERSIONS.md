@@ -5,9 +5,11 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 ### Security
 - `Http.BodyReadTimeoutSeconds` and `Upload.TimeoutSeconds` never fired, because socket receive timeouts do not apply to asynchronous reads: a client that announced a body and then stayed silent kept its connection (and an upload slot) open indefinitely. Both are now enforced between reads, with `408`.
 ### Added
+- `RequestContext.Handler`: middleware can read the attributes of the handler that is going to answer; route parameters are already filled in.
 - Controller registration can be chosen per server: `config.DiscoverControllers`, `config.AddController<T>()`, `[Controller(AutoDiscover = false)]`. Disposable controllers are disposed after the request; minimal handlers can take `Configuration` and `[NamedParameter]` values.
 - Streaming request bodies: a route marked `[StreamBody]` (optionally with `MaxBytes`) reads from `Request.BodyStream` as the data arrives, after middleware and authentication have run, with a delayed `100 Continue`. It works on HTTP/1.1, HTTP/2 and HTTP/3: on the multiplexed protocols the client gets new flow-control credit only as the handler reads.
 ### Fixed
+- **Security**: emptying `EnabledModules` (also from a JSON file) silently switched `[RequireAuth]` off, leaving protected routes open. Authentication is now a fixed step of the server.
 - HTTP/2: trailers sent by a client after the server had already answered closed the whole connection.
 - HTTP/3: two control or QPACK streams arriving together could both be accepted instead of closing the connection.
 - Creating the debug certificate could hang forever: the output of `openssl` was redirected but never read, so once it filled the pipe (a few KB, easily reached on Windows) neither side went on.
@@ -15,6 +17,7 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 - Controllers: `[Controller(..., enabled: false)]` was served anyway; a method with two route attributes stopped the server; a controller under `/` or with a route not starting with `/` was not reachable; two controllers sharing a prefix could hide each other; a prefix matched in the middle of a segment.
 - Several servers starting at once with `UseDebugCertificate` could fail while one was creating the certificate another was reading.
 ### Breaking changes
+- Modules are removed (`[Module]`, `[ModuleInvokeMethod]`, `ModuleType`, `ModuleExitCode`, `ModuleInfo`, `EnabledModules`): use middleware. The IP filter, authentication, OpenAPI and file listing are built-in steps. The `HSB.Modules` namespace is now `HSB.Auth`.
 - Removed: `Configuration.MaxConnections`, `RequestMaxSize` (the JSON key is still read; use `Http.MaxBodySizeBytes`), `EmbeddedPaths`, the positional `Configuration` constructor, `HideBrandingOnStartup`, `GetRawArguments` (use `ListFiles`), `AddExpressMapping`, `Debugger.Port`, `Debugger.Address`, `Debugger.UseDebugCertificate`, `InvalidConfigurationParameterException`.
 - Start-up errors are exceptions: `new Server` and `Server.Start` no longer end the process or just log them.
 - Controllers and handlers are checked when registered: unsupported parameter types, `async void`, return values, static route methods, a missing public constructor and duplicate controller routes now throw at start-up.

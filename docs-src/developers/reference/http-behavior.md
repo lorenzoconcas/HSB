@@ -71,7 +71,7 @@ Requests are processed one at a time per connection and answered in order. A cli
 bytes that arrive early are kept for the next request. The connection is closed after the response when:
 
 * the client sent `Connection: close`, or is HTTP/1.0 without `keep-alive`
-* the request was a WebSocket upgrade, or had a malformed head, a rejected body, or was refused by a module without a response
+* the request was a WebSocket upgrade, or had a malformed head, a rejected body, or was stopped by a middleware without a response
 * the handler wrote raw bytes with `Response.Send(byte[])`
 * `MaxRequestsPerConnection` was reached, the idle timeout expired, or the server is stopping
 

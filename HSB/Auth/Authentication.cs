@@ -7,7 +7,7 @@ using HSB.Components;
 using HSB.Constants;
 using HSB.Utils;
 
-namespace HSB.Modules;
+namespace HSB.Auth;
 
 /// <summary>
 /// Specifies which authentication schemes are accepted by the endpoint.
@@ -368,26 +368,17 @@ public sealed class AuthenticationManager
 }
 
 /// <summary>
-/// Authentication request interceptor.
+/// Enforces <see cref="RequireAuth"/> before a handler is called. A fixed step of the server: it cannot be switched off.
 /// </summary>
-[Components.Module(
-    ModuleType.RequestHandlerInterceptor,
-    name: "Authentication Proxy",
-    author: "The HSB Team",
-    description: "Authentication and authorization middleware"
-)]
-internal class Authentication
+internal static class Authenticator
 {
-    /// <summary>
-    /// Request interceptor executed before endpoint invocation.
-    /// </summary>
-    [ModuleInvokeMethod]
-    public ModuleExitCode CheckAuth(Request request, Response response, MethodInfo @delegate)
+    /// <summary>False when the request was refused; the answer has then been sent.</summary>
+    public static bool Allows(Request request, Response response, MethodInfo handler)
     {
-        var requireAuth = @delegate.GetCustomAttribute<RequireAuth>();
+        var requireAuth = handler.GetCustomAttribute<RequireAuth>();
         if (requireAuth == null)
         {
-            return ModuleExitCode.Continue;
+            return true;
         }
 
         var settings = request.Configuration.Authentication;
@@ -397,7 +388,7 @@ internal class Authentication
         if (authContext == null)
         {
             WriteUnauthorizedResponse(response, requireAuth.AuthType, settings);
-            return ModuleExitCode.Reject;
+            return false;
         }
 
         if (requireAuth.Roles.Length > 0 && !authContext.HasAnyRole(requireAuth.Roles))
@@ -408,11 +399,11 @@ internal class Authentication
                 reason = "insufficient_role",
                 requiredRoles = requireAuth.Roles
             }, HttpCodes.FORBIDDEN);
-            return ModuleExitCode.Reject;
+            return false;
         }
 
         request.SetAuthContext(authContext);
-        return ModuleExitCode.Success;
+        return true;
     }
 
     private static AuthContext? Authenticate(Request request, AuthType allowedTypes, AuthenticationSettings settings,

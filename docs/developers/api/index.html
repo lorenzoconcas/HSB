@@ -35,7 +35,7 @@
 <aside class="sidebar" id="sidebar" aria-label="Documentation">
 <nav>
 <p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
-<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
 <p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
 <p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
 <p class="group">API reference</p><ul><li><a href="../api/index.html" aria-current="page">All types</a></li></ul>
@@ -45,7 +45,7 @@
 <article>
 <p class="crumbs"><a href="../index.html">Developers</a> › API reference</p>
 <h1>API reference</h1>
-<p class="lead">Every public type of the <code>HSB</code> assembly, generated from the compiled library and its XML documentation. 23 of 83 types have a summary; the rest are listed by signature.</p>
+<p class="lead">Every public type of the <code>HSB</code> assembly, generated from the compiled library and its XML documentation. 23 of 77 types have a summary; the rest are listed by signature.</p>
 <h2 id="hsb">HSB</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
 <tr><td><a href="HSB.BgColor.html"><code>BgColor</code></a></td><td>enum</td><td></td></tr>
@@ -75,16 +75,20 @@
 <tr><td><a href="HSB.Terminal.html"><code>Terminal</code></a></td><td>static class</td><td></td></tr>
 <tr><td><a href="HSB.UploadOptions.html"><code>UploadOptions</code></a></td><td>sealed class</td><td></td></tr>
 </tbody></table>
+<h2 id="hsb-auth">HSB.Auth</h2>
+<table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
+<tr><td><a href="HSB.Auth.AuthContext.html"><code>AuthContext</code></a></td><td>class</td><td>Stores authenticated user information.</td></tr>
+<tr><td><a href="HSB.Auth.AuthenticationManager.html"><code>AuthenticationManager</code></a></td><td>sealed class</td><td>The identities a server accepts: tokens, API keys, users and custom validators (Credentials).</td></tr>
+<tr><td><a href="HSB.Auth.AuthenticationRequestExtensions.html"><code>AuthenticationRequestExtensions</code></a></td><td>static class</td><td></td></tr>
+<tr><td><a href="HSB.Auth.AuthenticationSettings.html"><code>AuthenticationSettings</code></a></td><td>sealed class</td><td>How RequireAuth checks the requests of a server (Authentication).</td></tr>
+<tr><td><a href="HSB.Auth.AuthType.html"><code>AuthType</code></a></td><td>enum</td><td>Specifies which authentication schemes are accepted by the endpoint.</td></tr>
+<tr><td><a href="HSB.Auth.RequireAuth.html"><code>RequireAuth</code></a></td><td>class</td><td>Marks an endpoint as protected.</td></tr>
+</tbody></table>
 <h2 id="hsb-components">HSB.Components</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
 <tr><td><a href="HSB.Components.FilePart.html"><code>FilePart</code></a></td><td>class</td><td>Represents a file of a multipart form</td></tr>
 <tr><td><a href="HSB.Components.Form.html"><code>Form</code></a></td><td>class</td><td>An application/x-www-form-urlencoded body: names and values are percent-decoded (+ is a space), a name without a value is an empty value, and when a name repeats the first occurrence wins.</td></tr>
 <tr><td><a href="HSB.Components.FormPart.html"><code>FormPart</code></a></td><td>class</td><td>Represents a generic part of a multipart form</td></tr>
-<tr><td><a href="HSB.Components.Module.html"><code>Module</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Components.ModuleExitCode.html"><code>ModuleExitCode</code></a></td><td>enum</td><td></td></tr>
-<tr><td><a href="HSB.Components.ModuleInfo.html"><code>ModuleInfo</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Components.ModuleInvokeMethod.html"><code>ModuleInvokeMethod</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Components.ModuleType.html"><code>ModuleType</code></a></td><td>enum</td><td></td></tr>
 <tr><td><a href="HSB.Components.MultiPartFormData.html"><code>MultiPartFormData</code></a></td><td>sealed class</td><td></td></tr>
 <tr><td><a href="HSB.Components.OAuth10Information.html"><code>OAuth10Information</code></a></td><td>struct</td><td></td></tr>
 </tbody></table>
@@ -133,17 +137,7 @@
 <tr><td><a href="HSB.Exceptions.CookieValuesNotSetException.html"><code>CookieValuesNotSetException</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.Exceptions.DeprecatedTLSVersionException.html"><code>DeprecatedTLSVersionException</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.Exceptions.InvalidHttpCodeException.html"><code>InvalidHttpCodeException</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Exceptions.InvalidModuleResponseException.html"><code>InvalidModuleResponseException</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.Exceptions.InvalidRedirectRoute.html"><code>InvalidRedirectRoute</code></a></td><td>class</td><td></td></tr>
-</tbody></table>
-<h2 id="hsb-modules">HSB.Modules</h2>
-<table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
-<tr><td><a href="HSB.Modules.AuthContext.html"><code>AuthContext</code></a></td><td>class</td><td>Stores authenticated user information.</td></tr>
-<tr><td><a href="HSB.Modules.AuthenticationManager.html"><code>AuthenticationManager</code></a></td><td>sealed class</td><td>The identities a server accepts: tokens, API keys, users and custom validators (Credentials).</td></tr>
-<tr><td><a href="HSB.Modules.AuthenticationRequestExtensions.html"><code>AuthenticationRequestExtensions</code></a></td><td>static class</td><td></td></tr>
-<tr><td><a href="HSB.Modules.AuthenticationSettings.html"><code>AuthenticationSettings</code></a></td><td>sealed class</td><td>How RequireAuth checks the requests of a server (Authentication).</td></tr>
-<tr><td><a href="HSB.Modules.AuthType.html"><code>AuthType</code></a></td><td>enum</td><td>Specifies which authentication schemes are accepted by the endpoint.</td></tr>
-<tr><td><a href="HSB.Modules.RequireAuth.html"><code>RequireAuth</code></a></td><td>class</td><td>Marks an endpoint as protected.</td></tr>
 </tbody></table>
 <h2 id="hsb-openapi">HSB.OpenApi</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
@@ -169,7 +163,7 @@
 <nav class="pager" aria-label="Previous and next page"><span></span><a class="next" href="../api/HSB.OpenApi.Attributes.ApiDescription.html"><small>Next</small>ApiDescription</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#hsb">HSB</a></li><li class="l2"><a href="#hsb-components">HSB.Components</a></li><li class="l2"><a href="#hsb-components-attributes">HSB.Components.Attributes</a></li><li class="l2"><a href="#hsb-components-controller">HSB.Components.Controller</a></li><li class="l2"><a href="#hsb-components-websockets">HSB.Components.WebSockets</a></li><li class="l2"><a href="#hsb-constants">HSB.Constants</a></li><li class="l2"><a href="#hsb-constants-tls">HSB.Constants.TLS</a></li><li class="l2"><a href="#hsb-exceptions">HSB.Exceptions</a></li><li class="l2"><a href="#hsb-modules">HSB.Modules</a></li><li class="l2"><a href="#hsb-openapi">HSB.OpenApi</a></li><li class="l2"><a href="#hsb-openapi-attributes">HSB.OpenApi.Attributes</a></li><li class="l2"><a href="#hsb-openapi-models">HSB.OpenApi.models</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#hsb">HSB</a></li><li class="l2"><a href="#hsb-auth">HSB.Auth</a></li><li class="l2"><a href="#hsb-components">HSB.Components</a></li><li class="l2"><a href="#hsb-components-attributes">HSB.Components.Attributes</a></li><li class="l2"><a href="#hsb-components-controller">HSB.Components.Controller</a></li><li class="l2"><a href="#hsb-components-websockets">HSB.Components.WebSockets</a></li><li class="l2"><a href="#hsb-constants">HSB.Constants</a></li><li class="l2"><a href="#hsb-constants-tls">HSB.Constants.TLS</a></li><li class="l2"><a href="#hsb-exceptions">HSB.Exceptions</a></li><li class="l2"><a href="#hsb-openapi">HSB.OpenApi</a></li><li class="l2"><a href="#hsb-openapi-attributes">HSB.OpenApi.Attributes</a></li><li class="l2"><a href="#hsb-openapi-models">HSB.OpenApi.models</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.4.2 · GPL-3.0</span>

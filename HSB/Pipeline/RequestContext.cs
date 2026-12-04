@@ -9,6 +9,8 @@ public sealed class RequestContext
 {
     private Dictionary<string, object?>? items;
 
+    internal Routing.RouteEntry? Route { get; init; }
+
     internal RequestContext(Request request, Response response, Configuration configuration)
     {
         Request = request;
@@ -19,5 +21,11 @@ public sealed class RequestContext
     public Request Request { get; }
     public Response Response { get; }
     public Configuration Configuration { get; }
+
+    /// <summary>
+    /// The method of the route (or <c>[Ws]</c> handler) that matches the request, to read its attributes;
+    /// null when no route matches.
+    /// </summary>
+    public System.Reflection.MethodInfo? Handler { get; internal init; }
     public IDictionary<string, object?> Items => items ??= new Dictionary<string, object?>(StringComparer.Ordinal);
 }

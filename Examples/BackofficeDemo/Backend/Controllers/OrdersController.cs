@@ -3,7 +3,7 @@ using BackofficeDemo.Backend.Infrastructure;
 using HSB;
 using HSB.Components.Attributes;
 using HSB.Components.Controller;
-using HSB.Modules;
+using HSB.Auth;
 
 namespace BackofficeDemo.Backend.Controllers;
 

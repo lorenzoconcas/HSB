@@ -3,8 +3,7 @@ using System.Text.Json.Serialization;
 using HSB.Components.WebSockets;
 using HSB.Constants;
 using HSB.OpenApi;
-using HSB.Modules;
-using AuthenticationManager = HSB.Modules.AuthenticationManager;
+using HSB.Auth;
 using HSB.Utils;
 using HttpMethod = HSB.Constants.HttpMethod;
 
@@ -207,8 +206,6 @@ public class Configuration
     /// <summary>Response compression (gzip/Brotli); off by default.</summary>
     public CompressionOptions Compression { get; } = new();
     
-    /// <summary>The modules that run: by default every class in the HSB.Modules namespace. Add your own modules by full type name.</summary>
-    public List<string> EnabledModules { get; } = ClassUtils.ListClassWithPrefix("HSB.Modules");
     
     //Server related vars only used for modules
     private List<Map> routes = [];
@@ -288,7 +285,7 @@ public class Configuration
             }
 
             if (Has("EnabledModules", out v))
-                EnabledModules = v.EnumerateArray().Select(item => item.GetString()).OfType<string>().ToList();
+                Debug.WARNING("\"EnabledModules\" is ignored: modules were removed in 0.5, use middleware (config.Use)");
             if (Has("PermanentIpList", out v))
                 PermanentIpList = v.EnumerateArray().Select(item => item.GetString()).OfType<string>().ToList();
 

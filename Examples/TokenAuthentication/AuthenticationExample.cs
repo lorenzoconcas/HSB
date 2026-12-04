@@ -2,7 +2,7 @@ using HSB;
 using HSB.Components.Attributes;
 using HSB.Components.Controller;
 using HSB.Constants;
-using HSB.Modules;
+using HSB.Auth;
 using HSB.OpenApi.Attributes;
 
 namespace JwtAuth;

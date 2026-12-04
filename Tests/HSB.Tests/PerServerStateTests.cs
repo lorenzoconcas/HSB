@@ -1,4 +1,4 @@
-using HSB.Modules;
+using HSB.Auth;
 using Xunit;
 
 namespace HSB.Tests;

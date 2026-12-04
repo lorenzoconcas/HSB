@@ -24,7 +24,7 @@ HSB currently provides:
 | WebSocket | Modern endpoints via `Configuration.WebSocket(...)` and `[Ws]` inside controllers |
 | Streaming | Chunked responses with `InitStream`, `AddStreamChunk`, `EndStream` |
 | Security | Header/request limits, timeouts, anti-Slowloris hardening, CORS, IP filters, TLS |
-| Middleware/hooks | Global modules, request interceptors, request handler interceptors, service modules |
+| Middleware | `config.Use(...)` around every request, with access to the handler that will answer |
 | TLS | `SslConfiguration`, `.p12`/`.pkcs12` certificates, TLS provided by .NET |
 | OpenAPI | Attributes and dedicated handlers for API documentation |
 | Runtime hardening | Optional middleware pipeline, security headers, request validation, rate limiting, stricter WebSocket admission controls |
@@ -37,7 +37,7 @@ The design focuses on three ways of building applications:
 
 * **Attribute-based controllers** for APIs organized by functional area.
 * **Minimal API style** with `config.Get(...)`, `config.Post(...)`, `config.Query(...)`, `config.WebSocket(...)` for small endpoints or prototypes.
-* **Modules** for cross-cutting hooks such as authentication, filtering, and pre/post-routing logic.
+* **Middleware** for cross-cutting logic around every request.
 
 The old `Servlet` and `[Binding]` model has been removed: routes are now defined through controllers or direct mappings on `Configuration`.
 
@@ -419,9 +419,9 @@ Use streaming for:
 1. The server accepts the TCP connection and sets timeouts.
 2. Headers are read until `\r\n\r\n`, respecting size and count limits.
 3. `Request` parses the request line, query string, headers, cookies, auth, session, body, and uploads.
-4. `RequestInterceptor` modules can accept or reject the request.
+4. The IP filter and your middleware can accept or reject the request.
 5. The HTTP or WebSocket route is resolved.
-6. `RequestHandlerInterceptor` modules can intervene before the handler.
+6. `[RequireAuth]` is enforced before the handler.
 7. The handler writes to `Response`.
 8. The connection is closed or kept alive by the runtime when needed, such as for WebSocket or streaming.
 
@@ -435,27 +435,14 @@ Use streaming for:
 * `SendCode(...)`;
 * `InitStream(...)`, `AddStreamChunk(...)`, `EndStream(...)`.
 
-## Modules
+## Authentication
 
-HSB uses a module system annotated with `[Module]` and `[ModuleInvokeMethod]`. Modules can act as:
-
-| Module type | Typical usage |
-|-------------|---------------|
-| `Global` | Global setup |
-| `Service` | Services started with the server |
-| `RequestInterceptor` | Filters before route resolution |
-| `RequestHandlerInterceptor` | Hooks before the resolved handler |
-
-Examples inside the project:
-
-* `HSB/Modules/Filter.cs` for IP allowlist/banlist.
-* `HSB/Modules/Authentication.cs` for `[RequireAuth]`, Bearer, Basic, API keys, and custom validation.
-* `HSB/Modules/OpenApi.cs` for documentation integration.
+`[RequireAuth]` protects routes and `[Ws]` handlers with Bearer, Basic, API keys or your own validation.
 
 Authentication example:
 
 ```csharp
-using HSB.Modules;
+using HSB.Auth;
 
 var config = new Configuration();
 config.Credentials.AddBearerToken("dev-token");   // identities belong to this server
@@ -532,7 +519,7 @@ Recent refactors mainly strengthened the networking and parsing pipeline:
 * locks/semaphores in WebSocket connections for handlers and frame sending;
 * concurrent WebSocket connection management through `ConcurrentDictionary`;
 * global and per-response CORS support;
-* IP allowlist/banlist through the `Filter` module;
+* IP allowlist/banlist (`BlockMode`);
 * optional HTTPS redirect.
 
 Anti-Slowloris protection is based on timeouts, header limits, and requiring header completion before parsing.
@@ -588,7 +575,7 @@ config.WebSocket("/chat", socket =>
 
 | Path | Description |
 |------|-------------|
-| `HSB/` | Core library: server, request/response, routing, controllers, WebSocket, TLS, modules |
+| `HSB/` | Core library: server, request/response, routing, controllers, WebSocket, TLS, authentication |
 | `Runner/` | Development application used to test HSB in action |
 | `Examples/` | Small examples focused on specific APIs |
 | `Experiments/` | Prototypes and stress tests for advanced features |

@@ -6,7 +6,7 @@ using BackofficeDemo.Backend.Models;
 using BackofficeDemo.Backend.Services;
 using HSB;
 
-using HSB.Modules;
+using HSB.Auth;
 
 namespace BackofficeDemo.Backend.Infrastructure;
 

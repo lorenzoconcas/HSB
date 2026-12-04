@@ -8,9 +8,11 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 ### Security
 - `Http.BodyReadTimeoutSeconds` e `Upload.TimeoutSeconds` non scattavano mai, perché i timeout di ricezione del socket non valgono per le letture asincrone: un client che annunciava un corpo e poi taceva teneva aperta la connessione (e un posto per gli upload) a tempo indeterminato. Ora entrambi sono applicati tra una lettura e l'altra, con `408`.
 ### Added
+- `RequestContext.Handler`: i middleware possono leggere gli attributi dell'handler che risponderà; i parametri di rotta sono già valorizzati.
 - La registrazione dei controller si può scegliere per server: `config.DiscoverControllers`, `config.AddController<T>()`, `[Controller(AutoDiscover = false)]`. I controller disposable vengono rilasciati dopo la richiesta; gli handler minimali accettano `Configuration` e valori `[NamedParameter]`.
 - Lettura in streaming del corpo: una rotta marcata `[StreamBody]` (con `MaxBytes` opzionale) legge da `Request.BodyStream` man mano che i dati arrivano, dopo middleware e autenticazione, con `100 Continue` ritardato. Funziona su HTTP/1.1, HTTP/2 e HTTP/3: sui protocolli multiplexati il client riceve nuovo credito di flusso solo man mano che l'handler legge.
 ### Fixed
+- **Security**: svuotare `EnabledModules` (anche da file JSON) disattivava in silenzio `[RequireAuth]`, lasciando aperte le rotte protette. L'autenticazione è ora un passo fisso del server.
 - HTTP/2: i trailer inviati da un client dopo che il server aveva già risposto chiudevano l'intera connessione.
 - HTTP/3: due stream di controllo o QPACK arrivati insieme potevano essere accettati entrambi invece di chiudere la connessione.
 - La creazione del certificato di debug poteva bloccarsi per sempre: l'output di `openssl` era reindirizzato ma mai letto, e una volta riempito il buffer (pochi KB, facili da raggiungere su Windows) nessuna delle due parti proseguiva.
@@ -18,6 +20,7 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 - Controller: `[Controller(..., enabled: false)]` veniva servito comunque; un metodo con due attributi di rotta impediva l'avvio; un controller sotto `/` o con una rotta senza `/` iniziale non era raggiungibile; due controller con lo stesso prefisso potevano nascondersi a vicenda; un prefisso combaciava anche a metà di un segmento.
 - Più server avviati insieme con `UseDebugCertificate` potevano fallire mentre uno creava il certificato che un altro stava leggendo.
 ### Breaking changes
+- I moduli sono rimossi (`[Module]`, `[ModuleInvokeMethod]`, `ModuleType`, `ModuleExitCode`, `ModuleInfo`, `EnabledModules`): usare i middleware. Filtro IP, autenticazione, OpenAPI ed elenco file sono passi interni. Il namespace `HSB.Modules` è ora `HSB.Auth`.
 - Rimossi: `Configuration.MaxConnections`, `RequestMaxSize` (la chiave JSON è ancora letta; usare `Http.MaxBodySizeBytes`), `EmbeddedPaths`, il costruttore posizionale di `Configuration`, `HideBrandingOnStartup`, `GetRawArguments` (usare `ListFiles`), `AddExpressMapping`, `Debugger.Port`, `Debugger.Address`, `Debugger.UseDebugCertificate`, `InvalidConfigurationParameterException`.
 - Gli errori di avvio sono eccezioni: `new Server` e `Server.Start` non terminano più il processo né si limitano a registrarli.
 - Controller e handler sono controllati alla registrazione: tipi di parametro non supportati, `async void`, valori di ritorno, metodi di rotta statici, costruttore pubblico mancante e rotte duplicate tra controller ora generano un'eccezione all'avvio.

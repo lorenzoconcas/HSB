@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ModuleType · HSB developers</title>
-<meta name="description" content="enum HSB.Components.ModuleType of the HSB assembly.">
-<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/api/HSB.Components.ModuleType.html">
-<meta property="og:title" content="ModuleType · HSB developers">
-<meta property="og:description" content="enum HSB.Components.ModuleType of the HSB assembly.">
+<title>AuthType · HSB developers</title>
+<meta name="description" content="Specifies which authentication schemes are accepted by the endpoint.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/api/HSB.Auth.AuthType.html">
+<meta property="og:title" content="AuthType · HSB developers">
+<meta property="og:description" content="Specifies which authentication schemes are accepted by the endpoint.">
 <meta property="og:type" content="article">
 <link rel="icon" type="image/png" href="../../icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,7 +35,7 @@
 <aside class="sidebar" id="sidebar" aria-label="Documentation">
 <nav>
 <p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
-<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
 <p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
 <p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
 <p class="group">API reference</p><ul><li><a href="../api/index.html" aria-current="page">All types</a></li></ul>
@@ -44,18 +44,21 @@
 <main>
 <article>
 <p class="crumbs"><a href="../index.html">Developers</a> › API reference</p>
-<h1>ModuleType</h1>
-<p><span class="badge">enum</span> <code>HSB.Components</code> · assembly <code>HSB</code></p>
-<pre class="api-sig"><code>public enum ModuleType : IComparable, ISpanFormattable, IConvertible</code></pre>
+<h1>AuthType</h1>
+<p><span class="badge">enum</span> <code>HSB.Auth</code> · assembly <code>HSB</code></p>
+<pre class="api-sig"><code>public enum AuthType : IComparable, ISpanFormattable, IConvertible</code></pre>
+<p class="lead">Specifies which authentication schemes are accepted by the endpoint.</p>
 <h2 id="values">Values</h2>
 <table><thead><tr><th>Name</th><th>Value</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>Global</code></td><td><code>0</code></td><td></td></tr>
-<tr><td><code>RequestInterceptor</code></td><td><code>1</code></td><td></td></tr>
-<tr><td><code>RequestHandlerInterceptor</code></td><td><code>2</code></td><td></td></tr>
-<tr><td><code>Service</code></td><td><code>3</code></td><td></td></tr>
+<tr><td><code>None</code></td><td><code>0</code></td><td></td></tr>
+<tr><td><code>Bearer</code></td><td><code>1</code></td><td></td></tr>
+<tr><td><code>Basic</code></td><td><code>2</code></td><td></td></tr>
+<tr><td><code>ApiKey</code></td><td><code>4</code></td><td></td></tr>
+<tr><td><code>Custom</code></td><td><code>8</code></td><td></td></tr>
+<tr><td><code>All</code></td><td><code>15</code></td><td></td></tr>
 </tbody></table>
 
-<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.Components.ModuleInvokeMethod.html"><small>Previous</small>ModuleInvokeMethod</a><a class="next" href="../api/HSB.Components.MultiPartFormData.html"><small>Next</small>MultiPartFormData</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.Auth.AuthenticationSettings.html"><small>Previous</small>AuthenticationSettings</a><a class="next" href="../api/HSB.BgColor.html"><small>Next</small>BgColor</a></nav>
 </article>
 </main>
 <aside class="toc" aria-label="On this page"></aside>

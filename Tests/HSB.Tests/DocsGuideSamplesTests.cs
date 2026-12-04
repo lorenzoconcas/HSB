@@ -70,23 +70,6 @@ public sealed class DocsGuideSamplesTests
         Assert.Matches("^request [0-9a-f]{32}$", reply.Body);
     }
 
-    // ---- modules ---------------------------------------------------------------------------------------
-
-    [Fact]
-    public async Task CustomModule_MustBeEnabled_ThenRejectsRequests()
-    {
-        var enabled = TestServer.Start(config =>
-        {
-            config.EnabledModules.Add(typeof(RejectBotsModule).FullName!);
-            config.Get("/ping", (Request req, Response res) => res.Send("pong"));
-        });
-        var notEnabled = TestServer.Start(config => config.Get("/ping", (Request req, Response res) => res.Send("pong")));
-
-        Assert.Equal(403, (await Send(enabled, Get("/ping", "User-Agent: BadBot/1.0\r\n"))).Status);
-        Assert.Equal(200, (await Send(enabled, Get("/ping", "User-Agent: curl\r\n"))).Status);
-        Assert.Equal(200, (await Send(notEnabled, Get("/ping", "User-Agent: BadBot/1.0\r\n"))).Status);
-    }
-
     // ---- authentication ---------------------------------------------------------------------------------
 
     [Fact]

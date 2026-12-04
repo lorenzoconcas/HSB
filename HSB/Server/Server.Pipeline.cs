@@ -54,6 +54,9 @@ public partial class Server
             pipeline = WrapMiddleware(_config.Middleware[i], pipeline);
         }
 
+        // outermost: a refused address reaches nothing else
+        pipeline = WrapMiddleware(ApplyIpFilterAsync, pipeline);
+
         return pipeline;
     }
 

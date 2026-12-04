@@ -2,7 +2,7 @@ using System.Net;
 using System.Security.Cryptography;
 using HSB.Components.Attributes;
 using HSB.Components.Controller;
-using HSB.Modules;
+using HSB.Auth;
 using Xunit;
 
 namespace HSB.Tests;

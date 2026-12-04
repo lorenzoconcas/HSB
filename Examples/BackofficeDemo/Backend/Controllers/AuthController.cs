@@ -2,7 +2,7 @@ using BackofficeDemo.Backend.Contracts.Requests;
 using BackofficeDemo.Backend.Infrastructure;
 using HSB;
 using HSB.Components.Controller;
-using HSB.Modules;
+using HSB.Auth;
 
 namespace BackofficeDemo.Backend.Controllers;
 

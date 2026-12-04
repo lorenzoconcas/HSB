@@ -3,7 +3,7 @@ using System.Net;
 using System.Reflection;
 using System.Text;
 using HSB;
-using HSB.Modules;
+using HSB.Auth;
 using HSB.OpenApi;
 
 namespace DocsBuilder;

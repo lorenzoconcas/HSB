@@ -16,7 +16,6 @@ description: The pieces of HSB and the life of a request, from the socket to you
 | `Request` | One parsed HTTP request: method, URL, headers, query, cookies, body, client address |
 | `Response` | The way back to the client. You call exactly one of its `Send*` methods |
 | Middleware | Functions registered with `config.Use(...)` that wrap every request |
-| Modules | Classes marked `[Module]` that hook into the pipeline (IP filter, authentication, OpenAPI) |
 
 ## The life of a request
 
@@ -28,16 +27,16 @@ description: The pieces of HSB and the life of a request, from the socket to you
 4. **Read the body.** `Content-Length` and `chunked` are supported; the whole body is read before your handler runs and must fit
    `Http.MaxBodySizeBytes` (`413` otherwise). A client that sent `Expect: 100-continue` gets the interim response first.
 5. **Build the `Request`.** Query string, cookies and authentication headers are parsed, and `Security.Validation` rules are checked.
-6. **Middleware.** Your `Use(...)` middleware in registration order, then the built-in rate limiter (if enabled), then the security
+6. **IP filter**, if `BlockMode` is set.
+7. **Middleware.** Your `Use(...)` middleware in registration order, then the built-in rate limiter (if enabled), then the security
    headers.
-7. **Core dispatch**, in this order:
-   1. Interceptor modules (for example the IP filter)
-   2. The CORS check, and the answer to a CORS preflight
-   3. WebSocket upgrades
-   4. Route resolution: minimal routes and controllers (a `HEAD` request without its own route uses the `GET` route)
-   5. Handler interceptors (for example `[RequireAuth]`), then **your handler**
-   6. If no route matched: the default home page for `/`, then static files, then embedded resources, then `404`
-8. **Respond.** The response declares its length (or uses chunked transfer) so the connection can be reused. Persistent connections
+8. **Core dispatch**, in this order:
+   1. The CORS check, and the answer to a CORS preflight
+   2. WebSocket upgrades
+   3. The route: minimal routes and controllers (a `HEAD` request without its own route uses the `GET` route)
+   4. `[RequireAuth]`, then **your handler**
+   5. If no route matched: the default home page for `/`, then static files, then embedded resources, then `404`
+9. **Respond.** The response declares its length (or uses chunked transfer) so the connection can be reused. Persistent connections
    serve the next request with the same steps, with pipelined requests answered in order.
 
 

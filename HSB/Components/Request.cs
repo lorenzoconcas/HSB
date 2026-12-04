@@ -5,8 +5,8 @@ using System.Text;
 using HSB.Components;
 using HSB.Constants;
 using HSB.Http;
-using HSB.Modules;
-using AuthenticationManager = HSB.Modules.AuthenticationManager;
+using HSB.Auth;
+using AuthenticationManager = HSB.Auth.AuthenticationManager;
 using HSB.Utils;
 using HttpMethod = HSB.Constants.HttpMethod;
 

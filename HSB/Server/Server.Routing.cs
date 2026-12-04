@@ -9,7 +9,9 @@ using System.Net.Sockets;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
+using HSB.Auth;
 using HSB.Components.Attributes;
+using HSB.DefaultPages;
 using HSB.Exceptions;
 using HSB.Components;
 using HSB.Http;
@@ -20,7 +22,7 @@ using Index = HSB.DefaultPages.Index;
 
 namespace HSB;
 
-// Request dispatch: modules, WebSockets, routes and static files.
+// Request dispatch: WebSockets, routes and static files.
 public partial class Server
 {
     /// <summary>Finds the route for the request; a HEAD request without its own route is served by the GET route.</summary>
@@ -54,7 +56,10 @@ public partial class Server
                 return;
             }
 
-            await _requestPipeline(new RequestContext(req, res, _config));
+            // resolved before the middleware runs, so that it can see which handler is going to answer
+            var route = req.IsWebSocket() ? null : FindRoute(req);
+            var handler = req.IsWebSocket() ? _config.WebSocketRouter.Match(req.Url)?.HandlerMethod : route?.Action.Method;
+            await _requestPipeline(new RequestContext(req, res, _config) {Route = route, Handler = handler});
         }
         catch (Exception) when (req.StreamedBody?.Failure != null)
         {
@@ -75,8 +80,13 @@ public partial class Server
         var req = context.Request;
         var res = context.Response;
 
-        if (!ExecuteModule(ModuleType.RequestInterceptor, _config, req, res))
+        if (ListFilesRequested)
         {
+            if (!PathUtils.SafeRequestOrBan(_config, req, res))
+            {
+                new FileList(req, res, _config).Get();
+            }
+
             return;
         }
 
@@ -105,9 +115,8 @@ public partial class Server
                 return;
             }
 
-            // [Ws] controller methods go through the same handler interceptors as HTTP routes (e.g. [RequireAuth])
-            if (endpoint.HandlerMethod != null &&
-                !ExecuteModule(ModuleType.RequestHandlerInterceptor, _config, req, res, endpoint.HandlerMethod))
+            // [Ws] controller methods are protected like HTTP routes
+            if (endpoint.HandlerMethod != null && !Authenticator.Allows(req, res, endpoint.HandlerMethod))
             {
                 return;
             }
@@ -178,12 +187,12 @@ public partial class Server
             return;
         }
 
-        if (FindRoute(req) is { } route)
+        if ((context.Route ?? FindRoute(req)) is { } route)
         {
             var action = route.Action;
 
-            // interceptors first: a caller that is refused learns nothing about the parameters
-            if (!ExecuteModule(ModuleType.RequestHandlerInterceptor, _config, req, res, action.Method))
+            // authentication first: a caller that is refused learns nothing about the parameters
+            if (!Authenticator.Allows(req, res, action.Method))
             {
                 return;
             }

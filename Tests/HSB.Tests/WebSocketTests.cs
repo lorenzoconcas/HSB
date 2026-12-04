@@ -106,7 +106,7 @@ internal sealed class RawWsClient : IDisposable
 public class SecureWsTestController
 {
     [HSB.Components.Controller.Ws("/secure")]
-    [HSB.Modules.RequireAuth(HSB.Modules.AuthType.Bearer)]
+    [HSB.Auth.RequireAuth(HSB.Auth.AuthType.Bearer)]
     public void Secure(WebSocketConnection socket) => socket.OnMessage(m => socket.Send("secret:" + m.Text));
 }
 

@@ -35,7 +35,7 @@
 <aside class="sidebar" id="sidebar" aria-label="Documentation">
 <nav>
 <p class="group">Start here</p><ul><li><a href="../index.html">HSB for developers</a></li><li><a href="../quickstart.html">Quick start</a></li><li><a href="../concepts.html">How HSB works</a></li></ul>
-<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html" aria-current="page">Middleware</a></li><li><a href="../guides/modules.html">Modules</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
+<p class="group">Guides</p><ul><li><a href="../guides/configuration.html">Configuration</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Requests</a></li><li><a href="../guides/responses.html">Responses</a></li><li><a href="../guides/middleware.html" aria-current="page">Middleware</a></li><li><a href="../guides/websockets.html">WebSockets</a></li><li><a href="../guides/streaming.html">Streaming responses</a></li><li><a href="../guides/uploads.html">Uploads</a></li><li><a href="../guides/static-files.html">Static files and compression</a></li><li><a href="../guides/sessions.html">Sessions</a></li><li><a href="../guides/authentication.html">Authentication and authorization</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Security</a></li><li><a href="../guides/tls.html">TLS and HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI and Swagger</a></li><li><a href="../guides/testing.html">Testing your application</a></li><li><a href="../guides/hosting.html">Hosting and deployment</a></li><li><a href="../guides/performance.html">Performance tuning</a></li><li><a href="../guides/troubleshooting.html">Troubleshooting</a></li></ul>
 <p class="group">Reference</p><ul><li><a href="../reference/configuration.html">Configuration reference</a></li><li><a href="../reference/http-behavior.html">HTTP behaviour</a></li><li><a href="../reference/upgrading.html">Versions and upgrading</a></li></ul>
 <p class="group">Recommendations</p><ul><li><a href="../recommendations/production-checklist.html">Production checklist</a></li><li><a href="../recommendations/recipes.html">Recipes</a></li></ul>
 <p class="group">API reference</p><ul><li><a href="../api/index.html">All types</a></li></ul>
@@ -45,7 +45,7 @@
 <article>
 <p class="crumbs"><a href="../index.html">Developers</a> › Guides</p>
 <h1 id="middleware">Middleware</h1>
-<p>Middleware wraps every request. It runs in the order it was registered, before the built-in rate limiter and the security headers,
+<p>Middleware wraps every request, and is how HSB is extended. It runs in the order it was registered, before the built-in rate limiter and the security headers,
 and before routing.</p>
 <pre data-lang="C#"><code>config.<span class="tok-t">Use</span>(<span class="tok-k">async</span> (<span class="tok-t">RequestContext</span> ctx, <span class="tok-t">MiddlewareNext</span> next) =&gt;
 {
@@ -85,6 +85,26 @@ config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/whoami&quot;</s
     res.<span class="tok-t">Send</span>(<span class="tok-s">$&quot;request {id}&quot;</span>);
 });
 </code></pre>
+<h2 id="knowing-which-handler-will-answer">Knowing which handler will answer</h2>
+<p>The route is chosen before the middleware runs: <code>ctx.Handler</code> is its method (for a <code>[Ws]</code> controller, the WebSocket method), so a
+middleware can act on the attributes you put on handlers.</p>
+<pre data-lang="C#"><code>[<span class="tok-a">AttributeUsage</span>(<span class="tok-t">AttributeTargets</span>.<span class="tok-t">Method</span>)]
+<span class="tok-k">public</span> <span class="tok-k">sealed</span> <span class="tok-k">class</span> <span class="tok-t">InternalOnly</span> : <span class="tok-t">Attribute</span>;
+</code></pre>
+<pre data-lang="C#"><code>config.<span class="tok-t">Use</span>(<span class="tok-k">async</span> (ctx, next) =&gt;
+{
+    <span class="tok-c">// ctx.Handler is the method that is going to answer, or null when no route matches</span>
+    <span class="tok-k">if</span> (ctx.<span class="tok-t">Handler</span>?.<span class="tok-t">GetCustomAttribute</span>&lt;<span class="tok-t">InternalOnly</span>&gt;() != <span class="tok-k">null</span> &amp;&amp; ctx.<span class="tok-t">Request</span>.<span class="tok-t">ClientIp</span> != <span class="tok-s">&quot;127.0.0.1&quot;</span>)
+    {
+        ctx.<span class="tok-t">Response</span>.<span class="tok-t">SendCode</span>(<span class="tok-n">403</span>);          <span class="tok-c">// next() is not called: the request stops here</span>
+        <span class="tok-k">return</span>;
+    }
+
+    <span class="tok-k">await</span> next();
+});
+
+config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/internal/state&quot;</span>, [<span class="tok-a">InternalOnly</span>] (<span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Send</span>(<span class="tok-s">&quot;ok&quot;</span>));
+</code></pre>
 <h2 id="what-to-use-for-what">What to use for what</h2>
 <table>
 <thead>
@@ -99,8 +119,12 @@ config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/whoami&quot;</s
 <td>Middleware</td>
 </tr>
 <tr>
-<td>Refusing a class of requests before routing (IP, user agent)</td>
-<td>A request interceptor <a href="modules.html">module</a></td>
+<td>Refusing a class of requests (user agent, a header, a maintenance window)</td>
+<td>Middleware that does not call <code>next()</code></td>
+</tr>
+<tr>
+<td>Allowing or banning IP addresses</td>
+<td><code>BlockMode</code> and <code>PermanentIpList</code> (<a href="security.html">security</a>), applied before any middleware</td>
 </tr>
 <tr>
 <td>Protecting a route</td>
@@ -115,10 +139,10 @@ config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/whoami&quot;</s
 <p>Middleware runs for every request, including ones that end in <code>404</code>, but not for WebSocket frames after the handshake.</p>
 
 <p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/guides/middleware.md" rel="noopener">Edit this page on GitHub</a></p>
-<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/responses.html"><small>Previous</small>Responses</a><a class="next" href="../guides/modules.html"><small>Next</small>Modules</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/responses.html"><small>Previous</small>Responses</a><a class="next" href="../guides/websockets.html"><small>Next</small>WebSockets</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#passing-data-to-the-handler">Passing data to the handler</a></li><li class="l2"><a href="#what-to-use-for-what">What to use for what</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#passing-data-to-the-handler">Passing data to the handler</a></li><li class="l2"><a href="#knowing-which-handler-will-answer">Knowing which handler will answer</a></li><li class="l2"><a href="#what-to-use-for-what">What to use for what</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.4.2 · GPL-3.0</span>

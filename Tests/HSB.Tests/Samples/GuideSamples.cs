@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Diagnostics;
 using HSB;
 using HSB.Components;
@@ -5,7 +6,7 @@ using HSB.Components.Attributes;
 using HSB.Components.Controller;
 using HSB.Components.WebSockets;
 using HSB.Constants.TLS;
-using HSB.Modules;
+using HSB.Auth;
 using HSB.OpenApi;
 using HSB.OpenApi.Attributes;
 using HSB.OpenApi.models;
@@ -436,24 +437,31 @@ public static class GuideSamples
     }
 }
 
-#region docs:module-custom
-// Only classes in the HSB.Modules namespace are enabled by default: enable yours explicitly
-// (config.EnabledModules.Add(typeof(RejectBotsModule).FullName!)).
-[Module(ModuleType.RequestInterceptor, priority: 10, name: "Reject bots", author: "me", description: "Refuses known bad crawlers")]
-public class RejectBotsModule
+public static class HandlerAwareSamples
 {
-    [ModuleInvokeMethod]
-    public ModuleExitCode Run(Request req, Response res)
+    public static void Setup(Configuration config)
     {
-        if (req.Headers.TryGetValue("User-Agent", out var agent) && agent.Contains("BadBot", StringComparison.OrdinalIgnoreCase))
+        #region docs:middleware-handler
+        config.Use(async (ctx, next) =>
         {
-            res.Send("Forbidden", "text/plain", 403);
-            return ModuleExitCode.Reject;           // stops the request: nothing after this module runs
-        }
+            // ctx.Handler is the method that is going to answer, or null when no route matches
+            if (ctx.Handler?.GetCustomAttribute<InternalOnly>() != null && ctx.Request.ClientIp != "127.0.0.1")
+            {
+                ctx.Response.SendCode(403);          // next() is not called: the request stops here
+                return;
+            }
 
-        return ModuleExitCode.Continue;
+            await next();
+        });
+
+        config.Get("/internal/state", [InternalOnly] (Response res) => res.Send("ok"));
+        #endregion
     }
 }
+
+#region docs:middleware-attribute
+[AttributeUsage(AttributeTargets.Method)]
+public sealed class InternalOnly : Attribute;
 #endregion
 
 #region docs:auth-controller

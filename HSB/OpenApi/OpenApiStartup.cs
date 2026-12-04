@@ -1,21 +1,18 @@
-using HSB.OpenApi;
 using HSB.Components;
 using HSB.Utils;
 
-namespace HSB.Modules;
+namespace HSB.OpenApi;
 
-[Module(ModuleType.Service, name: "OpenApi Module", author: "The HSB Team",
-    description: "This module scans sets up a complete OpenAPI json and a swagger endpoint")]
-internal class OpenApi
+/// <summary>Builds the OpenAPI document and registers its endpoints, once, when the server is created.</summary>
+internal static class OpenApiStartup
 {
     private static readonly object FileWriteLock = new();
 
-    [ModuleInvokeMethod]
-    public ModuleExitCode Run(Configuration config)
+    public static void Run(Configuration config)
     {
         if (config.OpenApiSettings.Mode is Mode.Disabled)
         {
-            return ModuleExitCode.Continue;
+            return;
         }
 
         OpenApiBuilder.BuildOpenApiYaml(config);
@@ -43,8 +40,6 @@ internal class OpenApi
         {
             SetEndpoints(config);
         }
-
-        return ModuleExitCode.Continue;
     }
 
     private static void SetEndpoints(Configuration configuration)

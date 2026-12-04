@@ -55,7 +55,8 @@ config.<span class="tok-t">Compression</span>.<span class="tok-t">Enabled</span>
 <li>The path is resolved <strong>inside</strong> the folder: <code>..</code> segments (also percent-encoded) and absolute paths are refused, so <code>/../secret.txt</code> is a <code>404</code>.</li>
 <li>The content type comes from the file extension.</li>
 <li>A relative <code>StaticFolderPath</code> is relative to the <strong>current directory of the process</strong>, not to your executable.</li>
-<li>Directory listings are not served (<code>--listFiles</code> is a development switch).</li>
+<li>Directory listings are not served, unless the development switch <code>config.ListFiles</code> (or the <code>--listFiles</code> argument) is on. It
+lists every file under the folder, hidden ones included, and replaces the routes of the server: never use it in production.</li>
 </ul>
 <h2 id="validators-conditional-requests-and-ranges">Validators, conditional requests and ranges</h2>
 <p>Every file sent by <code>SendFile</code> (static folder or your own handler) carries <code>ETag</code>, <code>Last-Modified</code> and <code>Accept-Ranges: bytes</code>, and understands:</p>

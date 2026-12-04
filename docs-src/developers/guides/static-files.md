@@ -15,7 +15,8 @@ Set `StaticFolderPath` and HSB serves the files in it whenever no route matches 
 * The path is resolved **inside** the folder: `..` segments (also percent-encoded) and absolute paths are refused, so `/../secret.txt` is a `404`.
 * The content type comes from the file extension.
 * A relative `StaticFolderPath` is relative to the **current directory of the process**, not to your executable.
-* Directory listings are not served (`--listFiles` is a development switch).
+* Directory listings are not served, unless the development switch `config.ListFiles` (or the `--listFiles` argument) is on. It
+  lists every file under the folder, hidden ones included, and replaces the routes of the server: never use it in production.
 
 ## Validators, conditional requests and ranges
 

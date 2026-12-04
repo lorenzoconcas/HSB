@@ -54,8 +54,10 @@ internal class FileList(Request req, Response res, Configuration configuration)
             var fileList = "";
             if (req.Path != "/")
             {
+                var current = req.Path.TrimEnd('/');
+                var parent = current[..(current.LastIndexOf('/') + 1)];
                 fileList = "<div class='row'><a href='/'>.</a><br/></div>";
-                fileList += $"<div class='row'><a href='{WebUtility.HtmlEncode(Path.GetRelativePath(cd, cwd))}'>..</a></br/></div>";
+                fileList += $"<div class='row'><a href='{WebUtility.HtmlEncode(parent)}'>..</a></br/></div>";
                 cwd = filePath;
             }
 
@@ -92,7 +94,7 @@ internal class FileList(Request req, Response res, Configuration configuration)
 
 
                 res.SendHtmlContent(builder.Render());
-                
+                return;
             }
 
             configuration.Log.Info($"{req.Method} '{url}' 404 (Resource not found)");

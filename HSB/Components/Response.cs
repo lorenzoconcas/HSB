@@ -112,8 +112,15 @@ public partial class Response
 
     private void SendInternal(ReadOnlyMemory<byte> data, bool disconnect, bool throwOnError)
     {
-        if (closeDeferred)
+        if (closeDeferred || responseCompleted)
         {
+            // Anything written after a complete response would stay on a persistent connection and be read as the
+            // answer to the next request.
+            if (disconnect)
+            {
+                config.Log.Warning($"{request.Method} '{request.Path}': a response was already sent, the new one is dropped");
+            }
+
             return;
         }
 

@@ -7,6 +7,7 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 ## 0.5.0
 La candidata alla 1.0: l'API pubblica è stata rivista e chiusa. L'aggiornamento dalla 0.4 richiede modifiche, elencate sotto "Breaking changes" e nella guida all'aggiornamento.
 ### Security
+- Una seconda risposta alla stessa richiesta (due `Send`, o un'eccezione dopo l'invio) veniva scritta sulla connessione persistente e ricevuta dal client come risposta alla richiesta successiva; dietro un proxy che condivide le connessioni, anche da un altro client. Ora viene scartata con un avviso. Una risposta il cui contenuto non può essere inviato per intero chiude la connessione. Sono coinvolte le versioni dalla 0.1.0 alla 0.4.2.
 - `Http.BodyReadTimeoutSeconds` e `Upload.TimeoutSeconds` non scattavano mai, perché i timeout di ricezione del socket non valgono per le letture asincrone: un client che annunciava un corpo e poi taceva teneva aperta la connessione (e un posto per gli upload) a tempo indeterminato. Ora entrambi sono applicati tra una lettura e l'altra, con `408`.
 - Svuotare `EnabledModules` (anche da file JSON) disattivava in silenzio `[RequireAuth]`, lasciando aperte le rotte protette. L'autenticazione è ora un passo fisso del server.
 ### Added
@@ -16,6 +17,7 @@ La candidata alla 1.0: l'API pubblica è stata rivista e chiusa. L'aggiornamento
 - La registrazione dei controller si può scegliere per server: `config.DiscoverControllers`, `config.AddController<T>()`, `[Controller(AutoDiscover = false)]`. I controller disposable vengono rilasciati dopo la richiesta; gli handler minimali accettano `Configuration` e valori `[NamedParameter]`.
 - Lettura in streaming del corpo: una rotta marcata `[StreamBody]` (con `MaxBytes` opzionale) legge da `Request.BodyStream` man mano che i dati arrivano, dopo middleware e autenticazione, con `100 Continue` ritardato. Funziona su HTTP/1.1, HTTP/2 e HTTP/3: sui protocolli multiplexati il client riceve nuovo credito di flusso solo man mano che l'handler legge.
 ### Fixed
+- Modalità elenco file (`ListFiles`, `--listFiles`): ogni elenco era seguito da un `404` di troppo sulla stessa connessione, e il collegamento `..` poteva puntare alla cartella stessa.
 - HTTP/2: i trailer inviati da un client dopo che il server aveva già risposto chiudevano l'intera connessione.
 - HTTP/3: due stream di controllo o QPACK arrivati insieme potevano essere accettati entrambi invece di chiudere la connessione.
 - La creazione del certificato di debug poteva bloccarsi per sempre: l'output di `openssl` era reindirizzato ma mai letto, e una volta riempito il buffer (pochi KB, facili da raggiungere su Windows) nessuna delle due parti proseguiva.

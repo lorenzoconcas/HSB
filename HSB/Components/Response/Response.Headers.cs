@@ -260,6 +260,12 @@ public partial class Response
                 }
             }
         }
+        catch
+        {
+            // part of the body is gone: nothing else may be written, an error page included
+            Abandon();
+            throw;
+        }
         finally
         {
             ArrayPool<byte>.Shared.Return(buffer);
@@ -270,7 +276,21 @@ public partial class Response
             return;
         }
 
+        if (!OmitBody && remaining > 0)
+        {
+            config.Log.Warning($"{request.Method} '{request.Path}': the content ended {remaining} bytes early, closing the connection");
+            Abandon();
+            return;
+        }
+
         FinishResponse(transport.Close);
+    }
+
+    /// <summary>Gives up a response that cannot be completed: the connection is closed and not used again.</summary>
+    private void Abandon()
+    {
+        streamClosed = true;
+        transport.Close();
     }
 
     private static bool IsExpectedDisconnect(Exception exception)

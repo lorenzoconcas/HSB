@@ -5,6 +5,8 @@
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
 ## 0.5.0 (in sviluppo)
+### Added
+- Lettura in streaming del corpo: una rotta marcata `[StreamBody]` (con `MaxBytes` opzionale) legge da `Request.BodyStream` man mano che i dati arrivano, dopo middleware e autenticazione, con `100 Continue` ritardato. Per ora lo streaming vero è su HTTP/1.1; su HTTP/2 e HTTP/3 il corpo viene ancora ricevuto per intero.
 ### Fixed
 - Più server avviati insieme con `UseDebugCertificate` potevano fallire mentre uno creava il certificato che un altro stava leggendo.
 - `Http.BodyReadTimeoutSeconds` e `Upload.TimeoutSeconds` non scattavano mai, perché i timeout di ricezione del socket non valgono per le letture asincrone: un client che annunciava un corpo e poi taceva teneva aperta la connessione (e un posto per gli upload) a tempo indeterminato. Ora entrambi sono applicati tra una lettura e l'altra, con `408`.

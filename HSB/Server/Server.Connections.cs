@@ -187,12 +187,14 @@ public partial class Server
                     socket,
                     _config,
                     sslMode,
-                    envelope.MultipartFormData);
+                    envelope.MultipartFormData,
+                    streamedBody: envelope.StreamedBody);
                 Response res = new(new ConnectionResponseTransport(socket, sslStream), req, _config);
                 served++;
                 // Reusable only if the request body was consumed completely (Leftover != null) and nothing about the
                 // request, the response or the server policy asks for the connection to be closed.
-                res.KeepAlive = req.IsValidRequest && envelope.Leftover != null && ShouldKeepAlive(req, served);
+                res.KeepAlive = req.IsValidRequest && (envelope.StreamedBody != null || envelope.Leftover != null) &&
+                                ShouldKeepAlive(req, served);
 
                 foreach (var cookie in req.ResponseCookies)
                 {
@@ -204,10 +206,21 @@ public partial class Server
                 if (!req.IsValidRequest)
                 {
                     new Error(res, _config, req.InvalidReason, req.InvalidStatusCode).Throw();
+                    if (envelope.StreamedBody != null)
+                    {
+                        await LingeringCloseAsync(socket, sslStream);
+                    }
+
                     return;
                 }
 
                 await ProcessRequestAsync(req, res);
+
+                if (envelope.StreamedBody is {IsComplete: false})
+                {
+                    await LingeringCloseAsync(socket, sslStream);
+                    return;
+                }
 
                 if (!res.CanReuseConnection)
                 {
@@ -260,6 +273,41 @@ public partial class Server
 
         return req.Protocol == HttpProtocol.HTTP1_1 ||
                (req.Protocol == HttpProtocol.HTTP1_0 && tokens.Contains("keep-alive", StringComparer.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Ends our side of a connection on which the client may still be sending, and discards a little of what arrives, so
+    /// the response is delivered instead of being lost to a connection reset. The caller closes the socket afterwards.
+    /// </summary>
+    private static async Task LingeringCloseAsync(Socket socket, SslStream? sslStream)
+    {
+        try
+        {
+            if (sslStream != null)
+            {
+                await sslStream.ShutdownAsync();
+            }
+
+            socket.Shutdown(SocketShutdown.Send);
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+            var buffer = new byte[16 * 1024];
+            var discarded = 0;
+            while (discarded < 1024 * 1024)
+            {
+                var read = await socket.ReceiveAsync(buffer, SocketFlags.None, deadline.Token);
+                if (read <= 0)
+                {
+                    return;
+                }
+
+                discarded += read;
+            }
+        }
+        catch (Exception e) when (e is OperationCanceledException or IOException or SocketException or ObjectDisposedException
+                                      or InvalidOperationException)
+        {
+            // the connection is going away anyway
+        }
     }
 
     private static void CloseTransport(Socket socket, SslStream? sslStream)

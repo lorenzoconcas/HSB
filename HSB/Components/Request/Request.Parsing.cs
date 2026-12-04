@@ -109,7 +109,7 @@ public partial class Request
             }
             AttachBodyData();
 
-            if (IsFileUpload() && headers.TryGetValue("Content-Type", out string? contentType))
+            if (StreamedBody == null && IsFileUpload() && headers.TryGetValue("Content-Type", out string? contentType))
             {
                 string[] contentTypeParts = contentType.Split("boundary=", 2, StringSplitOptions.None);
 
@@ -126,7 +126,7 @@ public partial class Request
                 }
             }
 
-            if (IsFormUpload())
+            if (StreamedBody == null && IsFormUpload())
             {
                 form = new Form(body);
             }

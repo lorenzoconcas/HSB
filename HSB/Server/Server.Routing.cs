@@ -28,11 +28,30 @@ public partial class Server
     /// <summary>Finds the route for the request; a HEAD request without its own route is served by the GET route.</summary>
     private object? GetInstance(Request req)
     {
-        return GetInstance(req, req.Method) ??
-               (req.Method == HttpMethod.Head ? GetInstance(req, HttpMethod.Get) : null);
+        return GetInstance(req.Method, req.Url, req.Parameters) ??
+               (req.Method == HttpMethod.Head ? GetInstance(HttpMethod.Get, req.Url, req.Parameters) : null);
     }
 
-    private object? GetInstance(Request req, HttpMethod method)
+    /// <summary>The <see cref="StreamBody"/> attribute of the route a request head addresses, if it has one.</summary>
+    private StreamBody? FindStreamBody(byte[] head)
+    {
+        var lineEnd = head.AsSpan().IndexOf("\r\n"u8);
+        var requestLine = Encoding.UTF8.GetString(head, 0, Math.Max(0, lineEnd)).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (requestLine.Length != 3)
+        {
+            return null;
+        }
+
+        var url = requestLine[1].Split('?', 2)[0];
+        return GetInstance(HttpUtils.GetMethod(requestLine[0]), url.Length == 0 ? "/" : url, null) switch
+        {
+            (Type _, RoutableMethod route) => route.MethodInfo?.GetCustomAttribute<StreamBody>(),
+            (null, RoutableMethod route) => route.Delegate?.Method.GetCustomAttribute<StreamBody>(),
+            _ => null
+        };
+    }
+
+    private object? GetInstance(HttpMethod method, string url, IDictionary<string, string>? parameters)
     {
         if (!_routesByMethod.TryGetValue(method, out var candidateControllers))
         {
@@ -41,7 +60,7 @@ public partial class Server
 
         foreach (var map in candidateControllers)
         {
-            if (!req.Url.StartsWith(map.Path, StringComparison.Ordinal))
+            if (!url.StartsWith(map.Path, StringComparison.Ordinal))
             {
                 continue;
             }
@@ -52,7 +71,7 @@ public partial class Server
             }
 
             //slice relative path, for example if the map path is "/api" and the request url is "/api/status", the relative path will be "/status"
-            var relativePath = req.Url[map.Path.Length..];
+            var relativePath = url[map.Path.Length..];
 
             //if the root is called, activate the first "/" subRoute if exists, else return 404
             if (relativePath == "")
@@ -124,7 +143,10 @@ public partial class Server
                         continue;
                     }
 
-                    req.Parameters[routePart[1..]] = relativeParts[i];
+                    if (parameters != null)
+                    {
+                        parameters[routePart[1..]] = relativeParts[i];
+                    }
                 }
 
                 return (map.Class, route);
@@ -147,6 +169,13 @@ public partial class Server
             }
 
             await _requestPipeline(new RequestContext(req, res, _config));
+        }
+        catch (Exception) when (req.StreamedBody?.Failure != null)
+        {
+            // The handler was reading the body when the client broke its side of the deal: answer with that status.
+            var failure = req.StreamedBody.Failure;
+            _config.Debug.WARNING($"{req.Method} '{req.Url}' {failure.StatusCode} ({failure.Message})");
+            new Error(res, _config, failure.Message, failure.StatusCode).Throw();
         }
         catch (Exception e)
         {

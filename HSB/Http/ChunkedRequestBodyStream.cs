@@ -13,7 +13,6 @@ internal sealed class ChunkedRequestBodyStream : Stream
     private const int MaxTrailerLines = 100;
 
     private readonly ITransportConnection transport;
-    private readonly long maxBodySizeBytes;
     private readonly ArrayPool<byte> pool = ArrayPool<byte>.Shared;
     private byte[] transportReadBuffer;
     private byte[] pendingBuffer;
@@ -27,13 +26,16 @@ internal sealed class ChunkedRequestBodyStream : Stream
     public ChunkedRequestBodyStream(ITransportConnection transport, ReadOnlyMemory<byte> bufferedPrefix, long maxBodySizeBytes)
     {
         this.transport = transport;
-        this.maxBodySizeBytes = maxBodySizeBytes;
+        MaxBodySizeBytes = maxBodySizeBytes;
         pendingBuffer = pool.Rent(Math.Max(256, bufferedPrefix.Length));
         bufferedPrefix.Span.CopyTo(pendingBuffer);
         pendingOffset = 0;
         pendingCount = bufferedPrefix.Length;
         transportReadBuffer = pool.Rent(8 * 1024);
     }
+
+    /// <summary>Largest body accepted; reading beyond it fails with 413.</summary>
+    public long MaxBodySizeBytes { get; set; }
 
     /// <summary>How long one read may wait for the client; zero means forever.</summary>
     public TimeSpan IdleTimeout { get; set; }
@@ -90,7 +92,7 @@ internal sealed class ChunkedRequestBodyStream : Stream
         currentChunkRemaining -= read;
         totalBytesRead += read;
 
-        if (totalBytesRead > maxBodySizeBytes)
+        if (totalBytesRead > MaxBodySizeBytes)
         {
             throw HttpRequestRejectedException.FromStatus(HSB.Constants.HttpCodes.PAYLOAD_TOO_LARGE, "Request body too large");
         }

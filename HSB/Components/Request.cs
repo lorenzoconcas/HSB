@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Text;
 using HSB.Components;
 using HSB.Constants;
+using HSB.Http;
 using HSB.Modules;
 using AuthenticationManager = HSB.Modules.AuthenticationManager;
 using HSB.Utils;
@@ -33,6 +34,18 @@ public partial class Request : IDisposable
     private readonly Configuration config;
 
     internal Configuration Configuration => config;
+
+    internal StreamedRequestBody? StreamedBody { get; }
+    private Stream? bufferedBodyStream;
+
+    /// <summary>True on a route marked <see cref="Components.Attributes.StreamBody"/> whose request has a body.</summary>
+    public bool IsBodyStreamed => StreamedBody != null;
+
+    /// <summary>
+    /// The request body as a stream. On a <see cref="Components.Attributes.StreamBody"/> route it reads from the client as
+    /// the data arrives (read it asynchronously, once); elsewhere it is a read-only view of <see cref="RawBody"/>.
+    /// </summary>
+    public Stream BodyStream => StreamedBody ?? (bufferedBodyStream ??= new MemoryStream(rawBody, writable: false));
 
     /// <summary>The session store of the server that received the request.</summary>
     public SessionManager Sessions => config.Sessions;
@@ -83,8 +96,10 @@ public partial class Request : IDisposable
         Configuration config,
         bool isTls = false,
         MultiPartFormData? providedMultiPartFormData = null,
-        EndPoint? remoteEndPoint = null)
+        EndPoint? remoteEndPoint = null,
+        StreamedRequestBody? streamedBody = null)
     {
+        StreamedBody = streamedBody;
         connectionSocket = socket;
         rawData = headerData;
         rawBody = bodyData;
@@ -166,11 +181,14 @@ public partial class Request : IDisposable
     /// <summary>
     /// Return the raw body of the request
     /// </summary>
-    public byte[] RawBody => rawBody;
+    public byte[] RawBody => StreamedBody == null ? rawBody : throw StreamedBodyNotBuffered();
     /// <summary>
     /// Return the body of the request parsed as string
     /// </summary>
-    public string Body => body;
+    public string Body => StreamedBody == null ? body : throw StreamedBodyNotBuffered();
+
+    private static InvalidOperationException StreamedBodyNotBuffered() =>
+        new("This route streams its request body ([StreamBody]): read it from Request.BodyStream");
     /// <summary>
     /// Return the headers
     /// </summary>
@@ -306,7 +324,7 @@ public partial class Request : IDisposable
     }
     public void DumpBody(string path = "./body.txt")
     {
-        File.WriteAllText(path, body);
+        File.WriteAllText(path, Body);
     }
     internal string GetRawRequest => reqText;
     internal string RawMethod => requestContent.Count == 0

@@ -97,6 +97,7 @@ public partial class Response
             return;
         try
         {
+            request.StreamedBody?.ResponseStarted();
             await transport.WriteAsync(data);
         }
         catch (SocketException ex) when (

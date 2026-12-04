@@ -49,18 +49,34 @@ public partial class Server
             return null;
         }
 
-        using (requestReadResult)
-        {
-            var headInfo = requestReadResult.Head;
+        var headInfo = requestReadResult.Head;
+        var hasRequestBody = headInfo.HasChunkedTransferEncoding || headInfo.ContentLength is > 0;
+        var streaming = hasRequestBody ? FindStreamBody(requestReadResult.HeaderBytes) : null;
+        var maxBodySize = streaming is {MaxBytes: > 0} ? streaming.MaxBytes : _config.Http.MaxBodySizeBytes;
 
-            if (headInfo.ContentLength is > 0 && headInfo.ContentLength > _config.Http.MaxBodySizeBytes)
+        if (headInfo.ContentLength is > 0 && headInfo.ContentLength > maxBodySize)
+        {
+            requestReadResult.Dispose();
+            await SendSimpleResponseAsync(transport, HttpCodes.PAYLOAD_TOO_LARGE, "Request body too large");
+            return null;
+        }
+
+        if (streaming != null)
+        {
+            // Nothing is read now: the body stays on the wire until the handler asks for it, so the stream changes owner.
+            SetIdleTimeout(requestReadResult.BodyStream, _config.Http.BodyReadTimeoutSeconds);
+            if (requestReadResult.BodyStream is ChunkedRequestBodyStream chunked)
             {
-                await SendSimpleResponseAsync(transport, HttpCodes.PAYLOAD_TOO_LARGE,
-                    "Request body too large");
-                return null;
+                chunked.MaxBodySizeBytes = maxBodySize;
             }
 
-            var hasRequestBody = headInfo.HasChunkedTransferEncoding || headInfo.ContentLength is > 0;
+            var body = new StreamedRequestBody(requestReadResult.BodyStream, transport, headInfo.ExpectContinue,
+                ownsConnection: transport is not SyntheticRequestTransport);
+            return new RequestEnvelope(requestReadResult.HeaderBytes, [], null, null) {StreamedBody = body};
+        }
+
+        using (requestReadResult)
+        {
 
             // The size limit was checked above, so the body is acceptable: tell a waiting client to send it.
             if (headInfo.ExpectContinue && hasRequestBody)
@@ -471,7 +487,16 @@ public partial class Server
         SemaphoreLease? uploadLease,
         MultiPartFormData? multipartFormData = null) : IDisposable
     {
-        public byte[]? Leftover { get; init; }
+        private readonly byte[]? leftover;
+
+        /// <summary>Bytes of the next request, or null while the body has not been consumed completely.</summary>
+        public byte[]? Leftover
+        {
+            get => StreamedBody == null ? leftover : LeftoverOf(StreamedBody.Framed);
+            init => leftover = value;
+        }
+
+        public StreamedRequestBody? StreamedBody { get; init; }
         public byte[] HeaderBytes { get; } = headerBytes;
         public byte[] BodyBytes { get; } = bodyBytes;
         public string? BodyTempFilePath { get; } = bodyTempFilePath;
@@ -480,6 +505,7 @@ public partial class Server
 
         public void Dispose()
         {
+            StreamedBody?.Release();
             MultipartFormData?.Dispose();
             UploadLease?.Dispose();
         }

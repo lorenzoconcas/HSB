@@ -108,7 +108,8 @@ public partial class Server
                 _config,
                 sslMode,
                 envelope.MultipartFormData,
-                remoteEndPoint);
+                remoteEndPoint,
+                envelope.StreamedBody);
             // framing is declared by the response itself; the transport turns it into HTTP/2 frames
             Response res = new(responseTransport, req, _config) { KeepAlive = true };
 

@@ -70,12 +70,8 @@ internal sealed class RequestBodyStream : Stream
             position += copyLength;
             totalRead += copyLength;
 
-            if (copyLength == buffer.Length)
-            {
-                return totalRead;
-            }
-
-            buffer = buffer[copyLength..];
+            // Hand over what is already here: waiting for more would delay a reader that processes the body as it arrives.
+            return totalRead;
         }
 
         if (remainingBytes <= 0)

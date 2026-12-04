@@ -140,6 +140,7 @@ you answer it.</p>
 <ul>
 <li><code>req.GetMultiPartFormData()</code> returns the parts of a <code>multipart/form-data</code> upload, see <a href="uploads.html">Uploads</a>.</li>
 <li>A body larger than <code>Http.MaxBodySizeBytes</code> never reaches your handler: the client gets <code>413</code>.</li>
+<li>To process a body while it arrives, see <a href="uploads.html#streaming-the-body">Streaming the body</a>.</li>
 </ul>
 <h2 id="good-to-know">Good to know</h2>
 <div class="markdown-alert markdown-alert-important">

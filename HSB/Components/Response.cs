@@ -48,7 +48,22 @@ public partial class Response
     internal bool CanReuseConnection => EffectiveKeepAlive && responseCompleted && !rawBytesSent && !streamClosed;
 
     /// <summary>Keep-alive unless the server started shutting down after the request was accepted.</summary>
-    private bool EffectiveKeepAlive => KeepAlive && !config.ShuttingDown;
+    private bool EffectiveKeepAlive
+    {
+        get
+        {
+            // Latched: a response that starts while body bytes are still unread announces that the connection closes.
+            if (request.StreamedBody is {BlocksConnection: true})
+            {
+                KeepAlive = false;
+            }
+
+            return KeepAlive && !config.ShuttingDown;
+        }
+    }
+
+    /// <summary>The response is written but the connection is left to the server, which closes it gently.</summary>
+    private bool closeDeferred;
 
     /// <summary>A HEAD response carries the headers of the GET response but never its body (RFC 9110 section 9.3.2).</summary>
     private bool OmitBody => request.Method == HSB.Constants.HttpMethod.Head;
@@ -59,6 +74,13 @@ public partial class Response
         if (EffectiveKeepAlive && !rawBytesSent)
         {
             responseCompleted = true;
+            return;
+        }
+
+        // Closing while the client is still sending would reset the connection and could destroy this response.
+        if (request.StreamedBody is {BlocksConnection: true})
+        {
+            closeDeferred = true;
             return;
         }
 
@@ -91,8 +113,14 @@ public partial class Response
 
     private void SendInternal(ReadOnlyMemory<byte> data, bool disconnect, bool throwOnError)
     {
+        if (closeDeferred)
+        {
+            return;
+        }
+
         try
         {
+            request.StreamedBody?.ResponseStarted();
             transport.Write(data);
             if (disconnect)
             {

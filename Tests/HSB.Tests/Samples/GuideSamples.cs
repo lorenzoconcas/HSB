@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using HSB;
 using HSB.Components;
+using HSB.Components.Attributes;
 using HSB.Components.Controller;
 using HSB.Components.WebSockets;
 using HSB.Constants.TLS;
@@ -191,6 +192,21 @@ public static class GuideSamples
         config.StaticFolderPath = "./www";
         config.StaticCacheControl = "public, max-age=3600";   // optional: lets browsers reuse files without asking
         config.Compression.Enabled = true;                    // small text files are sent gzip/Brotli compressed
+        #endregion
+    }
+
+    // ---- streamed bodies --------------------------------------------------------------------------------
+
+    public static void StreamedUpload(Configuration config)
+    {
+        #region docs:stream-body
+        config.Post("/backup", [StreamBody(MaxBytes = 5L * 1024 * 1024 * 1024)] [RequireAuth] async (Request req, Response res) =>
+        {
+            // [RequireAuth] has already run: nothing of the body was received for an anonymous caller
+            await using var file = File.Create(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()));
+            await req.BodyStream.CopyToAsync(file);      // the data goes to disk as it arrives
+            res.Send($"{file.Length} bytes stored", statusCode: 201);
+        });
         #endregion
     }
 

@@ -22,6 +22,25 @@ description: Receiving multipart/form-data uploads safely, and the limits that a
 
 `SaveToDisk` needs the folder to exist. When the client's name is unusable (empty, `..`) a generated name `file_<hex>.<ext>` is used.
 
+## Streaming the body
+
+Normally HSB receives the whole body before calling your code (multipart files go to temporary files). For large or open-ended bodies mark
+the route `[StreamBody]` and read `req.BodyStream` yourself:
+
+@sample stream-body
+
+* Middleware, `[RequireAuth]` and the other checks run **before** the body is received; a client that sent `Expect: 100-continue` is told to
+  go ahead only when you first read.
+* `MaxBytes` is the limit of the route; without it `Http.MaxBodySizeBytes` applies. Past the limit the client gets `413`.
+* Read asynchronously, once. `req.Body` and `req.RawBody` throw on these requests, and multipart bodies arrive raw, not parsed.
+* A client that stalls for `Http.BodyReadTimeoutSeconds`, or disconnects half way, makes the read throw `IOException`. A truncated body is
+  never reported as complete. If you let the exception through, HSB answers with the matching status (`408`, `413` or `400`).
+* If you answer without reading everything, the response is delivered and the connection is then closed.
+* `Upload.MaxConcurrentUploads` and the other `Upload` limits do not apply: they belong to multipart parsing. Limit concurrency yourself
+  if the route needs it.
+* **HTTP/2 and HTTP/3:** the same code works, but for now the body is still received whole before the handler runs, within
+  `Http.MaxBodySizeBytes`.
+
 ## Limits
 
 | Option | Default | Notes |

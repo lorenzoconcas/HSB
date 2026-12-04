@@ -37,6 +37,7 @@ JSON, form and multipart bodies are all available once the handler runs:
 
 * `req.GetMultiPartFormData()` returns the parts of a `multipart/form-data` upload, see [Uploads](uploads.md).
 * A body larger than `Http.MaxBodySizeBytes` never reaches your handler: the client gets `413`.
+* To process a body while it arrives, see [Streaming the body](uploads.md#streaming-the-body).
 
 ## Good to know
 

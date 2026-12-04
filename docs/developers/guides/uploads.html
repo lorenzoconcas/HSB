@@ -103,6 +103,30 @@ config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/upload&quot;</
 </tbody>
 </table>
 <p><code>SaveToDisk</code> needs the folder to exist. When the client's name is unusable (empty, <code>..</code>) a generated name <code>file_&lt;hex&gt;.&lt;ext&gt;</code> is used.</p>
+<h2 id="streaming-the-body">Streaming the body</h2>
+<p>Normally HSB receives the whole body before calling your code (multipart files go to temporary files). For large or open-ended bodies mark
+the route <code>[StreamBody]</code> and read <code>req.BodyStream</code> yourself:</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/backup&quot;</span>, [<span class="tok-a">StreamBody</span>(<span class="tok-t">MaxBytes</span> = <span class="tok-n">5L</span> * <span class="tok-n">1024</span> * <span class="tok-n">1024</span> * <span class="tok-n">1024</span>)] [<span class="tok-a">RequireAuth</span>] <span class="tok-k">async</span> (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-c">// [RequireAuth] has already run: nothing of the body was received for an anonymous caller</span>
+    <span class="tok-k">await</span> <span class="tok-k">using</span> <span class="tok-k">var</span> file = <span class="tok-t">File</span>.<span class="tok-t">Create</span>(<span class="tok-t">Path</span>.<span class="tok-t">Combine</span>(<span class="tok-t">Path</span>.<span class="tok-t">GetTempPath</span>(), <span class="tok-t">Path</span>.<span class="tok-t">GetRandomFileName</span>()));
+    <span class="tok-k">await</span> req.<span class="tok-t">BodyStream</span>.<span class="tok-t">CopyToAsync</span>(file);      <span class="tok-c">// the data goes to disk as it arrives</span>
+    res.<span class="tok-t">Send</span>(<span class="tok-s">$&quot;{file.Length} bytes stored&quot;</span>, statusCode: <span class="tok-n">201</span>);
+});
+</code></pre>
+<ul>
+<li>Middleware, <code>[RequireAuth]</code> and the other checks run <strong>before</strong> the body is received; a client that sent <code>Expect: 100-continue</code> is told to
+go ahead only when you first read.</li>
+<li><code>MaxBytes</code> is the limit of the route; without it <code>Http.MaxBodySizeBytes</code> applies. Past the limit the client gets <code>413</code>.</li>
+<li>Read asynchronously, once. <code>req.Body</code> and <code>req.RawBody</code> throw on these requests, and multipart bodies arrive raw, not parsed.</li>
+<li>A client that stalls for <code>Http.BodyReadTimeoutSeconds</code>, or disconnects half way, makes the read throw <code>IOException</code>. A truncated body is
+never reported as complete. If you let the exception through, HSB answers with the matching status (<code>408</code>, <code>413</code> or <code>400</code>).</li>
+<li>If you answer without reading everything, the response is delivered and the connection is then closed.</li>
+<li><code>Upload.MaxConcurrentUploads</code> and the other <code>Upload</code> limits do not apply: they belong to multipart parsing. Limit concurrency yourself
+if the route needs it.</li>
+<li><strong>HTTP/2 and HTTP/3:</strong> the same code works, but for now the body is still received whole before the handler runs, within
+<code>Http.MaxBodySizeBytes</code>.</li>
+</ul>
 <h2 id="limits">Limits</h2>
 <table>
 <thead>
@@ -172,7 +196,7 @@ config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/upload&quot;</
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/streaming.html"><small>Previous</small>Streaming responses</a><a class="next" href="../guides/static-files.html"><small>Next</small>Static files and compression</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#limits">Limits</a></li><li class="l2"><a href="#doing-it-safely">Doing it safely</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#streaming-the-body">Streaming the body</a></li><li class="l2"><a href="#limits">Limits</a></li><li class="l2"><a href="#doing-it-safely">Doing it safely</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.4.2 · GPL-3.0</span>

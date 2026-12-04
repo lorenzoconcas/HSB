@@ -22,7 +22,7 @@ public sealed class ProductsController
         var category = QueryHelpers.ReadString(req, "category");
         var lowStockOnly = QueryHelpers.ReadBool(req, "lowStockOnly");
 
-        res.SendJson(new
+        res.Json(new
         {
             categories = BackofficeApplication.Current.ProductService.Categories(),
             result = BackofficeApplication.Current.ProductService.List(search, category, lowStockOnly, page, pageSize)
@@ -40,7 +40,7 @@ public sealed class ProductsController
             return;
         }
 
-        res.SendJson(product);
+        res.Json(product);
     }
 
     [Post("/")]
@@ -60,7 +60,7 @@ public sealed class ProductsController
         }
 
         var user = req.GetAuthContext()?.Username ?? "unknown";
-        res.SendJson(BackofficeApplication.Current.ProductService.Create(request, user), 201);
+        res.Json(BackofficeApplication.Current.ProductService.Create(request, user), 201);
     }
 
     [Put("/:id")]
@@ -81,7 +81,7 @@ public sealed class ProductsController
             return;
         }
 
-        res.SendJson(updated);
+        res.Json(updated);
     }
 
     [Patch("/:id/stock")]
@@ -102,7 +102,7 @@ public sealed class ProductsController
             return;
         }
 
-        res.SendJson(updated);
+        res.Json(updated);
     }
 
     [Post("/:id/image")]
@@ -125,6 +125,6 @@ public sealed class ProductsController
             return;
         }
 
-        res.SendJson(updated);
+        res.Json(updated);
     }
 }

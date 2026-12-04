@@ -14,12 +14,13 @@ A handler answers with exactly one `Send*` call.
 | Method | Sends |
 |---|---|
 | `Send(string, mime, status)` | A text body (UTF-8). The default type is `text/plain` |
-| `Json(object, status)` / `SendJson` | An object serialized with `System.Text.Json` |
+| `Json(object, status)` | An object serialized with `System.Text.Json` |
+| `JsonText(string, status)` | Text that already is JSON |
 | `SendHtmlContent(html)`, `SendHtmlFile(path)` | HTML |
 | `SendFile(path)` | A file, with `ETag`, `Last-Modified`, `Range` and conditional requests handled |
 | `SendFile(bytes, mime)` | A byte array with a content type |
 | `Redirect(url, status)` | A redirect (301, 302, 303, 307 or 308) |
-| `SendCode(status)`, `E400()`, `E401()`, `E404()`, `E500()` | A status with no body |
+| `SendCode(status)` | A status with no body |
 | `InitStream` / `AddStreamChunk` / `EndStream` | A [streamed](streaming.md) body |
 
 ## Headers and cookies
@@ -37,7 +38,7 @@ into a header without validating it, but a mistake cannot split the response.
 * **Exactly one response.** If a handler returns without sending, the connection is closed and the client sees an empty reply.
 * **Declared length.** Every response states its length (or is chunked), so the connection can be reused by the next request.
 * **`HEAD`.** A `HEAD` request is answered by the `GET` handler with the same headers and no body; you do not write anything for it.
-* **Raw bytes.** `Response.Send(byte[])` writes bytes exactly as given, with no status line or headers, and closes the connection afterwards.
+* **Raw bytes.** `Response.SendRaw(byte[])` writes bytes exactly as given, with no status line or headers, and closes the connection afterwards.
   Use `SendFile(bytes, mime)` to send a body.
 * **Status text.** All registered status codes are sent with their standard reason phrase.
 * **Compression.** With `Compression.Enabled`, text-like bodies of at least 1 KB are compressed when the client accepts it, see
@@ -45,12 +46,10 @@ into a header without validating it, but a mistake cannot split the response.
 
 ## JSON
 
-`Json(object)` serializes with indentation and public fields by default. For compact output, which is faster and smaller, use
-`Json(obj, status, includeFields: false, writeIndented: false)` or your own `JsonSerializerOptions`:
+`Json(object)` serializes with indentation and public fields by default. For compact output, which is faster and smaller, pass your
+own `JsonSerializerOptions`:
 
-```csharp
-res.Json(order, new JsonSerializerOptions(JsonSerializerDefaults.Web), 200);
-```
+@sample response-json-options
 
-> [!NOTE]
-> `res.Json("a string")` does not compile because it matches two overloads. Send text with `res.Send(text, "application/json")`.
+A string that already is JSON goes out with `JsonText`. `Json("text")` does not compile: it would encode the string a second time; if
+that is what you want, write `Json((object) "text")`.

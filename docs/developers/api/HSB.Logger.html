@@ -57,6 +57,7 @@
 <tr><td><code>bool Enabled { get; set; }</code></td><td>Logs requests, routes, rejections and errors. Also makes 5xx pages show exception details: keep it off in production.</td></tr>
 <tr><td><code>LogLevel LogLevel { get; set; }</code></td><td>Minimum level written to the log file.</td></tr>
 <tr><td><code>string LogPath { get; set; }</code></td><td>Log file path.</td></tr>
+<tr><td><code>Action&lt;LogLevel, string&gt; Sink { get; set; }</code></td><td>Receives every message with its level, whatever <code>Verbose</code>, <code>Enabled</code> and <code>LogLevel</code> say: this is where another logging library is connected. It is called from the threads that serve requests; what it throws is ignored.</td></tr>
 <tr><td><code>bool Verbose { get; set; }</code></td><td>Write the log to the console as well.</td></tr>
 </tbody></table>
 <h2 id="methods">Methods</h2>

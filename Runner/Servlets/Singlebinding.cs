@@ -13,12 +13,12 @@ public class SingleBinding
     [Get("/")]
     private void Get()
     {
-        res.SendHtmlContent($"<h1>Prova GET -> {req.Url}</h1>\nParams:{req.Parameters.DictToString()}");
+        res.SendHtmlContent($"<h1>Prova GET -> {req.Path}</h1>\nParams:{req.Parameters.DictToString()}");
     }
 
     [Post("/")]
     private void Post()
     {
-        res.SendHtmlContent($"<h1>Prova POST -> {req.Url}</h1>");
+        res.SendHtmlContent($"<h1>Prova POST -> {req.Path}</h1>");
     }
 }

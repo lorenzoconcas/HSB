@@ -50,11 +50,11 @@
 <h2 id="constructors">Constructors</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>Session()</code></td><td></td></tr>
-<tr><td><code>Session(long expirationTime)</code></td><td></td></tr>
+<tr><td><code>Session(DateTimeOffset? expiresAt)</code></td><td></td></tr>
 </tbody></table>
 <h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>long ExpirationTime { get; set; }</code></td><td></td></tr>
+<tr><td><code>DateTimeOffset? ExpiresAt { get; set; }</code></td><td>When the session stops being valid; null means it never does.</td></tr>
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>

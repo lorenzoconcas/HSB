@@ -92,9 +92,9 @@ internal static class PathUtils
     
     public static bool SafeRequestOrBan(Configuration c, Request req, Response res)
     {
-        if (!PathUtils.IsUnsafePath(req.Url)) return false;
+        if (!PathUtils.IsUnsafePath(req.Path)) return false;
 
-        c.Log.Warning($"{req.Method} '{req.Url}' 200 (Requested unsafe path, ignoring request)");
+        c.Log.Warning($"{req.Method} '{req.Path}' 200 (Requested unsafe path, ignoring request)");
         new Error(res, c, "", HttpCodes.NOT_FOUND).Throw();
 
         if (!c.IpAutoblock) return true;

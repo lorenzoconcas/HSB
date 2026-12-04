@@ -79,8 +79,12 @@ config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/download&quot;<
 <td>A text body (UTF-8). The default type is <code>text/plain</code></td>
 </tr>
 <tr>
-<td><code>Json(object, status)</code> / <code>SendJson</code></td>
+<td><code>Json(object, status)</code></td>
 <td>An object serialized with <code>System.Text.Json</code></td>
+</tr>
+<tr>
+<td><code>JsonText(string, status)</code></td>
+<td>Text that already is JSON</td>
 </tr>
 <tr>
 <td><code>SendHtmlContent(html)</code>, <code>SendHtmlFile(path)</code></td>
@@ -99,7 +103,7 @@ config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/download&quot;<
 <td>A redirect (301, 302, 303, 307 or 308)</td>
 </tr>
 <tr>
-<td><code>SendCode(status)</code>, <code>E400()</code>, <code>E401()</code>, <code>E404()</code>, <code>E500()</code></td>
+<td><code>SendCode(status)</code></td>
 <td>A status with no body</td>
 </tr>
 <tr>
@@ -134,21 +138,19 @@ into a header without validating it, but a mistake cannot split the response.</p
 <li><strong>Exactly one response.</strong> If a handler returns without sending, the connection is closed and the client sees an empty reply.</li>
 <li><strong>Declared length.</strong> Every response states its length (or is chunked), so the connection can be reused by the next request.</li>
 <li><strong><code>HEAD</code>.</strong> A <code>HEAD</code> request is answered by the <code>GET</code> handler with the same headers and no body; you do not write anything for it.</li>
-<li><strong>Raw bytes.</strong> <code>Response.Send(byte[])</code> writes bytes exactly as given, with no status line or headers, and closes the connection afterwards.
+<li><strong>Raw bytes.</strong> <code>Response.SendRaw(byte[])</code> writes bytes exactly as given, with no status line or headers, and closes the connection afterwards.
 Use <code>SendFile(bytes, mime)</code> to send a body.</li>
 <li><strong>Status text.</strong> All registered status codes are sent with their standard reason phrase.</li>
 <li><strong>Compression.</strong> With <code>Compression.Enabled</code>, text-like bodies of at least 1 KB are compressed when the client accepts it, see
 <a href="static-files.html">Static files and compression</a>.</li>
 </ul>
 <h2 id="json">JSON</h2>
-<p><code>Json(object)</code> serializes with indentation and public fields by default. For compact output, which is faster and smaller, use
-<code>Json(obj, status, includeFields: false, writeIndented: false)</code> or your own <code>JsonSerializerOptions</code>:</p>
-<pre data-lang="C#"><code>res.<span class="tok-t">Json</span>(order, <span class="tok-k">new</span> <span class="tok-t">JsonSerializerOptions</span>(<span class="tok-t">JsonSerializerDefaults</span>.<span class="tok-t">Web</span>), <span class="tok-n">200</span>);
+<p><code>Json(object)</code> serializes with indentation and public fields by default. For compact output, which is faster and smaller, pass your
+own <code>JsonSerializerOptions</code>:</p>
+<pre data-lang="C#"><code>res.<span class="tok-t">Json</span>(order, <span class="tok-n">200</span>, <span class="tok-k">new</span> <span class="tok-t">System</span>.<span class="tok-t">Text</span>.<span class="tok-t">Json</span>.<span class="tok-t">JsonSerializerOptions</span>(<span class="tok-t">System</span>.<span class="tok-t">Text</span>.<span class="tok-t">Json</span>.<span class="tok-t">JsonSerializerDefaults</span>.<span class="tok-t">Web</span>));
 </code></pre>
-<div class="markdown-alert markdown-alert-note">
-<p class="markdown-alert-title"><svg viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p>
-<p><code>res.Json(&quot;a string&quot;)</code> does not compile because it matches two overloads. Send text with <code>res.Send(text, &quot;application/json&quot;)</code>.</p>
-</div>
+<p>A string that already is JSON goes out with <code>JsonText</code>. <code>Json(&quot;text&quot;)</code> does not compile: it would encode the string a second time; if
+that is what you want, write <code>Json((object) &quot;text&quot;)</code>.</p>
 
 <p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/guides/responses.md" rel="noopener">Edit this page on GitHub</a></p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/requests.html"><small>Previous</small>Requests</a><a class="next" href="../guides/middleware.html"><small>Next</small>Middleware</a></nav>

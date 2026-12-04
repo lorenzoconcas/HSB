@@ -91,7 +91,7 @@ routes taking the same method and path, or a `[StreamBody]` route that wants val
 
 ## Pitfalls
 
-* `res.Json("literal string")` does not compile (it matches two overloads). Pass an object, or use `res.Send(json, "application/json")`.
+* A string that already is JSON is sent with `res.JsonText(json)`; `res.Json(...)` serializes objects.
 * Between two minimal routes with the same method and path, or a minimal route and a controller route, the minimal one registered first
   wins; the server logs a warning.
 * Handlers must send exactly one response. See [How HSB works](../concepts.md#rules-to-keep-in-mind).

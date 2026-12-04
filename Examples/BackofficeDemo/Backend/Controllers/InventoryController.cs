@@ -16,14 +16,14 @@ public sealed class InventoryController
     [RequireAuth]
     public void Adjustments()
     {
-        res.SendJson(BackofficeApplication.Current.InventoryService.List());
+        res.Json(BackofficeApplication.Current.InventoryService.List());
     }
 
     [Get("/low-stock")]
     [RequireAuth]
     public void LowStock()
     {
-        res.SendJson(BackofficeApplication.Current.InventoryService.LowStock());
+        res.Json(BackofficeApplication.Current.InventoryService.LowStock());
     }
 
     [Post("/adjustments")]
@@ -56,6 +56,6 @@ public sealed class InventoryController
             return;
         }
 
-        res.SendJson(adjustment, 201);
+        res.Json(adjustment, 201);
     }
 }

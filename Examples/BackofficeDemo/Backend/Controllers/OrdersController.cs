@@ -21,7 +21,7 @@ public sealed class OrdersController
         var search = QueryHelpers.ReadString(req, "search");
         var status = QueryHelpers.ReadString(req, "status");
 
-        res.SendJson(BackofficeApplication.Current.OrderService.List(search, status, page, pageSize));
+        res.Json(BackofficeApplication.Current.OrderService.List(search, status, page, pageSize));
     }
 
     [Get("/:id")]
@@ -35,7 +35,7 @@ public sealed class OrdersController
             return;
         }
 
-        res.SendJson(order);
+        res.Json(order);
     }
 
     [Post("/")]
@@ -56,7 +56,7 @@ public sealed class OrdersController
             return;
         }
 
-        res.SendJson(order, 201);
+        res.Json(order, 201);
     }
 
     [Put("/:id/status")]
@@ -77,7 +77,7 @@ public sealed class OrdersController
             return;
         }
 
-        res.SendJson(updated);
+        res.Json(updated);
     }
 
     [Post("/:id/attachment")]
@@ -100,7 +100,7 @@ public sealed class OrdersController
             return;
         }
 
-        res.SendJson(updated);
+        res.Json(updated);
     }
 
     [Get("/export.csv")]

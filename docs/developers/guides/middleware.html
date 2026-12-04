@@ -54,7 +54,7 @@ and before routing.</p>
     <span class="tok-k">await</span> next();   <span class="tok-c">// the rest of the pipeline, handler included</span>
 
     <span class="tok-k">var</span> ms = <span class="tok-t">Stopwatch</span>.<span class="tok-t">GetElapsedTime</span>(started).<span class="tok-t">TotalMilliseconds</span>;
-    <span class="tok-t">Console</span>.<span class="tok-t">WriteLine</span>(<span class="tok-s">$&quot;{ctx.Request.Method} {ctx.Request.Url} took {ms:0.0} ms&quot;</span>);
+    <span class="tok-t">Console</span>.<span class="tok-t">WriteLine</span>(<span class="tok-s">$&quot;{ctx.Request.Method} {ctx.Request.Path} took {ms:0.0} ms&quot;</span>);
 });
 </code></pre>
 <p>Anything after <code>await next()</code> runs once the rest of the pipeline, handler included, has finished. A middleware that does not call <code>next()</code>

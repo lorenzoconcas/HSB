@@ -66,8 +66,7 @@ public partial class Request
     public bool IsTls { get; }
 
     //Auth structs
-    private Tuple<string, string>? basicAuth;
-    private OAuth10Information? oAuth10Information;
+    private (string User, string Password)? basicAuth;
     private string oAuth20Token = "";
     private Session? session;
     private readonly object sessionLock = new();
@@ -155,11 +154,8 @@ public partial class Request
     /// </summary>
     public HttpProtocol Protocol  { get; private set; } = HttpProtocol.Unknown;
 
-    /// <summary>
-    /// Return the url of the request
-    /// </summary>
-    public string Url { get; private set; } = "";
-    public string Path => Url;
+    /// <summary>The path of the request, without the query string.</summary>
+    public string Path { get; private set; } = "";
     public string QueryString => queryString;
     public string RawTarget => rawTarget;
 
@@ -192,7 +188,7 @@ public partial class Request
     /// <summary>
     /// Return the headers
     /// </summary>
-    public Dictionary<string, string> Headers => headers;
+    public IReadOnlyDictionary<string, string> Headers => headers;
     /// <summary>
     /// Return the unparsed headers
     /// </summary>
@@ -200,7 +196,10 @@ public partial class Request
     /// <summary>
     /// Return the parameters
     /// </summary>
-    public Dictionary<string, string> Parameters => parameters;
+    public IReadOnlyDictionary<string, string> Parameters => parameters;
+
+    /// <summary>For the router, which adds the values of the <c>:name</c> segments.</summary>
+    internal IDictionary<string, string> RouteValues => parameters;
     public IDictionary<string, object?> Items => items;
     /// <summary>
     /// Returns the session of the request, creating it on first use. A new session adds the <c>hsbst</c> cookie to
@@ -225,10 +224,8 @@ public partial class Request
     /// <summary>The cookies the client sent (name to value; names are case-insensitive).</summary>
     public IReadOnlyDictionary<string, string> Cookies =>
         cookies.ToDictionary(c => c.Key, c => c.Value.Value, StringComparer.OrdinalIgnoreCase);
-    public Tuple<string, string>? GetBasicAuthInformation() => basicAuth;
-    public OAuth10Information? GetOAuth1_0Information() => oAuth10Information;
-
-
+    /// <summary>User name and password of a Basic <c>Authorization</c> header, or null. Nothing is verified.</summary>
+    public (string User, string Password)? GetBasicAuthInformation() => basicAuth;
     /// <summary>
     /// Test if a request contains a JSON document in the body
     /// </summary>
@@ -338,18 +335,12 @@ public partial class Request
         Terminal.Info(reqText);
         Terminal.Debug("\n====================");
         Terminal.Info($"Has basic auth? {basicAuth != null}");
-        if (basicAuth != null)
-            Terminal.Info(basicAuth);
-        Terminal.Info($"Has oauth1.0? {oAuth10Information != null}");
-        if (oAuth10Information != null)
-            Terminal.Info(oAuth10Information);
-
         Terminal.Info($"Has oAuth2.0? {oAuth20Token != ""}"); // never log the token itself
 
     }
     public override string ToString()
     {
-        string str = Method.ToString() + " - " + Url + " - " + Protocol.ToString();
+        string str = Method.ToString() + " - " + Path + " - " + Protocol.ToString();
         return str;
     }
 

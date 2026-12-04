@@ -59,7 +59,7 @@ config.<span class="tok-t">Use</span>(<span class="tok-k">async</span> (<span cl
     <span class="tok-k">catch</span> (<span class="tok-t">Exception</span> e)
     {
         <span class="tok-k">var</span> id = <span class="tok-t">Guid</span>.<span class="tok-t">NewGuid</span>().<span class="tok-t">ToString</span>(<span class="tok-s">&quot;N&quot;</span>)[..<span class="tok-n">8</span>];
-        log(<span class="tok-k">new</span> <span class="tok-t">InvalidOperationException</span>(<span class="tok-s">$&quot;error {id} on {ctx.Request.Url}&quot;</span>, e));
+        log(<span class="tok-k">new</span> <span class="tok-t">InvalidOperationException</span>(<span class="tok-s">$&quot;error {id} on {ctx.Request.Path}&quot;</span>, e));
         ctx.<span class="tok-t">Response</span>.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;internal_error&quot;</span>, id }, <span class="tok-n">500</span>);
     }
 });
@@ -126,7 +126,7 @@ config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/jobs&quot;</sp
     {
         <span class="tok-k">var</span> name = <span class="tok-t">Path</span>.<span class="tok-t">GetFileName</span>(req.<span class="tok-t">Parameters</span>[<span class="tok-s">&quot;name&quot;</span>]);        <span class="tok-c">// never use the raw value as a path</span>
         <span class="tok-k">var</span> path = <span class="tok-t">Path</span>.<span class="tok-t">Combine</span>(<span class="tok-t">ReportsFolder</span>, name);
-        <span class="tok-k">if</span> (!<span class="tok-t">File</span>.<span class="tok-t">Exists</span>(path)) { res.E404(); <span class="tok-k">return</span>; }
+        <span class="tok-k">if</span> (!<span class="tok-t">File</span>.<span class="tok-t">Exists</span>(path)) { res.<span class="tok-t">SendCode</span>(<span class="tok-t">HttpCodes</span>.<span class="tok-t">NOT_FOUND</span>); <span class="tok-k">return</span>; }
 
         res.<span class="tok-t">SendFile</span>(path);                                          <span class="tok-c">// ETag, Range and 304 come for free</span>
     }

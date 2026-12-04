@@ -214,7 +214,7 @@ with exactly one slash, however you write them.</li>
 </ol>
 <h2 id="pitfalls">Pitfalls</h2>
 <ul>
-<li><code>res.Json(&quot;literal string&quot;)</code> does not compile (it matches two overloads). Pass an object, or use <code>res.Send(json, &quot;application/json&quot;)</code>.</li>
+<li>A string that already is JSON is sent with <code>res.JsonText(json)</code>; <code>res.Json(...)</code> serializes objects.</li>
 <li>Between two minimal routes with the same method and path, or a minimal route and a controller route, the minimal one registered first
 wins; the server logs a warning.</li>
 <li>Handlers must send exactly one response. See <a href="../concepts.html#rules-to-keep-in-mind">How HSB works</a>.</li>

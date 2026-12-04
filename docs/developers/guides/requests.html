@@ -50,7 +50,7 @@ you answer it.</p>
 <pre data-lang="C#"><code>config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/inspect&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
 {
     <span class="tok-k">var</span> method = req.<span class="tok-t">Method</span>;                          <span class="tok-c">// HttpMethod.Get</span>
-    <span class="tok-k">var</span> path = req.<span class="tok-t">Url</span>;                               <span class="tok-c">// &quot;/inspect&quot;</span>
+    <span class="tok-k">var</span> path = req.<span class="tok-t">Path</span>;                              <span class="tok-c">// &quot;/inspect&quot;</span>
     <span class="tok-k">var</span> page = req.<span class="tok-t">Parameters</span>.<span class="tok-t">GetValueOrDefault</span>(<span class="tok-s">&quot;page&quot;</span>, <span class="tok-s">&quot;1&quot;</span>);     <span class="tok-c">// ?page=2</span>
     <span class="tok-k">var</span> agent = req.<span class="tok-t">Headers</span>.<span class="tok-t">GetValueOrDefault</span>(<span class="tok-s">&quot;User-Agent&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     <span class="tok-k">var</span> from = req.<span class="tok-t">ClientIp</span>;
@@ -71,7 +71,7 @@ you answer it.</p>
 <td><code>HttpMethod.Get</code>, <code>Post</code>, ...</td>
 </tr>
 <tr>
-<td><code>Url</code> / <code>Path</code></td>
+<td><code>Path</code></td>
 <td>The path without the query string (<code>/inspect</code>)</td>
 </tr>
 <tr>

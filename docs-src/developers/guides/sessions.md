@@ -13,7 +13,7 @@ A session stores values on the server for one visitor, identified by the cookie 
 
 * **Created on first use.** `req.GetSession()` creates the session when the request has no valid cookie, and adds the cookie to the
   response. Requests that never ask for a session cost nothing and set no cookie. Call it **before** you send the response.
-* **The cookie** has a 128-bit random value, `HttpOnly`, `SameSite=Lax`, `Path=/`, an expiry of one day (`DefaultSessionExpirationTime`),
+* **The cookie** has a 128-bit random value, `HttpOnly`, `SameSite=Lax`, `Path=/`, an expiry of one day (`config.SessionLifetime`),
   and `Secure` when the request came over TLS.
 * **One store per server**: another `Server` in the same process does not see these sessions unless you assign it the same store
   (`second.Sessions = first.Sessions;`). Browsers do not separate cookies by port, so two servers with separate stores on the same host

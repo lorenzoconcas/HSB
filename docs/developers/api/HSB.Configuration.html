@@ -64,7 +64,6 @@
 <tr><td><code>Dictionary&lt;string, Cookie&gt; CustomGlobalCookies { get; }</code></td><td>Gets all global cookies</td></tr>
 <tr><td><code>Dictionary&lt;string, string&gt; CustomGlobalHeaders { get; }</code></td><td>Gets all global HTTP Response headers</td></tr>
 <tr><td><code>string CustomServerName { get; set; }</code></td><td>When set, the server will use this name instead of the default one (default is: HSB-#/assembly_version (os_version)) This value will also override the server name inside the error pages</td></tr>
-<tr><td><code>ulong DefaultSessionExpirationTime { get; set; }</code></td><td>How long a session lives, in ticks (default: one day, <code>TimeSpan.FromDays(1).Ticks</code>).</td></tr>
 <tr><td><code>bool DiscoverControllers { get; set; }</code></td><td>Whether the server serves every class marked <code>[Controller]</code> found in the loaded assemblies (default). Turn it off to serve only the ones given to <code>AddController``1</code>.</td></tr>
 <tr><td><code>string EmbeddedResourcePrefix { get; set; }</code></td><td>If ServeEmbeddedResource is set to true, this will be prepended to the requested resource ex: if the requested resource is /index.html and the prefix is set to &quot;www&quot; the server will search for the resource in the assembly resources at www/index.html</td></tr>
 <tr><td><code>bool HideBranding { get; set; }</code></td><td>Hide the HSB logo on startup</td></tr>
@@ -79,6 +78,7 @@
 <tr><td><code>string PublicUrl { get; set; }</code></td><td>When this field is set, it will be used for Unsecure SSL requests upgrade</td></tr>
 <tr><td><code>SecurityOptions Security { get; }</code></td><td></td></tr>
 <tr><td><code>bool ServeEmbeddedResource { get; set; }</code></td><td>If set to true, the server will try to search for the requested resource in the assembly resources if fails to find it, the usual chain of execution will be followed</td></tr>
+<tr><td><code>TimeSpan SessionLifetime { get; set; }</code></td><td>How long a new session lives (default: one day).</td></tr>
 <tr><td><code>SessionManager Sessions { get; set; }</code></td><td>The sessions of the server. Each configuration has its own store; assign the same one to two configurations to share it.</td></tr>
 <tr><td><code>SslConfiguration Ssl { get; set; }</code></td><td>Contains the SSL configuration properties</td></tr>
 <tr><td><code>string StaticCacheControl { get; set; }</code></td><td>Optional <code>Cache-Control</code> value for files served by <code>SendFile</code>, for example <code>public, max-age=3600</code>.</td></tr>

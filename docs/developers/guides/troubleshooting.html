@@ -116,7 +116,7 @@
 </tr>
 <tr>
 <td><strong><code>res.Json(&quot;text&quot;)</code> does not compile</strong></td>
-<td>Two overloads match a string. Use <code>res.Send(text, &quot;application/json&quot;)</code></td>
+<td>A string that already is JSON is sent with <code>res.JsonText(text)</code></td>
 </tr>
 <tr>
 <td><strong>A route works with curl but not from the browser</strong></td>
@@ -142,7 +142,11 @@
 </table>
 <h2 id="reporting-a-problem">Reporting a problem</h2>
 <p>Include the HSB version (<code>Server</code> logs it at start), the request as sent (<code>curl -v</code> output), the response headers and what the server logged with
-<code>config.Log.Enabled = true</code>. Security issues should be reported privately, see <a href="https://github.com/lorenzoconcas/HSB/blob/main/SECURITY.md"><code>SECURITY.md</code></a>.</p>
+<code>config.Log.Enabled = true</code>. To send the messages to your own logging, set <code>config.Log.Sink</code>:</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">Log</span>.<span class="tok-t">Verbose</span> = <span class="tok-k">false</span>;                                     <span class="tok-c">// nothing on the console</span>
+config.<span class="tok-t">Log</span>.<span class="tok-t">Sink</span> = (level, message) =&gt; write(level.<span class="tok-t">ToString</span>(), message);
+</code></pre>
+<p>Security issues should be reported privately, see <a href="https://github.com/lorenzoconcas/HSB/blob/main/SECURITY.md"><code>SECURITY.md</code></a>.</p>
 
 <p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/guides/troubleshooting.md" rel="noopener">Edit this page on GitHub</a></p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/performance.html"><small>Previous</small>Performance tuning</a><span></span></nav>

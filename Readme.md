@@ -427,8 +427,8 @@ Use streaming for:
 
 `Response` includes helpers for:
 
-* `Send(...)` for text or bytes;
-* `Json(...)` and `SendJson(...)`;
+* `Send(...)` for text and `SendRaw(...)` for bytes written as they are;
+* `Json(...)` and `JsonText(...)`;
 * `SendFile(...)`;
 * `SendHtmlFile(...)` and `SendHtmlContent(...)`;
 * `Redirect(...)`;

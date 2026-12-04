@@ -1,4 +1,5 @@
-﻿using HSB;
+﻿using HSB.Constants;
+using HSB;
 var c2 = new Configuration()
 {
     Port = 8082
@@ -48,7 +49,7 @@ c1.Get("/", (Request req, Response res) =>
     //How?
     var reject = serverCors.IsRequestAllowed(req);
     if(reject) {
-        res.E404();
+        res.SendCode(HttpCodes.NOT_FOUND);
         return;
     }
     res.Json(new

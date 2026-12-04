@@ -72,7 +72,7 @@ public static class CoreSamples
         config.Get("/inspect", (Request req, Response res) =>
         {
             var method = req.Method;                          // HttpMethod.Get
-            var path = req.Url;                               // "/inspect"
+            var path = req.Path;                              // "/inspect"
             var page = req.Parameters.GetValueOrDefault("page", "1");     // ?page=2
             var agent = req.Headers.GetValueOrDefault("User-Agent", "");
             var from = req.ClientIp;

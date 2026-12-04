@@ -15,7 +15,7 @@ you answer it.
 | Member | What it holds |
 |---|---|
 | `Method` | `HttpMethod.Get`, `Post`, ... |
-| `Url` / `Path` | The path without the query string (`/inspect`) |
+| `Path` | The path without the query string (`/inspect`) |
 | `QueryString`, `RawTarget` | The part after `?`, and the request target exactly as sent |
 | `Parameters` | Query string values and, for controllers, `:route` values (URL-decoded). Last value wins when a name repeats |
 | `Headers` | Case-insensitive; repeated headers are joined with `, ` (except those that must not repeat, which are refused) |

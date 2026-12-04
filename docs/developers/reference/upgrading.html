@@ -98,6 +98,22 @@
 <td><code>SSL_PORT_MODE.DUAL_PORT</code> → <code>SslPortMode.DualPort</code>, <code>BLOCK_MODE.OKLIST</code>/<code>BANLIST</code> → <code>BlockMode.AllowList</code>/<code>BanList</code>, <code>TLSVersion.TLS_1_2</code> → <code>TlsVersion.Tls12</code>, <code>HttpProtocol.HTTP1_1</code> → <code>HttpProtocol.Http11</code>, <code>CookiePriority.LOW</code> → <code>CookiePriority.Low</code>. Numbers in JSON files keep their meaning</td>
 </tr>
 <tr>
+<td>Responses</td>
+<td><code>SendJson</code> → <code>Json</code>; <code>Json(string)</code> → <code>JsonText</code> (the compiler stops you); <code>Json(o, status, includeFields, writeIndented)</code> and <code>Json(o, options, status)</code> → <code>Json(o, status, options)</code>; <code>Send(int)</code> and <code>E404()</code> → <code>SendCode</code>; <code>Send(bytes)</code> → <code>SendRaw</code>; <code>SendObject</code> is gone</td>
+</tr>
+<tr>
+<td>Requests</td>
+<td><code>Url</code> → <code>Path</code>; <code>Headers</code> and <code>Parameters</code> are read-only; <code>GetBasicAuthInformation()</code> returns <code>(User, Password)</code>; OAuth 1.0 support is removed</td>
+</tr>
+<tr>
+<td>Sessions</td>
+<td><code>Session.ExpirationTime</code> (ticks) → <code>ExpiresAt</code> (<code>DateTimeOffset?</code>); <code>DefaultSessionExpirationTime</code> → <code>SessionLifetime</code> (<code>TimeSpan</code>; the old JSON key is still read); <code>CreateSession(uuid, data)</code> is gone</td>
+</tr>
+<tr>
+<td>Server</td>
+<td><code>GetConfiguration()</code> → the <code>Configuration</code> property</td>
+</tr>
+<tr>
 <td>Experimental TLS</td>
 <td>Removed, with <code>SslHandler</code> and <code>AllowExperimentalHsbTls</code></td>
 </tr>

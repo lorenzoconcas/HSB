@@ -18,6 +18,6 @@ public class JsonResponse
     [Post("/")]
     private void Post()
     {
-        res.Json<string>("{'success':true}");
+        res.JsonText("{\"success\":true}");
     }
 }

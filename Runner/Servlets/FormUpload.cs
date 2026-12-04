@@ -31,7 +31,7 @@ public class Form
         var form = req.GetFormData();
         if (form == null)
         {
-            res.Send(HttpCodes.INTERNAL_SERVER_ERROR);
+            res.SendCode(HttpCodes.INTERNAL_SERVER_ERROR);
             return;
         }
 

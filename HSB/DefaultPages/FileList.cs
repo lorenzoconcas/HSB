@@ -20,9 +20,9 @@ internal class FileList(Request req, Response res, Configuration configuration)
                 cd = configuration.StaticFolderPath;
             }
 
-            var url = NormalizeIfWindows(SafeUnescape(req.Url));
+            var url = NormalizeIfWindows(SafeUnescape(req.Path));
             var cwd = cd;
-            var rootRequested = req.Url == "/";
+            var rootRequested = req.Path == "/";
 
 
             /*
@@ -39,7 +39,7 @@ internal class FileList(Request req, Response res, Configuration configuration)
             // Containment check: ".." segments, absolute paths ("//etc/passwd") and sibling folders are refused.
             if (!PathUtils.TryResolveUnderRoot(cd, url, out var filePath))
             {
-                configuration.Log.Warning($"{req.Method} '{req.Url}' 404 (path outside the served folder)");
+                configuration.Log.Warning($"{req.Method} '{req.Path}' 404 (path outside the served folder)");
                 new Error(res, configuration, "Page not found", HttpCodes.NOT_FOUND).Throw();
                 return;
             }
@@ -52,7 +52,7 @@ internal class FileList(Request req, Response res, Configuration configuration)
             }
 
             var fileList = "";
-            if (req.Url != "/")
+            if (req.Path != "/")
             {
                 fileList = "<div class='row'><a href='/'>.</a><br/></div>";
                 fileList += $"<div class='row'><a href='{WebUtility.HtmlEncode(Path.GetRelativePath(cd, cwd))}'>..</a></br/></div>";
@@ -100,7 +100,7 @@ internal class FileList(Request req, Response res, Configuration configuration)
         }
         catch (Exception e)
         {
-            configuration.Log.Error($"{req.Method} '{req.Url}' 500 (Internal Server Error)\n{e}");
+            configuration.Log.Error($"{req.Method} '{req.Path}' 500 (Internal Server Error)\n{e}");
             new Error(res, configuration, e.ToString(), HttpCodes.INTERNAL_SERVER_ERROR).Throw();
         }
     }

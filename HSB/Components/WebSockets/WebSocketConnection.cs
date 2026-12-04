@@ -24,7 +24,7 @@ public sealed class WebSocketConnection
         Id = Guid.NewGuid().ToString("N");
         Request = request;
         Response = response;
-        Path = WebSocketRouter.NormalizePath(request.Url);
+        Path = WebSocketRouter.NormalizePath(request.Path);
         Headers = new Dictionary<string, string>(request.Headers, StringComparer.OrdinalIgnoreCase);
         Query = new Dictionary<string, string>(request.Parameters, StringComparer.OrdinalIgnoreCase);
         this.endpoint = endpoint;

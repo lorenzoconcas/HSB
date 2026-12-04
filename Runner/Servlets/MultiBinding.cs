@@ -35,11 +35,11 @@ public class MultiBinding
 
     private void SendGet()
     {
-        res.SendHtmlContent($"<h1>Hello GET -> {req.Url}</h1>");
+        res.SendHtmlContent($"<h1>Hello GET -> {req.Path}</h1>");
     }
 
     private void SendPost()
     {
-        res.SendHtmlContent($"<h1>Hello POST -> {req.Url}</h1>");
+        res.SendHtmlContent($"<h1>Hello POST -> {req.Path}</h1>");
     }
 }

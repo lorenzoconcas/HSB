@@ -19,7 +19,7 @@ c.Post("/form", (Request req, Response res) =>
 {
     if (!req.IsFormUpload())
     {
-        res.Send(HttpCodes.BAD_REQUEST);
+        res.SendCode(HttpCodes.BAD_REQUEST);
         return;
     }
     var form = req.GetFormData();

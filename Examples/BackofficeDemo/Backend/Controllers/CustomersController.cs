@@ -20,7 +20,7 @@ public sealed class CustomersController
         var pageSize = QueryHelpers.ReadInt(req, "pageSize", 12, 1, 100);
         var search = QueryHelpers.ReadString(req, "search");
 
-        res.SendJson(BackofficeApplication.Current.CustomerService.List(search, page, pageSize));
+        res.Json(BackofficeApplication.Current.CustomerService.List(search, page, pageSize));
     }
 
     [Get("/:id")]
@@ -34,7 +34,7 @@ public sealed class CustomersController
             return;
         }
 
-        res.SendJson(customer);
+        res.Json(customer);
     }
 
     [Post("/")]
@@ -54,7 +54,7 @@ public sealed class CustomersController
         }
 
         var user = req.GetAuthContext()?.Username ?? "unknown";
-        res.SendJson(BackofficeApplication.Current.CustomerService.Create(request, user), 201);
+        res.Json(BackofficeApplication.Current.CustomerService.Create(request, user), 201);
     }
 
     [Put("/:id")]
@@ -75,13 +75,13 @@ public sealed class CustomersController
             return;
         }
 
-        res.SendJson(updated);
+        res.Json(updated);
     }
 
     [Get("/:id/orders")]
     [RequireAuth]
     public void Orders([NamedParameter("id", true)] string id)
     {
-        res.SendJson(BackofficeApplication.Current.OrderService.ByCustomer(id));
+        res.Json(BackofficeApplication.Current.OrderService.ByCustomer(id));
     }
 }

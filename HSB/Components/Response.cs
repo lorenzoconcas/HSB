@@ -92,11 +92,11 @@ public partial class Response
     #region Global Send methods
 
     /// <summary>
-    /// Send an un modified byte array to the socket
+    /// Writes bytes to the connection as they are: no status line and no headers are added
     /// </summary>
     /// <param name="data"></param>
     /// <param name="disconnect"></param>
-    public void Send(byte[] data, bool disconnect = true)
+    public void SendRaw(byte[] data, bool disconnect = true)
     {
         // Raw bytes: HSB cannot know whether they form a complete, framed HTTP response, so the connection
         // is not reused after them.
@@ -239,7 +239,7 @@ public partial class Response
     /// <param name="statusCode"></param>
     /// <param name="customHeaders"></param>
     /// <param name="mime"></param>
-    public void SendObject(object? obj, string fileName = "", int statusCode = HttpCodes.OK, string mime = "text/plain",
+    internal void SendObject(object? obj, string fileName = "", int statusCode = HttpCodes.OK, string mime = "text/plain",
         Dictionary<string, string>? customHeaders = null)
     {
         switch (obj)
@@ -260,7 +260,7 @@ public partial class Response
                 SendFile(filePart, statusCode, customHeaders);
                 break;
             default:
-                SendJson(obj, statusCode, false, true);
+                Json(obj, statusCode, new JsonSerializerOptions {WriteIndented = true});
                 break;
         }
     }
@@ -289,15 +289,6 @@ public partial class Response
         var resp = GetHeaders(statusCode, 0, MimeTypeUtils.TEXT_PLAIN);
 
         SendInternal(Encoding.UTF8.GetBytes(resp), disconnect: true, throwOnError: false);
-    }
-
-    /// <summary>
-    /// Shorthand for SendCode
-    /// </summary>
-    /// <param name="statusCode"></param>
-    public void Send(int statusCode)
-    {
-        SendCode(statusCode);
     }
 
     #endregion

@@ -12,12 +12,12 @@ public class PostWithAuth
     [Get("/")]
     private void Get()
     {
-        res.Send(HttpCodes.NOT_IMPLEMENTED);
+        res.SendCode(HttpCodes.NOT_IMPLEMENTED);
     }
 
     [Post("/")]
     private void Post()
     {
-        res.Send(HttpCodes.NOT_IMPLEMENTED);
+        res.SendCode(HttpCodes.NOT_IMPLEMENTED);
     }
 }

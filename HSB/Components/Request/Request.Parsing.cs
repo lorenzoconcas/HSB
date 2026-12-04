@@ -17,7 +17,7 @@ public partial class Request
         if (string.IsNullOrWhiteSpace(reqText))
         {
             //empty request
-            Url = "/";
+            Path = "/";
             Protocol = HttpProtocol.Http10;
             Method = HttpMethod.Get;
             body = "";
@@ -61,18 +61,18 @@ public partial class Request
             }
 
             string[] targetParts = rawTarget.Split('?', 2);
-            Url = targetParts[0];
+            Path = targetParts[0];
             queryString = targetParts.Length == 2 ? targetParts[1] : string.Empty;
 
-            if (string.IsNullOrWhiteSpace(Url))
+            if (string.IsNullOrWhiteSpace(Path))
             {
-                Url = "/";
+                Path = "/";
             }
 
-            if (!Url.StartsWith('/') && Url.EndsWith('/'))
+            if (!Path.StartsWith('/') && Path.EndsWith('/'))
             {
                 //delete last "/" if url is like "example.com/"
-                Url = Url[..^1];
+                Path = Path[..^1];
             }
 
             Protocol = HttpUtils.GetProtocol(firstLine[2]);
@@ -93,7 +93,6 @@ public partial class Request
             }
 
             ExtractAuthData();
-            TryExtractAndSetOAuth1_0();
 
             //oAuth2.0 token 
             if (parameters.TryGetValue("access_token", out string? tkn))
@@ -259,7 +258,7 @@ public partial class Request
 
                 if (credentials.Length == 2)
                 {
-                    basicAuth = new Tuple<string, string>(credentials[0], credentials[1]);
+                    basicAuth = (credentials[0], credentials[1]);
                 }
             }
             catch
@@ -343,14 +342,6 @@ public partial class Request
         }
 
         body = Encoding.UTF8.GetString(rawBody);
-    }
-
-    private void TryExtractAndSetOAuth1_0()
-    {
-        OAuth10Information data = new(parameters);
-        if (data.IsValid())
-            oAuth10Information = data;
-
     }
 
     private static bool IsValidHeaderName(string key)

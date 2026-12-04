@@ -56,28 +56,26 @@
 <tr><td><code>int ClientPort { get; }</code></td><td>Return the port of the client (request source port)</td></tr>
 <tr><td><code>IReadOnlyDictionary&lt;string, string&gt; Cookies { get; }</code></td><td>The cookies the client sent (name to value; names are case-insensitive).</td></tr>
 <tr><td><code>AuthenticationManager Credentials { get; }</code></td><td>The identities of the server that received the request, for example to register a token at login.</td></tr>
-<tr><td><code>Dictionary&lt;string, string&gt; Headers { get; }</code></td><td>Return the headers</td></tr>
+<tr><td><code>IReadOnlyDictionary&lt;string, string&gt; Headers { get; }</code></td><td>Return the headers</td></tr>
 <tr><td><code>bool IsAjaxRequest { get; }</code></td><td>Returns if the request is an ajax request</td></tr>
 <tr><td><code>bool IsBodyStreamed { get; }</code></td><td>True on a route marked <code>StreamBodyAttribute</code> whose request has a body.</td></tr>
 <tr><td><code>bool IsTls { get; }</code></td><td></td></tr>
 <tr><td><code>IDictionary&lt;string, object&gt; Items { get; }</code></td><td></td></tr>
 <tr><td><code>HttpMethod Method { get; }</code></td><td>Return the method of the request</td></tr>
-<tr><td><code>Dictionary&lt;string, string&gt; Parameters { get; }</code></td><td>Return the parameters</td></tr>
-<tr><td><code>string Path { get; }</code></td><td></td></tr>
+<tr><td><code>IReadOnlyDictionary&lt;string, string&gt; Parameters { get; }</code></td><td>Return the parameters</td></tr>
+<tr><td><code>string Path { get; }</code></td><td>The path of the request, without the query string.</td></tr>
 <tr><td><code>HttpProtocol Protocol { get; }</code></td><td>Return the protocol of the request</td></tr>
 <tr><td><code>string QueryString { get; }</code></td><td></td></tr>
 <tr><td><code>byte[] RawBody { get; }</code></td><td>Return the raw body of the request</td></tr>
 <tr><td><code>string RawTarget { get; }</code></td><td></td></tr>
 <tr><td><code>IReadOnlyList&lt;Cookie&gt; ResponseCookies { get; }</code></td><td></td></tr>
 <tr><td><code>SessionManager Sessions { get; }</code></td><td>The session store of the server that received the request.</td></tr>
-<tr><td><code>string Url { get; }</code></td><td>Return the url of the request</td></tr>
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>Tuple&lt;string, string&gt; GetBasicAuthInformation()</code></td><td></td></tr>
+<tr><td><code>ValueTuple&lt;string, string&gt;? GetBasicAuthInformation()</code></td><td>User name and password of a Basic <code>Authorization</code> header, or null. Nothing is verified.</td></tr>
 <tr><td><code>Form GetFormData()</code></td><td>Returns the form data if the request is a form upload, else null</td></tr>
 <tr><td><code>MultiPartFormData GetMultiPartFormData()</code></td><td>Returns the form data if the request is a multipart form data upload, else null</td></tr>
-<tr><td><code>OAuth10Information? GetOAuth1_0Information()</code></td><td></td></tr>
 <tr><td><code>Session GetSession()</code></td><td>Returns the session of the request, creating it on first use. A new session adds the <code>hsbst</code> cookie to the response, so call this before the response is sent. Requests that never ask for a session cost nothing: no store entry, no cookie.</td></tr>
 <tr><td><code>Socket GetSocket()</code></td><td></td></tr>
 <tr><td><code>bool IsFileUpload()</code></td><td>Returns true if the request is a file upload</td></tr>

@@ -14,7 +14,7 @@ public sealed class ActivityController
     [RequireAuth]
     public void List()
     {
-        res.SendJson(new
+        res.Json(new
         {
             items = BackofficeApplication.Current.ActivityService.List(60)
         });

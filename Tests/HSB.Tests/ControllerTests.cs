@@ -42,7 +42,7 @@ public class BindingController
 public abstract class ControllerBase
 {
     private Request request = null!;
-    protected string Path => request.Url;
+    protected string Path => request.Path;
 }
 
 [Controller("rooted/")]

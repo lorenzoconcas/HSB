@@ -33,7 +33,7 @@ public class Runner
             }
         });
 
-        var c = server.GetConfiguration();
+        var c = server.Configuration;
 
         c.WebSocket("/ws_bulk", socket =>
         {
@@ -196,7 +196,7 @@ public class Runner
 
             if (resource == null)
             {
-                res.Send(HttpCodes.NOT_FOUND);
+                res.SendCode(HttpCodes.NOT_FOUND);
                 return;
             }
 
@@ -208,7 +208,7 @@ public class Runner
 
             if (resource == null)
             {
-                res.Send(HttpCodes.NOT_FOUND);
+                res.SendCode(HttpCodes.NOT_FOUND);
                 return;
             }
 
@@ -219,7 +219,7 @@ public class Runner
             var resource = ResourceUtils.LoadResource<byte[]?>("favicon_nonssl.ico");
             if (resource == null)
             {
-                res.Send(HttpCodes.NOT_FOUND);
+                res.SendCode(HttpCodes.NOT_FOUND);
                 return;
             }
 

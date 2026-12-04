@@ -13,6 +13,14 @@ public class Logger
     /// <summary>Write the log to the console as well.</summary>
     public bool Verbose { get; set; }
 
+    /// <summary>
+    /// Receives every message with its level, whatever <see cref="Verbose"/>, <see cref="Enabled"/> and
+    /// <see cref="LogLevel"/> say: this is where another logging library is connected. It is called from the threads
+    /// that serve requests; what it throws is ignored.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Action<LogLevel, string>? Sink { get; set; }
+
     /// <summary>Log file path.</summary>
     public string LogPath { get; set; }
 
@@ -56,15 +64,17 @@ public class Logger
 
     public void Error<T>(T o, bool printExtraInfo = true)
     {
+        Forward(LogLevel.Error, o);
         if (Verbose)
             Terminal.Error(o, printExtraInfo);
         if ((int) LogLevel > (int) LogLevel.Error || LogLevel <= 0 || o == null) return;
         var msg = o.ToString() ?? "";
-        AppendToFile(GetMessage("W", msg));
+        AppendToFile(GetMessage("E", msg));
     }
 
     public void Warning<T>(T o, bool printExtraInfo = true)
     {
+        Forward(LogLevel.Warning, o);
         if (Verbose)
             Terminal.Warning(o, printExtraInfo);
 
@@ -75,6 +85,7 @@ public class Logger
 
     public void Info<T>(T o, bool printExtraInfo = true)
     {
+        Forward(LogLevel.Info, o);
         if (Verbose)
             Terminal.Info(o, printExtraInfo);
 
@@ -85,11 +96,25 @@ public class Logger
 
     public void Debug<T>(T o, bool printExtraInfo = true)
     {
+        Forward(LogLevel.All, o);
         if (Verbose)
             Terminal.Debug(o, printExtraInfo);
         if (LogLevel != LogLevel.All || LogLevel <= 0 || o == null) return;
         var msg = o.ToString() ?? "";
         AppendToFile(GetMessage("D", msg));
+    }
+
+    private void Forward<T>(LogLevel level, T message)
+    {
+        if (Sink == null || message == null) return;
+        try
+        {
+            Sink(level, message.ToString() ?? "");
+        }
+        catch (Exception e)
+        {
+            Terminal.Error($"The log sink failed: {e.Message}");
+        }
     }
 
     private void AppendToFile(string content)

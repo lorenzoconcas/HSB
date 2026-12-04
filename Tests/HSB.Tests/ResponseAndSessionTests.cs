@@ -41,8 +41,8 @@ public sealed class HeaderInjectionTests
 
 public sealed class SessionTests
 {
-    private static Session Live() => new() { ExpirationTime = DateTime.UtcNow.AddHours(1).Ticks };
-    private static Session Expired() => new() { ExpirationTime = DateTime.UtcNow.AddHours(-1).Ticks };
+    private static Session Live() => new(DateTimeOffset.UtcNow.AddHours(1));
+    private static Session Expired() => new(DateTimeOffset.UtcNow.AddHours(-1));
 
     [Fact]
     public void Token_IsRandom128BitHex()

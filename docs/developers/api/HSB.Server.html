@@ -53,6 +53,7 @@
 </tbody></table>
 <h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>Configuration Configuration { get; }</code></td><td>The configuration the server was created with.</td></tr>
 <tr><td><code>int Http3Port { get; }</code></td><td>The UDP port HTTP/3 listens on, or 0 when HTTP/3 is not running.</td></tr>
 <tr><td><code>bool IsRunning { get; }</code></td><td>True between a successful start and the call to <code>Stop</code>.</td></tr>
 <tr><td><code>int OpenConnections { get; }</code></td><td>Number of client connections currently open (idle persistent connections included).</td></tr>
@@ -60,7 +61,6 @@
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>void Dispose()</code></td><td>Stops the server immediately, without waiting for requests in progress.</td></tr>
-<tr><td><code>Configuration GetConfiguration()</code></td><td></td></tr>
 <tr><td><code>void Start(bool openInBrowser = false)</code></td><td>Starts the server and blocks until <code>Stop</code> (or <code>Dispose</code>) is called from another thread. Start-up errors, such as a port that is already in use, are thrown.</td></tr>
 <tr><td><code>Task StartAsync(bool openInBrowser = false)</code></td><td>Starts the server in the background: the returned task completes once the sockets are listening, and failures (port in use, ...) are thrown. Use <code>StopAsync</code> to shut it down.</td></tr>
 <tr><td><code>void Stop(TimeSpan? drainTimeout = null)</code></td><td>Blocking version of <code>StopAsync</code>.</td></tr>

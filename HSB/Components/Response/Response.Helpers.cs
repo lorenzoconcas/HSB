@@ -41,102 +41,26 @@ public partial class Response
     }
 
     #endregion
-    #region Staus codes shorthand methods
-
-    //common status codes
-    /// <summary>
-    /// Bad Request
-    /// </summary>
-    public void E400()
-    {
-        SendCode(HttpCodes.BAD_REQUEST);
-    }
-
-    /// <summary>
-    /// Unauthorized
-    /// </summary>
-    public void E401()
-    {
-        SendCode(HttpCodes.UNAUTHORIZED);
-    }
-
-    /// <summary>
-    /// Not Found
-    /// </summary>
-    public void E404()
-    {
-        SendCode(HttpCodes.NOT_FOUND);
-    }
-
-    /// <summary>
-    /// Internal Server Error
-    /// </summary>
-    public void E500()
-    {
-        SendCode(HttpCodes.INTERNAL_SERVER_ERROR);
-    }
-
-    #endregion
     #region Json sending related methods
 
-    /// <summary>
-    /// Sends an HTTP Response with a JSON body passed as parameter
-    /// </summary>
-    /// <param name="content">String of the body in JSON format</param>
-    /// <param name="statusCode">Set a custom status code if provided</param>
-    public void Json(string content, int statusCode = HttpCodes.OK)
-    {
-        Send(content, "application/json", statusCode);
-    }
+    private static readonly JsonSerializerOptions DefaultJsonOptions = new() {IncludeFields = true, WriteIndented = true};
+
+    /// <summary>Serializes a value and sends it as <c>application/json</c>.</summary>
+    /// <param name="value">The value; its runtime type decides what is written</param>
+    /// <param name="statusCode">Status code of the response</param>
+    /// <param name="options">Serializer options; by default fields are included and the output is indented</param>
+    public void Json(object? value, int statusCode = HttpCodes.OK, JsonSerializerOptions? options = null) =>
+        JsonText(JsonSerializer.Serialize(value, options ?? DefaultJsonOptions), statusCode);
+
+    /// <summary>Sends text that already is JSON as <c>application/json</c>.</summary>
+    public void JsonText(string json, int statusCode = HttpCodes.OK) => Send(json, "application/json", statusCode);
 
     /// <summary>
-    /// Serializes and sends an Object in JSON format
+    /// Not callable: until 0.5 a string was sent as it was, now <see cref="Json(object?,int,JsonSerializerOptions?)"/>
+    /// would encode it again. The error keeps old code from changing meaning without notice.
     /// </summary>
-    /// <param name="o">Object to be serialized and sent as response</param>
-    /// <param name="options">Options for the serializer (System.Text.Json.JsonSerializer)</param>
-    /// <param name="statusCode">Status code of response</param>
-    public void Json<T>(T o, JsonSerializerOptions options, int statusCode = HttpCodes.OK)
-    {
-        Json(JsonSerializer.Serialize(o, options), statusCode);
-    }
-
-    /// <summary>
-    /// Serialize and sends an Object in JSON Format
-    /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="o"></param>
-    /// <param name="includeFields">Whether include fields of the object</param>
-    /// <param name="writeIndented"></param>
-    /// <param name="statusCode">Status code of response</param>
-    public void Json<T>(T o, int statusCode = HttpCodes.OK, bool includeFields = true, bool writeIndented = true)
-    {
-        JsonSerializerOptions jo = new()
-        {
-            IncludeFields = includeFields,
-            MaxDepth = 0,
-            WriteIndented = writeIndented
-        };
-
-        Json(JsonSerializer.Serialize(o, jo), statusCode);
-    }
-
-
-    /// <summary>
-    /// Alternate name for function JSON
-    /// </summary>
-    /// <typeparam name="T">Type fo the object to be serialized</typeparam>
-    /// <param name="o">Object that will be serialized</param>
-    /// <param name="includeFields">If include all private fields</param>
-    /// <param name="writeIndented">Set true to indent JSON output</param>
-    /// <param name="statusCode">Status code of response</param>
-    public void SendJson<T>(T o, int statusCode = HttpCodes.OK, bool includeFields = true, bool writeIndented = true) =>
-        Json(o, statusCode, includeFields, writeIndented);
-
-    ///<summary>
-    /// Alternate name for function JSON
-    /// </summary>
-    /// <param name="content"></param>                
-    public void SendJson(string content) => Json(content, HttpCodes.OK);
+    [Obsolete("Use JsonText to send a string that already is JSON, or Json((object) text) to encode the string.", true)]
+    public void Json(string json, int statusCode = HttpCodes.OK) => JsonText(json, statusCode);
 
     #endregion
     #region attributes methods

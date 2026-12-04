@@ -44,7 +44,7 @@ configuration.Use(TimingMiddleware.InvokeAsync);
 
 configuration.Get("/api/health", (Response response) =>
 {
-    response.SendJson(new
+    response.Json(new
     {
         status = "ok",
         service = "BackofficeDemo",
@@ -54,7 +54,7 @@ configuration.Get("/api/health", (Response response) =>
 
 configuration.Get("/api/meta", (Response response) =>
 {
-    response.SendJson(new
+    response.Json(new
     {
         app = "BackofficeDemo",
         version = "0.4.1",

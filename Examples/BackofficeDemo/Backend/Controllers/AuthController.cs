@@ -39,7 +39,7 @@ public sealed class AuthController
 
         BackofficeApplication.Current.ActivityService.Record("auth.login", login.Username,
             "User logged in successfully.", login.Username);
-        res.SendJson(login);
+        res.Json(login);
     }
 
     [Post("/logout")]
@@ -50,7 +50,7 @@ public sealed class AuthController
         BackofficeApplication.Current.AuthService.Logout(authContext?.Token ?? string.Empty);
         BackofficeApplication.Current.ActivityService.Record("auth.logout", authContext?.Username ?? "unknown",
             "User logged out.", authContext?.Username ?? "unknown");
-        res.SendJson(new
+        res.Json(new
         {
             ok = true
         });
@@ -70,6 +70,6 @@ public sealed class AuthController
             return;
         }
 
-        res.SendJson(currentUser);
+        res.Json(currentUser);
     }
 }

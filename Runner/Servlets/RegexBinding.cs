@@ -8,7 +8,7 @@ public static class RegexRoute
     {
         config.Get("/regex", (Request req, Response res) =>
         {
-            res.Send($@"<h1>Hi</h1><h4> regex-style route migrated to /regex, matched {req.Url}</h4>", "text/html");
+            res.Send($@"<h1>Hi</h1><h4> regex-style route migrated to /regex, matched {req.Path}</h4>", "text/html");
         });
     }
 }

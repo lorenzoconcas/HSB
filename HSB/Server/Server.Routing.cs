@@ -25,8 +25,8 @@ public partial class Server
 {
     /// <summary>Finds the route for the request; a HEAD request without its own route is served by the GET route.</summary>
     private RouteEntry? FindRoute(Request req) =>
-        _routeTable.Match(req.Method, req.Url, req.Parameters) ??
-        (req.Method == HttpMethod.Head ? _routeTable.Match(HttpMethod.Get, req.Url, req.Parameters) : null);
+        _routeTable.Match(req.Method, req.Path, req.RouteValues) ??
+        (req.Method == HttpMethod.Head ? _routeTable.Match(HttpMethod.Get, req.Path, req.RouteValues) : null);
 
     /// <summary>The <see cref="StreamBodyAttribute"/> attribute of the route a request head addresses, if it has one.</summary>
     private StreamBodyAttribute? FindStreamBody(byte[] head)
@@ -49,26 +49,26 @@ public partial class Server
         {
             if (!req.ValidRequest)
             {
-                _config.Log.Warning($"{req.Method} '{req.Url}' {req.InvalidStatusCode} ({req.InvalidReason})");
+                _config.Log.Warning($"{req.Method} '{req.Path}' {req.InvalidStatusCode} ({req.InvalidReason})");
                 new Error(res, _config, req.InvalidReason, req.InvalidStatusCode).Throw();
                 return;
             }
 
             // resolved before the middleware runs, so that it can see which handler is going to answer
             var route = req.IsWebSocket() ? null : FindRoute(req);
-            var handler = req.IsWebSocket() ? _config.WebSocketRouter.Match(req.Url)?.HandlerMethod : route?.Action.Method;
+            var handler = req.IsWebSocket() ? _config.WebSocketRouter.Match(req.Path)?.HandlerMethod : route?.Action.Method;
             await _requestPipeline(new RequestContext(req, res, _config) {Route = route, Handler = handler});
         }
         catch (Exception) when (req.StreamedBody?.Failure != null)
         {
             // The handler was reading the body when the client broke its side of the deal: answer with that status.
             var failure = req.StreamedBody.Failure;
-            _config.Log.Warning($"{req.Method} '{req.Url}' {failure.StatusCode} ({failure.Message})");
+            _config.Log.Warning($"{req.Method} '{req.Path}' {failure.StatusCode} ({failure.Message})");
             new Error(res, _config, failure.Message, failure.StatusCode).Throw();
         }
         catch (Exception e)
         {
-            _config.Log.Error($"{req.Method} '{req.Url}' 500 (Internal Server Error)\n{e}");
+            _config.Log.Error($"{req.Method} '{req.Path}' 500 (Internal Server Error)\n{e}");
             new Error(res, _config, e.ToString(), HttpCodes.INTERNAL_SERVER_ERROR).Throw();
         }
     }
@@ -90,7 +90,7 @@ public partial class Server
 
         if (_config.Cors != null && !_config.Cors.IsRequestAllowed(req))
         {
-            _config.Log.Warning($"{req.Method} '{req.Url}' {HttpCodes.FORBIDDEN} (CORS not allowed)");
+            _config.Log.Warning($"{req.Method} '{req.Path}' {HttpCodes.FORBIDDEN} (CORS not allowed)");
             new Error(res, _config, "CORS not allowed", HttpCodes.FORBIDDEN).Throw();
             return;
         }
@@ -105,10 +105,10 @@ public partial class Server
 
         if (req.IsWebSocket())
         {
-            var endpoint = _config.WebSocketRouter.Match(req.Url);
+            var endpoint = _config.WebSocketRouter.Match(req.Path);
             if (endpoint == null)
             {
-                _config.Log.Warning($"WebSocket '{req.Url}' {HttpCodes.NOT_FOUND} (Route not found)");
+                _config.Log.Warning($"WebSocket '{req.Path}' {HttpCodes.NOT_FOUND} (Route not found)");
                 new Error(res, _config, "WebSocket route not found", HttpCodes.NOT_FOUND).Throw();
                 return;
             }
@@ -161,7 +161,7 @@ public partial class Server
                         _ => (HttpCodes.TOO_MANY_REQUESTS, "IP connection limit reached",
                             "WebSocket IP connection limit reached")
                     };
-                    _config.Log.Warning($"WebSocket '{req.Url}' {status} ({label})");
+                    _config.Log.Warning($"WebSocket '{req.Path}' {status} ({label})");
                     new Error(res, _config, text, status).Throw();
                     return;
                 }
@@ -197,7 +197,7 @@ public partial class Server
 
             if (action.Controller != null)
             {
-                _config.Log.Info($"HTTP Request | {req.Method} {req.Url}");
+                _config.Log.Info($"HTTP Request | {req.Method} {req.Path}");
             }
 
             object?[] arguments;
@@ -207,7 +207,7 @@ public partial class Server
             }
             catch (BindingException e)
             {
-                _config.Log.Warning($"{req.Method} '{req.Url}' {HttpCodes.BAD_REQUEST} ({e.Message})");
+                _config.Log.Warning($"{req.Method} '{req.Path}' {HttpCodes.BAD_REQUEST} ({e.Message})");
                 new Error(res, _config, e.Message, HttpCodes.BAD_REQUEST).Throw();
                 return;
             }
@@ -216,16 +216,16 @@ public partial class Server
             return;
         }
 
-        if (req.Url == "/")
+        if (req.Path == "/")
         {
             if (File.Exists(_config.StaticFolderPath + "/index.html"))
             {
-                _config.Log.Info($"{req.Method} '{req.Url}' 200");
+                _config.Log.Info($"{req.Method} '{req.Path}' 200");
                 res.SendHtmlFile(_config.StaticFolderPath + "/index.html");
             }
             else
             {
-                _config.Log.Info($"{req.Method} '{req.Url}' 200 (Default Index Page)");
+                _config.Log.Info($"{req.Method} '{req.Path}' 200 (Default Index Page)");
                 new Index(res, _config).Get();
             }
 
@@ -238,23 +238,23 @@ public partial class Server
         }
 
         if (_config.StaticFolderPath != ""
-            && PathUtils.TryResolveUnderRoot(_config.StaticFolderPath, req.Url, out var staticFilePath)
+            && PathUtils.TryResolveUnderRoot(_config.StaticFolderPath, req.Path, out var staticFilePath)
             && File.Exists(staticFilePath))
         {
-            _config.Log.Info($"{req.Method} '{req.Url}' 200 (Static file)");
+            _config.Log.Info($"{req.Method} '{req.Path}' 200 (Static file)");
             res.SendFile(staticFilePath);
         }
         else if (_config.ServeEmbeddedResource &&
-                 ResourceUtils.IsEmbeddedResource(req.Url, _config.EmbeddedResourcePrefix))
+                 ResourceUtils.IsEmbeddedResource(req.Path, _config.EmbeddedResourcePrefix))
         {
-            _config.Log.Info($"{req.Method} '{req.Url}' 200 (Embedded resource)");
-            var resource = ResourceUtils.LoadResource<object>(req.Url, _config.EmbeddedResourcePrefix) ??
+            _config.Log.Info($"{req.Method} '{req.Path}' 200 (Embedded resource)");
+            var resource = ResourceUtils.LoadResource<object>(req.Path, _config.EmbeddedResourcePrefix) ??
                            throw new Exception("Resource not found");
-            res.SendObject(resource, req.Url);
+            res.SendObject(resource, req.Path);
         }
         else
         {
-            _config.Log.Info($"{req.Method} '{req.Url}' 404 (Resource not found)");
+            _config.Log.Info($"{req.Method} '{req.Path}' 404 (Resource not found)");
             new Error(res, _config, "Page not found", HttpCodes.NOT_FOUND).Throw();
         }
     }

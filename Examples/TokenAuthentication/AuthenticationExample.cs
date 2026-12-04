@@ -137,7 +137,7 @@ class AuthenticationExample
     {
         var auth = req.GetAuthContext();
 
-        res.SendJson(new
+        res.Json(new
         {
             result = "Logged",
             user = auth?.Username,

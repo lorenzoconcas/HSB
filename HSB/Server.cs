@@ -453,8 +453,7 @@ public partial class Server : IDisposable
     }
 
     private readonly object _webSocketAdmissionLock = new();
-    public Configuration GetConfiguration()
-    {
-        return _config;
-    }
+
+    /// <summary>The configuration the server was created with.</summary>
+    public Configuration Configuration => _config;
 }

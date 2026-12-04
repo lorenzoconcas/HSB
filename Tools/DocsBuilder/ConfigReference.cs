@@ -139,9 +139,6 @@ internal static class ConfigReference
                 var items = list.Cast<object?>().Select(i => i?.ToString() ?? "").ToList();
                 text = items.Count == 0 ? "empty" : items.Count > 6 ? $"{items.Count} entries" : string.Join(", ", items);
                 break;
-            case ulong ticks when name == "DefaultSessionExpirationTime":
-                text = TimeSpan.FromTicks((long) ticks).ToString("c") + " (" + ticks + " ticks)";
-                break;
             case int or long or ushort or uint:
                 var number = Convert.ToInt64(value);
                 text = number.ToString(System.Globalization.CultureInfo.InvariantCulture);

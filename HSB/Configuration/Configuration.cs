@@ -90,10 +90,8 @@ public class Configuration
     /// </summary>
     private readonly Dictionary<string, Cookie> customGlobalCookies = [];
 
-    /// <summary>
-    /// How long a session lives, in ticks (default: one day, <c>TimeSpan.FromDays(1).Ticks</c>).
-    /// </summary>
-    public ulong DefaultSessionExpirationTime { get; set; }
+    /// <summary>How long a new session lives (default: one day).</summary>
+    public TimeSpan SessionLifetime { get; set; }
 
     /// <summary>
     /// Expressjs-like routing (es in Express.js you map pages and path like : app.get(path, (req, res){})
@@ -226,7 +224,7 @@ public class Configuration
         Log = new Logger();
         ListeningMode = IpMode.Any; //listen to both ipv6 and ipv4
         //default one day
-        DefaultSessionExpirationTime = (ulong) TimeSpan.FromDays(1).Ticks;
+        SessionLifetime = TimeSpan.FromDays(1);
         Ssl = new SslConfiguration();
         Cors = null;
         WebSockets = new WebSocketOptions();
@@ -273,7 +271,10 @@ public class Configuration
             if (Has("CustomServerName", out v)) CustomServerName = v.GetString() ?? "";
             if (Has("ServeEmbeddedResource", out v)) ServeEmbeddedResource = v.GetBoolean();
             if (Has("EmbeddedResourcePrefix", out v)) EmbeddedResourcePrefix = v.GetString() ?? "";
-            if (Has("DefaultSessionExpirationTime", out v)) DefaultSessionExpirationTime = v.GetUInt64();
+            // "DefaultSessionExpirationTime" (before 0.5) is a number of ticks
+            if (Has("DefaultSessionExpirationTime", out v)) SessionLifetime = TimeSpan.FromTicks(v.GetInt64());
+            if (Has("SessionLifetime", out v))
+                SessionLifetime = TimeSpan.Parse(v.GetString()!, System.Globalization.CultureInfo.InvariantCulture);
 
             // CORS: either a "Cors" object, or the allowedOrigins/allowedMethods/... keys directly in the root
             if ((Has("Cors", out v) || Has("GlobalCors", out v)) && v.ValueKind == JsonValueKind.Object)

@@ -1,3 +1,4 @@
+using HSB.Constants;
 using System.Reflection;
 using System.Diagnostics;
 using HSB;
@@ -26,7 +27,7 @@ public static class GuideSamples
             await next();   // the rest of the pipeline, handler included
 
             var ms = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
-            Console.WriteLine($"{ctx.Request.Method} {ctx.Request.Url} took {ms:0.0} ms");
+            Console.WriteLine($"{ctx.Request.Method} {ctx.Request.Path} took {ms:0.0} ms");
         });
         #endregion
     }
@@ -341,7 +342,15 @@ public static class GuideSamples
     public static void JsonOptions(Response res, object order)
     {
         #region docs:response-json-options
-        res.Json(order, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web), 200);
+        res.Json(order, 200, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        #endregion
+    }
+
+    public static void LogSink(Configuration config, Action<string, string> write)
+    {
+        #region docs:log-sink
+        config.Log.Verbose = false;                                     // nothing on the console
+        config.Log.Sink = (level, message) => write(level.ToString(), message);
         #endregion
     }
 
@@ -360,7 +369,7 @@ public static class GuideSamples
             catch (Exception e)
             {
                 var id = Guid.NewGuid().ToString("N")[..8];
-                log(new InvalidOperationException($"error {id} on {ctx.Request.Url}", e));
+                log(new InvalidOperationException($"error {id} on {ctx.Request.Path}", e));
                 ctx.Response.Json(new { error = "internal_error", id }, 500);
             }
         });
@@ -535,7 +544,7 @@ public class DownloadsController
     {
         var name = Path.GetFileName(req.Parameters["name"]);        // never use the raw value as a path
         var path = Path.Combine(ReportsFolder, name);
-        if (!File.Exists(path)) { res.E404(); return; }
+        if (!File.Exists(path)) { res.SendCode(HttpCodes.NOT_FOUND); return; }
 
         res.SendFile(path);                                          // ETag, Range and 304 come for free
     }

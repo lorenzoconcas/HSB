@@ -33,7 +33,7 @@ Without it HSB only prints start-up information, and the details of a handler ex
 | **`404` for a file that exists** | `StaticFolderPath` is relative to the working directory of the process, or the path contains `..` |
 | **`address already in use`** | Another process holds the port. `Port = 0` picks a random one |
 | **The session cookie is missing** | `req.GetSession()` was called after the response was sent, or never called ([Sessions](sessions.md)) |
-| **`res.Json("text")` does not compile** | Two overloads match a string. Use `res.Send(text, "application/json")` |
+| **`res.Json("text")` does not compile** | A string that already is JSON is sent with `res.JsonText(text)` |
 | **A route works with curl but not from the browser** | CORS (the browser blocks the response), mixed content (an `https` page calling `http`), or a service worker |
 | **`Request.ClientIp` is always the same address** | You are behind a reverse proxy ([Hosting](hosting.md)) |
 | **Streaming arrives all at once** | A proxy buffers the response; turn buffering off for the route |
@@ -43,4 +43,8 @@ Without it HSB only prints start-up information, and the details of a handler ex
 ## Reporting a problem
 
 Include the HSB version (`Server` logs it at start), the request as sent (`curl -v` output), the response headers and what the server logged with
-`config.Log.Enabled = true`. Security issues should be reported privately, see [`SECURITY.md`](https://github.com/lorenzoconcas/HSB/blob/main/SECURITY.md).
+`config.Log.Enabled = true`. To send the messages to your own logging, set `config.Log.Sink`:
+
+@sample log-sink
+
+Security issues should be reported privately, see [`SECURITY.md`](https://github.com/lorenzoconcas/HSB/blob/main/SECURITY.md).

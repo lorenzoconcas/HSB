@@ -22,10 +22,8 @@ public partial class Request
             return;
         }
 
-        session = new Session()
-        {
-            ExpirationTime = DateTime.UtcNow.AddTicks((long)config.DefaultSessionExpirationTime).Ticks
-        };
+        var expiresAt = DateTimeOffset.UtcNow + config.SessionLifetime;
+        session = new Session(expiresAt);
 
         if (!config.Sessions.TryCreateSession(session, out var sessionToken))
         {
@@ -38,7 +36,7 @@ public partial class Request
         {
             Name = "hsbst",
             Value = sessionToken,
-            Expires = DateTime.UtcNow.AddTicks((long)config.DefaultSessionExpirationTime),
+            Expires = expiresAt.UtcDateTime,
             Path = "/",
             Priority = Cookie.CookiePriority.High,
             HttpOnly = true,
@@ -64,7 +62,7 @@ public partial class Request
             return;
         }
 
-        if (validation.MaxPathLength > 0 && Url.Length > validation.MaxPathLength)
+        if (validation.MaxPathLength > 0 && Path.Length > validation.MaxPathLength)
         {
             MarkInvalidRequest("Request path too long", HttpCodes.URI_TOO_LONG);
             return;
@@ -87,7 +85,7 @@ public partial class Request
             }
         }
 
-        if (validation.RejectBackslashInPath && (rawTarget.Contains('\\') || Url.Contains('\\')))
+        if (validation.RejectBackslashInPath && (rawTarget.Contains('\\') || Path.Contains('\\')))
         {
             MarkInvalidRequest("Invalid path", HttpCodes.BAD_REQUEST);
             return;
@@ -98,7 +96,7 @@ public partial class Request
             return;
         }
 
-        var decodedPath = SafeUrlDecode(Url);
+        var decodedPath = SafeUrlDecode(Path);
         if (decodedPath.Contains("../", StringComparison.Ordinal) ||
             decodedPath.Contains("..\\", StringComparison.Ordinal) ||
             decodedPath.Equals("..", StringComparison.Ordinal))

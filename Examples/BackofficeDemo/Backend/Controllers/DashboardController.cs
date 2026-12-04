@@ -14,35 +14,35 @@ public sealed class DashboardController
     [RequireAuth]
     public void Summary()
     {
-        res.SendJson(BackofficeApplication.Current.DashboardService.GetSummary());
+        res.Json(BackofficeApplication.Current.DashboardService.GetSummary());
     }
 
     [Get("/sales")]
     [RequireAuth]
     public void Sales()
     {
-        res.SendJson(BackofficeApplication.Current.DashboardService.GetSalesSeries());
+        res.Json(BackofficeApplication.Current.DashboardService.GetSalesSeries());
     }
 
     [Get("/low-stock")]
     [RequireAuth]
     public void LowStock()
     {
-        res.SendJson(BackofficeApplication.Current.DashboardService.GetLowStock());
+        res.Json(BackofficeApplication.Current.DashboardService.GetLowStock());
     }
 
     [Get("/recent-orders")]
     [RequireAuth]
     public void RecentOrders()
     {
-        res.SendJson(BackofficeApplication.Current.DashboardService.GetRecentOrders());
+        res.Json(BackofficeApplication.Current.DashboardService.GetRecentOrders());
     }
 
     [Get("/activity")]
     [RequireAuth]
     public void Activity()
     {
-        res.SendJson(new
+        res.Json(new
         {
             items = BackofficeApplication.Current.ActivityService.List()
         });

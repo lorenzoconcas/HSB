@@ -16,14 +16,6 @@ public class SessionManager
     /// <summary>Maximum number of stored sessions; beyond it new visitors get a transient (unstored) session.</summary>
     public int MaxSessions { get; set; } = 100_000;
 
-    public void CreateSession(string uuid, Session sessionData)
-    {
-        if (!data.TryAdd(uuid, sessionData))
-        {
-            throw new ArgumentException("A session with the same identifier already exists", nameof(uuid));
-        }
-    }
-
     public string CreateSession(Session sessionData)
     {
         while (true)
@@ -72,7 +64,7 @@ public class SessionManager
     {
         if (data.TryGetValue(token, out var found))
         {
-            if (!found.IsExpired(DateTime.UtcNow.Ticks))
+            if (!found.IsExpired(DateTimeOffset.UtcNow))
             {
                 session = found;
                 return true;
@@ -106,7 +98,7 @@ public class SessionManager
 
     private void PurgeExpired()
     {
-        var now = DateTime.UtcNow.Ticks;
+        var now = DateTimeOffset.UtcNow;
         foreach (var pair in data)
         {
             if (pair.Value.IsExpired(now))
@@ -119,41 +111,29 @@ public class SessionManager
 
 public class Session
 {
-    protected internal bool Valid = false;
-    public long ExpirationTime { get; set; }
-    private readonly ConcurrentDictionary<string, object> attributes;
+    private readonly ConcurrentDictionary<string, object> attributes = new();
 
-    /// <summary>Expiration as UTC ticks; values &lt;= 0 mean the session never expires.</summary>
-    internal bool IsExpired(long utcNowTicks) => ExpirationTime > 0 && ExpirationTime <= utcNowTicks;
-
+    /// <summary>When the session stops being valid; null means it never does.</summary>
+    public DateTimeOffset? ExpiresAt { get; set; }
 
     public Session()
     {
-        attributes = new();
-        ExpirationTime = -1;
-        //  SourceIP = "";
     }
 
-    public Session(long expirationTime)
+    public Session(DateTimeOffset? expiresAt)
     {
-
-        ExpirationTime = expirationTime;
-        attributes = new();
-        Valid = true;
+        ExpiresAt = expiresAt;
     }
 
-
+    internal bool IsExpired(DateTimeOffset now) => ExpiresAt <= now;
 
     public T? GetAttribute<T>(string name)
     {
         return attributes.TryGetValue(name, out var value) && value is T typed ? typed : default;
     }
 
-
     public void SetAttribute<T>(string name, T item)
     {
         attributes[name] = item!;
     }
-
 }
-

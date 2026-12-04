@@ -60,9 +60,12 @@
 response. Requests that never ask for a session cost nothing and set no cookie. Call it <strong>before</strong> you send the response.</li>
 <li><strong>The cookie</strong> has a 128-bit random value, <code>HttpOnly</code>, <code>SameSite=Lax</code>, <code>Path=/</code>, an expiry of one day (<code>DefaultSessionExpirationTime</code>),
 and <code>Secure</code> when the request came over TLS.</li>
+<li><strong>One store per server</strong>: another <code>Server</code> in the same process does not see these sessions unless you assign it the same store
+(<code>second.Sessions = first.Sessions;</code>). Browsers do not separate cookies by port, so two servers with separate stores on the same host
+name replace each other's <code>hsbst</code> cookie.</li>
 <li><strong>Where it lives</strong>: in the memory of the process. Sessions are lost when the server restarts and are not shared between several
 instances behind a load balancer (use a sticky session, or keep the state in a database or a signed token instead).</li>
-<li><strong>Bounded</strong>: at most 100,000 sessions are stored (<code>SessionManager.GetInstance().MaxSessions</code>). Expired sessions are removed automatically.
+<li><strong>Bounded</strong>: at most 100,000 sessions are stored (<code>config.Sessions.MaxSessions</code>). Expired sessions are removed automatically.
 When the store is full a new visitor gets a session that lives for the one request and receives no cookie.</li>
 <li><code>GetAttribute&lt;T&gt;(name)</code> returns <code>default</code> for a missing key and <code>SetAttribute(name, value)</code> overwrites.</li>
 </ul>

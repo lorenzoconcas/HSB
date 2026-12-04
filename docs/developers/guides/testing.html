@@ -75,8 +75,8 @@ binding it: if <code>StartAsync</code> throws a <code>SocketException</code>, pi
 <li><strong><code>StartAsync</code> returns once the socket is listening</strong>, so the first request cannot arrive too early. <code>Dispose()</code> / <code>Stop()</code> close idle
 keep-alive connections and WebSockets at once; <code>StopAsync(timeout)</code> waits for requests in progress.</li>
 <li><strong>A stopped server cannot be restarted</strong>: create a new <code>Server</code>.</li>
-<li><strong>Shared state</strong>: <code>AuthenticationManager.Instance</code>, <code>AuthenticationSettings.Instance</code>, <code>SessionManager.GetInstance()</code> and the discovered
-<code>[Controller]</code> classes are shared by every server in the process. Use distinct tokens and paths in parallel tests.</li>
+<li><strong>Shared state</strong>: sessions and identities belong to each server, but the discovered <code>[Controller]</code> classes are registered on every
+server in the process. Use distinct paths in test controllers.</li>
 <li><strong>Raw requests</strong> are useful to test edge cases (malformed heads, pipelining, <code>Expect</code>): open a <code>TcpClient</code> and write the bytes yourself.
 HSB's own tests do this, see <code>Tests/HSB.Tests</code> in the repository for ready-made helpers (<code>TestServer</code>, <code>HttpTestClient</code>, <code>RawWsClient</code>).</li>
 <li>Set <code>config.HideBranding = true</code> to keep the test output clean, and <code>config.Debug.Enabled = true</code> to see what the server logs.</li>

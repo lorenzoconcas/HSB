@@ -102,7 +102,7 @@ class AuthenticationExample
 
     [Post("login")]
     [ApiSummary("Login endpoint returning a configured bearer token for valid credentials")]
-    [ApiDescription("This example validates the submitted credentials against the AuthenticationManager and returns a bearer token with an admin role.")]
+    [ApiDescription("This example validates the submitted credentials against the registered credentials and returns a bearer token with an admin role.")]
     public void Login([NamedParameter("username", true, true)] string username,
         [NamedParameter("password", true, true)] string password)
     {
@@ -116,7 +116,7 @@ class AuthenticationExample
             return;
         }
 
-        if (!AuthenticationManager.Instance.ValidateBasic(username, password))
+        if (!req.Credentials.ValidateBasic(username, password))
         {
             res.Json(new
             {

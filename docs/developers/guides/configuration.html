@@ -160,9 +160,9 @@ configuration in code from your secrets store or environment variables instead. 
 <li><code>config.AddSharedObject(&quot;key&quot;, obj)</code> / <code>GetSharedObject(&quot;key&quot;)</code> store application-wide state reachable from every handler.</li>
 </ul>
 <h2 id="several-servers-in-one-process">Several servers in one process</h2>
-<p>Each <code>Server</code> has its own <code>Configuration</code>, sockets and routes. A few things are shared by design: the authentication
-registry (<code>AuthenticationManager.Instance</code>), the session store (<code>SessionManager.GetInstance()</code>) and the discovered
-<code>[Controller]</code> classes (every controller found in the loaded assemblies is registered on every server).</p>
+<p>Each <code>Server</code> has its own <code>Configuration</code>, sockets and routes. Sessions (<code>Sessions</code>) and identities (<code>Authentication</code>,
+<code>Credentials</code>) belong to the configuration too. The discovered <code>[Controller]</code> classes are shared by design: every controller found in the
+loaded assemblies is registered on every server.</p>
 
 <p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/guides/configuration.md" rel="noopener">Edit this page on GitHub</a></p>
 <nav class="pager" aria-label="Previous and next page"><span></span><a class="next" href="../guides/routing.html"><small>Next</small>Routing</a></nav>

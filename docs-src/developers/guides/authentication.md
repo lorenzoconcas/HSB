@@ -14,6 +14,9 @@ description: Protect routes and WebSocket endpoints with bearer tokens, API keys
 
 @sample auth-setup
 
+`config.Authentication` holds the settings and `config.Credentials` the identities. To register or revoke one while the server runs (a login
+endpoint, for instance) use `req.Credentials`.
+
 | Scheme | Credential sent by the client | Enabled by default |
 |---|---|---|
 | Bearer | `Authorization: Bearer <token>` | yes |
@@ -49,8 +52,8 @@ audience with a maintained library inside your validator.
 ## Things to know
 
 > [!IMPORTANT]
-> `AuthenticationSettings.Instance` and `AuthenticationManager.Instance` are **process-wide**. Every `Server` in the process shares them, and
-> so do tests running in parallel.
+> Settings and identities belong to one `Configuration`, so two servers in the same process do not accept each other's tokens. To share them,
+> say so: `second.Credentials = first.Credentials;`.
 
 * Tokens, API keys and passwords live in memory, in plain text. Load them from a secrets store at start-up; do not hard-code them.
 * Comparison of Basic passwords is constant-time. There is **no lockout** after failed attempts: enable

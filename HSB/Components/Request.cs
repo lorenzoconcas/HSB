@@ -4,6 +4,8 @@ using System.Net.Sockets;
 using System.Text;
 using HSB.Components;
 using HSB.Constants;
+using HSB.Modules;
+using AuthenticationManager = HSB.Modules.AuthenticationManager;
 using HSB.Utils;
 using HttpMethod = HSB.Constants.HttpMethod;
 
@@ -29,6 +31,14 @@ public partial class Request : IDisposable
     internal byte[] rawBody;
     private readonly string? rawBodyFilePath;
     private readonly Configuration config;
+
+    internal Configuration Configuration => config;
+
+    /// <summary>The session store of the server that received the request.</summary>
+    public SessionManager Sessions => config.Sessions;
+
+    /// <summary>The identities of the server that received the request, for example to register a token at login.</summary>
+    public AuthenticationManager Credentials => config.Credentials;
 
 
     //Request variables

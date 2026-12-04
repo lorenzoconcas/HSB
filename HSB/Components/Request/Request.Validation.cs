@@ -15,7 +15,7 @@ public partial class Request
     private void ResolveSession()
     {
         if (cookies.TryGetValue("hsbst", out Cookie? cookie) &&
-            SessionManager.GetInstance().TryGetValidSession(cookie.Value, out var existingSession) &&
+            config.Sessions.TryGetValidSession(cookie.Value, out var existingSession) &&
             existingSession != null)
         {
             session = existingSession;
@@ -27,7 +27,7 @@ public partial class Request
             ExpirationTime = DateTime.UtcNow.AddTicks((long)config.DefaultSessionExpirationTime).Ticks
         };
 
-        if (!SessionManager.GetInstance().TryCreateSession(session, out var sessionToken))
+        if (!config.Sessions.TryCreateSession(session, out var sessionToken))
         {
             // Session store is full: keep a transient session for this request only, no cookie is issued.
             config.Debug.WARNING("Session store is full, serving a transient session");

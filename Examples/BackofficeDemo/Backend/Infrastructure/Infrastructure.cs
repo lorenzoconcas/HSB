@@ -6,6 +6,8 @@ using BackofficeDemo.Backend.Models;
 using BackofficeDemo.Backend.Services;
 using HSB;
 
+using HSB.Modules;
+
 namespace BackofficeDemo.Backend.Infrastructure;
 
 public static class ProjectPaths
@@ -160,7 +162,7 @@ public static class CsvWriter
 
 public sealed class BackofficeApplication
 {
-    private BackofficeApplication(string projectRoot, string staticRoot)
+    private BackofficeApplication(string projectRoot, string staticRoot, AuthenticationManager credentials)
     {
         ProjectRoot = projectRoot;
         StaticRoot = staticRoot;
@@ -175,7 +177,7 @@ public sealed class BackofficeApplication
 
         State = new BackofficeState();
         ActivityService = new ActivityService(State);
-        AuthService = new AuthService(State);
+        AuthService = new AuthService(State, credentials);
         ProductService = new ProductService(State, ActivityService, ProductsUploadRoot);
         CustomerService = new CustomerService(State, ActivityService);
         OrderService = new OrderService(State, ActivityService, OrdersUploadRoot);
@@ -199,9 +201,9 @@ public sealed class BackofficeApplication
     public DashboardService DashboardService { get; }
     public ActivityService ActivityService { get; }
 
-    public static BackofficeApplication Initialize(string projectRoot, string staticRoot)
+    public static BackofficeApplication Initialize(string projectRoot, string staticRoot, AuthenticationManager credentials)
     {
-        Current = new BackofficeApplication(projectRoot, staticRoot);
+        Current = new BackofficeApplication(projectRoot, staticRoot, credentials);
         Seeder.Seed(Current);
         return Current;
     }

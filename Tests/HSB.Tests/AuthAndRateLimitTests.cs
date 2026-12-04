@@ -25,10 +25,11 @@ public sealed class AuthTests
 
     private static TestServer CreateServer()
     {
-        AuthenticationSettings.Instance.EnableBearer = true;
-        AuthenticationManager.Instance.AddBearerToken(UserToken, "user", ["reader"]);
-        AuthenticationManager.Instance.AddBearerToken(AdminToken, "root", ["admin"]);
-        return TestServer.Start(_ => { });
+        return TestServer.Start(config =>
+        {
+            config.Credentials.AddBearerToken(UserToken, "user", ["reader"]);
+            config.Credentials.AddBearerToken(AdminToken, "root", ["admin"]);
+        });
     }
 
     private static string Get(string path, string? token) =>
@@ -103,7 +104,6 @@ public sealed class WebSocketAuthTests
     [Fact]
     public async Task WebSocketEndpoint_WithRequireAuth_RefusesAnonymousHandshake()
     {
-        HSB.Modules.AuthenticationSettings.Instance.EnableBearer = true;
         var server = TestServer.Start(_ => { });
 
         using var ws = await RawWsClient.ConnectAsync(server.Port, path: "/wsc/secure");
@@ -113,9 +113,7 @@ public sealed class WebSocketAuthTests
     [Fact]
     public async Task WebSocketEndpoint_WithRequireAuth_AcceptsValidToken()
     {
-        HSB.Modules.AuthenticationSettings.Instance.EnableBearer = true;
-        HSB.Modules.AuthenticationManager.Instance.AddBearerToken("ws-valid-token", "wsuser", ["reader"]);
-        var server = TestServer.Start(_ => { });
+        var server = TestServer.Start(config => config.Credentials.AddBearerToken("ws-valid-token", "wsuser", ["reader"]));
 
         using var ws = await RawWsClient.ConnectAsync(server.Port, path: "/wsc/secure",
             extraHeaders: "Authorization: Bearer ws-valid-token\r\n");

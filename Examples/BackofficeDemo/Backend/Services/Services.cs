@@ -63,7 +63,7 @@ public sealed class ActivityService(BackofficeState state)
     }
 }
 
-public sealed class AuthService(BackofficeState state)
+public sealed class AuthService(BackofficeState state, AuthenticationManager credentials)
 {
     private readonly Dictionary<string, LoginResponse> activeTokens = new(StringComparer.Ordinal);
     private readonly object sync = new();
@@ -87,7 +87,7 @@ public sealed class AuthService(BackofficeState state)
             Roles = [.. user.Roles]
         };
 
-        AuthenticationManager.Instance.AddBearerToken(token, user.Username, user.Roles, new Dictionary<string, string>
+        credentials.AddBearerToken(token, user.Username, user.Roles, new Dictionary<string, string>
         {
             ["fullName"] = user.FullName
         });
@@ -107,7 +107,7 @@ public sealed class AuthService(BackofficeState state)
             return;
         }
 
-        AuthenticationManager.Instance.RemoveBearerToken(token);
+        credentials.RemoveBearerToken(token);
         lock (sync)
         {
             activeTokens.Remove(token);

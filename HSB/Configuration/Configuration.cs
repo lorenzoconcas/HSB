@@ -1,7 +1,10 @@
 ﻿using System.Text.Json;
+using System.Text.Json.Serialization;
 using HSB.Components.WebSockets;
 using HSB.Constants;
 using HSB.OpenApi;
+using HSB.Modules;
+using AuthenticationManager = HSB.Modules.AuthenticationManager;
 using HSB.Utils;
 using HttpMethod = HSB.Constants.HttpMethod;
 
@@ -187,6 +190,22 @@ public class Configuration
     public UploadOptions Upload { get; } = new();
     public SecurityOptions Security { get; } = new();
 
+    /// <summary>
+    /// The sessions of the server. Each configuration has its own store; assign the same one to two configurations to share it.
+    /// </summary>
+    [JsonIgnore]
+    public SessionManager Sessions { get; set; } = new();
+
+    /// <summary>How <c>[RequireAuth]</c> checks requests.</summary>
+    public AuthenticationSettings Authentication { get; set; } = new();
+
+    /// <summary>
+    /// Who <c>[RequireAuth]</c> accepts: tokens, API keys, users, custom validators. Each configuration has its own; assign the
+    /// same one to two configurations to share it. Never written to JSON.
+    /// </summary>
+    [JsonIgnore]
+    public AuthenticationManager Credentials { get; set; } = new();
+
     /// <summary>Response compression (gzip/Brotli); off by default.</summary>
     public CompressionOptions Compression { get; } = new();
     
@@ -283,6 +302,7 @@ public class Configuration
             if (Has("Upload", out v)) Upload = UploadOptions.FromJson(v);
             if (Has("Security", out v)) Security = SecurityOptions.FromJson(v);
             if (Has("Compression", out v)) Compression = CompressionOptions.FromJson(v);
+            if (Has("Authentication", out v)) Authentication = AuthenticationSettings.FromJson(v);
         }
         catch (Exception e)
         {

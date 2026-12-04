@@ -31,7 +31,7 @@ internal static class ConfigReference
             new("compression", "Compression", configuration.Compression, typeof(CompressionOptions), "`config.Compression`: gzip and Brotli. Off by default."),
             new("ssl", "SslSettings", configuration.SslSettings, typeof(SslConfiguration), "`config.SslSettings`: HTTPS."),
             new("openapi", "OpenApiSettings", configuration.OpenApiSettings, typeof(OpenApiSettings), "`config.OpenApiSettings`: the generated API description."),
-            new("authentication", "Authentication", AuthenticationSettings.Instance, typeof(AuthenticationSettings), "`AuthenticationSettings.Instance`: process-wide settings of `[RequireAuth]`."),
+            new("authentication", "Authentication", configuration.Authentication, typeof(AuthenticationSettings), "`config.Authentication`: how `[RequireAuth]` checks requests."),
         };
 
         var sb = new StringBuilder();

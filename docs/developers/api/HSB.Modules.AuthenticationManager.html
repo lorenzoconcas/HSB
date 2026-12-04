@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AuthenticationManager · HSB developers</title>
-<meta name="description" content="Authentication manager singleton.">
+<meta name="description" content="The identities a server accepts: tokens, API keys, users and custom validators (Credentials).">
 <link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/api/HSB.Modules.AuthenticationManager.html">
 <meta property="og:title" content="AuthenticationManager · HSB developers">
-<meta property="og:description" content="Authentication manager singleton.">
+<meta property="og:description" content="The identities a server accepts: tokens, API keys, users and custom validators (Credentials).">
 <meta property="og:type" content="article">
 <link rel="icon" type="image/png" href="../../icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,12 +47,15 @@
 <h1>AuthenticationManager</h1>
 <p><span class="badge">sealed class</span> <code>HSB.Modules</code> · assembly <code>HSB</code></p>
 <pre class="api-sig"><code>public sealed class AuthenticationManager</code></pre>
-<p class="lead">Authentication manager singleton.</p>
+<p class="lead">The identities a server accepts: tokens, API keys, users and custom validators (<code>Credentials</code>).</p>
+<h2 id="constructors">Constructors</h2>
+<table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>AuthenticationManager()</code></td><td></td></tr>
+</tbody></table>
 <h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>Func&lt;Request, AuthContext&gt; CustomContextValidator { get; set; }</code></td><td>Optional custom validator returning a fully populated context.</td></tr>
 <tr><td><code>Func&lt;Request, bool&gt; CustomValidator { get; set; }</code></td><td>Backward-compatible custom validator. Prefer <code>CustomContextValidator</code>.</td></tr>
-<tr><td><code>static AuthenticationManager Instance { get; }</code></td><td></td></tr>
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
@@ -73,7 +76,7 @@
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.Modules.AuthContext.html"><small>Previous</small>AuthContext</a><a class="next" href="../api/HSB.Modules.AuthenticationRequestExtensions.html"><small>Next</small>AuthenticationRequestExtensions</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#properties">Properties</a></li><li class="l2"><a href="#methods">Methods</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li><li class="l2"><a href="#methods">Methods</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.4.2 · GPL-3.0</span>

@@ -62,6 +62,6 @@ The groups of options:
 
 ## Several servers in one process
 
-Each `Server` has its own `Configuration`, sockets and routes. A few things are shared by design: the authentication
-registry (`AuthenticationManager.Instance`), the session store (`SessionManager.GetInstance()`) and the discovered
-`[Controller]` classes (every controller found in the loaded assemblies is registered on every server).
+Each `Server` has its own `Configuration`, sockets and routes. Sessions (`Sessions`) and identities (`Authentication`,
+`Credentials`) belong to the configuration too. The discovered `[Controller]` classes are shared by design: every controller found in the
+loaded assemblies is registered on every server.

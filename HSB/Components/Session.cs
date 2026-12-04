@@ -4,24 +4,17 @@ using System.Security.Cryptography;
 namespace HSB;
 
 /// <summary>
-/// In-memory session store. Thread-safe, bounded (<see cref="MaxSessions"/>) and expiring: a client
+/// In-memory session store of a server (<see cref="Configuration.Sessions"/>). Thread-safe, bounded (<see cref="MaxSessions"/>) and expiring: a client
 /// that never presents a cookie cannot grow the store without limit.
 /// </summary>
 public class SessionManager
 {
-    private static readonly Lazy<SessionManager> Instance = new(() => new SessionManager());
     private readonly ConcurrentDictionary<string, Session> data = new();
     private long nextPurgeUtcTicks;
     private long nextForcedPurgeUtcTicks;
 
     /// <summary>Maximum number of stored sessions; beyond it new visitors get a transient (unstored) session.</summary>
     public int MaxSessions { get; set; } = 100_000;
-
-    internal SessionManager()
-    {
-    }
-
-    public static SessionManager GetInstance() => Instance.Value;
 
     public void CreateSession(string uuid, Session sessionData)
     {

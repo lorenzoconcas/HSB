@@ -66,25 +66,25 @@ public static class GuideSamples
 
     // ---- authentication -----------------------------------------------------------------------------
 
-    public static void AuthenticationSetup()
+    public static void AuthenticationSetup(Configuration config)
     {
         #region docs:auth-setup
-        AuthenticationSettings.Instance.EnableBearer = true;
-        AuthenticationSettings.Instance.EnableApiKey = true;
-        AuthenticationSettings.Instance.ApiKeyHeaderName = "X-Api-Key";
+        config.Authentication.EnableBearer = true;
+        config.Authentication.EnableApiKey = true;
+        config.Authentication.ApiKeyHeaderName = "X-Api-Key";
 
-        // identities: the token (or key, or user) maps to a name and roles
-        AuthenticationManager.Instance.AddBearerToken("t0ken-ada", "ada", roles: ["admin"]);
-        AuthenticationManager.Instance.AddBearerToken("t0ken-bob", "bob", roles: ["reader"]);
-        AuthenticationManager.Instance.AddApiKey("key-for-service-x", "service-x", roles: ["reader"]);
+        // identities: the token (or key, or user) maps to a name and roles; each server has its own
+        config.Credentials.AddBearerToken("t0ken-ada", "ada", roles: ["admin"]);
+        config.Credentials.AddBearerToken("t0ken-bob", "bob", roles: ["reader"]);
+        config.Credentials.AddApiKey("key-for-service-x", "service-x", roles: ["reader"]);
         #endregion
     }
 
-    public static void AuthenticationCustom()
+    public static void AuthenticationCustom(Configuration config)
     {
         #region docs:auth-custom
-        AuthenticationSettings.Instance.EnableCustom = true;
-        AuthenticationManager.Instance.CustomContextValidator = request =>
+        config.Authentication.EnableCustom = true;
+        config.Credentials.CustomContextValidator = request =>
         {
             // return null to refuse the request, or the identity of the caller
             if (!request.Headers.TryGetValue("X-Internal-Token", out var token) || token != "internal")

@@ -22,8 +22,8 @@ The helper picks a free port:
 * **`StartAsync` returns once the socket is listening**, so the first request cannot arrive too early. `Dispose()` / `Stop()` close idle
   keep-alive connections and WebSockets at once; `StopAsync(timeout)` waits for requests in progress.
 * **A stopped server cannot be restarted**: create a new `Server`.
-* **Shared state**: `AuthenticationManager.Instance`, `AuthenticationSettings.Instance`, `SessionManager.GetInstance()` and the discovered
-  `[Controller]` classes are shared by every server in the process. Use distinct tokens and paths in parallel tests.
+* **Shared state**: sessions and identities belong to each server, but the discovered `[Controller]` classes are registered on every
+  server in the process. Use distinct paths in test controllers.
 * **Raw requests** are useful to test edge cases (malformed heads, pipelining, `Expect`): open a `TcpClient` and write the bytes yourself.
   HSB's own tests do this, see `Tests/HSB.Tests` in the repository for ready-made helpers (`TestServer`, `HttpTestClient`, `RawWsClient`).
 * Set `config.HideBranding = true` to keep the test output clean, and `config.Debug.Enabled = true` to see what the server logs.

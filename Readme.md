@@ -457,8 +457,8 @@ Authentication example:
 ```csharp
 using HSB.Modules;
 
-AuthenticationSettings.Instance.EnableBearer = true;
-AuthenticationManager.Instance.AddBearerToken("dev-token");
+var config = new Configuration();
+config.Credentials.AddBearerToken("dev-token");   // identities belong to this server
 
 [Controller("/admin")]
 public class AdminController

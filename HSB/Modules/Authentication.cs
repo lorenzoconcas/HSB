@@ -2,8 +2,10 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using HSB.Components;
 using HSB.Constants;
+using HSB.Utils;
 
 namespace HSB.Modules;
 
@@ -44,12 +46,10 @@ public class RequireAuth : Attribute
 }
 
 /// <summary>
-/// Authentication configuration singleton.
+/// How <see cref="RequireAuth"/> checks the requests of a server (<see cref="Configuration.Authentication"/>).
 /// </summary>
 public sealed class AuthenticationSettings
 {
-    public static AuthenticationSettings Instance { get; } = new();
-
     /// <summary>
     /// Authorization header name for Bearer and Basic schemes.
     /// </summary>
@@ -95,8 +95,23 @@ public sealed class AuthenticationSettings
     /// </summary>
     public bool WriteAuthenticateHeader { get; set; } = true;
 
-    private AuthenticationSettings()
+    internal static AuthenticationSettings FromJson(JsonElement json)
     {
+        var result = new AuthenticationSettings();
+
+        bool Has(string name, out JsonElement value) =>
+            JsonUtils.Find(json, name, out value) && value.ValueKind != JsonValueKind.Null;
+
+        if (Has(nameof(AuthorizationHeaderName), out var v)) result.AuthorizationHeaderName = v.GetString()!;
+        if (Has(nameof(ApiKeyHeaderName), out v)) result.ApiKeyHeaderName = v.GetString()!;
+        if (Has(nameof(BearerRealm), out v)) result.BearerRealm = v.GetString()!;
+        if (Has(nameof(BasicRealm), out v)) result.BasicRealm = v.GetString()!;
+        if (Has(nameof(EnableBearer), out v)) result.EnableBearer = v.GetBoolean();
+        if (Has(nameof(EnableBasic), out v)) result.EnableBasic = v.GetBoolean();
+        if (Has(nameof(EnableApiKey), out v)) result.EnableApiKey = v.GetBoolean();
+        if (Has(nameof(EnableCustom), out v)) result.EnableCustom = v.GetBoolean();
+        if (Has(nameof(WriteAuthenticateHeader), out v)) result.WriteAuthenticateHeader = v.GetBoolean();
+        return result;
     }
 }
 
@@ -154,19 +169,16 @@ public static class AuthenticationRequestExtensions
 }
 
 /// <summary>
-/// Authentication manager singleton.
+/// The identities a server accepts: tokens, API keys, users and custom validators (<see cref="Configuration.Credentials"/>).
 /// </summary>
 public sealed class AuthenticationManager
 {
-    private static readonly AuthenticationManager _instance = new();
     private readonly ConcurrentDictionary<string, AuthContext> _validBearerTokens =
         new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, BasicCredential> _basicUsers =
         new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, AuthContext> _apiKeys =
         new(StringComparer.Ordinal);
-
-    public static AuthenticationManager Instance => _instance;
 
     /// <summary>
     /// Optional custom validator returning a fully populated context.
@@ -177,10 +189,6 @@ public sealed class AuthenticationManager
     /// Backward-compatible custom validator. Prefer <see cref="CustomContextValidator"/>.
     /// </summary>
     public Func<Request, bool>? CustomValidator { get; set; }
-
-    private AuthenticationManager()
-    {
-    }
 
     /// <summary>
     /// Registers a valid bearer token.
@@ -382,8 +390,8 @@ internal class Authentication
             return ModuleExitCode.Continue;
         }
 
-        var settings = AuthenticationSettings.Instance;
-        var manager = AuthenticationManager.Instance;
+        var settings = request.Configuration.Authentication;
+        var manager = request.Configuration.Credentials;
 
         var authContext = Authenticate(request, requireAuth.AuthType, settings, manager);
         if (authContext == null)

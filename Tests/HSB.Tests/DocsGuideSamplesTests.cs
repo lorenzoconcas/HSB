@@ -92,8 +92,7 @@ public sealed class DocsGuideSamplesTests
     [Fact]
     public async Task Authentication_BearerApiKeyRolesAndIdentity()
     {
-        GuideSamples.AuthenticationSetup();
-        var server = TestServer.Start(_ => { });
+        var server = TestServer.Start(GuideSamples.AuthenticationSetup);
 
         Assert.Equal(401, (await Send(server, Get("/api/admin/stats"))).Status);
         Assert.Equal(403, (await Send(server, Get("/api/admin/stats", "Authorization: Bearer t0ken-bob\r\n"))).Status);
@@ -115,8 +114,11 @@ public sealed class DocsGuideSamplesTests
     [Fact]
     public async Task Authentication_AttributeOnAMinimalRoute()
     {
-        GuideSamples.AuthenticationSetup();
-        var server = TestServer.Start(GuideSamples.AuthenticationMinimalRoute);
+        var server = TestServer.Start(config =>
+        {
+            GuideSamples.AuthenticationSetup(config);
+            GuideSamples.AuthenticationMinimalRoute(config);
+        });
 
         Assert.Equal(401, (await Send(server, Get("/me"))).Status);
         var ok = await Send(server, Get("/me", "Authorization: Bearer t0ken-bob\r\n"));
@@ -157,8 +159,7 @@ public sealed class DocsGuideSamplesTests
     [Fact]
     public async Task WebSocketAuth_IsCheckedDuringTheHandshake()
     {
-        GuideSamples.AuthenticationSetup();
-        var server = TestServer.Start(_ => { });
+        var server = TestServer.Start(GuideSamples.AuthenticationSetup);
 
         using var anonymous = await RawWsClient.ConnectAsync(server.Port, "/realtime/private");
         using var member = await RawWsClient.ConnectAsync(server.Port, "/realtime/private", "Authorization: Bearer t0ken-bob\r\n");
@@ -327,9 +328,11 @@ public sealed class DocsGuideSamplesTests
         Directory.CreateDirectory(folder);
         File.WriteAllText(Path.Combine(folder, "q1.txt"), "0123456789");
         DownloadsController.ReportsFolder = folder;
-        AuthenticationSettings_Setup();
-        HSB.Modules.AuthenticationManager.Instance.AddBearerToken("t0ken-fin", "fin", roles: ["finance"]);
-        var server = TestServer.Start(_ => { });
+        var server = TestServer.Start(config =>
+        {
+            GuideSamples.AuthenticationSetup(config);
+            config.Credentials.AddBearerToken("t0ken-fin", "fin", roles: ["finance"]);
+        });
         try
         {
             Assert.Equal(401, (await Send(server, Get("/files/reports/q1.txt"))).Status);
@@ -350,8 +353,6 @@ public sealed class DocsGuideSamplesTests
         }
 
     }
-
-    private static void AuthenticationSettings_Setup() => GuideSamples.AuthenticationSetup();
 
     // ---- compile-only samples ---------------------------------------------------------------------------------
 

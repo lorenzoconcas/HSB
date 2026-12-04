@@ -35,7 +35,7 @@ configuration.Security.RateLimit.BurstLimit = 300;
 configuration.Security.RateLimit.RefillPeriodSeconds = 60;
 configuration.Security.RateLimit.BlockDurationSeconds = 30;
 
-BackofficeApplication.Initialize(projectRoot, staticRoot);
+BackofficeApplication.Initialize(projectRoot, staticRoot, configuration.Credentials);
 
 configuration.Use(RequestIdMiddleware.InvokeAsync);
 configuration.Use(LoginRateLimitMiddleware.InvokeAsync);

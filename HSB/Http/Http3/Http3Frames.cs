@@ -155,6 +155,29 @@ internal sealed class Http3StreamReader(Stream stream)
         return value;
     }
 
+    /// <summary>Whatever is available, up to the size of <paramref name="destination"/>; 0 at the end of the stream.</summary>
+    public async ValueTask<int> ReadSomeAsync(Memory<byte> destination, CancellationToken cancellationToken)
+    {
+        if (position >= count)
+        {
+            // large reads skip the small buffer
+            if (destination.Length >= buffer.Length)
+            {
+                return await stream.ReadAsync(destination, cancellationToken);
+            }
+
+            if (!await FillAsync(cancellationToken))
+            {
+                return 0;
+            }
+        }
+
+        var n = Math.Min(destination.Length, count - position);
+        buffer.AsMemory(position, n).CopyTo(destination);
+        position += n;
+        return n;
+    }
+
     public async ValueTask ReadExactAsync(Memory<byte> destination, CancellationToken cancellationToken)
     {
         var done = 0;

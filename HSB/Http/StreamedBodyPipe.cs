@@ -5,7 +5,7 @@ namespace HSB.Http;
 /// Nothing here limits how much is buffered; flow control does, because the peer only gets new credit for the bytes
 /// the reader has taken (reported through <c>consumed</c>).
 /// </summary>
-internal sealed class StreamedBodyPipe(long? declaredLength, TimeSpan idleTimeout, Func<int, ValueTask> consumed) : Stream
+internal sealed class StreamedBodyPipe(long? declaredLength, TimeSpan idleTimeout, Func<int, ValueTask> consumed) : LiveRequestBody(declaredLength)
 {
     private readonly Lock gate = new();
     private readonly Queue<byte[]> pieces = new();
@@ -17,16 +17,13 @@ internal sealed class StreamedBodyPipe(long? declaredLength, TimeSpan idleTimeou
 
     private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    public long? DeclaredLength => declaredLength;
-
     /// <summary>Bytes received and not yet taken by the reader.</summary>
     public int Buffered
     {
         get { lock (gate) return buffered; }
     }
 
-    /// <summary>The whole body arrived and was read.</summary>
-    public bool IsComplete
+    public override bool IsComplete
     {
         get { lock (gate) return completed && buffered == 0 && failure == null; }
     }
@@ -142,28 +139,4 @@ internal sealed class StreamedBodyPipe(long? declaredLength, TimeSpan idleTimeou
             }
         }
     }
-
-    public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
-        ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
-
-    public override int Read(byte[] buffer, int offset, int count) => ReadAsync(buffer.AsMemory(offset, count)).AsTask().GetAwaiter().GetResult();
-
-    public override bool CanRead => true;
-    public override bool CanSeek => false;
-    public override bool CanWrite => false;
-    public override long Length => declaredLength ?? throw new NotSupportedException("The length of this body is not known in advance");
-
-    public override long Position
-    {
-        get => throw new NotSupportedException();
-        set => throw new NotSupportedException();
-    }
-
-    public override void Flush()
-    {
-    }
-
-    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-    public override void SetLength(long value) => throw new NotSupportedException();
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 }

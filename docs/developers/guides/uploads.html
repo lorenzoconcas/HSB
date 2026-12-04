@@ -124,11 +124,9 @@ never reported as complete. If you let the exception through, HSB answers with t
 <li>If you answer without reading everything, the response is delivered and the connection is then closed.</li>
 <li><code>Upload.MaxConcurrentUploads</code> and the other <code>Upload</code> limits do not apply: they belong to multipart parsing. Limit concurrency yourself
 if the route needs it.</li>
-<li><strong>HTTP/2:</strong> the body is streamed too. The client only gets more flow-control credit as you read, so a slow handler slows the upload
-instead of filling memory: at most <code>Http2.InitialStreamWindowSizeBytes</code> per request and <code>Http2.ConnectionWindowSizeBytes</code> per connection are
+<li><strong>HTTP/2 and HTTP/3:</strong> the body is streamed too. The client only gets more flow-control credit as you read, so a slow handler slows the
+upload instead of filling memory. On HTTP/3 QUIC's own windows do this; on HTTP/2 at most <code>Http2.InitialStreamWindowSizeBytes</code> per request and <code>Http2.ConnectionWindowSizeBytes</code> per connection are
 buffered. Streams of one connection share the latter, so several uploads left unread hold the others back.</li>
-<li><strong>HTTP/3:</strong> the same code works, but for now the body is still received whole before the handler runs, within
-<code>Http.MaxBodySizeBytes</code>.</li>
 </ul>
 <h2 id="limits">Limits</h2>
 <table>

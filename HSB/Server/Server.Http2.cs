@@ -182,7 +182,7 @@ internal sealed class SyntheticRequestTransport(Socket? socket, EndPoint? remote
     public Socket? Socket => socket;
 
     /// <summary>The body of a streamed request, still arriving; <c>request</c> then holds the head only.</summary>
-    public StreamedBodyPipe? LiveBody { get; init; }
+    public LiveRequestBody? LiveBody { get; init; }
     public EndPoint? RemoteEndPoint => remoteEndPoint;
 
     public ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)

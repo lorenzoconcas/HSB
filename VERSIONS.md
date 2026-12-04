@@ -5,7 +5,7 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 ### Security
 - `Http.BodyReadTimeoutSeconds` and `Upload.TimeoutSeconds` never fired, because socket receive timeouts do not apply to asynchronous reads: a client that announced a body and then stayed silent kept its connection (and an upload slot) open indefinitely. Both are now enforced between reads, with `408`.
 ### Added
-- Streaming request bodies: a route marked `[StreamBody]` (optionally with `MaxBytes`) reads from `Request.BodyStream` as the data arrives, after middleware and authentication have run, with a delayed `100 Continue`. True streaming on HTTP/1.1 and HTTP/2 (flow-control credit is returned only as the handler reads); on HTTP/3 the body is still received first.
+- Streaming request bodies: a route marked `[StreamBody]` (optionally with `MaxBytes`) reads from `Request.BodyStream` as the data arrives, after middleware and authentication have run, with a delayed `100 Continue`. It works on HTTP/1.1, HTTP/2 and HTTP/3: on the multiplexed protocols the client gets new flow-control credit only as the handler reads.
 ### Fixed
 - Several servers starting at once with `UseDebugCertificate` could fail while one was creating the certificate another was reading.
 ### Breaking changes

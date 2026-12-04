@@ -65,7 +65,8 @@ a client of an untrusted network gains nothing from it.</li>
 <p>Nothing in the API, but a few things are worth knowing:</p>
 <ul>
 <li><strong>The request body is buffered completely before your handler runs</strong> (up to <code>Http.MaxBodySizeBytes</code>, in total for the connection).
-Large uploads work, but a handler cannot start reading a body that is still arriving. Bodies over the limit are answered with <code>413</code>.</li>
+Bodies over the limit are answered with <code>413</code>. To read a body while it is still arriving, mark the route
+<a href="uploads.html#streaming-the-body"><code>[StreamBody]</code></a>.</li>
 <li><strong>Header names are lowercase</strong> and the headers HTTP/2 forbids (<code>Connection</code>, <code>Keep-Alive</code>, <code>Transfer-Encoding</code>, <code>Upgrade</code>) are not sent;
 HSB removes them for you. Your code can keep setting <code>Content-Type</code>, cookies, CORS headers and so on.</li>
 <li><strong>Streaming responses, Server-Sent Events, compression, ranges and static files</strong> work as they do over HTTP/1.1.</li>

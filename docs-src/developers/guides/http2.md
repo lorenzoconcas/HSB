@@ -32,7 +32,8 @@ config.SslSettings = new SslConfiguration("cert.p12", "password");   // browsers
 Nothing in the API, but a few things are worth knowing:
 
 * **The request body is buffered completely before your handler runs** (up to `Http.MaxBodySizeBytes`, in total for the connection).
-  Large uploads work, but a handler cannot start reading a body that is still arriving. Bodies over the limit are answered with `413`.
+  Bodies over the limit are answered with `413`. To read a body while it is still arriving, mark the route
+  [`[StreamBody]`](uploads.md#streaming-the-body).
 * **Header names are lowercase** and the headers HTTP/2 forbids (`Connection`, `Keep-Alive`, `Transfer-Encoding`, `Upgrade`) are not sent;
   HSB removes them for you. Your code can keep setting `Content-Type`, cookies, CORS headers and so on.
 * **Streaming responses, Server-Sent Events, compression, ranges and static files** work as they do over HTTP/1.1.

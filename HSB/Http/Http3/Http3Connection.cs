@@ -15,6 +15,7 @@ internal sealed class Http3Connection
     private readonly Http3Options options;
     private readonly Func<Http2Request, StreamResponseTransport, Task> handler;
     private readonly CancellationToken shutdown;
+    private readonly Func<string, string, long?>? streamedBodyLimit;
     private readonly SemaphoreSlim concurrency;
     private readonly CancellationTokenSource lifetime;
 
@@ -30,8 +31,9 @@ internal sealed class Http3Connection
     private int aborts;
 
     public Http3Connection(QuicConnection connection, HttpOptions http, Func<Http2Request, StreamResponseTransport, Task> handler,
-        CancellationToken shutdown)
+        CancellationToken shutdown, Func<string, string, long?>? streamedBodyLimit = null)
     {
+        this.streamedBodyLimit = streamedBodyLimit;
         this.connection = connection;
         this.http = http;
         options = http.Http3;
@@ -314,7 +316,8 @@ internal sealed class Http3Connection
                 return;
             }
 
-            var sink = new Http3StreamSink(stream);
+            var live = request.LiveBody;
+            var sink = new Http3StreamSink(stream, () => live?.IsComplete ?? true);
             var transport = new StreamResponseTransport(sink, string.Equals(request.Method, "HEAD", StringComparison.Ordinal));
             try
             {
@@ -382,7 +385,10 @@ internal sealed class Http3Connection
         }
     }
 
-    /// <summary>Reads one complete request from its stream; null when it was answered or dropped on the way.</summary>
+    /// <summary>
+    /// Reads one request from its stream: all of it, or only the headers when the route streams its body. Null when it was
+    /// answered or dropped on the way.
+    /// </summary>
     private async Task<(Http2Request? Request, long Counted)> ReadRequestAsync(QuicStream stream)
     {
         var reader = new Http3StreamReader(stream);
@@ -427,6 +433,20 @@ internal sealed class Http3Connection
                             }
 
                             headers = decoded;
+
+                            // a route that streams its body starts now; the rest of the stream is read by the handler
+                            var head = Http2RequestValidator.Build(headers, []);
+                            if (declaredLength != 0 && streamedBodyLimit?.Invoke(head.Method, head.Path) is { } limit)
+                            {
+                                if (declaredLength > limit)
+                                {
+                                    await RejectTooLargeAsync(stream);
+                                    return (null, 0);
+                                }
+
+                                var live = new Http3RequestBody(reader, http, declaredLength, limit, Fail, CountAbort, Lifetime);
+                                return (head with {LiveBody = live}, 0);
+                            }
                         }
                         else if (!trailersSeen)
                         {
@@ -513,7 +533,7 @@ internal sealed class Http3Connection
 }
 
 /// <summary>The response side of one HTTP/3 request stream.</summary>
-internal sealed class Http3StreamSink(QuicStream stream) : IStreamResponseSink
+internal sealed class Http3StreamSink(QuicStream stream, Func<bool>? requestEnded = null) : IStreamResponseSink
 {
     private const int MaxDataFrame = 16 * 1024;
 
@@ -521,8 +541,14 @@ internal sealed class Http3StreamSink(QuicStream stream) : IStreamResponseSink
     public bool ResponseEnded { get; private set; }
     public bool ResponseHeadersSent { get; private set; }
 
-    // the request is read to its end before the handler runs
-    public bool RequestEnded => true;
+    // unless the route streams its body, the request is read to its end before the handler runs
+    public bool RequestEnded => requestEnded?.Invoke() ?? true;
+
+    public Task SendContinueAsync()
+    {
+        ThrowIfClosed();
+        return WriteAsync(Varint.Frame(Http3FrameType.Headers, Qpack.Encode([(":status", "100")])), completeWrites: false);
+    }
 
     public async Task SendHeadersAsync(IReadOnlyList<(string Name, string Value)> headers, bool endStream)
     {
@@ -577,7 +603,19 @@ internal sealed class Http3StreamSink(QuicStream stream) : IStreamResponseSink
         return Task.CompletedTask;
     }
 
-    public Task StopRequestAsync() => Task.CompletedTask;
+    public Task StopRequestAsync()
+    {
+        try
+        {
+            stream.Abort(QuicAbortDirection.Read, Http3Error.NoError); // ask the client to stop sending the body
+        }
+        catch (Exception e) when (e is QuicException or ObjectDisposedException)
+        {
+            // already closed
+        }
+
+        return Task.CompletedTask;
+    }
 
     private void ThrowIfClosed()
     {

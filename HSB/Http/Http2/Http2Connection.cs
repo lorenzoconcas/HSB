@@ -16,7 +16,7 @@ internal sealed record Http2Request(
     string Path,
     IReadOnlyList<(string Name, string Value)> Headers,
     byte[] Body,
-    StreamedBodyPipe? LiveBody = null);
+    LiveRequestBody? LiveBody = null);
 
 internal sealed class Http2Stream(int id, long sendWindow, long receiveWindow)
 {

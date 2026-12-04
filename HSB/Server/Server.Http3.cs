@@ -106,7 +106,7 @@ public partial class Server
             var remote = connection.RemoteEndPoint;
             var h3 = new Http3Connection(connection, _config.Http,
                 (request, transport) => ServeMultiplexedRequestAsync(request, transport, null, remote, sslMode: true),
-                _shutdown.Token);
+                _shutdown.Token, StreamedBodyLimit);
             _http3Connections[id] = h3;
             _ = Task.Run(async () =>
             {

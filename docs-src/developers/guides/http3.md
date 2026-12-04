@@ -58,7 +58,8 @@ and `VersionPolicy = HttpVersionPolicy.RequestVersionExact`.
 
 * **Header compression (QPACK)** is used without a dynamic table. The peer cannot reference one, which keeps the implementation simple and removes
   a class of attacks; headers are still Huffman-compressed and common fields use the static table.
-* As over HTTP/2, **the request body is buffered completely** before the handler runs (up to `Http.MaxBodySizeBytes`), the request validation and all
+* As over HTTP/2, **the request body is buffered completely** before the handler runs (up to `Http.MaxBodySizeBytes`) unless the route
+  [streams it](uploads.md#streaming-the-body). The request validation and all
   limits (`MaxHeaders`, `MaxHeaderSizeBytes`, rate limiting) are the same as for HTTP/1.1, and connection-specific headers are removed from responses.
 * **WebSockets** still use HTTP/1.1. Server push, priorities and `CONNECT` are not supported.
 * **`req.GetSocket()`** throws on HTTP/2 and HTTP/3 requests: they do not arrive on a socket of their own.

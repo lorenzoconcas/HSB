@@ -34,7 +34,7 @@ The request head is checked before any of your code runs. These are answered by 
 | `Content-Length` that is not plain digits (`+5`, `-1`, `5 5`, `0x5`), or together with `Transfer-Encoding` | `400` |
 | `Transfer-Encoding` other than exactly `chunked` | `501` |
 | `Expect` other than `100-continue` | `417` |
-| Body larger than `MaxBodySizeBytes` (64 MB), by `Content-Length` or while reading chunks | `413` |
+| Body larger than `MaxBodySizeBytes` (64 MB), or than the limit of a [`[StreamBody]`](../guides/uploads.md#streaming-the-body) route, by `Content-Length` or while reading | `413` |
 | A chunk-size line longer than 8 KB, more than 100 trailer lines, a malformed chunk | `400` |
 | Headers not complete within `HeaderReadTimeoutSeconds` (15 s, **in total**) | `408` |
 | Query, path, cookies beyond the `Security.Validation` limits; backslash or encoded `..` in the path | `400` / `414` |

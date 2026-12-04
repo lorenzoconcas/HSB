@@ -17,6 +17,7 @@ La candidata alla 1.0: l'API pubblica è stata rivista e chiusa. L'aggiornamento
 - La registrazione dei controller si può scegliere per server: `config.DiscoverControllers`, `config.AddController<T>()`, `[Controller(AutoDiscover = false)]`. I controller disposable vengono rilasciati dopo la richiesta; gli handler minimali accettano `Configuration` e valori `[NamedParameter]`.
 - Lettura in streaming del corpo: una rotta marcata `[StreamBody]` (con `MaxBytes` opzionale) legge da `Request.BodyStream` man mano che i dati arrivano, dopo middleware e autenticazione, con `100 Continue` ritardato. Funziona su HTTP/1.1, HTTP/2 e HTTP/3: sui protocolli multiplexati il client riceve nuovo credito di flusso solo man mano che l'handler legge.
 ### Fixed
+- I file statici con spazi o caratteri non ASCII nel nome rispondevano sempre `404`. Una cartella statica inesistente è ora segnalata con un avviso all'avvio.
 - Modalità elenco file (`ListFiles`, `--listFiles`): ogni elenco era seguito da un `404` di troppo sulla stessa connessione, e il collegamento `..` poteva puntare alla cartella stessa.
 - HTTP/2: i trailer inviati da un client dopo che il server aveva già risposto chiudevano l'intera connessione.
 - HTTP/3: due stream di controllo o QPACK arrivati insieme potevano essere accettati entrambi invece di chiudere la connessione.

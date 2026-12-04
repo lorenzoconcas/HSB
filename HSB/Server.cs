@@ -232,6 +232,11 @@ public partial class Server : IDisposable
         SetIpAddress();
         SetEndpoint();
         SetSsl();
+        if (_config.StaticFolderPath != "" && !Directory.Exists(_config.StaticFolderPath))
+        {
+            _config.Log.Warning($"The static folder does not exist: {Path.GetFullPath(_config.StaticFolderPath)}");
+        }
+
         MapRoutes();
         PrintFinalInfo();
         

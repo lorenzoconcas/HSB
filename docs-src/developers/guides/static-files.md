@@ -17,6 +17,10 @@ Set `StaticFolderPath` and HSB serves the files in it whenever no route matches 
 * A relative `StaticFolderPath` is relative to the **current directory of the process**, not to your executable.
 * Directory listings are not served, unless the development file server below is on.
 
+Names with spaces or accented letters are requested percent-encoded, as browsers do (`/my%20file.txt`). A path that encodes a
+letter, a digit, `-._~` or a slash is answered `404`: it would be a second spelling of the same file, one that a check on
+`req.Path` in a middleware would not recognise.
+
 ## Development file server
 
 `config.ListFiles = true`, or the `--listFiles` command line argument, makes HSB behave like `python -m http.server`:

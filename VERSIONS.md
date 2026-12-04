@@ -14,6 +14,7 @@ The candidate for 1.0: the public API has been reviewed and closed. Upgrading fr
 - Controller registration can be chosen per server: `config.DiscoverControllers`, `config.AddController<T>()`, `[Controller(AutoDiscover = false)]`. Disposable controllers are disposed after the request; minimal handlers can take `Configuration` and `[NamedParameter]` values.
 - Streaming request bodies: a route marked `[StreamBody]` (optionally with `MaxBytes`) reads from `Request.BodyStream` as the data arrives, after middleware and authentication have run, with a delayed `100 Continue`. It works on HTTP/1.1, HTTP/2 and HTTP/3: on the multiplexed protocols the client gets new flow-control credit only as the handler reads.
 ### Fixed
+- Static files whose names contain spaces or non-ASCII characters were always answered `404`. A static folder that does not exist is now reported with a warning at start-up.
 - File listing mode (`ListFiles`, `--listFiles`): every listing was followed by a stray `404` on the same connection, and the `..` link could point to the folder itself.
 - HTTP/2: trailers sent by a client after the server had already answered closed the whole connection.
 - HTTP/3: two control or QPACK streams arriving together could both be accepted instead of closing the connection.

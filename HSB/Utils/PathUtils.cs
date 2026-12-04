@@ -36,6 +36,32 @@ internal static class PathUtils
     }
 
     /// <summary>
+    /// The file name a request path asks for: percent-decoded, so that names with spaces or accents are found. False for
+    /// a path that encodes a letter, a digit, <c>-._~</c> or a slash: no client needs to, and it would let a request name
+    /// a file in a way that a check on <see cref="Request.Path"/> (in a middleware) does not recognise.
+    /// </summary>
+    public static bool TryDecodeFilePath(string requestPath, out string decoded)
+    {
+        decoded = string.Empty;
+        for (var i = requestPath.IndexOf('%'); i >= 0 && i + 2 < requestPath.Length; i = requestPath.IndexOf('%', i + 1))
+        {
+            if (!byte.TryParse(requestPath.AsSpan(i + 1, 2), System.Globalization.NumberStyles.AllowHexSpecifier, null, out var value))
+            {
+                continue;
+            }
+
+            var character = (char) value;
+            if (char.IsAsciiLetterOrDigit(character) || character is '-' or '.' or '_' or '~' or '/' or '\\')
+            {
+                return false;
+            }
+        }
+
+        decoded = SafeUnescape(requestPath);
+        return true;
+    }
+
+    /// <summary>
     /// Resolves a request path against a root folder and guarantees the result stays inside it.
     /// </summary>
     public static bool TryResolveUnderRoot(string root, string requestPath, out string fullPath)

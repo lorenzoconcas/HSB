@@ -19,10 +19,9 @@ internal class FileList(Request req, Response res, Configuration configuration)
     public void Get()
     {
         var root = configuration.StaticFolderPath != "" ? configuration.StaticFolderPath : Environment.CurrentDirectory;
-        var url = SafeUnescape(req.Path);
-
         // Containment check: ".." segments, absolute paths ("//etc/passwd") and sibling folders are refused.
-        if (!PathUtils.TryResolveUnderRoot(root, NormalizeIfWindows(url), out var path))
+        if (!PathUtils.TryDecodeFilePath(req.Path, out var url) ||
+            !PathUtils.TryResolveUnderRoot(root, NormalizeIfWindows(url), out var path))
         {
             NotFound("path outside the served folder");
             return;
@@ -92,18 +91,6 @@ internal class FileList(Request req, Response res, Configuration configuration)
     {
         configuration.Log.Warning($"{req.Method} '{req.Path}' 404 ({reason})");
         new Error(res, configuration, "Page not found", HttpCodes.NOT_FOUND).Throw();
-    }
-
-    private static string SafeUnescape(string value)
-    {
-        try
-        {
-            return Uri.UnescapeDataString(value);
-        }
-        catch (UriFormatException)
-        {
-            return value;
-        }
     }
 
     private static string NormalizeIfWindows(string url)

@@ -57,6 +57,9 @@ config.<span class="tok-t">Compression</span>.<span class="tok-t">Enabled</span>
 <li>A relative <code>StaticFolderPath</code> is relative to the <strong>current directory of the process</strong>, not to your executable.</li>
 <li>Directory listings are not served, unless the development file server below is on.</li>
 </ul>
+<p>Names with spaces or accented letters are requested percent-encoded, as browsers do (<code>/my%20file.txt</code>). A path that encodes a
+letter, a digit, <code>-._~</code> or a slash is answered <code>404</code>: it would be a second spelling of the same file, one that a check on
+<code>req.Path</code> in a middleware would not recognise.</p>
 <h2 id="development-file-server">Development file server</h2>
 <p><code>config.ListFiles = true</code>, or the <code>--listFiles</code> command line argument, makes HSB behave like <code>python -m http.server</code>:</p>
 <ul>

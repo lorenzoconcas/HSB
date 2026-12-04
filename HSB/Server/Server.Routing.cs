@@ -239,7 +239,8 @@ public partial class Server
         }
 
         if (_config.StaticFolderPath != ""
-            && PathUtils.TryResolveUnderRoot(_config.StaticFolderPath, req.Path, out var staticFilePath)
+            && PathUtils.TryDecodeFilePath(req.Path, out var fileName)
+            && PathUtils.TryResolveUnderRoot(_config.StaticFolderPath, fileName, out var staticFilePath)
             && File.Exists(staticFilePath))
         {
             _config.Log.Info($"{req.Method} '{req.Path}' 200 (Static file)");

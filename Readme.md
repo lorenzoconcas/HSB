@@ -3,12 +3,12 @@
 ![HSB banner](banner.png)
 
 [![.NET](https://img.shields.io/badge/.NET-net10.0-512BD4)](https://dotnet.microsoft.com/)
-[![Version](https://img.shields.io/badge/version-0.4.2-blue)](./VERSIONS.md)
+[![Version](https://img.shields.io/badge/version-0.5.0-blue)](./VERSIONS.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](./LICENSE.md)
 
 HSB, historically short for *HttpServerBoxed*, is an HTTP and WebSocket web/server framework written in C#. It started as a study project focused on understanding how a web server works, and has evolved into a lightweight framework for HTTP APIs, WebSocket communication, streaming, and embedded servers.
 
-> **Status: 0.4.2, pre-1.0.** APIs may still change between releases. For stable projects, pin a tagged release (see the repository's tags and GitHub Releases) and read [VERSIONS.md](./VERSIONS.md) before upgrading.
+> **Status: 0.5.0, the candidate for 1.0.** The public API is closed; until 1.0 a release can still correct it. For stable projects, pin a tagged release (see the repository's tags and GitHub Releases) and read [VERSIONS.md](./VERSIONS.md) before upgrading.
 
 > **License:** HSB is released under the [GNU GPL v3](./LICENSE.md). Applications that link HSB and are distributed must comply with its copyleft terms.
 
@@ -169,7 +169,6 @@ public class UserController
 You can also request typed parameters through `[NamedParameter]`:
 
 ```csharp
-using HSB.Routing;
 using HSB.Routing;
 
 [Controller("/users")]
@@ -443,6 +442,7 @@ Authentication example:
 
 ```csharp
 using HSB.Auth;
+using HSB.Routing;
 
 var config = new Configuration();
 config.Credentials.AddBearerToken("dev-token");   // identities belong to this server
@@ -635,7 +635,7 @@ HTTP/1.1 keep-alive, CORS preflight, OpenAPI conformance tests.
 | 0.2 | Public API cleanup: internals hidden, consistent member names, generated API reference limited to the supported surface (done) |
 | 0.3 | HTTP/2 (HPACK, multiplexed streams, flow control) over TLS with ALPN, plus cleartext h2c for testing (done, opt-in) |
 | 0.4 | HTTP/3 over QUIC, using .NET's QUIC (done, opt-in; needs Linux with libmsquic or Windows) |
-| 0.5 | API closing, 1.0 candidate: experimental TLS handler removed, sessions and authentication per server, streaming request bodies, stable controllers, final review of the public API |
+| 0.5 | API closing, 1.0 candidate: experimental TLS handler removed, sessions and authentication per server, streaming request bodies, stable controllers, final review of the public API (done) |
 | 1.0 | Stable API surface with compatibility rules, documented target framework support; TLS provided by .NET |
 | 2.0 | A TLS stack owned by the framework (TLS 1.3 and 1.2 with AEAD suites, ALPN, hybrid post-quantum key exchange), see the [TLS plan](./Documentation/Plan_TLS_ita.md) (Italian) |
 | 2.1 | A QUIC implementation owned by the framework, built on that TLS stack, so HTTP/3 does not depend on .NET's QUIC |
@@ -645,6 +645,4 @@ HTTP/1.1 keep-alive, CORS preflight, OpenAPI conformance tests.
 * [Project web page](https://lorenzoconcas.github.io/HSB/)
 * [Developer documentation](https://lorenzoconcas.github.io/HSB/developers/) (guides, reference, recommendations, API reference)
 * [Versions and migrations](./VERSIONS.md)
-* [WebSocket documentation](./Documentation/WebSockets.md)
-* [SSL documentation](./Documentation/SSL.md)
-* [Response documentation](./Documentation/Response.md)
+* [Compatibility rules](https://lorenzoconcas.github.io/HSB/developers/reference/compatibility.html)

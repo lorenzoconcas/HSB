@@ -1,6 +1,10 @@
 # Revisione dell'API pubblica per la 1.0 (punto 5 della 0.5)
 
-Stato: **proposta, da approvare**. Nessuna modifica è stata fatta. Inventario ricavato dai tipi esportati da `HSB.dll` al commit
+Stato: **approvata e realizzata nella 0.5**, con E5 (invio asincrono) rimandato alla 1.x, i membri di C7 lasciati pubblici e D7
+applicato. Differenze rispetto alla proposta: i moduli non sono diventati interni ma sono stati rimossi (passi fissi del server e
+middleware con `RequestContext.Handler`); il namespace `HSB.Modules` è `HSB.Auth`; `SslConfiguration.PortMode` è una proprietà ed
+`Configuration.WebSocketRouteAdded` non è più pubblico; `Json(string)` resta come errore di compilazione. Quanto segue è il testo
+proposto. Inventario ricavato dai tipi esportati da `HSB.dll` al commit
 `c64d88a` (86 tipi).
 
 Ogni voce ha un codice, così si può rispondere per gruppi ("A e B sì, C3 no").

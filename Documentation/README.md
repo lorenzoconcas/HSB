@@ -1,20 +1,16 @@
 # HSB documentation
 
-> The maintained documentation is the **[developer site](https://lorenzoconcas.github.io/HSB/developers/)** (sources in `docs-src/developers`). The files in this folder are shorter reference notes and are kept for the repository.
+> The documentation is the **[developer site](https://lorenzoconcas.github.io/HSB/developers/)** (sources in `docs-src/developers`).
 
-Current reference documents:
+Also in this folder:
 
 | Document | Topic |
 |----------|-------|
-| [Configuration.md](./Configuration.md) | Configuration options |
-| [Request.md](./Request.md) / [Response.md](./Response.md) | Request and response API |
-| [Session.md](./Session.md) | Sessions |
-| [WebSockets.md](./WebSockets.md) | WebSocket endpoints and options |
-| [SSL.md](./SSL.md) | TLS configuration |
 | [Standalone.md](./Standalone.md) | Running HSB as a standalone executable |
-| [Library.md](./Library.md) | Using HSB as a library |
 | [Benchmark.md](./Benchmark.md) | Reproducible benchmarks |
+| [Plan_API_1.0_ita.md](./Plan_API_1.0_ita.md) | The review of the public API before 1.0 (Italian) |
+| [Plan_TLS_ita.md](./Plan_TLS_ita.md) | Plan for the TLS stack of 2.0 (Italian) |
 
-[archive/](./archive/) holds release plans and notes for versions that are already shipped, and documentation of APIs that
+[archive/](./archive/) holds release plans, the older reference notes (written before 0.5) and documentation of APIs that
 were removed (such as the Servlet model). They are kept for history only: for what changed in each version read
 [../VERSIONS.md](../VERSIONS.md).

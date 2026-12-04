@@ -4,9 +4,11 @@
 
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.5.0 (in sviluppo)
+## 0.5.0
+La candidata alla 1.0: l'API pubblica è stata rivista e chiusa. L'aggiornamento dalla 0.4 richiede modifiche, elencate sotto "Breaking changes" e nella guida all'aggiornamento.
 ### Security
 - `Http.BodyReadTimeoutSeconds` e `Upload.TimeoutSeconds` non scattavano mai, perché i timeout di ricezione del socket non valgono per le letture asincrone: un client che annunciava un corpo e poi taceva teneva aperta la connessione (e un posto per gli upload) a tempo indeterminato. Ora entrambi sono applicati tra una lettura e l'altra, con `408`.
+- Svuotare `EnabledModules` (anche da file JSON) disattivava in silenzio `[RequireAuth]`, lasciando aperte le rotte protette. L'autenticazione è ora un passo fisso del server.
 ### Added
 - Regole di compatibilità per la 1.0 e un test che tiene l'elenco dell'API pubblica.
 - `Response.JsonText` e `config.Log.Sink` per collegare un'altra libreria di log.
@@ -14,7 +16,6 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 - La registrazione dei controller si può scegliere per server: `config.DiscoverControllers`, `config.AddController<T>()`, `[Controller(AutoDiscover = false)]`. I controller disposable vengono rilasciati dopo la richiesta; gli handler minimali accettano `Configuration` e valori `[NamedParameter]`.
 - Lettura in streaming del corpo: una rotta marcata `[StreamBody]` (con `MaxBytes` opzionale) legge da `Request.BodyStream` man mano che i dati arrivano, dopo middleware e autenticazione, con `100 Continue` ritardato. Funziona su HTTP/1.1, HTTP/2 e HTTP/3: sui protocolli multiplexati il client riceve nuovo credito di flusso solo man mano che l'handler legge.
 ### Fixed
-- **Security**: svuotare `EnabledModules` (anche da file JSON) disattivava in silenzio `[RequireAuth]`, lasciando aperte le rotte protette. L'autenticazione è ora un passo fisso del server.
 - HTTP/2: i trailer inviati da un client dopo che il server aveva già risposto chiudevano l'intera connessione.
 - HTTP/3: due stream di controllo o QPACK arrivati insieme potevano essere accettati entrambi invece di chiudere la connessione.
 - La creazione del certificato di debug poteva bloccarsi per sempre: l'output di `openssl` era reindirizzato ma mai letto, e una volta riempito il buffer (pochi KB, facili da raggiungere su Windows) nessuna delle due parti proseguiva.

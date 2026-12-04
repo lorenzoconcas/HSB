@@ -1,9 +1,11 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.5.0 (in development)
+## 0.5.0
+The candidate for 1.0: the public API has been reviewed and closed. Upgrading from 0.4 needs changes, listed under "Breaking changes" and in the upgrading guide.
 ### Security
 - `Http.BodyReadTimeoutSeconds` and `Upload.TimeoutSeconds` never fired, because socket receive timeouts do not apply to asynchronous reads: a client that announced a body and then stayed silent kept its connection (and an upload slot) open indefinitely. Both are now enforced between reads, with `408`.
+- Emptying `EnabledModules` (also from a JSON file) silently switched `[RequireAuth]` off, leaving protected routes open. Authentication is now a fixed step of the server.
 ### Added
 - Compatibility rules for 1.0, and a test that keeps the list of the public API.
 - `Response.JsonText`, and `config.Log.Sink` to connect another logging library.
@@ -11,7 +13,6 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 - Controller registration can be chosen per server: `config.DiscoverControllers`, `config.AddController<T>()`, `[Controller(AutoDiscover = false)]`. Disposable controllers are disposed after the request; minimal handlers can take `Configuration` and `[NamedParameter]` values.
 - Streaming request bodies: a route marked `[StreamBody]` (optionally with `MaxBytes`) reads from `Request.BodyStream` as the data arrives, after middleware and authentication have run, with a delayed `100 Continue`. It works on HTTP/1.1, HTTP/2 and HTTP/3: on the multiplexed protocols the client gets new flow-control credit only as the handler reads.
 ### Fixed
-- **Security**: emptying `EnabledModules` (also from a JSON file) silently switched `[RequireAuth]` off, leaving protected routes open. Authentication is now a fixed step of the server.
 - HTTP/2: trailers sent by a client after the server had already answered closed the whole connection.
 - HTTP/3: two control or QPACK streams arriving together could both be accepted instead of closing the connection.
 - Creating the debug certificate could hang forever: the output of `openssl` was redirected but never read, so once it filled the pipe (a few KB, easily reached on Windows) neither side went on.

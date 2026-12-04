@@ -44,5 +44,5 @@ HSB (*HttpServerBoxed*) implements HTTP/1.1 and WebSocket directly on top of soc
 | Learning how a web server works, with readable code | Workloads that need a vendor-supported runtime |
 
 > [!NOTE]
-> HSB is **pre-1.0**. Public APIs can still change between minor versions: pin a tagged release and read the
+> HSB is **pre-1.0**: 0.5 closed the API that 1.0 will freeze ([compatibility rules](reference/compatibility.md)). Until then a release can still change it: pin a tagged release and read the
 > [changelog](https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md) before upgrading.

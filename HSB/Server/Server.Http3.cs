@@ -37,7 +37,7 @@ public partial class Server
         if (!QuicListener.IsSupported)
         {
             _config.Debug.WARNING("HTTP/3 is enabled but this platform has no QUIC support for .NET (Linux needs libmsquic, " +
-                                  "Windows 11 or Server 2022, macOS is not supported): HTTP/3 is not started");
+                                  "Windows 11 or Server 2022; on macOS see the HTTP/3 guide): HTTP/3 is not started");
             return;
         }
 

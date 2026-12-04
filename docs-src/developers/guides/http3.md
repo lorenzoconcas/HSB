@@ -13,9 +13,9 @@ HTTP/3 is HTTP over QUIC, a transport built on UDP that removes the head-of-line
 HTTP/3 is **off by default**. It needs three things:
 
 1. **TLS.** QUIC is always encrypted, so the server needs a certificate (see [TLS](tls.md)).
-2. **QUIC support in .NET on your platform.** Linux needs the `libmsquic` package, Windows needs Windows 11 or Server 2022 or later. **macOS is
-   not supported by .NET**: on a Mac you can use HTTP/1.1 and HTTP/2 only, so develop HTTP/3 in a Linux container. If the platform has no
-   QUIC, HSB logs a warning at startup and runs without HTTP/3; it never fails to start because of it.
+2. **QUIC support in .NET on your platform.** Linux needs the `libmsquic` package, Windows needs Windows 11 or Server 2022 or later, macOS
+   needs the Homebrew package (see [below](#macos)). If the platform has no QUIC, HSB logs a warning at startup and runs without HTTP/3; it
+   never fails to start because of it.
 3. **UDP open.** The server listens on the HTTPS port number, over UDP (`SslPort`, or `Port` with `SINGLE_PORT`). Open that UDP port in the firewall too.
 
 ```csharp
@@ -25,6 +25,18 @@ config.Http.Versions = HttpVersions.Http11 | HttpVersions.Http2 | HttpVersions.H
 ```
 
 `server.Http3Port` is the UDP port while HTTP/3 is running, and 0 otherwise: use it to check that it really started.
+
+## macOS
+
+.NET supports QUIC on macOS only partially, through a library you install yourself. Use it for development, and deploy on Linux or Windows.
+
+```bash
+brew install libmsquic
+DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix)/lib" dotnet run
+```
+
+The variable is needed every time the application starts. HSB loads the certificate with an exportable private key on macOS, which QUIC
+requires there.
 
 ## How clients find it
 

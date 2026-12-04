@@ -70,9 +70,10 @@ public sealed class Http3Tests
 {
     private static TestServer StartH3(Action<Configuration>? extra = null, bool http3 = true)
     {
-        var sslPort = TestServer.GetFreePort();
+        // The port is chosen inside the callback: TestServer calls it again when a bind fails.
         return TestServer.Start(config =>
         {
+            var sslPort = TestServer.GetFreePort();
             config.HideBranding = true;
             config.Debug.Enabled = Environment.GetEnvironmentVariable("HSB_TEST_DEBUG") == "1";
             config.Http.Versions = HttpVersions.Http11 | HttpVersions.Http2 | (http3 ? HttpVersions.Http3 : 0);
@@ -115,7 +116,8 @@ public sealed class Http3Tests
             Timeout = TimeSpan.FromSeconds(30)
         };
 
-    private static string Url(TestServer server, string path) => $"https://127.0.0.1:{SslPortOf(server)}{path}";
+    // A host name, not an address: on macOS QUIC refuses a handshake without SNI.
+    private static string Url(TestServer server, string path) => $"https://localhost:{SslPortOf(server)}{path}";
 
     private static HttpRequestMessage Request(HttpMethod method, string url) =>
         new(method, url) { Version = HttpVersion.Version30, VersionPolicy = HttpVersionPolicy.RequestVersionExact };
@@ -128,7 +130,7 @@ public sealed class Http3Tests
         var response = await client.GetAsync(Url(server, "/hello"));
         Assert.Equal(HttpVersion.Version30, response.Version);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.StartsWith("hello over 127.0.0.1", await response.Content.ReadAsStringAsync());
+        Assert.StartsWith("hello over localhost", await response.Content.ReadAsStringAsync());
         Assert.NotEqual(0, server.Server.Http3Port);
     }
 
@@ -379,9 +381,10 @@ public sealed class Http3SecurityTests
 {
     private static TestServer Start(Action<Configuration>? extra = null)
     {
-        var sslPort = TestServer.GetFreePort();
+        // The port is chosen inside the callback: TestServer calls it again when a bind fails.
         return TestServer.Start(config =>
         {
+            var sslPort = TestServer.GetFreePort();
             config.HideBranding = true;
             config.Http.Versions = HttpVersions.Http11 | HttpVersions.Http3;
             config.SslSettings = new SslConfiguration
@@ -526,6 +529,6 @@ public sealed class Http3SecurityTests
             DefaultRequestVersion = HttpVersion.Version30,
             DefaultVersionPolicy = HttpVersionPolicy.RequestVersionExact
         };
-        Assert.Equal("hello", await http.GetStringAsync($"https://127.0.0.1:{H3Port(server)}/hello"));
+        Assert.Equal("hello", await http.GetStringAsync($"https://localhost:{H3Port(server)}/hello"));
     }
 }

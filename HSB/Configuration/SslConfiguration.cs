@@ -104,6 +104,10 @@ public class SslConfiguration
     public bool IsDebugModeEnabled() => UseDebugCertificate;
 
 
+    // On macOS msquic can only use a private key that can be exported: without this every HTTP/3 handshake fails.
+    private static X509KeyStorageFlags KeyStorageFlags =>
+        OperatingSystem.IsMacOS() ? X509KeyStorageFlags.Exportable : X509KeyStorageFlags.DefaultKeySet;
+
     /// <summary>
     /// Returns a X509Certificate2 object from the certificate path and password.
     /// If a certificate in form of bytes is provided, it will be used instead of the path.
@@ -112,8 +116,8 @@ public class SslConfiguration
     public X509Certificate2 GetCertificate()
     {
         return CertificateBytes != null
-            ? X509CertificateLoader.LoadPkcs12(CertificateBytes, CertificatePassword)
-            : X509CertificateLoader.LoadPkcs12FromFile(CertificatePath!, CertificatePassword);
+            ? X509CertificateLoader.LoadPkcs12(CertificateBytes, CertificatePassword, KeyStorageFlags)
+            : X509CertificateLoader.LoadPkcs12FromFile(CertificatePath!, CertificatePassword, KeyStorageFlags);
     }
 
     /// <summary>
@@ -379,7 +383,7 @@ public class SslConfiguration
 
         //workaround  to avoid error if path contains spaces
         //use the new certificate loader as the old method is deprecated
-        var cert = X509CertificateLoader.LoadPkcs12FromFile(DebugCertP12Path, DebugCertPassword);
+        var cert = X509CertificateLoader.LoadPkcs12FromFile(DebugCertP12Path, DebugCertPassword, KeyStorageFlags);
         /*var bytes = File.ReadAllBytes(DEBUG_CERT_P12_PATH);
         cert = new X509Certificate2(bytes, DEBUG_CERT_PASSWORD);*/
         //if expired, delete and create again
@@ -392,7 +396,7 @@ public class SslConfiguration
                 return null;
             }
 
-            cert = X509CertificateLoader.LoadPkcs12FromFile(DebugCertP12Path, DebugCertPassword);
+            cert = X509CertificateLoader.LoadPkcs12FromFile(DebugCertP12Path, DebugCertPassword, KeyStorageFlags);
         }
 
         c?.Debug.DEBUG("Debug certificate loaded. Remember to trust it in your system!");

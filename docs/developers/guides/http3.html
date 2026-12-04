@@ -50,9 +50,9 @@
 <p>HTTP/3 is <strong>off by default</strong>. It needs three things:</p>
 <ol>
 <li><strong>TLS.</strong> QUIC is always encrypted, so the server needs a certificate (see <a href="tls.html">TLS</a>).</li>
-<li><strong>QUIC support in .NET on your platform.</strong> Linux needs the <code>libmsquic</code> package, Windows needs Windows 11 or Server 2022 or later. <strong>macOS is
-not supported by .NET</strong>: on a Mac you can use HTTP/1.1 and HTTP/2 only, so develop HTTP/3 in a Linux container. If the platform has no
-QUIC, HSB logs a warning at startup and runs without HTTP/3; it never fails to start because of it.</li>
+<li><strong>QUIC support in .NET on your platform.</strong> Linux needs the <code>libmsquic</code> package, Windows needs Windows 11 or Server 2022 or later, macOS
+needs the Homebrew package (see <a href="#macos">below</a>). If the platform has no QUIC, HSB logs a warning at startup and runs without HTTP/3; it
+never fails to start because of it.</li>
 <li><strong>UDP open.</strong> The server listens on the HTTPS port number, over UDP (<code>SslPort</code>, or <code>Port</code> with <code>SINGLE_PORT</code>). Open that UDP port in the firewall too.</li>
 </ol>
 <pre data-lang="C#"><code><span class="tok-k">var</span> config = <span class="tok-k">new</span> <span class="tok-t">Configuration</span> { <span class="tok-t">Port</span> = <span class="tok-n">8080</span> };
@@ -60,6 +60,13 @@ config.<span class="tok-t">SslSettings</span> = <span class="tok-k">new</span> <
 config.<span class="tok-t">Http</span>.<span class="tok-t">Versions</span> = <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http11</span> | <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http2</span> | <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http3</span>;
 </code></pre>
 <p><code>server.Http3Port</code> is the UDP port while HTTP/3 is running, and 0 otherwise: use it to check that it really started.</p>
+<h2 id="macos">macOS</h2>
+<p>.NET supports QUIC on macOS only partially, through a library you install yourself. Use it for development, and deploy on Linux or Windows.</p>
+<pre data-lang="Shell"><code>brew install libmsquic
+DYLD_FALLBACK_LIBRARY_PATH=<span class="tok-s">&quot;$(brew --prefix)/lib&quot;</span> <span class="tok-k">dotnet</span> run
+</code></pre>
+<p>The variable is needed every time the application starts. HSB loads the certificate with an exportable private key on macOS, which QUIC
+requires there.</p>
 <h2 id="how-clients-find-it">How clients find it</h2>
 <p>Browsers do not start with HTTP/3: they connect with HTTP/1.1 or HTTP/2 first. HSB then adds an <code>Alt-Svc: h3=&quot;:8443&quot;; ma=86400</code> header to the
 responses it sends over TLS, which tells the browser that the same site is available over HTTP/3, and the browser switches for later requests.
@@ -111,7 +118,7 @@ limits (<code>MaxHeaders</code>, <code>MaxHeaderSizeBytes</code>, rate limiting)
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/http2.html"><small>Previous</small>HTTP/2</a><a class="next" href="../guides/openapi.html"><small>Next</small>OpenAPI and Swagger</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#how-clients-find-it">How clients find it</a></li><li class="l2"><a href="#limits-and-behaviour">Limits and behaviour</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#macos">macOS</a></li><li class="l2"><a href="#how-clients-find-it">How clients find it</a></li><li class="l2"><a href="#limits-and-behaviour">Limits and behaviour</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.4.1 · GPL-3.0</span>

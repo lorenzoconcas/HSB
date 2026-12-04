@@ -1,4 +1,5 @@
 using System.Reflection;
+using HSB.Constants;
 using HSB.Routing;
 using HSB.OpenApi.Attributes;
 using HSB.OpenApi.Models;
@@ -27,7 +28,7 @@ internal static partial class OpenApiBuilder
         target.Query ??= source.Query;
     }
 
-    private static Dictionary<string, PathItem> GetPaths(List<Map> routes, SchemaRegistry schemas)
+    private static Dictionary<string, PathItem> GetPaths(List<Map> routes, SchemaRegistry schemas, SecurityDescriber security)
     {
         var paths = new Dictionary<string, PathItem>();
 
@@ -42,15 +43,15 @@ internal static partial class OpenApiBuilder
 
                 var pathItem = new PathItem()
                 {
-                    Get = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Get), schemas),
-                    Post = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Post), schemas),
-                    Put = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Put), schemas),
-                    Delete = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Delete), schemas),
-                    Patch = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Patch), schemas),
-                    Options = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Options), schemas),
-                    Head = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Head), schemas),
-                    Trace = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Trace), schemas),
-                    Query = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Query), schemas)
+                    Get = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Get), schemas, security),
+                    Post = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Post), schemas, security),
+                    Put = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Put), schemas, security),
+                    Delete = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Delete), schemas, security),
+                    Patch = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Patch), schemas, security),
+                    Options = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Options), schemas, security),
+                    Head = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Head), schemas, security),
+                    Trace = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Trace), schemas, security),
+                    Query = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Query), schemas, security)
                 };
                 
                 var suggestedTag = route.Class?.GetCustomAttribute<ApiTagAttribute>()?.Tag ?? "default";
@@ -123,7 +124,7 @@ internal static partial class OpenApiBuilder
         }
     }
 
-    private static Operation? GetOperation(RoutableMethod routableMethod, SchemaRegistry schemas)
+    private static Operation? GetOperation(RoutableMethod routableMethod, SchemaRegistry schemas, SecurityDescriber security)
     {
 
         if (routableMethod.MethodInfo is null && routableMethod.Delegate is null) return null;
@@ -156,9 +157,47 @@ internal static partial class OpenApiBuilder
             parameters ?? [],
             responses ?? []
         );
+        if ((del?.Method ?? method) is { } handler)
+        {
+            DescribeBody(operation, handler, schemas);
+            security.Describe(operation, handler);
+        }
+
         return operation;
     }
 
+
+    /// <summary>The JSON object a handler reads through its <c>[NamedParameter(body: true)]</c> parameters.</summary>
+    private static void DescribeBody(Operation operation, MethodInfo handler, SchemaRegistry schemas)
+    {
+        var properties = new Dictionary<string, Schema>();
+        var required = new List<string>();
+        foreach (var parameter in handler.GetParameters())
+        {
+            if (parameter.GetCustomAttribute<NamedParameterAttribute>() is not {Body: true} named)
+            {
+                continue;
+            }
+
+            properties.TryAdd(named.Name, schemas.For(parameter.ParameterType));
+            if (named.Required)
+            {
+                required.Add(named.Name);
+            }
+        }
+
+        if (properties.Count == 0)
+        {
+            return;
+        }
+
+        var schema = new Schema {Type = "object", Properties = properties, Required = required.Count > 0 ? required : null};
+        operation.RequestBody = new RequestBody(
+            new Dictionary<string, MediaType> {["application/json"] = new(schema)},
+            required.Count > 0 ? true : null);
+        operation.Responses ??= [];
+        operation.Responses.TryAdd(HttpCodes.BAD_REQUEST.ToString(), new Models.Response("The body or one of its values is not valid"));
+    }
 
     /// <summary>A documented response; its body is described only when the attribute names a type.</summary>
     private static Models.Response Describe(ApiResponseAttribute attribute, SchemaRegistry schemas)
@@ -192,14 +231,15 @@ internal static partial class OpenApiBuilder
 
         var schemas = new SchemaRegistry();
         CollectAllResponseModels(schemas);
-        var paths = GetPaths(configuration.GetDetectedRoutes(), schemas);
+        var security = new SecurityDescriber(configuration.Authentication);
+        var paths = GetPaths(configuration.GetDetectedRoutes(), schemas, security);
 
         var api = new Models.OpenApi("3.2.0")
         {
             Info = info,
             Servers = [],
             Paths = paths,
-            Components = new Models.Components(schemas.Components),
+            Components = new Models.Components(schemas.Components, securitySchemes: security.Schemes),
         };
 
         var json = System.Text.Json.JsonSerializer.Serialize(api,

@@ -31,6 +31,24 @@ a list). Without a type the response has only its description. The same attribut
 Route parameters (`/:id`) are written as `{id}` and declared as required path parameters automatically. Several methods on the same path
 (`GET /orders` and `POST /orders`) share one path item.
 
+## Request bodies
+
+Parameters marked [`[NamedParameter(..., body: true)]`](routing.md#values-as-parameters) are described as the properties of a JSON
+request body, with the required ones marked, so Swagger UI offers the body ready to fill in. A handler that parses `req.Body` itself
+has no body in the document: HSB cannot know its shape.
+
+## Authorization in Swagger UI
+
+Nothing to configure: routes with [`[RequireAuth]`](authentication.md) are described from what you already wrote.
+
+* **Authorize** offers the schemes those routes accept and that are enabled in `config.Authentication`: Bearer, Basic, and the API key
+  with the header name you chose. Swagger UI then sends the credentials with "Try it out".
+* Only protected routes show a lock. Their description lists the allowed roles, and `401` (and `403` when there are roles) is
+  documented.
+* `AuthType.Custom` cannot be described, because only your validator knows what it reads. A session cookie needs no button: the
+  browser sends it on its own.
+* The document is built when the server is created: set `config.Authentication` before that.
+
 ## Advice
 
 * The document describes **your routes**, including the ones you would rather not publish. Set `Mode = Disabled` on a public server, or protect

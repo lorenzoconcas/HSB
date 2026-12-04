@@ -21,7 +21,8 @@ internal class Components
         Examples = examples ?? [];
         RequestBodies = requestBodies ?? [];
         Headers = headers ?? [];
-        SecuritySchemes = securitySchemes ?? [];
+        // left out when empty: Swagger UI shows an "Authorize" button for an empty object too
+        SecuritySchemes = securitySchemes is {Count: > 0} ? securitySchemes : null;
         Links = links ?? [];
         Callbacks = callbacks ?? [];
     }
@@ -38,7 +39,7 @@ internal class Components
 
     [JsonPropertyName("headers")] public Dictionary<string, Header> Headers { get; set; }
 
-    [JsonPropertyName("securitySchemes")] public Dictionary<string, SecurityScheme> SecuritySchemes { get; set; }
+    [JsonPropertyName("securitySchemes")] public Dictionary<string, SecurityScheme>? SecuritySchemes { get; set; }
 
     [JsonPropertyName("links")] public Dictionary<string, Link> Links { get; set; }
 

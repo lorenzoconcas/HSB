@@ -3,12 +3,12 @@
 ![HSB banner](banner.png)
 
 [![.NET](https://img.shields.io/badge/.NET-net10.0-512BD4)](https://dotnet.microsoft.com/)
-[![Version](https://img.shields.io/badge/version-0.5.1-blue)](./VERSIONS.md)
+[![Version](https://img.shields.io/badge/version-0.5.2-blue)](./VERSIONS.md)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](./LICENSE.md)
 
 HSB, historically short for *HttpServerBoxed*, is an HTTP and WebSocket web/server framework written in C#. It started as a study project focused on understanding how a web server works, and has evolved into a lightweight framework for HTTP APIs, WebSocket communication, streaming, and embedded servers.
 
-> **Status: 0.5.1, the candidate for 1.0.** The public API is closed; until 1.0 a release can still correct it. For stable projects, pin a tagged release (see the repository's tags and GitHub Releases) and read [VERSIONS.md](./VERSIONS.md) before upgrading.
+> **Status: 0.5.2, the candidate for 1.0.** The public API is closed; until 1.0 a release can still correct it. For stable projects, pin a tagged release (see the repository's tags and GitHub Releases) and read [VERSIONS.md](./VERSIONS.md) before upgrading.
 
 > **License:** HSB is released under the [GNU GPL v3](./LICENSE.md). Applications that link HSB and are distributed must comply with its copyleft terms.
 

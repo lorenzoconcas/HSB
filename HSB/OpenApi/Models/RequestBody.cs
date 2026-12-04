@@ -2,10 +2,10 @@ using System.Text.Json.Serialization;
 
 namespace HSB.OpenApi.Models;
 
-internal class RequestBody(string description, Dictionary<string, MediaType> content, bool? required, string @ref)
+internal class RequestBody(Dictionary<string, MediaType> content, bool? required = null)
 {
     [JsonPropertyName("description")]
-    public string Description { get; set; } = description;
+    public string? Description { get; set; }
 
     [JsonPropertyName("content")]
     public Dictionary<string, MediaType> Content { get; set; } = content;
@@ -14,5 +14,5 @@ internal class RequestBody(string description, Dictionary<string, MediaType> con
     public bool? Required { get; set; } = required;
 
     [JsonPropertyName("$ref")]
-    public string Ref { get; set; } = @ref;
+    public string? Ref { get; set; }
 }

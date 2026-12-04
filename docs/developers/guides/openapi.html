@@ -95,6 +95,21 @@ config.<span class="tok-t">OpenApi</span>.<span class="tok-t">Mode</span> = <spa
 a list). Without a type the response has only its description. The same attributes work on the lambda of a minimal route.</p>
 <p>Route parameters (<code>/:id</code>) are written as <code>{id}</code> and declared as required path parameters automatically. Several methods on the same path
 (<code>GET /orders</code> and <code>POST /orders</code>) share one path item.</p>
+<h2 id="request-bodies">Request bodies</h2>
+<p>Parameters marked <a href="routing.html#values-as-parameters"><code>[NamedParameter(..., body: true)]</code></a> are described as the properties of a JSON
+request body, with the required ones marked, so Swagger UI offers the body ready to fill in. A handler that parses <code>req.Body</code> itself
+has no body in the document: HSB cannot know its shape.</p>
+<h2 id="authorization-in-swagger-ui">Authorization in Swagger UI</h2>
+<p>Nothing to configure: routes with <a href="authentication.html"><code>[RequireAuth]</code></a> are described from what you already wrote.</p>
+<ul>
+<li><strong>Authorize</strong> offers the schemes those routes accept and that are enabled in <code>config.Authentication</code>: Bearer, Basic, and the API key
+with the header name you chose. Swagger UI then sends the credentials with &quot;Try it out&quot;.</li>
+<li>Only protected routes show a lock. Their description lists the allowed roles, and <code>401</code> (and <code>403</code> when there are roles) is
+documented.</li>
+<li><code>AuthType.Custom</code> cannot be described, because only your validator knows what it reads. A session cookie needs no button: the
+browser sends it on its own.</li>
+<li>The document is built when the server is created: set <code>config.Authentication</code> before that.</li>
+</ul>
 <h2 id="advice">Advice</h2>
 <ul>
 <li>The document describes <strong>your routes</strong>, including the ones you would rather not publish. Set <code>Mode = Disabled</code> on a public server, or protect
@@ -108,10 +123,10 @@ show <code>No summary provided</code>.</li>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/http3.html"><small>Previous</small>HTTP/3</a><a class="next" href="../guides/testing.html"><small>Next</small>Testing your application</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#enrich-the-document">Enrich the document</a></li><li class="l2"><a href="#advice">Advice</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#enrich-the-document">Enrich the document</a></li><li class="l2"><a href="#request-bodies">Request bodies</a></li><li class="l2"><a href="#authorization-in-swagger-ui">Authorization in Swagger UI</a></li><li class="l2"><a href="#advice">Advice</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 0.5.1 · GPL-3.0</span>
+  <span>HSB 0.5.2 · GPL-3.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

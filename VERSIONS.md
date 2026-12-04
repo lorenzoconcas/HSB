@@ -1,6 +1,16 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
+## 0.5.2
+The API page can be used to try a server: authorization and request bodies are described.
+
+### Added
+- The OpenAPI document describes the JSON body read through `[NamedParameter(body: true)]`, so Swagger UI offers it ready to fill in.
+- The OpenAPI document describes `[RequireAuth]`: "Authorize" in Swagger UI offers the schemes the protected routes accept (Bearer, Basic, API key), with the allowed roles and the `401`/`403` answers.
+
+### Fixed
+- "Authorize" was shown with nothing in it; it now appears only when there is something to authorize.
+
 ## 0.5.1
 The API page works again, and minimal routes accept parameters.
 

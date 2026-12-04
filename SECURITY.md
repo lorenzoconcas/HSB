@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-HSB is pre-1.0. Security fixes are made on the latest release line (currently 0.1.x) and released as a new patch version.
+HSB is pre-1.0. Security fixes are made on the latest release line (currently 0.4.x) and released as a new patch version.
 
 ## Reporting a vulnerability
 

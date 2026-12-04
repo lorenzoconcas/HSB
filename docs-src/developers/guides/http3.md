@@ -35,7 +35,8 @@ brew install libmsquic
 DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix)/lib" dotnet run
 ```
 
-The variable is needed every time the application starts. HSB loads the certificate with an exportable private key on macOS, which QUIC
+The variable is needed every time the application starts, and on macOS clients must connect by host name (`https://localhost:8443/`), not by
+IP address: a handshake without SNI fails. HSB loads the certificate with an exportable private key on macOS, which QUIC
 requires there.
 
 ## How clients find it

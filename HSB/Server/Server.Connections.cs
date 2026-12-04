@@ -143,17 +143,12 @@ public partial class Server
 
                 sslStream = _tlsConnection.EstablishSsl(socket);
 
-                if (sslStream != null)
+                // Never go on without TLS: the bytes that follow a failed handshake are not a request.
+                if (sslStream == null)
                 {
-                    try
-                    {
-                    }
-                    catch (Exception e)
-                    {
-                        _config.Debug.DEBUG(e);
-                        CloseTransport(socket, sslStream);
-                        return;
-                    }
+                    _config.Debug.DEBUG("TLS handshake failed, connection closed");
+                    CloseTransport(socket, sslStream);
+                    return;
                 }
             }
         }

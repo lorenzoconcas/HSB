@@ -1,8 +1,17 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.4.1
+## 0.4.2
 Current version indicated in `HSB/Properties/AssemblyInfo.cs`.
+### Security
+- With the native TLS handler, a connection whose TLS handshake failed was not closed: the server went on reading the same socket **in cleartext** and served the requests it found there, which handlers saw as TLS requests. A client could therefore bypass the TLS requirements of the HTTPS port (protocol versions and, by the same path, a required client certificate). The connection is now closed. Upgrade if you terminate TLS in HSB.
+### Fixed
+- HTTP/3 on macOS with Homebrew `libmsquic`: every handshake failed because the certificate key was not exportable. On macOS clients must connect by host name (SNI), not by IP address.
+### Documentation
+- Post-quantum support by platform (TLS guide), HTTP/3 on macOS, new roadmap (0.5 closes the API, own TLS in 2.0, own QUIC in 2.1) and the TLS stack plan.
+
+## 0.4.1
+Previous version (tag `v0.4.1`).
 ### Fixed
 - Test suite only (no change to the library): the HTTP/3 protocol tests accept the socket error Windows reports instead of the QUIC error code when the server closes a connection, and the connection-cap test waits for the connections to be registered instead of using a fixed delay.
 

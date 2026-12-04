@@ -4,8 +4,17 @@
 
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## 0.4.1
+## 0.4.2
 Versione corrente indicata in `HSB/Properties/AssemblyInfo.cs`.
+### Security
+- Con il gestore TLS nativo, una connessione con handshake TLS fallito non veniva chiusa: il server continuava a leggere lo stesso socket **in chiaro** e serviva le richieste trovate, che gli handler vedevano come richieste TLS. Un client poteva così aggirare i requisiti TLS della porta HTTPS (versioni del protocollo e, per la stessa via, un certificato client obbligatorio). Ora la connessione viene chiusa. Aggiornare se il TLS termina in HSB.
+### Fixed
+- HTTP/3 su macOS con `libmsquic` di Homebrew: tutti gli handshake fallivano perché la chiave del certificato non era esportabile. Su macOS i client devono collegarsi con un nome host (SNI), non con un indirizzo IP.
+### Documentation
+- Supporto post-quantum per piattaforma (guida TLS), HTTP/3 su macOS, nuova roadmap (0.5 chiude le API, TLS proprio nella 2.0, QUIC proprio nella 2.1) e piano dello stack TLS.
+
+## 0.4.1
+Versione precedente (tag `v0.4.1`).
 ### Fixed
 - Solo suite di test (nessuna modifica alla libreria): i test di protocollo HTTP/3 accettano l'errore di socket che Windows riporta al posto del codice di errore QUIC quando il server chiude una connessione, e il test del limite di connessioni attende la registrazione delle connessioni invece di usare un ritardo fisso.
 

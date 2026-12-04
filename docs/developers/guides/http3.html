@@ -65,7 +65,8 @@ config.<span class="tok-t">Http</span>.<span class="tok-t">Versions</span> = <sp
 <pre data-lang="Shell"><code>brew install libmsquic
 DYLD_FALLBACK_LIBRARY_PATH=<span class="tok-s">&quot;$(brew --prefix)/lib&quot;</span> <span class="tok-k">dotnet</span> run
 </code></pre>
-<p>The variable is needed every time the application starts. HSB loads the certificate with an exportable private key on macOS, which QUIC
+<p>The variable is needed every time the application starts, and on macOS clients must connect by host name (<code>https://localhost:8443/</code>), not by
+IP address: a handshake without SNI fails. HSB loads the certificate with an exportable private key on macOS, which QUIC
 requires there.</p>
 <h2 id="how-clients-find-it">How clients find it</h2>
 <p>Browsers do not start with HTTP/3: they connect with HTTP/1.1 or HTTP/2 first. HSB then adds an <code>Alt-Svc: h3=&quot;:8443&quot;; ma=86400</code> header to the
@@ -121,7 +122,7 @@ limits (<code>MaxHeaders</code>, <code>MaxHeaderSizeBytes</code>, rate limiting)
 <aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#macos">macOS</a></li><li class="l2"><a href="#how-clients-find-it">How clients find it</a></li><li class="l2"><a href="#limits-and-behaviour">Limits and behaviour</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 0.4.1 · GPL-3.0</span>
+  <span>HSB 0.4.2 · GPL-3.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

@@ -24,6 +24,10 @@ A session stores values on the server for one visitor, identified by the cookie 
   When the store is full a new visitor gets a session that lives for the one request and receives no cookie.
 * `GetAttribute<T>(name)` returns `default` for a missing key and `SetAttribute(name, value)` overwrites.
 
+## Example: a cart
+
+@styles cart
+
 ## Advice
 
 * Use sessions for small things (a CSRF token, a wizard step). Keep data that must survive restarts in a database.

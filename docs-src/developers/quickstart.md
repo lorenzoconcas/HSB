@@ -33,6 +33,25 @@ program (a test, a desktop application) use `StartAsync()` and `Stop()` instead,
 > `Port = 0` is not "pick any port": HSB chooses a random port between 1024 and 65535 and tells you which one. For tests,
 > pick a free port yourself (see [Testing](guides/testing.md)).
 
+## The same route in two styles
+
+Routes can be written as **minimal routes** on the `Configuration`, or as methods of a **controller**. Pick the style you like:
+the examples marked with this switch, here and in the guides, follow your choice.
+
+@styles hello
+
+Controllers are found on their own: it is enough that the class is in your project. `GET /hello?name=Ada` answers `Hello, Ada`.
+
+Examples leave out the `using` lines. These cover almost all of them:
+
+```csharp
+using HSB;
+using HSB.Routing;                  // [Controller], [Get], [NamedParameter]
+using HSB.Auth;                     // [RequireAuth], AuthType
+using HSB.Components.WebSockets;    // WebSocketConnection
+using HSB.OpenApi.Attributes;       // [ApiSummary], [ApiResponse]
+```
+
 ## What you get without configuring anything
 
 * HTTP/1.1 with persistent connections, pipelining and `Expect: 100-continue`

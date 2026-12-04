@@ -30,3 +30,7 @@ curl -N http://localhost:8080/events
 * A `HEAD` request to a streaming route receives the headers only.
 * Behind a reverse proxy, turn response buffering off for the route (`proxy_buffering off;` in nginx) or the pieces arrive all at once.
 * For a notification channel that also needs messages **from** the client, use a [WebSocket](websockets.md).
+
+## Example: reporting progress
+
+@styles progress

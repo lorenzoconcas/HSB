@@ -13,7 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
 <link rel="stylesheet" href="../assets/docs.css">
 </head>
 <body>
@@ -69,6 +70,43 @@ instances behind a load balancer (use a sticky session, or keep the state in a d
 When the store is full a new visitor gets a session that lives for the one request and receives no cookie.</li>
 <li><code>GetAttribute&lt;T&gt;(name)</code> returns <code>default</code> for a missing key and <code>SetAttribute(name, value)</code> overwrites.</li>
 </ul>
+<h2 id="example-a-cart">Example: a cart</h2>
+<div class="styles">
+<div class="style style-minimal">
+<pre data-lang="C#"><code>config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/cart&quot;</span>, ([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;item&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span> item, <span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">var</span> session = req.<span class="tok-t">GetSession</span>();
+    <span class="tok-k">var</span> items = session.<span class="tok-t">GetAttribute</span>&lt;<span class="tok-t">List</span>&lt;<span class="tok-k">string</span>&gt;&gt;(<span class="tok-s">&quot;items&quot;</span>) ?? [];
+    items = [.. items, item];                       <span class="tok-c">// a new list: two requests may run at once</span>
+    session.<span class="tok-t">SetAttribute</span>(<span class="tok-s">&quot;items&quot;</span>, items);
+    res.<span class="tok-t">Json</span>(items);
+});
+
+config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/cart&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+    res.<span class="tok-t">Json</span>(req.<span class="tok-t">GetSession</span>().<span class="tok-t">GetAttribute</span>&lt;<span class="tok-t">List</span>&lt;<span class="tok-k">string</span>&gt;&gt;(<span class="tok-s">&quot;items&quot;</span>) ?? []));
+</code></pre>
+</div>
+<div class="style style-controller">
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/cart&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">CartController</span>
+{
+    [<span class="tok-a">Post</span>(<span class="tok-s">&quot;/&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Add</span>([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;item&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span> item, <span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">var</span> session = req.<span class="tok-t">GetSession</span>();
+        <span class="tok-k">var</span> items = session.<span class="tok-t">GetAttribute</span>&lt;<span class="tok-t">List</span>&lt;<span class="tok-k">string</span>&gt;&gt;(<span class="tok-s">&quot;items&quot;</span>) ?? [];
+        items = [.. items, item];                   <span class="tok-c">// a new list: two requests may run at once</span>
+        session.<span class="tok-t">SetAttribute</span>(<span class="tok-s">&quot;items&quot;</span>, items);
+        res.<span class="tok-t">Json</span>(items);
+    }
+
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Show</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+        res.<span class="tok-t">Json</span>(req.<span class="tok-t">GetSession</span>().<span class="tok-t">GetAttribute</span>&lt;<span class="tok-t">List</span>&lt;<span class="tok-k">string</span>&gt;&gt;(<span class="tok-s">&quot;items&quot;</span>) ?? []);
+}
+</code></pre>
+</div>
+</div>
 <h2 id="advice">Advice</h2>
 <ul>
 <li>Use sessions for small things (a CSRF token, a wizard step). Keep data that must survive restarts in a database.</li>
@@ -81,7 +119,7 @@ When the store is full a new visitor gets a session that lives for the one reque
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/static-files.html"><small>Previous</small>Static files and compression</a><a class="next" href="../guides/authentication.html"><small>Next</small>Authentication and authorization</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example-a-cart">Example: a cart</a></li><li class="l2"><a href="#advice">Advice</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.5.2 · GPL-3.0</span>

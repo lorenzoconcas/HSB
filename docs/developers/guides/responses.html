@@ -13,7 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
 <link rel="stylesheet" href="../assets/docs.css">
 </head>
 <body>
@@ -112,6 +113,46 @@ config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/download&quot;<
 </tr>
 </tbody>
 </table>
+<h2 id="redirects-pages-and-downloads">Redirects, pages and downloads</h2>
+<div class="styles">
+<div class="style style-minimal">
+<pre data-lang="C#"><code>config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/shop/old&quot;</span>, (<span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Redirect</span>(<span class="tok-s">&quot;/shop/new&quot;</span>, <span class="tok-n">301</span>));
+
+config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/shop/new&quot;</span>, (<span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">SendHtmlContent</span>(<span class="tok-s">&quot;&lt;h1&gt;The new shop&lt;/h1&gt;&quot;</span>));
+
+config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/shop/export&quot;</span>, (<span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">var</span> csv = <span class="tok-s">&quot;id,name\n1,pen\n&quot;</span>u8.<span class="tok-t">ToArray</span>();
+    res.<span class="tok-t">SendFile</span>(csv, <span class="tok-s">&quot;text/csv&quot;</span>, customHeaders: <span class="tok-k">new</span> <span class="tok-t">Dictionary</span>&lt;<span class="tok-k">string</span>, <span class="tok-k">string</span>&gt;
+    {
+        [<span class="tok-s">&quot;Content-Disposition&quot;</span>] = <span class="tok-s">&quot;attachment; filename=\&quot;products.csv\&quot;&quot;</span>
+    });
+});
+</code></pre>
+</div>
+<div class="style style-controller">
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/shop&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">ShopController</span>
+{
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/old&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Old</span>(<span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Redirect</span>(<span class="tok-s">&quot;/shop/new&quot;</span>, <span class="tok-n">301</span>);
+
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/new&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">New</span>(<span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">SendHtmlContent</span>(<span class="tok-s">&quot;&lt;h1&gt;The new shop&lt;/h1&gt;&quot;</span>);
+
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/export&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Export</span>(<span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">var</span> csv = <span class="tok-s">&quot;id,name\n1,pen\n&quot;</span>u8.<span class="tok-t">ToArray</span>();
+        res.<span class="tok-t">SendFile</span>(csv, <span class="tok-s">&quot;text/csv&quot;</span>, customHeaders: <span class="tok-k">new</span> <span class="tok-t">Dictionary</span>&lt;<span class="tok-k">string</span>, <span class="tok-k">string</span>&gt;
+        {
+            [<span class="tok-s">&quot;Content-Disposition&quot;</span>] = <span class="tok-s">&quot;attachment; filename=\&quot;products.csv\&quot;&quot;</span>
+        });
+    }
+}
+</code></pre>
+</div>
+</div>
 <h2 id="headers-and-cookies">Headers and cookies</h2>
 <p><code>SetHeader(name, value)</code> and <code>RemoveHeader</code> change the response before it is sent. <code>Configuration.AddCustomGlobalHeader</code> adds a header to
 every response. Cookies are written with <code>AddCookie</code>:</p>
@@ -156,7 +197,7 @@ that is what you want, write <code>Json((object) &quot;text&quot;)</code>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/requests.html"><small>Previous</small>Requests</a><a class="next" href="../guides/middleware.html"><small>Next</small>Middleware</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#headers-and-cookies">Headers and cookies</a></li><li class="l2"><a href="#rules">Rules</a></li><li class="l2"><a href="#json">JSON</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#redirects-pages-and-downloads">Redirects, pages and downloads</a></li><li class="l2"><a href="#headers-and-cookies">Headers and cookies</a></li><li class="l2"><a href="#rules">Rules</a></li><li class="l2"><a href="#json">JSON</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.5.2 · GPL-3.0</span>

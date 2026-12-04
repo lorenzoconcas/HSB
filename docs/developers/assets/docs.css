@@ -45,6 +45,11 @@ blockquote{margin:1.2em 0;padding:.2em 1.1em;border-left:3px solid var(--accent)
 .markdown-alert>p{margin:.35em 0}.markdown-alert-title{font-weight:700;font-family:"Plus Jakarta Sans",sans-serif}
 .markdown-alert-note{border-left-color:#3b82f6}.markdown-alert-tip{border-left-color:#22c55e}.markdown-alert-important{border-left-color:#a855f7}
 .markdown-alert-warning{border-left-color:#f59e0b}.markdown-alert-caution{border-left-color:#ef4444}
+.styles{margin:1.2em 0}.style>pre{margin-top:0}
+.style-tabs{display:inline-flex;gap:4px;padding:4px;margin-bottom:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.style-tabs button{border:0;background:none;color:var(--muted);font:600 .82rem Inter,sans-serif;padding:5px 12px;border-radius:7px;cursor:pointer}
+.style-tabs button[aria-pressed=true]{background:var(--accent);color:var(--bg);box-shadow:0 1px 3px #0003}
+html.pref-minimal .style-controller,html.pref-controller .style-minimal{display:none}
 .edit{margin-top:2.4em;font-size:.88rem}.edit a{color:var(--muted)}
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:2em}
 .pager a{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:12px;text-decoration:none;color:var(--text);font-weight:600;background:var(--surface)}

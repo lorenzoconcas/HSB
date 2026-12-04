@@ -13,7 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
 <link rel="stylesheet" href="../assets/docs.css">
 </head>
 <body>
@@ -95,6 +96,37 @@ config.<span class="tok-t">OpenApi</span>.<span class="tok-t">Mode</span> = <spa
 a list). Without a type the response has only its description. The same attributes work on the lambda of a minimal route.</p>
 <p>Route parameters (<code>/:id</code>) are written as <code>{id}</code> and declared as required path parameters automatically. Several methods on the same path
 (<code>GET /orders</code> and <code>POST /orders</code>) share one path item.</p>
+<h3 id="documented-responses">Documented responses</h3>
+<div class="styles">
+<div class="style style-minimal">
+<pre data-lang="C#"><code>config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/stock/:code&quot;</span>,
+    [<span class="tok-a">ApiSummary</span>(<span class="tok-s">&quot;Stock of one product&quot;</span>)]
+    [<span class="tok-a">ApiResponse</span>(<span class="tok-n">200</span>, <span class="tok-s">&quot;The quantity available&quot;</span>, <span class="tok-k">typeof</span>(<span class="tok-t">Stock</span>))]
+    [<span class="tok-a">ApiResponse</span>(<span class="tok-n">404</span>, <span class="tok-s">&quot;Unknown product&quot;</span>)]
+    ([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;code&quot;</span>)] <span class="tok-k">string</span> code, <span class="tok-t">Response</span> res) =&gt;
+    {
+        <span class="tok-k">if</span> (code == <span class="tok-s">&quot;pen&quot;</span>) res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> <span class="tok-t">Stock</span>(code, <span class="tok-n">12</span>));
+        <span class="tok-k">else</span> res.<span class="tok-t">SendCode</span>(<span class="tok-n">404</span>);
+    });
+</code></pre>
+</div>
+<div class="style style-controller">
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/stock&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">StockController</span>
+{
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/:code&quot;</span>)]
+    [<span class="tok-a">ApiSummary</span>(<span class="tok-s">&quot;Stock of one product&quot;</span>)]
+    [<span class="tok-a">ApiResponse</span>(<span class="tok-n">200</span>, <span class="tok-s">&quot;The quantity available&quot;</span>, <span class="tok-k">typeof</span>(<span class="tok-t">Stock</span>))]
+    [<span class="tok-a">ApiResponse</span>(<span class="tok-n">404</span>, <span class="tok-s">&quot;Unknown product&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Read</span>([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;code&quot;</span>)] <span class="tok-k">string</span> code, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">if</span> (code == <span class="tok-s">&quot;pen&quot;</span>) res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> <span class="tok-t">Stock</span>(code, <span class="tok-n">12</span>));
+        <span class="tok-k">else</span> res.<span class="tok-t">SendCode</span>(<span class="tok-n">404</span>);
+    }
+}
+</code></pre>
+</div>
+</div>
 <h2 id="request-bodies">Request bodies</h2>
 <p>Parameters marked <a href="routing.html#values-as-parameters"><code>[NamedParameter(..., body: true)]</code></a> are described as the properties of a JSON
 request body, with the required ones marked, so Swagger UI offers the body ready to fill in. A handler that parses <code>req.Body</code> itself
@@ -123,7 +155,7 @@ show <code>No summary provided</code>.</li>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/http3.html"><small>Previous</small>HTTP/3</a><a class="next" href="../guides/testing.html"><small>Next</small>Testing your application</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#enrich-the-document">Enrich the document</a></li><li class="l2"><a href="#request-bodies">Request bodies</a></li><li class="l2"><a href="#authorization-in-swagger-ui">Authorization in Swagger UI</a></li><li class="l2"><a href="#advice">Advice</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#enrich-the-document">Enrich the document</a></li><li class="l3"><a href="#documented-responses">Documented responses</a></li><li class="l2"><a href="#request-bodies">Request bodies</a></li><li class="l2"><a href="#authorization-in-swagger-ui">Authorization in Swagger UI</a></li><li class="l2"><a href="#advice">Advice</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.5.2 · GPL-3.0</span>

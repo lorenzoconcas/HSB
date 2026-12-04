@@ -13,7 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
 <link rel="stylesheet" href="../assets/docs.css">
 </head>
 <body>
@@ -128,6 +129,38 @@ if the route needs it.</li>
 upload instead of filling memory. On HTTP/3 QUIC's own windows do this; on HTTP/2 at most <code>Http2.InitialStreamWindowSizeBytes</code> per request and <code>Http2.ConnectionWindowSizeBytes</code> per connection are
 buffered. Streams of one connection share the latter, so several uploads left unread hold the others back.</li>
 </ul>
+<h3 id="example-a-file-sent-as-the-body">Example: a file sent as the body</h3>
+<p>The client sends the file itself (<code>curl -T photo.jpg http://localhost:8080/incoming/photo.jpg</code>), without multipart:</p>
+<div class="styles">
+<div class="style style-minimal">
+<pre data-lang="C#"><code>config.<span class="tok-t">Put</span>(<span class="tok-s">&quot;/incoming/:name&quot;</span>, [<span class="tok-a">StreamBody</span>(<span class="tok-t">MaxBytes</span> = <span class="tok-n">100</span> * <span class="tok-n">1024</span> * <span class="tok-n">1024</span>)] <span class="tok-k">async</span> (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-c">// never build a path from the client&#39;s name: here it is only reported back</span>
+    <span class="tok-k">var</span> path = <span class="tok-t">Path</span>.<span class="tok-t">Combine</span>(<span class="tok-t">Path</span>.<span class="tok-t">GetTempPath</span>(), <span class="tok-t">Path</span>.<span class="tok-t">GetRandomFileName</span>());
+    <span class="tok-k">await</span> <span class="tok-k">using</span> <span class="tok-k">var</span> file = <span class="tok-t">File</span>.<span class="tok-t">Create</span>(path);
+    <span class="tok-k">await</span> req.<span class="tok-t">BodyStream</span>.<span class="tok-t">CopyToAsync</span>(file);
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { name = req.<span class="tok-t">Parameters</span>[<span class="tok-s">&quot;name&quot;</span>], bytes = file.<span class="tok-t">Length</span> }, <span class="tok-n">201</span>);
+});
+</code></pre>
+</div>
+<div class="style style-controller">
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/incoming&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">IncomingController</span>
+{
+    [<span class="tok-a">Put</span>(<span class="tok-s">&quot;/:name&quot;</span>)]
+    [<span class="tok-a">StreamBody</span>(<span class="tok-t">MaxBytes</span> = <span class="tok-n">100</span> * <span class="tok-n">1024</span> * <span class="tok-n">1024</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">async</span> <span class="tok-t">Task</span> <span class="tok-t">Receive</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-c">// never build a path from the client&#39;s name: here it is only reported back</span>
+        <span class="tok-k">var</span> path = <span class="tok-t">Path</span>.<span class="tok-t">Combine</span>(<span class="tok-t">Path</span>.<span class="tok-t">GetTempPath</span>(), <span class="tok-t">Path</span>.<span class="tok-t">GetRandomFileName</span>());
+        <span class="tok-k">await</span> <span class="tok-k">using</span> <span class="tok-k">var</span> file = <span class="tok-t">File</span>.<span class="tok-t">Create</span>(path);
+        <span class="tok-k">await</span> req.<span class="tok-t">BodyStream</span>.<span class="tok-t">CopyToAsync</span>(file);
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { name = req.<span class="tok-t">Parameters</span>[<span class="tok-s">&quot;name&quot;</span>], bytes = file.<span class="tok-t">Length</span> }, <span class="tok-n">201</span>);
+    }
+}
+</code></pre>
+</div>
+</div>
 <h2 id="limits">Limits</h2>
 <table>
 <thead>
@@ -197,7 +230,7 @@ buffered. Streams of one connection share the latter, so several uploads left un
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/streaming.html"><small>Previous</small>Streaming responses</a><a class="next" href="../guides/static-files.html"><small>Next</small>Static files and compression</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#streaming-the-body">Streaming the body</a></li><li class="l2"><a href="#limits">Limits</a></li><li class="l2"><a href="#doing-it-safely">Doing it safely</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#streaming-the-body">Streaming the body</a></li><li class="l3"><a href="#example-a-file-sent-as-the-body">Example: a file sent as the body</a></li><li class="l2"><a href="#limits">Limits</a></li><li class="l2"><a href="#doing-it-safely">Doing it safely</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.5.2 · GPL-3.0</span>

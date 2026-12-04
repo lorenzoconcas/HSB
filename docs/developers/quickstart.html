@@ -13,7 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
 <link rel="stylesheet" href="assets/docs.css">
 </head>
 <body>
@@ -76,6 +77,40 @@ program (a test, a desktop application) use <code>StartAsync()</code> and <code>
 <p><code>Port = 0</code> is not &quot;pick any port&quot;: HSB chooses a random port between 1024 and 65535 and tells you which one. For tests,
 pick a free port yourself (see <a href="guides/testing.html">Testing</a>).</p>
 </div>
+<h2 id="the-same-route-in-two-styles">The same route in two styles</h2>
+<p>Routes can be written as <strong>minimal routes</strong> on the <code>Configuration</code>, or as methods of a <strong>controller</strong>. Pick the style you like:
+the examples marked with this switch, here and in the guides, follow your choice.</p>
+<div class="styles">
+<div class="style style-minimal">
+<pre data-lang="C#"><code>config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/hello&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">var</span> name = req.<span class="tok-t">Parameters</span>.<span class="tok-t">GetValueOrDefault</span>(<span class="tok-s">&quot;name&quot;</span>, <span class="tok-s">&quot;world&quot;</span>);
+    res.<span class="tok-t">Send</span>(<span class="tok-s">$&quot;Hello, {name}&quot;</span>);
+});
+</code></pre>
+</div>
+<div class="style style-controller">
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/hello&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">HelloController</span>
+{
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Greet</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">var</span> name = req.<span class="tok-t">Parameters</span>.<span class="tok-t">GetValueOrDefault</span>(<span class="tok-s">&quot;name&quot;</span>, <span class="tok-s">&quot;world&quot;</span>);
+        res.<span class="tok-t">Send</span>(<span class="tok-s">$&quot;Hello, {name}&quot;</span>);
+    }
+}
+</code></pre>
+</div>
+</div>
+<p>Controllers are found on their own: it is enough that the class is in your project. <code>GET /hello?name=Ada</code> answers <code>Hello, Ada</code>.</p>
+<p>Examples leave out the <code>using</code> lines. These cover almost all of them:</p>
+<pre data-lang="C#"><code><span class="tok-k">using</span> HSB;
+<span class="tok-k">using</span> HSB.<span class="tok-t">Routing</span>;                  <span class="tok-c">// [Controller], [Get], [NamedParameter]</span>
+<span class="tok-k">using</span> HSB.<span class="tok-t">Auth</span>;                     <span class="tok-c">// [RequireAuth], AuthType</span>
+<span class="tok-k">using</span> HSB.<span class="tok-t">Components</span>.<span class="tok-t">WebSockets</span>;    <span class="tok-c">// WebSocketConnection</span>
+<span class="tok-k">using</span> HSB.<span class="tok-t">OpenApi</span>.<span class="tok-t">Attributes</span>;       <span class="tok-c">// [ApiSummary], [ApiResponse]</span>
+</code></pre>
 <h2 id="what-you-get-without-configuring-anything">What you get without configuring anything</h2>
 <ul>
 <li>HTTP/1.1 with persistent connections, pipelining and <code>Expect: 100-continue</code></li>
@@ -96,7 +131,7 @@ pick a free port yourself (see <a href="guides/testing.html">Testing</a>).</p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><small>Previous</small>HSB for developers</a><a class="next" href="concepts.html"><small>Next</small>How HSB works</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#requirements">Requirements</a></li><li class="l2"><a href="#get-hsb-and-reference-it">Get HSB and reference it</a></li><li class="l2"><a href="#a-first-server">A first server</a></li><li class="l2"><a href="#what-you-get-without-configuring-anything">What you get without configuring anything</a></li><li class="l2"><a href="#next-steps">Next steps</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#requirements">Requirements</a></li><li class="l2"><a href="#get-hsb-and-reference-it">Get HSB and reference it</a></li><li class="l2"><a href="#a-first-server">A first server</a></li><li class="l2"><a href="#the-same-route-in-two-styles">The same route in two styles</a></li><li class="l2"><a href="#what-you-get-without-configuring-anything">What you get without configuring anything</a></li><li class="l2"><a href="#next-steps">Next steps</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.5.2 · GPL-3.0</span>

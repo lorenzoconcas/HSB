@@ -34,6 +34,12 @@ Every callback exists as an `Action` and as an `async` `Func<Task>`; `Send` has 
 > `socket.Request` and `socket.Response` give you the handshake request: its headers, query string and cookies.
 > `socket.Query` and `socket.Headers` are shortcuts.
 
+## A room, in either style
+
+Everyone connected to `/room/live` receives what anyone says:
+
+@styles room
+
 ## Authentication
 
 `[RequireAuth]` is enforced **during the handshake**: an anonymous client gets `401` (or `403` for a missing role) instead of a socket.

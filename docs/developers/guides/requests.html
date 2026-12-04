@@ -13,7 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
 <link rel="stylesheet" href="../assets/docs.css">
 </head>
 <body>
@@ -104,6 +105,67 @@ you answer it.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="query-values-headers-and-cookies">Query values, headers and cookies</h2>
+<p>Values from the query string can arrive as typed parameters, with defaults:</p>
+<div class="styles">
+<div class="style style-minimal">
+<pre data-lang="C#"><code><span class="tok-c">// GET /catalog?search=pen&amp;page=2&amp;inStock=true</span>
+config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/catalog&quot;</span>, ([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;search&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>)] <span class="tok-k">string</span> search,
+    [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;page&quot;</span>)] <span class="tok-k">int</span> page = <span class="tok-n">1</span>,
+    [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;inStock&quot;</span>)] <span class="tok-k">bool</span>? inStock = <span class="tok-k">null</span>,
+    <span class="tok-t">Response</span> res = <span class="tok-k">null</span>!) =&gt;
+{
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { search, page, inStock });
+});
+</code></pre>
+</div>
+<div class="style style-controller">
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/catalog&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">CatalogController</span>
+{
+    <span class="tok-c">// GET /catalog?search=pen&amp;page=2&amp;inStock=true</span>
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Find</span>(<span class="tok-t">Response</span> res,
+        [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;search&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>)] <span class="tok-k">string</span> search,
+        [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;page&quot;</span>)] <span class="tok-k">int</span> page = <span class="tok-n">1</span>,
+        [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;inStock&quot;</span>)] <span class="tok-k">bool</span>? inStock = <span class="tok-k">null</span>)
+    {
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { search, page, inStock });
+    }
+}
+</code></pre>
+</div>
+</div>
+<p>Headers and cookies are read from the <code>Request</code>:</p>
+<div class="styles">
+<div class="style style-minimal">
+<pre data-lang="C#"><code>config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/client&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">var</span> language = req.<span class="tok-t">Headers</span>.<span class="tok-t">GetValueOrDefault</span>(<span class="tok-s">&quot;Accept-Language&quot;</span>, <span class="tok-s">&quot;en&quot;</span>);
+    <span class="tok-k">var</span> theme = req.<span class="tok-t">Cookies</span>.<span class="tok-t">GetValueOrDefault</span>(<span class="tok-s">&quot;theme&quot;</span>, <span class="tok-s">&quot;light&quot;</span>);
+
+    res.<span class="tok-t">SetHeader</span>(<span class="tok-s">&quot;Cache-Control&quot;</span>, <span class="tok-s">&quot;no-store&quot;</span>);
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { language, theme });
+});
+</code></pre>
+</div>
+<div class="style style-controller">
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/client&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">ClientController</span>
+{
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Describe</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">var</span> language = req.<span class="tok-t">Headers</span>.<span class="tok-t">GetValueOrDefault</span>(<span class="tok-s">&quot;Accept-Language&quot;</span>, <span class="tok-s">&quot;en&quot;</span>);
+        <span class="tok-k">var</span> theme = req.<span class="tok-t">Cookies</span>.<span class="tok-t">GetValueOrDefault</span>(<span class="tok-s">&quot;theme&quot;</span>, <span class="tok-s">&quot;light&quot;</span>);
+
+        res.<span class="tok-t">SetHeader</span>(<span class="tok-s">&quot;Cache-Control&quot;</span>, <span class="tok-s">&quot;no-store&quot;</span>);
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { language, theme });
+    }
+}
+</code></pre>
+</div>
+</div>
 <h2 id="bodies">Bodies</h2>
 <p>JSON, form and multipart bodies are all available once the handler runs:</p>
 <pre data-lang="C#"><code>config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/orders&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
@@ -158,7 +220,7 @@ read <code>X-Forwarded-For</code>. Rate limiting and the IP filter see the proxy
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/routing.html"><small>Previous</small>Routing</a><a class="next" href="../guides/responses.html"><small>Next</small>Responses</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#bodies">Bodies</a></li><li class="l2"><a href="#good-to-know">Good to know</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#query-values-headers-and-cookies">Query values, headers and cookies</a></li><li class="l2"><a href="#bodies">Bodies</a></li><li class="l2"><a href="#good-to-know">Good to know</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.5.2 · GPL-3.0</span>

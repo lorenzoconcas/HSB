@@ -31,6 +31,10 @@ a list). Without a type the response has only its description. The same attribut
 Route parameters (`/:id`) are written as `{id}` and declared as required path parameters automatically. Several methods on the same path
 (`GET /orders` and `POST /orders`) share one path item.
 
+### Documented responses
+
+@styles documented
+
 ## Request bodies
 
 Parameters marked [`[NamedParameter(..., body: true)]`](routing.md#values-as-parameters) are described as the properties of a JSON

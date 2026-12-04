@@ -32,7 +32,8 @@ internal static class Template
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
 <link rel="stylesheet" href="{{root}}assets/docs.css">
 </head>
 <body>
@@ -190,6 +191,11 @@ blockquote{margin:1.2em 0;padding:.2em 1.1em;border-left:3px solid var(--accent)
 .markdown-alert>p{margin:.35em 0}.markdown-alert-title{font-weight:700;font-family:"Plus Jakarta Sans",sans-serif}
 .markdown-alert-note{border-left-color:#3b82f6}.markdown-alert-tip{border-left-color:#22c55e}.markdown-alert-important{border-left-color:#a855f7}
 .markdown-alert-warning{border-left-color:#f59e0b}.markdown-alert-caution{border-left-color:#ef4444}
+.styles{margin:1.2em 0}.style>pre{margin-top:0}
+.style-tabs{display:inline-flex;gap:4px;padding:4px;margin-bottom:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.style-tabs button{border:0;background:none;color:var(--muted);font:600 .82rem Inter,sans-serif;padding:5px 12px;border-radius:7px;cursor:pointer}
+.style-tabs button[aria-pressed=true]{background:var(--accent);color:var(--bg);box-shadow:0 1px 3px #0003}
+html.pref-minimal .style-controller,html.pref-controller .style-minimal{display:none}
 .edit{margin-top:2.4em;font-size:.88rem}.edit a{color:var(--muted)}
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:2em}
 .pager a{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:12px;text-decoration:none;color:var(--text);font-weight:600;background:var(--surface)}
@@ -242,6 +248,33 @@ main{padding:24px 18px 50px}.pager{grid-template-columns:1fr}}
     });
     pre.appendChild(b);
   });
+
+  // minimal routes or controllers: one choice for every example of the site
+  var styles = [['minimal', 'Minimal routes'], ['controller', 'Controllers']];
+  function current() { return html.classList.contains('pref-controller') ? 'controller' : 'minimal'; }
+  function mark() {
+    document.querySelectorAll('.style-tabs button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.style === current()); });
+  }
+  document.querySelectorAll('.styles').forEach(function (block) {
+    var tabs = document.createElement('div');
+    tabs.className = 'style-tabs'; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Routing style');
+    styles.forEach(function (style) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = style[1]; b.dataset.style = style[0];
+      b.addEventListener('click', function () {
+        // the other examples change height too: keep the clicked one where it is
+        var before = tabs.getBoundingClientRect().top;
+        html.classList.remove('pref-minimal', 'pref-controller');
+        html.classList.add('pref-' + style[0]);
+        try { localStorage.style = style[0]; } catch (e) {}
+        mark();
+        window.scrollBy({ top: tabs.getBoundingClientRect().top - before, behavior: 'instant' });
+      });
+      tabs.appendChild(b);
+    });
+    block.insertBefore(tabs, block.firstChild);
+  });
+  mark();
 
   // table of contents: highlight the section being read
   var links = [].slice.call(document.querySelectorAll('.toc a'));

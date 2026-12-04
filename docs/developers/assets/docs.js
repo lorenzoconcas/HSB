@@ -27,6 +27,33 @@
     pre.appendChild(b);
   });
 
+  // minimal routes or controllers: one choice for every example of the site
+  var styles = [['minimal', 'Minimal routes'], ['controller', 'Controllers']];
+  function current() { return html.classList.contains('pref-controller') ? 'controller' : 'minimal'; }
+  function mark() {
+    document.querySelectorAll('.style-tabs button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.style === current()); });
+  }
+  document.querySelectorAll('.styles').forEach(function (block) {
+    var tabs = document.createElement('div');
+    tabs.className = 'style-tabs'; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Routing style');
+    styles.forEach(function (style) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = style[1]; b.dataset.style = style[0];
+      b.addEventListener('click', function () {
+        // the other examples change height too: keep the clicked one where it is
+        var before = tabs.getBoundingClientRect().top;
+        html.classList.remove('pref-minimal', 'pref-controller');
+        html.classList.add('pref-' + style[0]);
+        try { localStorage.style = style[0]; } catch (e) {}
+        mark();
+        window.scrollBy({ top: tabs.getBoundingClientRect().top - before, behavior: 'instant' });
+      });
+      tabs.appendChild(b);
+    });
+    block.insertBefore(tabs, block.firstChild);
+  });
+  mark();
+
   // table of contents: highlight the section being read
   var links = [].slice.call(document.querySelectorAll('.toc a'));
   if (links.length && 'IntersectionObserver' in window) {

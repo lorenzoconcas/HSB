@@ -13,7 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
 <link rel="stylesheet" href="../assets/docs.css">
 </head>
 <body>
@@ -205,6 +206,83 @@ your own.</p>
 <p>The server refuses to start, with an <code>InvalidOperationException</code> naming the method, if a controller or handler could never work: an
 unsupported parameter type, <code>async void</code> or a return value, a <code>static</code> route method, no public parameterless constructor, two controller
 routes taking the same method and path, or a <code>[StreamBody]</code> route that wants values from the body.</p>
+<h2 id="a-complete-resource">A complete resource</h2>
+<p>List, read, create, update and delete, with the values arriving already typed:</p>
+<div class="styles">
+<div class="style style-minimal">
+<pre data-lang="C#"><code><span class="tok-k">var</span> notes = <span class="tok-k">new</span> <span class="tok-t">ConcurrentDictionary</span>&lt;<span class="tok-k">int</span>, <span class="tok-k">string</span>&gt;();
+<span class="tok-k">var</span> lastId = <span class="tok-n">0</span>;
+
+config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/notes&quot;</span>, (<span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Json</span>(notes));
+
+config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/notes/:id&quot;</span>, ([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;id&quot;</span>)] <span class="tok-k">int</span> id, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">if</span> (notes.<span class="tok-t">TryGetValue</span>(id, <span class="tok-k">out</span> <span class="tok-k">var</span> text)) res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { id, text });
+    <span class="tok-k">else</span> res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;not found&quot;</span> }, <span class="tok-n">404</span>);
+});
+
+config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/notes&quot;</span>, ([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;text&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span> text, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">var</span> id = <span class="tok-t">Interlocked</span>.<span class="tok-t">Increment</span>(<span class="tok-k">ref</span> lastId);
+    notes[id] = text;
+    res.<span class="tok-t">SetHeader</span>(<span class="tok-s">&quot;Location&quot;</span>, <span class="tok-s">$&quot;/notes/{id}&quot;</span>);
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { id, text }, <span class="tok-n">201</span>);
+});
+
+config.<span class="tok-t">Put</span>(<span class="tok-s">&quot;/notes/:id&quot;</span>, ([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;id&quot;</span>)] <span class="tok-k">int</span> id,
+    [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;text&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span> text, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">if</span> (!notes.<span class="tok-t">ContainsKey</span>(id)) res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;not found&quot;</span> }, <span class="tok-n">404</span>);
+    <span class="tok-k">else</span> res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { id, text = notes[id] = text });
+});
+
+config.<span class="tok-t">Delete</span>(<span class="tok-s">&quot;/notes/:id&quot;</span>, ([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;id&quot;</span>)] <span class="tok-k">int</span> id, <span class="tok-t">Response</span> res) =&gt;
+    res.<span class="tok-t">SendCode</span>(notes.<span class="tok-t">TryRemove</span>(id, <span class="tok-k">out</span> _) ? <span class="tok-n">204</span> : <span class="tok-n">404</span>));
+</code></pre>
+</div>
+<div class="style style-controller">
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/notes&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">NotesController</span>
+{
+    <span class="tok-c">// a controller is created for every request: what must last is static (or lives in a service of yours)</span>
+    <span class="tok-k">private</span> <span class="tok-k">static</span> <span class="tok-k">readonly</span> <span class="tok-t">ConcurrentDictionary</span>&lt;<span class="tok-k">int</span>, <span class="tok-k">string</span>&gt; <span class="tok-t">Notes</span> = <span class="tok-k">new</span>();
+    <span class="tok-k">private</span> <span class="tok-k">static</span> <span class="tok-k">int</span> lastId;
+
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">List</span>(<span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Json</span>(<span class="tok-t">Notes</span>);
+
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/:id&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Read</span>([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;id&quot;</span>)] <span class="tok-k">int</span> id, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">if</span> (<span class="tok-t">Notes</span>.<span class="tok-t">TryGetValue</span>(id, <span class="tok-k">out</span> <span class="tok-k">var</span> text)) res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { id, text });
+        <span class="tok-k">else</span> res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;not found&quot;</span> }, <span class="tok-n">404</span>);
+    }
+
+    [<span class="tok-a">Post</span>(<span class="tok-s">&quot;/&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Create</span>([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;text&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span> text, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">var</span> id = <span class="tok-t">Interlocked</span>.<span class="tok-t">Increment</span>(<span class="tok-k">ref</span> lastId);
+        <span class="tok-t">Notes</span>[id] = text;
+        res.<span class="tok-t">SetHeader</span>(<span class="tok-s">&quot;Location&quot;</span>, <span class="tok-s">$&quot;/notes/{id}&quot;</span>);
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { id, text }, <span class="tok-n">201</span>);
+    }
+
+    [<span class="tok-a">Put</span>(<span class="tok-s">&quot;/:id&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Update</span>([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;id&quot;</span>)] <span class="tok-k">int</span> id,
+        [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;text&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span> text, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">if</span> (!<span class="tok-t">Notes</span>.<span class="tok-t">ContainsKey</span>(id)) res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;not found&quot;</span> }, <span class="tok-n">404</span>);
+        <span class="tok-k">else</span> res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { id, text = <span class="tok-t">Notes</span>[id] = text });
+    }
+
+    [<span class="tok-a">Delete</span>(<span class="tok-s">&quot;/:id&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Remove</span>([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;id&quot;</span>)] <span class="tok-k">int</span> id, <span class="tok-t">Response</span> res) =&gt;
+        res.<span class="tok-t">SendCode</span>(<span class="tok-t">Notes</span>.<span class="tok-t">TryRemove</span>(id, <span class="tok-k">out</span> _) ? <span class="tok-n">204</span> : <span class="tok-n">404</span>);
+}
+</code></pre>
+</div>
+</div>
+<p>An id that is not a number, or a missing <code>text</code>, is answered with <code>400</code> before your code runs.</p>
 <h2 id="route-parameters">Route parameters</h2>
 <p>In both kinds of route a <code>:name</code> segment matches one non-empty path segment and its value lands, percent-decoded, in <code>req.Parameters[&quot;name&quot;]</code>, together with
 the query string parameters (<code>/api/users/7?verbose=1</code> gives <code>id</code> and <code>verbose</code>). An encoded slash stays <code>%2F</code>. The value is whatever the
@@ -230,7 +308,7 @@ wins; the server logs a warning. Names do not tell routes apart: <code>/items/:i
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/configuration.html"><small>Previous</small>Configuration</a><a class="next" href="../guides/requests.html"><small>Next</small>Requests</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#minimal-routes">Minimal routes</a></li><li class="l2"><a href="#controllers">Controllers</a></li><li class="l3"><a href="#field-injection">Field injection</a></li><li class="l3"><a href="#values-as-parameters">Values as parameters</a></li><li class="l3"><a href="#checked-at-start-up">Checked at start-up</a></li><li class="l2"><a href="#route-parameters">Route parameters</a></li><li class="l2"><a href="#how-a-path-is-matched">How a path is matched</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#minimal-routes">Minimal routes</a></li><li class="l2"><a href="#controllers">Controllers</a></li><li class="l3"><a href="#field-injection">Field injection</a></li><li class="l3"><a href="#values-as-parameters">Values as parameters</a></li><li class="l3"><a href="#checked-at-start-up">Checked at start-up</a></li><li class="l2"><a href="#a-complete-resource">A complete resource</a></li><li class="l2"><a href="#route-parameters">Route parameters</a></li><li class="l2"><a href="#how-a-path-is-matched">How a path is matched</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.5.2 · GPL-3.0</span>

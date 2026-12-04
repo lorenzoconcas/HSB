@@ -1,6 +1,11 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
+## Unreleased
+
+### Documentation
+- Eleven new examples, each shown as minimal routes or as a controller, with one switch for the whole site; tests check that both versions behave the same.
+
 ## 0.5.2
 The API page can be used to try a server: authorization and request bodies are described.
 

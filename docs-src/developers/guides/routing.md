@@ -76,6 +76,14 @@ The server refuses to start, with an `InvalidOperationException` naming the meth
 unsupported parameter type, `async void` or a return value, a `static` route method, no public parameterless constructor, two controller
 routes taking the same method and path, or a `[StreamBody]` route that wants values from the body.
 
+## A complete resource
+
+List, read, create, update and delete, with the values arriving already typed:
+
+@styles crud
+
+An id that is not a number, or a missing `text`, is answered with `400` before your code runs.
+
 ## Route parameters
 
 In both kinds of route a `:name` segment matches one non-empty path segment and its value lands, percent-decoded, in `req.Parameters["name"]`, together with

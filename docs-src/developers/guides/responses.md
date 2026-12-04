@@ -23,6 +23,10 @@ A handler answers with exactly one `Send*` call.
 | `SendCode(status)` | A status with no body |
 | `InitStream` / `AddStreamChunk` / `EndStream` | A [streamed](streaming.md) body |
 
+## Redirects, pages and downloads
+
+@styles redirect
+
 ## Headers and cookies
 
 `SetHeader(name, value)` and `RemoveHeader` change the response before it is sent. `Configuration.AddCustomGlobalHeader` adds a header to

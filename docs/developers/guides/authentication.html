@@ -13,7 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
 <link rel="stylesheet" href="../assets/docs.css">
 </head>
 <body>
@@ -123,6 +124,41 @@ config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/me&quot;</span>
 <ul>
 <li><code>[RequireAuth]</code> on a <code>[Ws]</code> method protects the WebSocket handshake too (<a href="websockets.html">WebSockets</a>).</li>
 </ul>
+<h2 id="the-caller-and-its-roles">The caller and its roles</h2>
+<p>Without a valid token these routes answer <code>401</code>; the second also answers <code>403</code> to a caller who is not an <code>admin</code>:</p>
+<div class="styles">
+<div class="style style-minimal">
+<pre data-lang="C#"><code>config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/office/profile&quot;</span>, [<span class="tok-a">RequireAuth</span>] (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">var</span> caller = req.<span class="tok-t">GetAuthContext</span>()!;
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { caller.<span class="tok-t">Username</span>, caller.<span class="tok-t">Roles</span> });
+});
+
+config.<span class="tok-t">Delete</span>(<span class="tok-s">&quot;/office/archive&quot;</span>, [<span class="tok-a">RequireAuth</span>(<span class="tok-t">AuthType</span>.<span class="tok-t">Bearer</span>, <span class="tok-t">Roles</span> = [<span class="tok-s">&quot;admin&quot;</span>])] (<span class="tok-t">Response</span> res) =&gt;
+{
+    res.<span class="tok-t">SendCode</span>(<span class="tok-n">204</span>);
+});
+</code></pre>
+</div>
+<div class="style style-controller">
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/office&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">OfficeController</span>
+{
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/profile&quot;</span>)]
+    [<span class="tok-a">RequireAuth</span>]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Profile</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">var</span> caller = req.<span class="tok-t">GetAuthContext</span>()!;
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { caller.<span class="tok-t">Username</span>, caller.<span class="tok-t">Roles</span> });
+    }
+
+    [<span class="tok-a">Delete</span>(<span class="tok-s">&quot;/archive&quot;</span>)]
+    [<span class="tok-a">RequireAuth</span>(<span class="tok-t">AuthType</span>.<span class="tok-t">Bearer</span>, <span class="tok-t">Roles</span> = [<span class="tok-s">&quot;admin&quot;</span>])]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">EmptyArchive</span>(<span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">SendCode</span>(<span class="tok-n">204</span>);
+}
+</code></pre>
+</div>
+</div>
 <h2 id="custom-validation">Custom validation</h2>
 <p>When credentials do not fit the built-in schemes (a signed JWT, a session lookup, a mutual-TLS check) supply a validator. It returns the
 identity of the caller, or <code>null</code> to refuse:</p>
@@ -158,7 +194,7 @@ say so: <code>second.Credentials = first.Credentials;</code>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/sessions.html"><small>Previous</small>Sessions</a><a class="next" href="../guides/cors.html"><small>Next</small>CORS</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#register-identities">1. Register identities</a></li><li class="l2"><a href="#protect-routes">2. Protect routes</a></li><li class="l2"><a href="#custom-validation">Custom validation</a></li><li class="l2"><a href="#things-to-know">Things to know</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#register-identities">1. Register identities</a></li><li class="l2"><a href="#protect-routes">2. Protect routes</a></li><li class="l2"><a href="#the-caller-and-its-roles">The caller and its roles</a></li><li class="l2"><a href="#custom-validation">Custom validation</a></li><li class="l2"><a href="#things-to-know">Things to know</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.5.2 · GPL-3.0</span>

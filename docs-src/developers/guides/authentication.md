@@ -39,6 +39,12 @@ An identity is a name plus roles and optional claims: `AddBearerToken(token, use
 
 * `[RequireAuth]` on a `[Ws]` method protects the WebSocket handshake too ([WebSockets](websockets.md)).
 
+## The caller and its roles
+
+Without a valid token these routes answer `401`; the second also answers `403` to a caller who is not an `admin`:
+
+@styles roles
+
 ## Custom validation
 
 When credentials do not fit the built-in schemes (a signed JWT, a session lookup, a mutual-TLS check) supply a validator. It returns the

@@ -24,6 +24,16 @@ you answer it.
 | `ClientIp`, `ClientPort`, `IsTls` | The peer address of the **TCP connection** and whether it came over TLS |
 | `Items` | Per-request storage shared with middleware |
 
+## Query values, headers and cookies
+
+Values from the query string can arrive as typed parameters, with defaults:
+
+@styles query
+
+Headers and cookies are read from the `Request`:
+
+@styles headers
+
 ## Bodies
 
 JSON, form and multipart bodies are all available once the handler runs:

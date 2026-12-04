@@ -42,6 +42,12 @@ the route `[StreamBody]` and read `req.BodyStream` yourself:
   upload instead of filling memory. On HTTP/3 QUIC's own windows do this; on HTTP/2 at most `Http2.InitialStreamWindowSizeBytes` per request and `Http2.ConnectionWindowSizeBytes` per connection are
   buffered. Streams of one connection share the latter, so several uploads left unread hold the others back.
 
+### Example: a file sent as the body
+
+The client sends the file itself (`curl -T photo.jpg http://localhost:8080/incoming/photo.jpg`), without multipart:
+
+@styles raw-upload
+
 ## Limits
 
 | Option | Default | Notes |

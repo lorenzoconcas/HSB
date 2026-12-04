@@ -13,7 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
 <link rel="stylesheet" href="../assets/docs.css">
 </head>
 <body>
@@ -102,6 +103,31 @@
 <p class="markdown-alert-title"><svg viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path></svg>Tip</p>
 <p><code>socket.Request</code> and <code>socket.Response</code> give you the handshake request: its headers, query string and cookies.
 <code>socket.Query</code> and <code>socket.Headers</code> are shortcuts.</p>
+</div>
+<h2 id="a-room-in-either-style">A room, in either style</h2>
+<p>Everyone connected to <code>/room/live</code> receives what anyone says:</p>
+<div class="styles">
+<div class="style style-minimal">
+<pre data-lang="C#"><code>config.<span class="tok-t">WebSocket</span>(<span class="tok-s">&quot;/room/live&quot;</span>, socket =&gt;
+{
+    socket.<span class="tok-t">OnOpen</span>(() =&gt; socket.<span class="tok-t">Send</span>(<span class="tok-s">&quot;welcome&quot;</span>));
+    socket.<span class="tok-t">OnMessage</span>(message =&gt; socket.<span class="tok-t">Broadcast</span>(<span class="tok-s">$&quot;said: {message.Text}&quot;</span>));
+});
+</code></pre>
+</div>
+<div class="style style-controller">
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/room&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">RoomController</span>
+{
+    [<span class="tok-a">Ws</span>(<span class="tok-s">&quot;/live&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Live</span>(<span class="tok-t">WebSocketConnection</span> socket)
+    {
+        socket.<span class="tok-t">OnOpen</span>(() =&gt; socket.<span class="tok-t">Send</span>(<span class="tok-s">&quot;welcome&quot;</span>));
+        socket.<span class="tok-t">OnMessage</span>(message =&gt; socket.<span class="tok-t">Broadcast</span>(<span class="tok-s">$&quot;said: {message.Text}&quot;</span>));
+    }
+}
+</code></pre>
+</div>
 </div>
 <h2 id="authentication">Authentication</h2>
 <p><code>[RequireAuth]</code> is enforced <strong>during the handshake</strong>: an anonymous client gets <code>401</code> (or <code>403</code> for a missing role) instead of a socket.</p>
@@ -192,7 +218,7 @@ see <a href="hosting.html">Hosting</a>.</li>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/middleware.html"><small>Previous</small>Middleware</a><a class="next" href="../guides/streaming.html"><small>Next</small>Streaming responses</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#a-minimal-endpoint">A minimal endpoint</a></li><li class="l2"><a href="#in-a-controller">In a controller</a></li><li class="l2"><a href="#authentication">Authentication</a></li><li class="l2"><a href="#which-origins-may-connect">Which origins may connect</a></li><li class="l2"><a href="#limits">Limits</a></li><li class="l2"><a href="#advice">Advice</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#a-minimal-endpoint">A minimal endpoint</a></li><li class="l2"><a href="#in-a-controller">In a controller</a></li><li class="l2"><a href="#a-room-in-either-style">A room, in either style</a></li><li class="l2"><a href="#authentication">Authentication</a></li><li class="l2"><a href="#which-origins-may-connect">Which origins may connect</a></li><li class="l2"><a href="#limits">Limits</a></li><li class="l2"><a href="#advice">Advice</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.5.2 · GPL-3.0</span>

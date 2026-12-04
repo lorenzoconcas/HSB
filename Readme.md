@@ -149,7 +149,11 @@ Helpers are available for `Get`, `Post`, `Put`, `Delete`, `Patch`, `Head`, `Opti
 
 ### Route parameters
 
-Inside controllers you can use `:name` route segments. Values are copied into `req.Parameters`.
+Minimal routes and controllers accept `:name` route segments. Values are copied into `req.Parameters`.
+
+```csharp
+config.Get("/users/:id", (Request req, Response res) => res.Send(req.Parameters["id"]));
+```
 
 ```csharp
 [Controller("/users")]
@@ -580,7 +584,7 @@ config.WebSocket("/chat", socket =>
 | `Examples/` | Small examples focused on specific APIs |
 | `Experiments/` | Prototypes and stress tests for advanced features |
 | `Documentation/` | Authored documentation ([index](./Documentation/README.md)); shipped plans and removed APIs live in `archive/` |
-| `docs/` | Project web page and Doxygen output |
+| `docs/` | Project web page and developer documentation, published with GitHub Pages |
 | `Launcher/` | Tool for launching HSB projects through a dedicated entry point |
 | `Bootstrapper/` | Utilities/templates to make HSB directly executable |
 | `Template/` | Visual Studio template |

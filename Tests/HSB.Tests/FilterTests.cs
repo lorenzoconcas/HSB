@@ -23,7 +23,7 @@ public sealed class IpFilterTests : IDisposable
         File.Delete(AllowFile);
     }
 
-    private static TestServer StartWith(BLOCK_MODE mode) => TestServer.Start(config =>
+    private static TestServer StartWith(BlockMode mode) => TestServer.Start(config =>
     {
         config.BlockMode = mode;
         config.Get("/ping", (Request req, Response res) => res.Send("pong"));
@@ -36,7 +36,7 @@ public sealed class IpFilterTests : IDisposable
     public async Task BanList_BlocksListedIp_EvenWithoutAnAllowFile()
     {
         File.WriteAllText(BanFile, "127.0.0.1\n::ffff:127.0.0.1\n::1\n");
-        var server = StartWith(BLOCK_MODE.BANLIST);
+        var server = StartWith(BlockMode.BanList);
 
         Assert.Equal(403, TestServer.StatusOf(await Ping(server)));
     }
@@ -45,7 +45,7 @@ public sealed class IpFilterTests : IDisposable
     public async Task BanList_AllowsUnlistedIp()
     {
         File.WriteAllText(BanFile, "10.9.9.9\n");
-        var server = StartWith(BLOCK_MODE.BANLIST);
+        var server = StartWith(BlockMode.BanList);
 
         Assert.Equal(200, TestServer.StatusOf(await Ping(server)));
     }
@@ -53,7 +53,7 @@ public sealed class IpFilterTests : IDisposable
     [Fact]
     public async Task BanList_WithoutAnyFile_DoesNotFail()
     {
-        var server = StartWith(BLOCK_MODE.BANLIST);
+        var server = StartWith(BlockMode.BanList);
 
         Assert.Equal(200, TestServer.StatusOf(await Ping(server)));
     }
@@ -62,7 +62,7 @@ public sealed class IpFilterTests : IDisposable
     public async Task AllowList_BlocksUnlistedIp()
     {
         File.WriteAllText(AllowFile, "10.9.9.9\n");
-        var server = StartWith(BLOCK_MODE.OKLIST);
+        var server = StartWith(BlockMode.AllowList);
 
         Assert.Equal(403, TestServer.StatusOf(await Ping(server)));
     }
@@ -70,7 +70,7 @@ public sealed class IpFilterTests : IDisposable
     [Fact]
     public async Task AllowList_MissingFile_FailsClosed()
     {
-        var server = StartWith(BLOCK_MODE.OKLIST);
+        var server = StartWith(BlockMode.AllowList);
 
         Assert.Equal(403, TestServer.StatusOf(await Ping(server)));
     }
@@ -79,7 +79,7 @@ public sealed class IpFilterTests : IDisposable
     public async Task AllowList_AllowsListedIp()
     {
         File.WriteAllText(AllowFile, "# comment\n127.0.0.1\n::ffff:127.0.0.1\n::1\n");
-        var server = StartWith(BLOCK_MODE.OKLIST);
+        var server = StartWith(BlockMode.AllowList);
 
         Assert.Equal(200, TestServer.StatusOf(await Ping(server)));
     }
@@ -88,7 +88,7 @@ public sealed class IpFilterTests : IDisposable
     public async Task EditedList_IsPickedUpWithoutRestart()
     {
         File.WriteAllText(BanFile, "10.9.9.9\n");
-        var server = StartWith(BLOCK_MODE.BANLIST);
+        var server = StartWith(BlockMode.BanList);
         Assert.Equal(200, TestServer.StatusOf(await Ping(server)));
 
         File.WriteAllText(BanFile, "10.9.9.9\n127.0.0.1\n::ffff:127.0.0.1\n::1\n");

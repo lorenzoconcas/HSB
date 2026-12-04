@@ -27,10 +27,10 @@ internal static class ConfigReference
             new("security-headers", "Security.Headers", configuration.Security.Headers, typeof(ResponseSecurityHeadersOptions), "`config.Security.Headers`: headers added to every response."),
             new("security-validation", "Security.Validation", configuration.Security.Validation, typeof(RequestValidationOptions), "`config.Security.Validation`: checks on the request path, query, cookies and host."),
             new("security-ratelimit", "Security.RateLimit", configuration.Security.RateLimit, typeof(RateLimitOptions), "`config.Security.RateLimit`: per-client-IP throttling. Off by default."),
-            new("websocket", "WebSocketOptions", configuration.WebSocketOptions, typeof(HSB.Components.WebSockets.WebSocketOptions), "`config.WebSocketOptions`: limits and origin policy of WebSocket connections."),
+            new("websocket", "WebSocketOptions", configuration.WebSockets, typeof(HSB.Components.WebSockets.WebSocketOptions), "`config.WebSockets`: limits and origin policy of WebSocket connections."),
             new("compression", "Compression", configuration.Compression, typeof(CompressionOptions), "`config.Compression`: gzip and Brotli. Off by default."),
-            new("ssl", "SslSettings", configuration.SslSettings, typeof(SslConfiguration), "`config.SslSettings`: HTTPS."),
-            new("openapi", "OpenApiSettings", configuration.OpenApiSettings, typeof(OpenApiSettings), "`config.OpenApiSettings`: the generated API description."),
+            new("ssl", "Ssl", configuration.Ssl, typeof(SslConfiguration), "`config.Ssl`: HTTPS."),
+            new("openapi", "OpenApiSettings", configuration.OpenApi, typeof(OpenApiSettings), "`config.OpenApi`: the generated API description."),
             new("authentication", "Authentication", configuration.Authentication, typeof(AuthenticationSettings), "`config.Authentication`: how `[RequireAuth]` checks requests."),
         };
 

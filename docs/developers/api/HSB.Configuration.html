@@ -55,39 +55,39 @@
 </tbody></table>
 <h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>string Address { get; set; }</code></td><td>The server listening address, ex : &quot;127.0.0.1&quot; or &quot;192.168.1.2&quot; or &quot;&quot; (for any address)</td></tr>
 <tr><td><code>AuthenticationSettings Authentication { get; set; }</code></td><td>How <code>[RequireAuth]</code> checks requests.</td></tr>
-<tr><td><code>BLOCK_MODE BlockMode { get; set; }</code></td><td>IP filter. <code>OKLIST</code> accepts only the addresses in <code>PermanentIpList</code> and in <code>allowed_ips.txt</code> (nobody else, also when the file is missing); <code>BANLIST</code> refuses the addresses in <code>PermanentIpList</code> and in <code>banned_ips.txt</code>; <code>NONE</code> (default) accepts everyone. Remember that behind a proxy every client has the proxy&#39;s address.</td></tr>
+<tr><td><code>BlockMode BlockMode { get; set; }</code></td><td>IP filter. <code>AllowList</code> accepts only the addresses in <code>PermanentIpList</code> and in <code>allowed_ips.txt</code> (nobody else, also when the file is missing); <code>BanList</code> refuses the addresses in <code>PermanentIpList</code> and in <code>banned_ips.txt</code>; <code>NONE</code> (default) accepts everyone. Remember that behind a proxy every client has the proxy&#39;s address.</td></tr>
 <tr><td><code>CompressionOptions Compression { get; }</code></td><td>Response compression (gzip/Brotli); off by default.</td></tr>
+<tr><td><code>Cors Cors { get; set; }</code></td><td></td></tr>
 <tr><td><code>AuthenticationManager Credentials { get; set; }</code></td><td>Who <code>[RequireAuth]</code> accepts: tokens, API keys, users, custom validators. Each configuration has its own; assign the same one to two configurations to share it. Never written to JSON.</td></tr>
 <tr><td><code>Dictionary&lt;string, Cookie&gt; CustomGlobalCookies { get; }</code></td><td>Gets all global cookies</td></tr>
 <tr><td><code>Dictionary&lt;string, string&gt; CustomGlobalHeaders { get; }</code></td><td>Gets all global HTTP Response headers</td></tr>
 <tr><td><code>string CustomServerName { get; set; }</code></td><td>When set, the server will use this name instead of the default one (default is: HSB-#/assembly_version (os_version)) This value will also override the server name inside the error pages</td></tr>
-<tr><td><code>Debugger Debug { get; set; }</code></td><td>Holds all debug information and routines</td></tr>
 <tr><td><code>ulong DefaultSessionExpirationTime { get; set; }</code></td><td>How long a session lives, in ticks (default: one day, <code>TimeSpan.FromDays(1).Ticks</code>).</td></tr>
 <tr><td><code>bool DiscoverControllers { get; set; }</code></td><td>Whether the server serves every class marked <code>[Controller]</code> found in the loaded assemblies (default). Turn it off to serve only the ones given to <code>AddController``1</code>.</td></tr>
 <tr><td><code>string EmbeddedResourcePrefix { get; set; }</code></td><td>If ServeEmbeddedResource is set to true, this will be prepended to the requested resource ex: if the requested resource is /index.html and the prefix is set to &quot;www&quot; the server will search for the resource in the assembly resources at www/index.html</td></tr>
-<tr><td><code>Cors GlobalCors { get; set; }</code></td><td></td></tr>
 <tr><td><code>bool HideBranding { get; set; }</code></td><td>Hide the HSB logo on startup</td></tr>
 <tr><td><code>HttpOptions Http { get; }</code></td><td></td></tr>
 <tr><td><code>bool IpAutoblock { get; set; }</code></td><td>If this is set, the server will block the IP of the client if they try to access unsafe paths</td></tr>
 <tr><td><code>IpMode ListeningMode { get; set; }</code></td><td>Set server listening mode to any, only ipv4 or only ipv6. This is valid only if the address is set to &quot;&quot;</td></tr>
 <tr><td><code>bool ListFiles { get; set; }</code></td><td>Development aid: answer requests for a folder under <code>StaticFolderPath</code> with the list of its files. Also switched on by the <code>--listFiles</code> command line argument. Never enable it in production.</td></tr>
-<tr><td><code>OpenApiSettings OpenApiSettings { get; set; }</code></td><td>Contains all the settings related to OpenApi, if OpenApiSettings.IsEnabled is set to true, the server will automatically generate an OpenApi specification and serve it at the path specified in OpenApiSettings.FilePath, also a documentation page will be served at OpenApiSettings.Path</td></tr>
-<tr><td><code>List&lt;string&gt; PermanentIpList { get; }</code></td><td>This list contains all the IP addresses that will be allowed/denied to access the server, it&#39;s behavior depends on the blockMode If BlockMode is set to BlockMode.OKLIST, only the IP addresses in this list will be allowed to access the server If BlockMode is set to BlockMode.BANLIST, the IP addresses in this list will be banned from accessing the server</td></tr>
+<tr><td><code>Logger Log { get; set; }</code></td><td>Holds all debug information and routines</td></tr>
+<tr><td><code>OpenApiSettings OpenApi { get; set; }</code></td><td>Contains all the settings related to OpenApi, if OpenApiSettings.IsEnabled is set to true, the server will automatically generate an OpenApi specification and serve it at the path specified in OpenApiSettings.FilePath, also a documentation page will be served at OpenApiSettings.Path</td></tr>
+<tr><td><code>List&lt;string&gt; PermanentIpList { get; }</code></td><td>This list contains all the IP addresses that will be allowed/denied to access the server, it&#39;s behavior depends on the blockMode If BlockMode is set to BlockMode.AllowList, only the IP addresses in this list will be allowed to access the server If BlockMode is set to BlockMode.BanList, the IP addresses in this list will be banned from accessing the server</td></tr>
 <tr><td><code>ushort Port { get; set; }</code></td><td>The server listening port</td></tr>
 <tr><td><code>string PublicUrl { get; set; }</code></td><td>When this field is set, it will be used for Unsecure SSL requests upgrade</td></tr>
 <tr><td><code>SecurityOptions Security { get; }</code></td><td></td></tr>
 <tr><td><code>bool ServeEmbeddedResource { get; set; }</code></td><td>If set to true, the server will try to search for the requested resource in the assembly resources if fails to find it, the usual chain of execution will be followed</td></tr>
 <tr><td><code>SessionManager Sessions { get; set; }</code></td><td>The sessions of the server. Each configuration has its own store; assign the same one to two configurations to share it.</td></tr>
-<tr><td><code>SslConfiguration SslSettings { get; set; }</code></td><td>Contains the SSL configuration properties</td></tr>
+<tr><td><code>SslConfiguration Ssl { get; set; }</code></td><td>Contains the SSL configuration properties</td></tr>
 <tr><td><code>string StaticCacheControl { get; set; }</code></td><td>Optional <code>Cache-Control</code> value for files served by <code>SendFile</code>, for example <code>public, max-age=3600</code>.</td></tr>
 <tr><td><code>string StaticFolderPath { get; set; }</code></td><td>Indicates the location where all static files will be searched and served from</td></tr>
 <tr><td><code>UploadOptions Upload { get; }</code></td><td></td></tr>
-<tr><td><code>WebSocketOptions WebSocketOptions { get; }</code></td><td></td></tr>
+<tr><td><code>WebSocketOptions WebSockets { get; }</code></td><td></td></tr>
 </tbody></table>
 <h2 id="fields">Fields</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>string Address</code></td><td>The server listening address, ex : &quot;127.0.0.1&quot; or &quot;192.168.1.2&quot; or &quot;&quot; (for any address)</td></tr>
 <tr><td><code>const int KILOBYTE</code></td><td>Bytes in a kilobyte, for the limits</td></tr>
 <tr><td><code>const int MEGABYTE</code></td><td>Bytes in a megabyte, for the limits</td></tr>
 </tbody></table>
@@ -124,7 +124,7 @@
 <tr><td><code>event Action&lt;WebSocketEndpoint&gt; WebSocketRouteAdded</code></td><td></td></tr>
 </tbody></table>
 
-<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.CompressionOptions.html"><small>Previous</small>CompressionOptions</a><a class="next" href="../api/HSB.OpenApi.models.Contact.html"><small>Next</small>Contact</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.CompressionOptions.html"><small>Previous</small>CompressionOptions</a><a class="next" href="../api/HSB.OpenApi.Models.Contact.html"><small>Next</small>Contact</a></nav>
 </article>
 </main>
 <aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li><li class="l2"><a href="#fields">Fields</a></li><li class="l2"><a href="#methods">Methods</a></li><li class="l2"><a href="#events">Events</a></li></ul></aside>

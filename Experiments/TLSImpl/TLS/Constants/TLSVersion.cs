@@ -1,9 +1,9 @@
 namespace HSB.TLS.Constants;
 
-public enum TLSVersion
+public enum TlsVersion
 {
-    TLS_1_0 = 0x0301,
-    TLS_1_1 = 0x0302,
-    TLS_1_2 = 0x0303,
-    TLS_1_3 = 0x0304
+    Tls10 = 0x0301,
+    Tls11 = 0x0302,
+    Tls12 = 0x0303,
+    Tls13 = 0x0304
 }

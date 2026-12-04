@@ -25,12 +25,12 @@ public class SslConfiguration
 
     //TODO -> add support for loading certificates from store
 
-    /// <summary>Port for HTTPS when PortMode is DUAL_PORT.</summary>
+    /// <summary>Port for HTTPS when PortMode is DualPort.</summary>
     public ushort SslPort { get; set; } = 8443;
 
-    /// <summary>DUAL_PORT: HTTP on Port and HTTPS on SslPort. SINGLE_PORT: HTTPS only, on Port.</summary>
-    public SSL_PORT_MODE
-        PortMode = SSL_PORT_MODE.DUAL_PORT; //by default we use two ports, one for HTTP and one for HTTPS
+    /// <summary>DualPort: HTTP on Port and HTTPS on SslPort. SinglePort: HTTPS only, on Port.</summary>
+    public SslPortMode
+        PortMode = SslPortMode.DualPort; //by default we use two ports, one for HTTP and one for HTTPS
 
     /// <summary>Redirect plain HTTP requests to the HTTPS address.</summary>
     public bool UpgradeUnsecureRequests { get; set; } = true;
@@ -45,7 +45,7 @@ public class SslConfiguration
 
     [JsonIgnore] private byte[]? CertificateBytes;
     private string? CertificatePassword;
-    private List<TLSVersion> TLSVersions;
+    private List<TlsVersion> TlsVersions;
     /// <summary>Check whether the certificate has been revoked.</summary>
     public bool CheckCertificateRevocation { get; set; } = true;
     /// <summary>Validate the certificate a client presents.</summary>
@@ -56,12 +56,12 @@ public class SslConfiguration
 
     public SslConfiguration()
     {
-        TLSVersions = [];
+        TlsVersions = [];
     }
 
     public SslConfiguration(string certificatePath, string certificatePassword)
     {
-        TLSVersions = [];
+        TlsVersions = [];
         CertificatePassword = certificatePassword;
         CertificatePath = certificatePath;
     }
@@ -69,12 +69,12 @@ public class SslConfiguration
     public SslConfiguration(
         string certificatePath,
         string certificatePassword,
-        List<TLSVersion> tlsVersions,
+        List<TlsVersion> tlsVersions,
         bool checkCertificateRevocation = true,
         bool validateClientCertificate = false,
         bool clientCertificateRequired = false)
     {
-        TLSVersions = tlsVersions;
+        TlsVersions = tlsVersions;
         CertificatePassword = certificatePassword;
         CertificatePath = certificatePath;
         CheckCertificateRevocation = checkCertificateRevocation;
@@ -138,16 +138,16 @@ public class SslConfiguration
     /// <exception cref="NotSupportedException"></exception>
     internal SslProtocols GetProtocols()
     {
-        if (TLSVersions.Count == 0)
+        if (TlsVersions.Count == 0)
         {
             return SslProtocols.None;
         }
 
-        return TLSVersions.Aggregate(SslProtocols.None, (current, version) => current | version switch
+        return TlsVersions.Aggregate(SslProtocols.None, (current, version) => current | version switch
         {
-            TLSVersion.TLS_1_2 => SslProtocols.Tls12,
-            TLSVersion.TLS_1_3 => SslProtocols.Tls13,
-            TLSVersion.NOT_SET => SslProtocols.None,
+            TlsVersion.Tls12 => SslProtocols.Tls12,
+            TlsVersion.Tls13 => SslProtocols.Tls13,
+            TlsVersion.NotSet => SslProtocols.None,
             _ => throw new NotSupportedException($"TLS version {version} is not supported: use TLS 1.2 or 1.3")
         });
     }
@@ -167,7 +167,7 @@ public class SslConfiguration
             }
 
             if (Has("SslPort", out var v)) result.SslPort = v.GetUInt16();
-            if (Has("PortMode", out v)) result.PortMode = (SSL_PORT_MODE) v.GetInt16();
+            if (Has("PortMode", out v)) result.PortMode = (SslPortMode) v.GetInt16();
             if (Has("UpgradeUnsecureRequests", out v)) result.UpgradeUnsecureRequests = v.GetBoolean();
             if (Has("UseDebugCertificate", out v)) result.UseDebugCertificate = v.GetBoolean();
             if (Has("CertificatePath", out v)) result.CertificatePath = v.GetString();
@@ -175,13 +175,13 @@ public class SslConfiguration
             if (Has("CheckCertificateRevocation", out v)) result.CheckCertificateRevocation = v.GetBoolean();
             if (Has("ValidateClientCertificate", out v)) result.ValidateClientCertificate = v.GetBoolean();
             if (Has("ClientCertificateRequired", out v)) result.ClientCertificateRequired = v.GetBoolean();
-            if (Has("TLSVersions", out v)) result.TLSVersions = v.EnumerateArray().Select(x => (TLSVersion) x.GetInt16()).ToList();
+            if (Has("TlsVersions", out v)) result.TlsVersions = v.EnumerateArray().Select(x => (TlsVersion) x.GetInt16()).ToList();
 
             return result;
         }
         catch (Exception e)
         {
-            throw new InvalidDataException($"Cannot parse SslSettings (last property read: {lastProp}): {e.Message}", e);
+            throw new InvalidDataException($"Cannot parse Ssl (last property read: {lastProp}): {e.Message}", e);
         }
     }
 
@@ -376,7 +376,7 @@ public class SslConfiguration
 
     private static X509Certificate2? LoadOrCreateDebugCertificate(bool create, Configuration? c)
     {
-        c?.Debug.DEBUG("Loading debug certificate");
+        c?.Log.Debug("Loading debug certificate");
 
         if (!File.Exists(DebugCertP12Path))
         {
@@ -384,13 +384,13 @@ public class SslConfiguration
             {
                 if (!CreateDebugCertificate())
                 {
-                    c?.Debug.WARNING("Cannot load debug certificate, file not found");
+                    c?.Log.Warning("Cannot load debug certificate, file not found");
                     return null;
                 }
             }
             else
             {
-                c?.Debug.WARNING("Cannot load debug certificate, file not found");
+                c?.Log.Warning("Cannot load debug certificate, file not found");
                 //Terminal.DEBUG("Cannot load debug certificate, file not found");
                 return null;
             }
@@ -407,14 +407,14 @@ public class SslConfiguration
             File.Delete(DebugCertP12Path);
             if (!CreateDebugCertificate())
             {
-                c?.Debug.DEBUG("Cannot load debug certificate, file not found");
+                c?.Log.Debug("Cannot load debug certificate, file not found");
                 return null;
             }
 
             cert = X509CertificateLoader.LoadPkcs12FromFile(DebugCertP12Path, DebugCertPassword, KeyStorageFlags);
         }
 
-        c?.Debug.DEBUG("Debug certificate loaded. Remember to trust it in your system!");
+        c?.Log.Debug("Debug certificate loaded. Remember to trust it in your system!");
         return cert;
     }
 }

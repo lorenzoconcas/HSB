@@ -117,7 +117,7 @@ public partial class Response
         catch (Exception e)
         {
             streamClosed = true;
-            config.Debug.WARNING("Errore durante WriteRaw: " + e.Message);
+            config.Log.Warning("Errore durante WriteRaw: " + e.Message);
         }
     }
 

@@ -10,7 +10,7 @@ description: Symptoms, causes and fixes for the problems people meet most often.
 ## See what the server logs
 
 ```csharp
-config.Debug.Enabled = true;     // log requests, routes, rejections and errors to the console
+config.Log.Enabled = true;     // log requests, routes, rejections and errors to the console
 ```
 
 Without it HSB only prints start-up information, and the details of a handler exception are not sent to the client (a `500` page with a generic message).
@@ -26,7 +26,7 @@ Without it HSB only prints start-up information, and the details of a handler ex
 | **`414` / `431`** | Request line over 8 KB, or headers over 64 KB / 100 fields. Raise `Http.MaxRequestLineSizeBytes`, `MaxHeaderSizeBytes`, `MaxHeaders` if you really need it |
 | **`501`** on a POST | `Transfer-Encoding` other than plain `chunked` (for example `gzip, chunked`) is not supported |
 | **`505`** | An HTTP version HSB does not speak. It speaks HTTP/1.0 and 1.1, and HTTP/2 when [enabled](http2.md) |
-| **`403` with a CORS message** | The `Origin` is not in `GlobalCors.AllowedOrigins`, or the method / header is not allowed ([CORS](cors.md)) |
+| **`403` with a CORS message** | The `Origin` is not in `Cors.AllowedOrigins`, or the method / header is not allowed ([CORS](cors.md)) |
 | **WebSocket handshake `403`** | The browser's `Origin` is not accepted. Configure `AllowedOrigins`, or serve the page from the same origin ([WebSockets](websockets.md#which-origins-may-connect)) |
 | **WebSocket `401`** | The endpoint has `[RequireAuth]`; browsers cannot send an `Authorization` header on a WebSocket |
 | **`429`** | Rate limit (the `Retry-After` header says when to try again), too many concurrent uploads, or a WebSocket connection cap |
@@ -43,4 +43,4 @@ Without it HSB only prints start-up information, and the details of a handler ex
 ## Reporting a problem
 
 Include the HSB version (`Server` logs it at start), the request as sent (`curl -v` output), the response headers and what the server logged with
-`Debug.Enabled = true`. Security issues should be reported privately, see [`SECURITY.md`](https://github.com/lorenzoconcas/HSB/blob/main/SECURITY.md).
+`config.Log.Enabled = true`. Security issues should be reported privately, see [`SECURITY.md`](https://github.com/lorenzoconcas/HSB/blob/main/SECURITY.md).

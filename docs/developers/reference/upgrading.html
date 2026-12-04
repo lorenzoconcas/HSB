@@ -78,6 +78,26 @@
 <td><code>Terminal</code>, the shared objects, the debugging helpers of <code>Request</code> and a few others are no longer public; <code>HSB.Exceptions</code> is gone. The full list is in the changelog</td>
 </tr>
 <tr>
+<td>Attributes</td>
+<td>The classes end in <code>Attribute</code> (<code>[Get]</code> is unchanged; <code>GetCustomAttribute&lt;Get&gt;()</code> becomes <code>&lt;GetAttribute&gt;</code>)</td>
+</tr>
+<tr>
+<td>Namespaces</td>
+<td><code>HSB.Components.Controller</code> and <code>HSB.Components.Attributes</code> are now <code>HSB.Routing</code>; <code>HSB.OpenApi.models</code> is <code>HSB.OpenApi.Models</code></td>
+</tr>
+<tr>
+<td>Logging</td>
+<td><code>config.Debug</code> (<code>Debugger</code>) is <code>config.Log</code> (<code>Logger</code>), with <code>Error</code>, <code>Warning</code>, <code>Info</code>, <code>Debug</code></td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td><code>SslSettings</code> → <code>Ssl</code>, <code>GlobalCors</code> → <code>Cors</code>, <code>OpenApiSettings</code> → <code>OpenApi</code>, <code>WebSocketOptions</code> → <code>WebSockets</code>. Old JSON keys are still read</td>
+</tr>
+<tr>
+<td>Enums</td>
+<td><code>SSL_PORT_MODE.DUAL_PORT</code> → <code>SslPortMode.DualPort</code>, <code>BLOCK_MODE.OKLIST</code>/<code>BANLIST</code> → <code>BlockMode.AllowList</code>/<code>BanList</code>, <code>TLSVersion.TLS_1_2</code> → <code>TlsVersion.Tls12</code>, <code>HttpProtocol.HTTP1_1</code> → <code>HttpProtocol.Http11</code>, <code>CookiePriority.LOW</code> → <code>CookiePriority.Low</code>. Numbers in JSON files keep their meaning</td>
+</tr>
+<tr>
 <td>Experimental TLS</td>
 <td>Removed, with <code>SslHandler</code> and <code>AllowExperimentalHsbTls</code></td>
 </tr>

@@ -6,13 +6,13 @@ public sealed class CorsTests
 {
     private static readonly TestServer Restricted = TestServer.Start(config =>
     {
-        config.GlobalCors = new Cors(["https://a.example", "https://b.example"], [], [], []);
+        config.Cors = new Cors(["https://a.example", "https://b.example"], [], [], []);
         config.Get("/ping", (Request req, Response res) => res.Send("pong"));
     });
 
     private static readonly TestServer Wildcard = TestServer.Start(config =>
     {
-        config.GlobalCors = new Cors(["*"], [], [], []);
+        config.Cors = new Cors(["*"], [], [], []);
         config.Get("/ping", (Request req, Response res) => res.Send("pong"));
     });
 
@@ -69,7 +69,7 @@ public sealed class CorsTests
 
     private static readonly TestServer Strict = TestServer.Start(config =>
     {
-        config.GlobalCors = new Cors(["https://a.example"], ["GET", "POST"], ["Content-Type", "Authorization"], ["X-Total"]);
+        config.Cors = new Cors(["https://a.example"], ["GET", "POST"], ["Content-Type", "Authorization"], ["X-Total"]);
         config.Get("/ping", (Request req, Response res) => res.Send("pong"));
     });
 

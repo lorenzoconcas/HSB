@@ -10,14 +10,14 @@ internal static class OpenApiStartup
 
     public static void Run(Configuration config)
     {
-        if (config.OpenApiSettings.Mode is Mode.Disabled)
+        if (config.OpenApi.Mode is Mode.Disabled)
         {
             return;
         }
 
         OpenApiBuilder.BuildOpenApiYaml(config);
 
-        if (config.OpenApiSettings.Mode is Mode.Full or Mode.FileOnly)
+        if (config.OpenApi.Mode is Mode.Full or Mode.FileOnly)
         {
             // The file is a convenience copy (the endpoints serve the document from memory), so a locked or
             // read-only target must never stop the server from starting; several servers in one process
@@ -26,17 +26,17 @@ internal static class OpenApiStartup
             {
                 lock (FileWriteLock)
                 {
-                    File.WriteAllText(config.OpenApiSettings.FilePath,
+                    File.WriteAllText(config.OpenApi.FilePath,
                         config.GetSharedObject("openapi.json") as string);
                 }
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                config.Debug.WARNING($"Could not write {config.OpenApiSettings.FilePath}: {e.Message}");
+                config.Log.Warning($"Could not write {config.OpenApi.FilePath}: {e.Message}");
             }
         }
 
-        if (config.OpenApiSettings.Mode is Mode.SwaggerOnly or Mode.Full)
+        if (config.OpenApi.Mode is Mode.SwaggerOnly or Mode.Full)
         {
             SetEndpoints(config);
         }
@@ -51,7 +51,7 @@ internal static class OpenApiStartup
             //send the openapi.yaml file
             //res.SendFile("openapi.json", "application/json");
         });
-        configuration.Get(configuration.OpenApiSettings.Path, (Request Request, HSB.Response res) =>
+        configuration.Get(configuration.OpenApi.Path, (Request Request, HSB.Response res) =>
         {
             var page = ResourceUtils.LoadResource<string>("swagger_ui.html") ??
                        throw new Exception("Resource not found");

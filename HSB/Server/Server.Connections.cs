@@ -11,8 +11,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using HSB.Components.Attributes;
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.Components;
 using HSB.Http;
 using HSB.Utils;
@@ -44,7 +43,7 @@ public partial class Server
             catch (SocketException e)
             {
                 // A transient accept failure (for example running out of file descriptors) must not end the server.
-                _config.Debug.ERROR($"Accept failed: {e.Message}");
+                _config.Log.Error($"Accept failed: {e.Message}");
                 await Task.Delay(50);
                 continue;
             }
@@ -52,7 +51,7 @@ public partial class Server
             if (Interlocked.Increment(ref _activeConnections) > _config.Http.MaxConcurrentConnections)
             {
                 Interlocked.Decrement(ref _activeConnections);
-                _config.Debug.WARNING("Connection limit reached, dropping connection");
+                _config.Log.Warning("Connection limit reached, dropping connection");
                 socket.Close();
                 continue;
             }
@@ -68,7 +67,7 @@ public partial class Server
                 }
                 catch (Exception e)
                 {
-                    _config.Debug.ERROR(e);
+                    _config.Log.Error(e);
 
                     try
                     {
@@ -104,7 +103,7 @@ public partial class Server
         {
             if (_tlsConnection == null)
             {
-                _config.Debug.ERROR("SSL Mode requested but TlsConnection is not initialized");
+                _config.Log.Error("SSL Mode requested but TlsConnection is not initialized");
 
                 try
                 {
@@ -124,27 +123,27 @@ public partial class Server
             // Never go on without TLS: the bytes that follow a failed handshake are not a request.
             if (sslStream == null)
             {
-                _config.Debug.DEBUG("TLS handshake failed, connection closed");
+                _config.Log.Debug("TLS handshake failed, connection closed");
                 CloseTransport(socket, sslStream);
                 return;
             }
         }
-        else if (_config.SslSettings.IsEnabled() &&
-                 _config.SslSettings.UpgradeUnsecureRequests)
+        else if (_config.Ssl.IsEnabled() &&
+                 _config.Ssl.UpgradeUnsecureRequests)
         {
-            _config.Debug.WARNING("Unsecure request received, redirecting to SSL");
+            _config.Log.Warning("Unsecure request received, redirecting to SSL");
 
             Request rq = new([], socket, _config);
             Response res = new(new ConnectionResponseTransport(socket, null), rq, _config);
 
             var redirectEndpoint =
-                _config.SslSettings.PortMode == SSL_PORT_MODE.DUAL_PORT
+                _config.Ssl.PortMode == SslPortMode.DualPort
                     ? _sslLocalEndPoint!
                     : _localEndPoint;
 
             if (redirectEndpoint == null)
             {
-                _config.Debug.WARNING("Cannot set redirect endpoint");
+                _config.Log.Warning("Cannot set redirect endpoint");
                 CloseTransport(socket, sslStream);
                 return;
             }
@@ -270,8 +269,8 @@ public partial class Server
             return false;
         }
 
-        return req.Protocol == HttpProtocol.HTTP1_1 ||
-               (req.Protocol == HttpProtocol.HTTP1_0 && tokens.Contains("keep-alive", StringComparer.OrdinalIgnoreCase));
+        return req.Protocol == HttpProtocol.Http11 ||
+               (req.Protocol == HttpProtocol.Http10 && tokens.Contains("keep-alive", StringComparer.OrdinalIgnoreCase));
     }
 
     /// <summary>

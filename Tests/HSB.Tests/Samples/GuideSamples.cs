@@ -2,14 +2,13 @@ using System.Reflection;
 using System.Diagnostics;
 using HSB;
 using HSB.Components;
-using HSB.Components.Attributes;
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.Components.WebSockets;
 using HSB.Constants.TLS;
 using HSB.Auth;
 using HSB.OpenApi;
 using HSB.OpenApi.Attributes;
-using HSB.OpenApi.models;
+using HSB.OpenApi.Models;
 
 namespace HSB.Tests.Samples;
 
@@ -128,11 +127,11 @@ public static class GuideSamples
     {
         #region docs:ws-origins
         // browsers may only connect from these origins (a request without an Origin header, such as a native client, is fine)
-        config.WebSocketOptions.AllowedOrigins = ["https://app.example.com"];
+        config.WebSockets.AllowedOrigins = ["https://app.example.com"];
 
         // protect each connection from floods and cap the number of sockets
-        config.WebSocketOptions.MaxMessagesPerSecond = 50;
-        config.WebSocketOptions.MaxConnectionsPerIp = 20;
+        config.WebSockets.MaxMessagesPerSecond = 50;
+        config.WebSockets.MaxConnectionsPerIp = 20;
         #endregion
     }
 
@@ -232,7 +231,7 @@ public static class GuideSamples
     public static void CorsPolicy(Configuration config)
     {
         #region docs:cors
-        config.GlobalCors = new Cors(
+        config.Cors = new Cors(
             origins: ["https://app.example.com"],
             methods: ["GET", "POST"],
             headers: ["Content-Type", "Authorization"],
@@ -268,9 +267,9 @@ public static class GuideSamples
     public static void Tls(Configuration config)
     {
         #region docs:tls
-        config.SslSettings = new SslConfiguration("certificate.p12", "password")
+        config.Ssl = new SslConfiguration("certificate.p12", "password")
         {
-            PortMode = SSL_PORT_MODE.DUAL_PORT,   // HTTP on Port, HTTPS on SslPort
+            PortMode = SslPortMode.DualPort,   // HTTP on Port, HTTPS on SslPort
             SslPort = 8443,
             UpgradeUnsecureRequests = true        // redirect plain HTTP requests to HTTPS
         };
@@ -282,9 +281,9 @@ public static class GuideSamples
     public static void OpenApiInfo(Configuration config)
     {
         #region docs:openapi-info
-        config.OpenApiSettings.Info = new Info("Orders API", "Create and query orders") { Version = "1.2.0" };
-        config.OpenApiSettings.Path = "/docs";                    // Swagger page (default: /api)
-        config.OpenApiSettings.Mode = Mode.Full;                  // Disabled | SwaggerOnly | FileOnly | Full
+        config.OpenApi.Info = new Info("Orders API", "Create and query orders") { Version = "1.2.0" };
+        config.OpenApi.Path = "/docs";                    // Swagger page (default: /api)
+        config.OpenApi.Mode = Mode.Full;                  // Disabled | SwaggerOnly | FileOnly | Full
         #endregion
     }
 

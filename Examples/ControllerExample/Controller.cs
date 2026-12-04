@@ -1,7 +1,6 @@
 using System.Text.Json.Serialization;
 using HSB;
-using HSB.Components.Attributes;
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.Constants;
 using HSB.OpenApi.Attributes;
 using HttpMethod = HSB.Constants.HttpMethod;

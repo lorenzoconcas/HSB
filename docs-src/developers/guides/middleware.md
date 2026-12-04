@@ -40,6 +40,6 @@ middleware can act on the attributes you put on handlers.
 | Refusing a class of requests (user agent, a header, a maintenance window) | Middleware that does not call `next()` |
 | Allowing or banning IP addresses | `BlockMode` and `PermanentIpList` ([security](security.md)), applied before any middleware |
 | Protecting a route | [`[RequireAuth]`](authentication.md) |
-| Cross-origin rules | [`GlobalCors`](cors.md) |
+| Cross-origin rules | [`Cors`](cors.md) |
 
 Middleware runs for every request, including ones that end in `404`, but not for WebSocket frames after the handshake.

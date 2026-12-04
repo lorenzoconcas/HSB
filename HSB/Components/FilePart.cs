@@ -9,8 +9,8 @@ namespace HSB.Components;
 /// </summary>
 public class FilePart : FormPart
 {
-    public readonly string ContentType;
-    public readonly string FileName;
+    public string ContentType { get; }
+    public string FileName { get; }
     private readonly string? tempFilePath;
     private readonly bool ownsTempFile;
     private readonly long size;

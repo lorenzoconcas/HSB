@@ -39,14 +39,14 @@ internal class FileList(Request req, Response res, Configuration configuration)
             // Containment check: ".." segments, absolute paths ("//etc/passwd") and sibling folders are refused.
             if (!PathUtils.TryResolveUnderRoot(cd, url, out var filePath))
             {
-                configuration.Debug.WARNING($"{req.Method} '{req.Url}' 404 (path outside the served folder)");
+                configuration.Log.Warning($"{req.Method} '{req.Url}' 404 (path outside the served folder)");
                 new Error(res, configuration, "Page not found", HttpCodes.NOT_FOUND).Throw();
                 return;
             }
 
             if (File.Exists(filePath))
             {
-                configuration.Debug.INFO($"{req.Method} '{url}' 200 (Static file)");
+                configuration.Log.Info($"{req.Method} '{url}' 200 (Static file)");
                 res.SendFile(filePath);
                 return;
             }
@@ -63,7 +63,7 @@ internal class FileList(Request req, Response res, Configuration configuration)
             //if requested path is directory -> list files
             if (Directory.Exists(cwd))
             {
-                configuration.Debug.INFO($"{req.Method} '{url}' 200");
+                configuration.Log.Info($"{req.Method} '{url}' 200");
                 List<string> items = [.. Directory.GetDirectories(cwd)];
                 items.AddRange(Directory.GetFiles(cwd).ToList());
                 foreach (var i in items)
@@ -95,12 +95,12 @@ internal class FileList(Request req, Response res, Configuration configuration)
                 
             }
 
-            configuration.Debug.INFO($"{req.Method} '{url}' 404 (Resource not found)");
+            configuration.Log.Info($"{req.Method} '{url}' 404 (Resource not found)");
             new Error(res, configuration, "Page not found", HttpCodes.NOT_FOUND).Throw();
         }
         catch (Exception e)
         {
-            configuration.Debug.ERROR($"{req.Method} '{req.Url}' 500 (Internal Server Error)\n{e}");
+            configuration.Log.Error($"{req.Method} '{req.Url}' 500 (Internal Server Error)\n{e}");
             new Error(res, configuration, e.ToString(), HttpCodes.INTERNAL_SERVER_ERROR).Throw();
         }
     }

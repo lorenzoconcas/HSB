@@ -348,11 +348,11 @@ public sealed class Http2SecurityTests
         var sslPort = TestServer.GetFreePort();
         var server = Start(config =>
         {
-            config.SslSettings = new SslConfiguration
+            config.Ssl = new SslConfiguration
             {
                 UseDebugCertificate = true,
                 CheckCertificateRevocation = false,
-                PortMode = SSL_PORT_MODE.DUAL_PORT,
+                PortMode = SslPortMode.DualPort,
                 SslPort = (ushort) sslPort
             };
         });

@@ -23,7 +23,7 @@ public sealed class WebSocketOptions
     public int MaxConnectionsTotal { get; set; } = 10000;
     /// <summary>Largest number of connections from one IP; 0 means unlimited.</summary>
     public int MaxConnectionsPerIp { get; set; }
-    /// <summary>Also check the handshake Origin against Configuration.GlobalCors when one is set.</summary>
+    /// <summary>Also check the handshake Origin against Configuration.Cors when one is set.</summary>
     public bool ValidateOriginWithCors { get; set; } = true;
     /// <summary>Refuse handshakes without an Origin header (this excludes non-browser clients).</summary>
     public bool RequireOriginHeader { get; set; }

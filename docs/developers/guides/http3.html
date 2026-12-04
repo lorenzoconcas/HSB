@@ -53,10 +53,10 @@
 <li><strong>QUIC support in .NET on your platform.</strong> Linux needs the <code>libmsquic</code> package, Windows needs Windows 11 or Server 2022 or later, macOS
 needs the Homebrew package (see <a href="#macos">below</a>). If the platform has no QUIC, HSB logs a warning at startup and runs without HTTP/3; it
 never fails to start because of it.</li>
-<li><strong>UDP open.</strong> The server listens on the HTTPS port number, over UDP (<code>SslPort</code>, or <code>Port</code> with <code>SINGLE_PORT</code>). Open that UDP port in the firewall too.</li>
+<li><strong>UDP open.</strong> The server listens on the HTTPS port number, over UDP (<code>SslPort</code>, or <code>Port</code> with <code>SinglePort</code>). Open that UDP port in the firewall too.</li>
 </ol>
 <pre data-lang="C#"><code><span class="tok-k">var</span> config = <span class="tok-k">new</span> <span class="tok-t">Configuration</span> { <span class="tok-t">Port</span> = <span class="tok-n">8080</span> };
-config.<span class="tok-t">SslSettings</span> = <span class="tok-k">new</span> <span class="tok-t">SslConfiguration</span>(<span class="tok-s">&quot;cert.p12&quot;</span>, <span class="tok-s">&quot;password&quot;</span>);   <span class="tok-c">// HTTPS on SslPort (8443), HTTP/3 on UDP 8443</span>
+config.<span class="tok-t">Ssl</span> = <span class="tok-k">new</span> <span class="tok-t">SslConfiguration</span>(<span class="tok-s">&quot;cert.p12&quot;</span>, <span class="tok-s">&quot;password&quot;</span>);   <span class="tok-c">// HTTPS on SslPort (8443), HTTP/3 on UDP 8443</span>
 config.<span class="tok-t">Http</span>.<span class="tok-t">Versions</span> = <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http11</span> | <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http2</span> | <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http3</span>;
 </code></pre>
 <p><code>server.Http3Port</code> is the UDP port while HTTP/3 is running, and 0 otherwise: use it to check that it really started.</p>

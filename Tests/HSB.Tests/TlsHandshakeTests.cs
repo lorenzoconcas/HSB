@@ -17,11 +17,11 @@ public sealed class TlsHandshakeTests
         {
             sslPort = TestServer.GetFreePort();
             config.HideBranding = true;
-            config.SslSettings = new SslConfiguration
+            config.Ssl = new SslConfiguration
             {
                 UseDebugCertificate = true,
                 CheckCertificateRevocation = false,
-                PortMode = SSL_PORT_MODE.DUAL_PORT,
+                PortMode = SslPortMode.DualPort,
                 SslPort = (ushort) sslPort
             };
             config.Get("/secret", (Request req, Response res) =>

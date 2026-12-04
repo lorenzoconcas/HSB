@@ -1,5 +1,5 @@
 using System.Text.Json;
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.OpenApi.Attributes;
 using Xunit;
 

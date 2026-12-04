@@ -27,7 +27,7 @@ internal sealed class WebSocket(
 
     private readonly Socket socket = req.GetSocket();
     private readonly SemaphoreSlim writeLock = new(1, 1);
-    private readonly WebSocketOptions options = c.WebSocketOptions;
+    private readonly WebSocketOptions options = c.WebSockets;
     private int state = (int)WebSocketState.CLOSED;
     private int closeDispatched;
     private Task<int>? pendingRead;
@@ -89,14 +89,14 @@ internal sealed class WebSocket(
     {
         if (!req.IsWebSocket())
         {
-            c.Debug.WARNING("Not a websocket request, this code should never be reached");
+            c.Log.Warning("Not a websocket request, this code should never be reached");
             res.SendCode(HttpCodes.BAD_REQUEST);
             return false;
         }
 
         if (req.Method != HSB.Constants.HttpMethod.Get)
         {
-            c.Debug.WARNING("WebSocket upgrade attempted with a method other than GET");
+            c.Log.Warning("WebSocket upgrade attempted with a method other than GET");
             res.SendCode(HttpCodes.METHOD_NOT_ALLOWED);
             return false;
         }
@@ -104,28 +104,28 @@ internal sealed class WebSocket(
         var headers = req.Headers;
         if (!headers.ContainsKey("Sec-WebSocket-Key") || !headers.ContainsKey("Sec-WebSocket-Version"))
         {
-            c.Debug.WARNING("Missing Sec-WebSocket-Key or Sec-WebSocket-Version, malformed request");
+            c.Log.Warning("Missing Sec-WebSocket-Key or Sec-WebSocket-Version, malformed request");
             res.SendCode(HttpCodes.BAD_REQUEST);
             return false;
         }
 
         if (!headers["Sec-WebSocket-Version"].Equals("13", StringComparison.Ordinal))
         {
-            c.Debug.WARNING("Unsupported websocket version");
+            c.Log.Warning("Unsupported websocket version");
             res.SendCode(HttpCodes.UPGRADE_REQUIRED);
             return false;
         }
 
         if (!TryValidateKey(headers["Sec-WebSocket-Key"]))
         {
-            c.Debug.WARNING("Malformed Sec-WebSocket-Key");
+            c.Log.Warning("Malformed Sec-WebSocket-Key");
             res.SendCode(HttpCodes.BAD_REQUEST);
             return false;
         }
 
         if (options.RequireOriginHeader && !headers.ContainsKey("Origin"))
         {
-            c.Debug.WARNING("Rejected websocket connection without Origin header");
+            c.Log.Warning("Rejected websocket connection without Origin header");
             res.SendCode(HttpCodes.FORBIDDEN);
             return false;
         }
@@ -134,26 +134,26 @@ internal sealed class WebSocket(
         {
             if (options.AllowedOrigins.Length > 0 && !IsOriginAllowed(origin))
             {
-                c.Debug.WARNING($"Rejected websocket origin '{origin}'");
+                c.Log.Warning($"Rejected websocket origin '{origin}'");
                 res.SendCode(HttpCodes.FORBIDDEN);
                 return false;
             }
 
             if (options.ValidateOriginWithCors &&
-                c.GlobalCors != null &&
-                !c.GlobalCors.IsOriginAllowed(origin))
+                c.Cors != null &&
+                !c.Cors.IsOriginAllowed(origin))
             {
-                c.Debug.WARNING($"Rejected websocket origin '{origin}'");
+                c.Log.Warning($"Rejected websocket origin '{origin}'");
                 res.SendCode(HttpCodes.FORBIDDEN);
                 return false;
             }
 
             // Secure default: with no allow list and no CORS policy, only same-origin browsers may connect.
             var originPolicyConfigured = options.AllowedOrigins.Length > 0 ||
-                                         (options.ValidateOriginWithCors && c.GlobalCors != null);
+                                         (options.ValidateOriginWithCors && c.Cors != null);
             if (!originPolicyConfigured && !options.AllowAnyOrigin && !IsSameOrigin(origin, headers))
             {
-                c.Debug.WARNING($"Rejected cross-origin websocket handshake from '{origin}' (no origin policy configured)");
+                c.Log.Warning($"Rejected cross-origin websocket handshake from '{origin}' (no origin policy configured)");
                 res.SendCode(HttpCodes.FORBIDDEN);
                 return false;
             }
@@ -178,7 +178,7 @@ internal sealed class WebSocket(
         {
             if (!TrySelectSubProtocol(protocolHeader, out selectedProtocol))
             {
-                c.Debug.WARNING("Rejected websocket subprotocol negotiation");
+                c.Log.Warning("Rejected websocket subprotocol negotiation");
                 res.SendCode(HttpCodes.BAD_REQUEST);
                 return false;
             }
@@ -324,7 +324,7 @@ internal sealed class WebSocket(
                     : options.MaxMessagesPerSecond > 0 && ++dataFramesInWindow > options.MaxMessagesPerSecond;
                 if (overLimit)
                 {
-                    c.Debug.WARNING($"[WS][RATE] id={connection.Id} ip={connection.RemoteIp} reason=\"frame rate limit exceeded\"");
+                    c.Log.Warning($"[WS][RATE] id={connection.Id} ip={connection.RemoteIp} reason=\"frame rate limit exceeded\"");
                     await CloseAsync(ClosePolicyViolation);
                     return;
                 }
@@ -544,7 +544,7 @@ internal sealed class WebSocket(
             {
                 if (!options.SuppressExpectedDisconnectErrors)
                 {
-                    c.Debug.DEBUG($"WebSocket close write failed: {ex.Message}");
+                    c.Log.Debug($"WebSocket close write failed: {ex.Message}");
                 }
             }
             finally
@@ -575,7 +575,7 @@ internal sealed class WebSocket(
     {
         if (!(options.SuppressExpectedDisconnectErrors && IsExpectedDisconnect(exception)))
         {
-            c.Debug.WARNING($"[WS][ERROR] id={connection.Id} ip={connection.RemoteIp} reason=\"{exception.Message}\"");
+            c.Log.Warning($"[WS][ERROR] id={connection.Id} ip={connection.RemoteIp} reason=\"{exception.Message}\"");
         }
 
         if (dispatchError &&
@@ -617,7 +617,7 @@ internal sealed class WebSocket(
         }
         catch (Exception e)
         {
-            c.Debug.ERROR($"WebSocket error handler failed: {e}");
+            c.Log.Error($"WebSocket error handler failed: {e}");
         }
     }
 

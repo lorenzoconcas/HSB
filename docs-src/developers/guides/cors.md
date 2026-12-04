@@ -27,6 +27,6 @@ How HSB applies it:
 * The same policy is used by the [WebSocket origin check](websockets.md#which-origins-may-connect).
 
 > [!TIP]
-> If your page and API are on the same origin (HSB serves both), you do not need CORS at all. Leave `GlobalCors` unset.
+> If your page and API are on the same origin (HSB serves both), you do not need CORS at all. Leave `Cors` unset.
 
 CORS protects users' browsers, it is not an access control for your API: curl ignores it. Use [authentication](authentication.md) for that.

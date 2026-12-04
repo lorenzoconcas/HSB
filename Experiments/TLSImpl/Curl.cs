@@ -10,11 +10,11 @@ public class Curl(string url = "localhost", string port = "443")
     
     readonly string fullUrl = $"https://{url}:{port}/";
 
-    ProtocolVersion protocolVersion = new(TLSVersion.TLS_1_3);
+    ProtocolVersion protocolVersion = new(TlsVersion.Tls13);
 
     string cipherSuitesString = "";
 
-    public void SetTLSVersion(TLSVersion tlsVersion)
+    public void SetTLSVersion(TlsVersion tlsVersion)
     {
         protocolVersion = new(tlsVersion);
     }

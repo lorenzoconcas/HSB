@@ -123,15 +123,15 @@ visitor's cookies (cross-site WebSocket hijacking). HSB closes that door by defa
 <ul>
 <li>With no <code>AllowedOrigins</code> and no global <a href="cors.html">CORS</a> policy, a browser handshake is accepted only from <strong>the same origin</strong>
 (the <code>Origin</code> host and port equal the <code>Host</code> header).</li>
-<li><code>AllowedOrigins</code> lists the origins allowed; <code>ValidateOriginWithCors</code> (default on) also applies <code>GlobalCors</code>.</li>
+<li><code>AllowedOrigins</code> lists the origins allowed; <code>ValidateOriginWithCors</code> (default on) also applies <code>Cors</code>.</li>
 <li>Clients that send no <code>Origin</code> (native apps, scripts) are not affected by the origin policy.</li>
 </ul>
 <pre data-lang="C#"><code><span class="tok-c">// browsers may only connect from these origins (a request without an Origin header, such as a native client, is fine)</span>
-config.<span class="tok-t">WebSocketOptions</span>.<span class="tok-t">AllowedOrigins</span> = [<span class="tok-s">&quot;https://app.example.com&quot;</span>];
+config.<span class="tok-t">WebSockets</span>.<span class="tok-t">AllowedOrigins</span> = [<span class="tok-s">&quot;https://app.example.com&quot;</span>];
 
 <span class="tok-c">// protect each connection from floods and cap the number of sockets</span>
-config.<span class="tok-t">WebSocketOptions</span>.<span class="tok-t">MaxMessagesPerSecond</span> = <span class="tok-n">50</span>;
-config.<span class="tok-t">WebSocketOptions</span>.<span class="tok-t">MaxConnectionsPerIp</span> = <span class="tok-n">20</span>;
+config.<span class="tok-t">WebSockets</span>.<span class="tok-t">MaxMessagesPerSecond</span> = <span class="tok-n">50</span>;
+config.<span class="tok-t">WebSockets</span>.<span class="tok-t">MaxConnectionsPerIp</span> = <span class="tok-n">20</span>;
 </code></pre>
 <p><code>AllowAnyOrigin = true</code> restores &quot;everyone&quot;, which is only reasonable for sockets that do not use cookies or any ambient authority.</p>
 <h2 id="limits">Limits</h2>

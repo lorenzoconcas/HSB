@@ -11,8 +11,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using HSB.Components.Attributes;
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.Components;
 using HSB.Http;
 using HSB.Utils;
@@ -145,7 +144,7 @@ public partial class Server
             context.Response.SetHeader("Retry-After", decision.RetryAfterSeconds.ToString());
         }
 
-        _config.Debug.WARNING(
+        _config.Log.Warning(
             $"Rate limit exceeded ip={context.Request.ClientIp} path={context.Request.Path}");
         new Error(context.Response, _config, "Rate limit exceeded", HttpCodes.TOO_MANY_REQUESTS).Throw();
         return ValueTask.CompletedTask;

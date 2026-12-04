@@ -1,6 +1,5 @@
 using HSB;
-using HSB.Components.Attributes;
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.Constants;
 using HSB.Auth;
 using HSB.OpenApi.Attributes;

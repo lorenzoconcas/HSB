@@ -16,11 +16,11 @@ HTTP/3 is **off by default**. It needs three things:
 2. **QUIC support in .NET on your platform.** Linux needs the `libmsquic` package, Windows needs Windows 11 or Server 2022 or later, macOS
    needs the Homebrew package (see [below](#macos)). If the platform has no QUIC, HSB logs a warning at startup and runs without HTTP/3; it
    never fails to start because of it.
-3. **UDP open.** The server listens on the HTTPS port number, over UDP (`SslPort`, or `Port` with `SINGLE_PORT`). Open that UDP port in the firewall too.
+3. **UDP open.** The server listens on the HTTPS port number, over UDP (`SslPort`, or `Port` with `SinglePort`). Open that UDP port in the firewall too.
 
 ```csharp
 var config = new Configuration { Port = 8080 };
-config.SslSettings = new SslConfiguration("cert.p12", "password");   // HTTPS on SslPort (8443), HTTP/3 on UDP 8443
+config.Ssl = new SslConfiguration("cert.p12", "password");   // HTTPS on SslPort (8443), HTTP/3 on UDP 8443
 config.Http.Versions = HttpVersions.Http11 | HttpVersions.Http2 | HttpVersions.Http3;
 ```
 

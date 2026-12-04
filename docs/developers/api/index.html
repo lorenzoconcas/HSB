@@ -52,11 +52,11 @@
 <tr><td><a href="HSB.Configuration.html"><code>Configuration</code></a></td><td>class</td><td>This class contains all the settings of the server</td></tr>
 <tr><td><a href="HSB.Cookie.html"><code>Cookie</code></a></td><td>class</td><td>A cookie, either received from the client (Cookies gives name and value) or built to be sent: res.AddCookie(new Cookie(&quot;theme&quot;, &quot;dark&quot;) { HttpOnly = true }.ToString()).</td></tr>
 <tr><td><a href="HSB.Cors.html"><code>Cors</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Debugger.html"><code>Debugger</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.Http2Options.html"><code>Http2Options</code></a></td><td>sealed class</td><td>Limits and tuning of HTTP/2 connections (see Versions).</td></tr>
 <tr><td><a href="HSB.Http3Options.html"><code>Http3Options</code></a></td><td>sealed class</td><td>Limits and tuning of HTTP/3 connections (see Versions).</td></tr>
 <tr><td><a href="HSB.HttpOptions.html"><code>HttpOptions</code></a></td><td>sealed class</td><td></td></tr>
 <tr><td><a href="HSB.HttpVersions.html"><code>HttpVersions</code></a></td><td>enum</td><td>HTTP protocol versions a server can speak.</td></tr>
+<tr><td><a href="HSB.Logger.html"><code>Logger</code></a></td><td>class</td><td></td></tr>
 <tr><td><a href="HSB.MiddlewareNext.html"><code>MiddlewareNext</code></a></td><td>delegate</td><td></td></tr>
 <tr><td><a href="HSB.RateLimitOptions.html"><code>RateLimitOptions</code></a></td><td>sealed class</td><td></td></tr>
 <tr><td><a href="HSB.Request.html"><code>Request</code></a></td><td>class</td><td></td></tr>
@@ -77,9 +77,9 @@
 <tr><td><a href="HSB.Auth.AuthContext.html"><code>AuthContext</code></a></td><td>class</td><td>Stores authenticated user information.</td></tr>
 <tr><td><a href="HSB.Auth.AuthenticationManager.html"><code>AuthenticationManager</code></a></td><td>sealed class</td><td>The identities a server accepts: tokens, API keys, users and custom validators (Credentials).</td></tr>
 <tr><td><a href="HSB.Auth.AuthenticationRequestExtensions.html"><code>AuthenticationRequestExtensions</code></a></td><td>static class</td><td></td></tr>
-<tr><td><a href="HSB.Auth.AuthenticationSettings.html"><code>AuthenticationSettings</code></a></td><td>sealed class</td><td>How RequireAuth checks the requests of a server (Authentication).</td></tr>
+<tr><td><a href="HSB.Auth.AuthenticationSettings.html"><code>AuthenticationSettings</code></a></td><td>sealed class</td><td>How RequireAuthAttribute checks the requests of a server (Authentication).</td></tr>
 <tr><td><a href="HSB.Auth.AuthType.html"><code>AuthType</code></a></td><td>enum</td><td>Specifies which authentication schemes are accepted by the endpoint.</td></tr>
-<tr><td><a href="HSB.Auth.RequireAuth.html"><code>RequireAuth</code></a></td><td>class</td><td>Marks an endpoint as protected.</td></tr>
+<tr><td><a href="HSB.Auth.RequireAuthAttribute.html"><code>RequireAuthAttribute</code></a></td><td>class</td><td>Marks an endpoint as protected.</td></tr>
 </tbody></table>
 <h2 id="hsb-components">HSB.Components</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
@@ -88,25 +88,6 @@
 <tr><td><a href="HSB.Components.FormPart.html"><code>FormPart</code></a></td><td>class</td><td>Represents a generic part of a multipart form</td></tr>
 <tr><td><a href="HSB.Components.MultiPartFormData.html"><code>MultiPartFormData</code></a></td><td>sealed class</td><td></td></tr>
 <tr><td><a href="HSB.Components.OAuth10Information.html"><code>OAuth10Information</code></a></td><td>struct</td><td></td></tr>
-</tbody></table>
-<h2 id="hsb-components-attributes">HSB.Components.Attributes</h2>
-<table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
-<tr><td><a href="HSB.Components.Attributes.NamedParameter.html"><code>NamedParameter</code></a></td><td>class</td><td>Takes a handler parameter from a route or query value, or from a property of a JSON body.</td></tr>
-<tr><td><a href="HSB.Components.Attributes.StreamBody.html"><code>StreamBody</code></a></td><td>sealed class</td><td>The route reads its request body as it arrives, from BodyStream, instead of receiving it whole.</td></tr>
-</tbody></table>
-<h2 id="hsb-components-controller">HSB.Components.Controller</h2>
-<table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
-<tr><td><a href="HSB.Components.Controller.Controller.html"><code>Controller</code></a></td><td>class</td><td>Marks a class whose methods marked [Get], [Post], … or [Ws] are routes under path.</td></tr>
-<tr><td><a href="HSB.Components.Controller.Delete.html"><code>Delete</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Components.Controller.Get.html"><code>Get</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Components.Controller.Head.html"><code>Head</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Components.Controller.Options.html"><code>Options</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Components.Controller.Patch.html"><code>Patch</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Components.Controller.Post.html"><code>Post</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Components.Controller.Put.html"><code>Put</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.Components.Controller.Query.html"><code>Query</code></a></td><td>class</td><td>Declares a safe, idempotent HTTP QUERY route whose query is supplied in the request body.</td></tr>
-<tr><td><a href="HSB.Components.Controller.Route.html"><code>Route</code></a></td><td>class</td><td>Marks a controller method as a route.</td></tr>
-<tr><td><a href="HSB.Components.Controller.Ws.html"><code>Ws</code></a></td><td>class</td><td></td></tr>
 </tbody></table>
 <h2 id="hsb-components-websockets">HSB.Components.WebSockets</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
@@ -117,7 +98,7 @@
 </tbody></table>
 <h2 id="hsb-constants">HSB.Constants</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
-<tr><td><a href="HSB.Constants.BLOCK_MODE.html"><code>BLOCK_MODE</code></a></td><td>enum</td><td>Defines how to block requests</td></tr>
+<tr><td><a href="HSB.Constants.BlockMode.html"><code>BlockMode</code></a></td><td>enum</td><td>Defines how to block requests</td></tr>
 <tr><td><a href="HSB.Constants.HttpCodes.html"><code>HttpCodes</code></a></td><td>static class</td><td></td></tr>
 <tr><td><a href="HSB.Constants.HttpMethod.html"><code>HttpMethod</code></a></td><td>enum</td><td></td></tr>
 <tr><td><a href="HSB.Constants.HttpProtocol.html"><code>HttpProtocol</code></a></td><td>enum</td><td></td></tr>
@@ -126,8 +107,8 @@
 </tbody></table>
 <h2 id="hsb-constants-tls">HSB.Constants.TLS</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
-<tr><td><a href="HSB.Constants.TLS.SSL_PORT_MODE.html"><code>SSL_PORT_MODE</code></a></td><td>enum</td><td>This enum is used to determine if the server should listen on a single port for both HTTP and HTTPS or if it should listen on two different ports Note that when SSL is not set this setting is ignored (and is considered analog to a single port)</td></tr>
-<tr><td><a href="HSB.Constants.TLS.TLSVersion.html"><code>TLSVersion</code></a></td><td>enum</td><td></td></tr>
+<tr><td><a href="HSB.Constants.TLS.SslPortMode.html"><code>SslPortMode</code></a></td><td>enum</td><td>This enum is used to determine if the server should listen on a single port for both HTTP and HTTPS or if it should listen on two different ports Note that when SSL is not set this setting is ignored (and is considered analog to a single port)</td></tr>
+<tr><td><a href="HSB.Constants.TLS.TlsVersion.html"><code>TlsVersion</code></a></td><td>enum</td><td></td></tr>
 </tbody></table>
 <h2 id="hsb-openapi">HSB.OpenApi</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
@@ -136,24 +117,40 @@
 </tbody></table>
 <h2 id="hsb-openapi-attributes">HSB.OpenApi.Attributes</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
-<tr><td><a href="HSB.OpenApi.Attributes.ApiDescription.html"><code>ApiDescription</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.Attributes.ApiParameter.html"><code>ApiParameter</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.Attributes.ApiResponse.html"><code>ApiResponse</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.Attributes.ApiResponseModel.html"><code>ApiResponseModel</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.Attributes.ApiSummary.html"><code>ApiSummary</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.Attributes.ApiTag.html"><code>ApiTag</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.OpenApi.Attributes.ApiDescriptionAttribute.html"><code>ApiDescriptionAttribute</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.OpenApi.Attributes.ApiParameterAttribute.html"><code>ApiParameterAttribute</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.OpenApi.Attributes.ApiResponseAttribute.html"><code>ApiResponseAttribute</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.OpenApi.Attributes.ApiResponseModelAttribute.html"><code>ApiResponseModelAttribute</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.OpenApi.Attributes.ApiSummaryAttribute.html"><code>ApiSummaryAttribute</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.OpenApi.Attributes.ApiTagAttribute.html"><code>ApiTagAttribute</code></a></td><td>class</td><td></td></tr>
 </tbody></table>
-<h2 id="hsb-openapi-models">HSB.OpenApi.models</h2>
+<h2 id="hsb-openapi-models">HSB.OpenApi.Models</h2>
 <table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
-<tr><td><a href="HSB.OpenApi.models.Contact.html"><code>Contact</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.Info.html"><code>Info</code></a></td><td>class</td><td></td></tr>
-<tr><td><a href="HSB.OpenApi.models.License.html"><code>License</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.OpenApi.Models.Contact.html"><code>Contact</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.OpenApi.Models.Info.html"><code>Info</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.OpenApi.Models.License.html"><code>License</code></a></td><td>class</td><td></td></tr>
+</tbody></table>
+<h2 id="hsb-routing">HSB.Routing</h2>
+<table><thead><tr><th>Type</th><th>Kind</th><th>Summary</th></tr></thead><tbody>
+<tr><td><a href="HSB.Routing.ControllerAttribute.html"><code>ControllerAttribute</code></a></td><td>class</td><td>Marks a class whose methods marked [Get], [Post], … or [Ws] are routes under path.</td></tr>
+<tr><td><a href="HSB.Routing.DeleteAttribute.html"><code>DeleteAttribute</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.Routing.GetAttribute.html"><code>GetAttribute</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.Routing.HeadAttribute.html"><code>HeadAttribute</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.Routing.NamedParameterAttribute.html"><code>NamedParameterAttribute</code></a></td><td>class</td><td>Takes a handler parameter from a route or query value, or from a property of a JSON body.</td></tr>
+<tr><td><a href="HSB.Routing.OptionsAttribute.html"><code>OptionsAttribute</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.Routing.PatchAttribute.html"><code>PatchAttribute</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.Routing.PostAttribute.html"><code>PostAttribute</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.Routing.PutAttribute.html"><code>PutAttribute</code></a></td><td>class</td><td></td></tr>
+<tr><td><a href="HSB.Routing.QueryAttribute.html"><code>QueryAttribute</code></a></td><td>class</td><td>Declares a safe, idempotent HTTP QUERY route whose query is supplied in the request body.</td></tr>
+<tr><td><a href="HSB.Routing.RouteAttribute.html"><code>RouteAttribute</code></a></td><td>class</td><td>Marks a controller method as a route.</td></tr>
+<tr><td><a href="HSB.Routing.StreamBodyAttribute.html"><code>StreamBodyAttribute</code></a></td><td>sealed class</td><td>The route reads its request body as it arrives, from BodyStream, instead of receiving it whole.</td></tr>
+<tr><td><a href="HSB.Routing.WsAttribute.html"><code>WsAttribute</code></a></td><td>class</td><td></td></tr>
 </tbody></table>
 
-<nav class="pager" aria-label="Previous and next page"><span></span><a class="next" href="../api/HSB.OpenApi.Attributes.ApiDescription.html"><small>Next</small>ApiDescription</a></nav>
+<nav class="pager" aria-label="Previous and next page"><span></span><a class="next" href="../api/HSB.OpenApi.Attributes.ApiDescriptionAttribute.html"><small>Next</small>ApiDescriptionAttribute</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#hsb">HSB</a></li><li class="l2"><a href="#hsb-auth">HSB.Auth</a></li><li class="l2"><a href="#hsb-components">HSB.Components</a></li><li class="l2"><a href="#hsb-components-attributes">HSB.Components.Attributes</a></li><li class="l2"><a href="#hsb-components-controller">HSB.Components.Controller</a></li><li class="l2"><a href="#hsb-components-websockets">HSB.Components.WebSockets</a></li><li class="l2"><a href="#hsb-constants">HSB.Constants</a></li><li class="l2"><a href="#hsb-constants-tls">HSB.Constants.TLS</a></li><li class="l2"><a href="#hsb-openapi">HSB.OpenApi</a></li><li class="l2"><a href="#hsb-openapi-attributes">HSB.OpenApi.Attributes</a></li><li class="l2"><a href="#hsb-openapi-models">HSB.OpenApi.models</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#hsb">HSB</a></li><li class="l2"><a href="#hsb-auth">HSB.Auth</a></li><li class="l2"><a href="#hsb-components">HSB.Components</a></li><li class="l2"><a href="#hsb-components-websockets">HSB.Components.WebSockets</a></li><li class="l2"><a href="#hsb-constants">HSB.Constants</a></li><li class="l2"><a href="#hsb-constants-tls">HSB.Constants.TLS</a></li><li class="l2"><a href="#hsb-openapi">HSB.OpenApi</a></li><li class="l2"><a href="#hsb-openapi-attributes">HSB.OpenApi.Attributes</a></li><li class="l2"><a href="#hsb-openapi-models">HSB.OpenApi.Models</a></li><li class="l2"><a href="#hsb-routing">HSB.Routing</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.4.2 · GPL-3.0</span>

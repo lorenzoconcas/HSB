@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Quic;
 using System.Security.Cryptography;
-using HSB.Components.Attributes;
+using HSB.Routing;
 using HSB.Constants.TLS;
 using HSB.Http.Http3;
 using HSB.Auth;
@@ -26,11 +26,11 @@ public sealed class StreamBodyHttp3Tests
         config.Http.MaxBodySizeBytes = 200_000;
         config.Http.HeaderReadTimeoutSeconds = 2;
         config.Http.BodyReadTimeoutSeconds = 2;
-        config.SslSettings = new SslConfiguration
+        config.Ssl = new SslConfiguration
         {
             UseDebugCertificate = true,
             CheckCertificateRevocation = false,
-            PortMode = SSL_PORT_MODE.DUAL_PORT,
+            PortMode = SslPortMode.DualPort,
             SslPort = (ushort) sslPort
         };
         config.Post("/sum", [StreamBody(MaxBytes = 200_000_000)] async (Request req, Response res) =>
@@ -76,7 +76,7 @@ public sealed class StreamBodyHttp3Tests
         Expect100ContinueTimeout = TimeSpan.FromSeconds(30)
     });
 
-    private static int PortOf(TestServer server) => server.Config.SslSettings.SslPort;
+    private static int PortOf(TestServer server) => server.Config.Ssl.SslPort;
 
     private static HttpRequestMessage Post(TestServer server, string path, HttpContent content) =>
         new(HttpMethod.Post, $"https://localhost:{PortOf(server)}{path}")

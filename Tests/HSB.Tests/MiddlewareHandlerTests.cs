@@ -1,5 +1,5 @@
 using HSB.Auth;
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.Constants;
 using Xunit;
 
@@ -62,7 +62,7 @@ public sealed class MiddlewareHandlerTests
         var reached = false;
         var server = TestServer.Start(config =>
         {
-            config.BlockMode = BLOCK_MODE.BANLIST;
+            config.BlockMode = BlockMode.BanList;
             config.PermanentIpList.Add("127.0.0.1");
             config.PermanentIpList.Add("::ffff:127.0.0.1");
             config.Use(async (_, next) =>

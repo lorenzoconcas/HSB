@@ -347,7 +347,7 @@ public sealed class DocsGuideSamplesTests
         GuideSamples.StaticFiles(config);
         GuideSamples.SecurityHardening(config);
 
-        Assert.Equal(["https://app.example.com"], config.WebSocketOptions.AllowedOrigins);
+        Assert.Equal(["https://app.example.com"], config.WebSockets.AllowedOrigins);
         Assert.Equal("./www", config.StaticFolderPath);
         Assert.True(config.Security.RateLimit.Enabled);
         Assert.Equal(["api.example.com"], config.Security.Validation.AllowedHosts);

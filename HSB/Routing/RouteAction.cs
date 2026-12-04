@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using HSB.Components.Attributes;
+using HSB.Routing;
 using HSB.Components.WebSockets;
 
 namespace HSB.Routing;
@@ -15,7 +15,7 @@ internal sealed class BindingException(string message) : Exception(message);
 /// </summary>
 internal sealed class RouteAction
 {
-    private readonly record struct Source(ParameterInfo Parameter, NamedParameter? Named);
+    private readonly record struct Source(ParameterInfo Parameter, NamedParameterAttribute? Named);
 
     private readonly Delegate? handler;
     private readonly Source[] sources;
@@ -26,14 +26,14 @@ internal sealed class RouteAction
     /// <summary>The method that runs; attributes such as <c>[RequireAuth]</c> are read from it.</summary>
     public MethodInfo Method { get; }
 
-    public StreamBody? StreamBody { get; }
+    public StreamBodyAttribute? StreamBody { get; }
 
     private RouteAction(Type? controller, MethodInfo method, Delegate? handler, ParameterInfo[] parameters, bool webSocket, string name)
     {
         Controller = controller;
         Method = method;
         this.handler = handler;
-        StreamBody = method.GetCustomAttribute<StreamBody>();
+        StreamBody = method.GetCustomAttribute<StreamBodyAttribute>();
 
         if (method.ContainsGenericParameters)
         {
@@ -51,7 +51,7 @@ internal sealed class RouteAction
             throw Invalid(name, "is 'async void': return Task, so that the server can wait for it and handle its errors");
         }
 
-        sources = parameters.Select(parameter => new Source(parameter, parameter.GetCustomAttribute<NamedParameter>())).ToArray();
+        sources = parameters.Select(parameter => new Source(parameter, parameter.GetCustomAttribute<NamedParameterAttribute>())).ToArray();
         foreach (var (parameter, named) in sources)
         {
             var type = parameter.ParameterType;
@@ -162,7 +162,7 @@ internal sealed class RouteAction
         throw new BindingException("The body must be a JSON object");
     }
 
-    private static object? Convert(NamedParameter named, Func<object?> conversion)
+    private static object? Convert(NamedParameterAttribute named, Func<object?> conversion)
     {
         try
         {
@@ -174,7 +174,7 @@ internal sealed class RouteAction
         }
     }
 
-    private static object? Missing(ParameterInfo parameter, NamedParameter named)
+    private static object? Missing(ParameterInfo parameter, NamedParameterAttribute named)
     {
         if (named.Required)
         {

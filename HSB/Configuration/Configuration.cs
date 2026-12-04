@@ -24,7 +24,7 @@ public class Configuration
     /// <summary>
     /// The server listening address, ex : "127.0.0.1" or "192.168.1.2" or "" (for any address)
     /// </summary>
-    public string Address; //Todo -> support for multiple addresses?
+    public string Address { get; set; }
 
     /// <summary>
     /// The server listening port
@@ -52,7 +52,7 @@ public class Configuration
     /// <summary>
     /// Holds all debug information and routines
     /// </summary>
-    public Debugger Debug { get; set; }
+    public Logger Log { get; set; }
 
     /// <summary>
     /// Bytes in a kilobyte, for the limits
@@ -117,16 +117,16 @@ public class Configuration
     internal volatile bool ShuttingDown;
 
     /// <summary>
-    /// IP filter. <c>OKLIST</c> accepts only the addresses in <see cref="PermanentIpList"/> and in <c>allowed_ips.txt</c>
-    /// (nobody else, also when the file is missing); <c>BANLIST</c> refuses the addresses in <see cref="PermanentIpList"/> and
+    /// IP filter. <c>AllowList</c> accepts only the addresses in <see cref="PermanentIpList"/> and in <c>allowed_ips.txt</c>
+    /// (nobody else, also when the file is missing); <c>BanList</c> refuses the addresses in <see cref="PermanentIpList"/> and
     /// in <c>banned_ips.txt</c>; <c>NONE</c> (default) accepts everyone. Remember that behind a proxy every client has the proxy's address.
     /// </summary>
-    public BLOCK_MODE BlockMode { get; set; } = BLOCK_MODE.NONE;
+    public BlockMode BlockMode { get; set; } = BlockMode.None;
 
     /// <summary>
     /// This list contains all the IP addresses that will be allowed/denied to access the server, it's behavior depends on the blockMode
-    /// If BlockMode is set to BlockMode.OKLIST, only the IP addresses in this list will be allowed to access the server
-    /// If BlockMode is set to BlockMode.BANLIST, the IP addresses in this list will be banned from accessing the server
+    /// If BlockMode is set to BlockMode.AllowList, only the IP addresses in this list will be allowed to access the server
+    /// If BlockMode is set to BlockMode.BanList, the IP addresses in this list will be banned from accessing the server
     /// </summary>
     /// <remarks>Note that IPv6 and IPv4 are considered different ips!</remarks>
     public List<string> PermanentIpList { get; } = [];
@@ -147,9 +147,9 @@ public class Configuration
     /// <summary>
     /// Contains the SSL configuration properties
     /// </summary>
-    public SslConfiguration SslSettings { get; set; }
+    public SslConfiguration Ssl { get; set; }
 
-    public Cors? GlobalCors { get; set; }
+    public Cors? Cors { get; set; }
     
     /// <summary>
     /// Contains all the settings related to OpenApi,
@@ -157,8 +157,8 @@ public class Configuration
     /// and serve it at the path specified in OpenApiSettings.FilePath,
     /// also a documentation page will be served at OpenApiSettings.Path
     /// </summary>
-    public OpenApiSettings OpenApiSettings { get; set; } = new();
-    public WebSocketOptions WebSocketOptions { get; } = new();
+    public OpenApiSettings OpenApi { get; set; } = new();
+    public WebSocketOptions WebSockets { get; } = new();
     public HttpOptions Http { get; } = new();
     public UploadOptions Upload { get; } = new();
     public SecurityOptions Security { get; } = new();
@@ -179,7 +179,7 @@ public class Configuration
     public void AddController(Type controller)
     {
         ArgumentNullException.ThrowIfNull(controller);
-        if (controller.GetCustomAttributes(typeof(Components.Controller.Controller), false).Length == 0)
+        if (controller.GetCustomAttributes(typeof(Routing.ControllerAttribute), false).Length == 0)
         {
             throw new ArgumentException($"{controller.FullName} is not marked [Controller]", nameof(controller));
         }
@@ -223,13 +223,13 @@ public class Configuration
         Port = 8080;
 
         StaticFolderPath = ""; //no static file support if not set
-        Debug = new Debugger();
+        Log = new Logger();
         ListeningMode = IpMode.Any; //listen to both ipv6 and ipv4
         //default one day
         DefaultSessionExpirationTime = (ulong) TimeSpan.FromDays(1).Ticks;
-        SslSettings = new SslConfiguration();
-        GlobalCors = null;
-        WebSocketOptions = new WebSocketOptions();
+        Ssl = new SslConfiguration();
+        Cors = null;
+        WebSockets = new WebSocketOptions();
         Http = new HttpOptions();
         Upload = new UploadOptions();
         Security = new SecurityOptions();
@@ -261,9 +261,10 @@ public class Configuration
             if (Has("PublicUrl", out v)) PublicUrl = v.GetString() ?? "";
             if (Has("StaticFolderPath", out v)) StaticFolderPath = v.GetString() ?? "";
             if (Has("StaticCacheControl", out v)) StaticCacheControl = v.GetString();
-            if (Has("Debug", out v)) Debug = Debugger.FromJson(v);
-            if (Has("SslSettings", out v)) SslSettings = SslConfiguration.FromJSON(v);
-            if (Has("BlockMode", out v)) BlockMode = (BLOCK_MODE) v.GetInt32();
+            // "Debug", "SslSettings", "GlobalCors" and "WebSocketOptions" are the names used before 0.5
+            if (Has("Log", out v) || Has("Debug", out v)) Log = Logger.FromJson(v);
+            if (Has("Ssl", out v) || Has("SslSettings", out v)) Ssl = SslConfiguration.FromJSON(v);
+            if (Has("BlockMode", out v)) BlockMode = (BlockMode) v.GetInt32();
             if (Has("HideBranding", out v)) HideBranding = v.GetBoolean();
             if (Has("ListFiles", out v)) ListFiles = v.GetBoolean();
             if (Has("DiscoverControllers", out v)) DiscoverControllers = v.GetBoolean();
@@ -274,22 +275,22 @@ public class Configuration
             if (Has("EmbeddedResourcePrefix", out v)) EmbeddedResourcePrefix = v.GetString() ?? "";
             if (Has("DefaultSessionExpirationTime", out v)) DefaultSessionExpirationTime = v.GetUInt64();
 
-            // CORS: either a "GlobalCors" object, or the allowedOrigins/allowedMethods/... keys directly in the root
-            if (Has("GlobalCors", out v) && v.ValueKind == JsonValueKind.Object)
+            // CORS: either a "Cors" object, or the allowedOrigins/allowedMethods/... keys directly in the root
+            if ((Has("Cors", out v) || Has("GlobalCors", out v)) && v.ValueKind == JsonValueKind.Object)
             {
-                GlobalCors = Cors.FromJson(v);
+                Cors = Cors.FromJson(v);
             }
             else if (new[] {"AllowedOrigins", "AllowedMethods", "AllowedHeaders", "ExposedHeaders"}.Any(k => JsonUtils.Find(root, k, out _)))
             {
-                GlobalCors = Cors.FromJson(root);
+                Cors = Cors.FromJson(root);
             }
 
             if (Has("EnabledModules", out v))
-                Debug.WARNING("\"EnabledModules\" is ignored: modules were removed in 0.5, use middleware (config.Use)");
+                Log.Warning("\"EnabledModules\" is ignored: modules were removed in 0.5, use middleware (config.Use)");
             if (Has("PermanentIpList", out v))
                 PermanentIpList = v.EnumerateArray().Select(item => item.GetString()).OfType<string>().ToList();
 
-            if (Has(nameof(WebSocketOptions), out v)) WebSocketOptions = WebSocketOptions.FromJson(v);
+            if (Has("WebSockets", out v) || Has("WebSocketOptions", out v)) WebSockets = WebSocketOptions.FromJson(v);
 
             // "RequestMaxSize" is the old name of the body limit: still read, so that old files keep their meaning
             var legacyRequestMaxSize = Has("RequestMaxSize", out v) ? v.GetInt32() : 0;

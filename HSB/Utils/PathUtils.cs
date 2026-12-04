@@ -94,12 +94,12 @@ internal static class PathUtils
     {
         if (!PathUtils.IsUnsafePath(req.Url)) return false;
 
-        c.Debug.WARNING($"{req.Method} '{req.Url}' 200 (Requested unsafe path, ignoring request)");
+        c.Log.Warning($"{req.Method} '{req.Url}' 200 (Requested unsafe path, ignoring request)");
         new Error(res, c, "", HttpCodes.NOT_FOUND).Throw();
 
         if (!c.IpAutoblock) return true;
 
-        c.Debug.WARNING($"Autoblocking IP {req.ClientIp}");
+        c.Log.Warning($"Autoblocking IP {req.ClientIp}");
 
         // Serialized, de-duplicated and bounded (see IpListStore): a flood of bad requests cannot grow the file forever.
         IpListStore.TryAdd("./banned_ips.txt", req.ClientIp);

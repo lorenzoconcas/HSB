@@ -7,7 +7,7 @@ namespace HSB;
 /// </summary>
 public class Cookie
 {
-    public enum CookiePriority { LOW, MEDIUM, HIGH };
+    public enum CookiePriority { Low, Medium, High };
     public enum SameSite { Lax, Strict, None };
 
     public string Name { get; set; }
@@ -103,9 +103,9 @@ public class Cookie
 
     private static string PriorityToString(CookiePriority priority) => priority switch
     {
-        CookiePriority.LOW => "Low",
-        CookiePriority.MEDIUM => "Medium",
-        CookiePriority.HIGH => "High",
+        CookiePriority.Low => "Low",
+        CookiePriority.Medium => "Medium",
+        CookiePriority.High => "High",
         _ => throw new NotImplementedException()
     };
 

@@ -27,7 +27,7 @@ public enum AuthType
 /// Marks an endpoint as protected.
 /// </summary>
 [AttributeUsage(AttributeTargets.Method)]
-public class RequireAuth : Attribute
+public class RequireAuthAttribute : Attribute
 {
     /// <summary>
     /// Allowed authentication types.
@@ -39,14 +39,14 @@ public class RequireAuth : Attribute
     /// </summary>
     public string[] Roles { get; set; } = [];
 
-    public RequireAuth(AuthType authType = AuthType.Bearer)
+    public RequireAuthAttribute(AuthType authType = AuthType.Bearer)
     {
         AuthType = authType;
     }
 }
 
 /// <summary>
-/// How <see cref="RequireAuth"/> checks the requests of a server (<see cref="Configuration.Authentication"/>).
+/// How <see cref="RequireAuthAttribute"/> checks the requests of a server (<see cref="Configuration.Authentication"/>).
 /// </summary>
 public sealed class AuthenticationSettings
 {
@@ -368,14 +368,14 @@ public sealed class AuthenticationManager
 }
 
 /// <summary>
-/// Enforces <see cref="RequireAuth"/> before a handler is called. A fixed step of the server: it cannot be switched off.
+/// Enforces <see cref="RequireAuthAttribute"/> before a handler is called. A fixed step of the server: it cannot be switched off.
 /// </summary>
 internal static class Authenticator
 {
     /// <summary>False when the request was refused; the answer has then been sent.</summary>
     public static bool Allows(Request request, Response response, MethodInfo handler)
     {
-        var requireAuth = handler.GetCustomAttribute<RequireAuth>();
+        var requireAuth = handler.GetCustomAttribute<RequireAuthAttribute>();
         if (requireAuth == null)
         {
             return true;

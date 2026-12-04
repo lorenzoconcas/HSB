@@ -41,7 +41,7 @@ server {
         # WebSockets
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $connection_upgrade;
-        proxy_read_timeout 120s;      # longer than WebSocketOptions.HeartbeatIntervalMilliseconds
+        proxy_read_timeout 120s;      # longer than WebSockets.HeartbeatIntervalMilliseconds
 
         # streamed responses (NDJSON, logs)
         proxy_buffering off;

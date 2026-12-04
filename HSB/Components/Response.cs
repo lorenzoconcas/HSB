@@ -138,7 +138,7 @@ public partial class Response
             }
 
             streamClosed = true;
-            config.Debug.WARNING($"HTTP response send failed: {e.Message}");
+            config.Log.Warning($"HTTP response send failed: {e.Message}");
         }
     }
 

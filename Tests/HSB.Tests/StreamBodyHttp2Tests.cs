@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Net;
 using System.Security.Cryptography;
-using HSB.Components.Attributes;
+using HSB.Routing;
 using HSB.Constants.TLS;
 using HSB.Http.Http2;
 using HSB.Auth;

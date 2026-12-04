@@ -1,6 +1,5 @@
 using System.Globalization;
-using HSB.Components.Attributes;
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.Auth;
 using Xunit;
 

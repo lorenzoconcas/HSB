@@ -201,7 +201,7 @@ internal static class Preview
     public static void Serve(string directory, int port)
     {
         var config = new HSB.Configuration { Port = (ushort)port, StaticFolderPath = directory, HideBranding = true };
-        config.OpenApiSettings.Mode = HSB.OpenApi.Mode.Disabled;
+        config.OpenApi.Mode = HSB.OpenApi.Mode.Disabled;
         Console.WriteLine($"Previewing {directory} with HSB at http://localhost:{port}/index.html (Ctrl+C to stop)");
         new HSB.Server(config).Start();
     }

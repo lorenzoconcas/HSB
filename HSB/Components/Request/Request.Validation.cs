@@ -30,7 +30,7 @@ public partial class Request
         if (!config.Sessions.TryCreateSession(session, out var sessionToken))
         {
             // Session store is full: keep a transient session for this request only, no cookie is issued.
-            config.Debug.WARNING("Session store is full, serving a transient session");
+            config.Log.Warning("Session store is full, serving a transient session");
             return;
         }
 
@@ -40,7 +40,7 @@ public partial class Request
             Value = sessionToken,
             Expires = DateTime.UtcNow.AddTicks((long)config.DefaultSessionExpirationTime),
             Path = "/",
-            Priority = Cookie.CookiePriority.HIGH,
+            Priority = Cookie.CookiePriority.High,
             HttpOnly = true,
             Secure = IsTls ? true : null,
             SameSitePolicy = Cookie.SameSite.Lax
@@ -71,7 +71,7 @@ public partial class Request
         }
 
         if (validation.RequireHostHeaderForHttp11 &&
-            Protocol == HttpProtocol.HTTP1_1 &&
+            Protocol == HttpProtocol.Http11 &&
             !headers.ContainsKey("Host"))
         {
             MarkInvalidRequest("Missing Host header", HttpCodes.BAD_REQUEST);

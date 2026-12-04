@@ -38,11 +38,11 @@ public partial class Request
     internal StreamedRequestBody? StreamedBody { get; }
     private Stream? bufferedBodyStream;
 
-    /// <summary>True on a route marked <see cref="Components.Attributes.StreamBody"/> whose request has a body.</summary>
+    /// <summary>True on a route marked <see cref="Routing.StreamBodyAttribute"/> whose request has a body.</summary>
     public bool IsBodyStreamed => StreamedBody != null;
 
     /// <summary>
-    /// The request body as a stream. On a <see cref="Components.Attributes.StreamBody"/> route it reads from the client as
+    /// The request body as a stream. On a <see cref="Routing.StreamBodyAttribute"/> route it reads from the client as
     /// the data arrives (read it asynchronously, once); elsewhere it is a read-only view of <see cref="RawBody"/>.
     /// </summary>
     public Stream BodyStream => StreamedBody ?? (bufferedBodyStream ??= new MemoryStream(rawBody, writable: false));
@@ -134,7 +134,7 @@ public partial class Request
             //one for IPv6 and one for IPv4
             //I don't know why but the second request is invalid
             ValidRequest = false;
-            config.Debug.INFO("Got an invalid request, ignoring...");
+            config.Log.Info("Got an invalid request, ignoring...");
             requestContent.Add(" ");
             return;
         }
@@ -153,7 +153,7 @@ public partial class Request
     /// <summary>
     /// Return the protocol of the request
     /// </summary>
-    public HttpProtocol Protocol  { get; private set; } = HttpProtocol.UNKNOWN;
+    public HttpProtocol Protocol  { get; private set; } = HttpProtocol.Unknown;
 
     /// <summary>
     /// Return the url of the request
@@ -375,10 +375,10 @@ internal static class HttpUtils
 
     public static string ProtocolAsString(HttpProtocol protocol) => protocol switch
     {
-        HttpProtocol.HTTP1_0 => "HTTP/1.0",
-        HttpProtocol.HTTP1_1 => "HTTP/1.1",
-        HttpProtocol.HTTP2_0 => "HTTP/2.0",
-        HttpProtocol.HTTP3_0 => "HTTP/3.0",
+        HttpProtocol.Http10 => "HTTP/1.0",
+        HttpProtocol.Http11 => "HTTP/1.1",
+        HttpProtocol.Http2 => "HTTP/2.0",
+        HttpProtocol.Http3 => "HTTP/3.0",
         _ => "HTTP/1.0",
     };
     public static HttpMethod GetMethod(string data) => data switch
@@ -398,11 +398,11 @@ internal static class HttpUtils
 
     public static HttpProtocol GetProtocol(string data) => data switch
     {
-        "HTTP/1.0" => HttpProtocol.HTTP1_0,
-        "HTTP/1.1" => HttpProtocol.HTTP1_1,
-        "HTTP/2.0" => HttpProtocol.HTTP2_0,
-        "HTTP/3.0" => HttpProtocol.HTTP3_0,
-        _ => HttpProtocol.UNKNOWN
+        "HTTP/1.0" => HttpProtocol.Http10,
+        "HTTP/1.1" => HttpProtocol.Http11,
+        "HTTP/2.0" => HttpProtocol.Http2,
+        "HTTP/3.0" => HttpProtocol.Http3,
+        _ => HttpProtocol.Unknown
     };
 
     public static string StatusCodeAsString(int statusCode) => statusCode switch

@@ -1,7 +1,6 @@
 using System.Text.Json;
 using HSB;
-using HSB.Components.Attributes;
-using HSB.Components.Controller;
+using HSB.Routing;
 
 namespace HSB.Tests.Samples;
 
@@ -21,7 +20,7 @@ public static class CoreSamples
         config.Http.KeepAliveTimeoutSeconds = 30;
         config.Upload.MaxParts = 100;
         config.Compression.Enabled = true;
-        config.WebSocketOptions.MaxMessagesPerSecond = 100;
+        config.WebSockets.MaxMessagesPerSecond = 100;
         config.Security.RateLimit.Enabled = true;
         config.Security.RateLimit.PermitLimit = 300;
 

@@ -102,10 +102,10 @@ internal sealed class RawWsClient : IDisposable
     public void Dispose() => tcp.Dispose();
 }
 
-[HSB.Components.Controller.Controller("/wsc")]
+[HSB.Routing.Controller("/wsc")]
 public class SecureWsTestController
 {
-    [HSB.Components.Controller.Ws("/secure")]
+    [HSB.Routing.Ws("/secure")]
     [HSB.Auth.RequireAuth(HSB.Auth.AuthType.Bearer)]
     public void Secure(WebSocketConnection socket) => socket.OnMessage(m => socket.Send("secret:" + m.Text));
 }
@@ -295,7 +295,7 @@ public sealed class WebSocketTests
     {
         var server = TestServer.Start(config =>
         {
-            config.WebSocketOptions.AllowedOrigins = ["https://app.example"];
+            config.WebSockets.AllowedOrigins = ["https://app.example"];
             config.WebSocket("/ws", socket => socket.OnMessage(m => socket.Send(m.Text)));
         });
 
@@ -311,7 +311,7 @@ public sealed class WebSocketTests
     {
         var server = TestServer.Start(config =>
         {
-            config.WebSocketOptions.RequireOriginHeader = true;
+            config.WebSockets.RequireOriginHeader = true;
             config.WebSocket("/ws", socket => socket.OnMessage(m => socket.Send(m.Text)));
         });
 
@@ -324,7 +324,7 @@ public sealed class WebSocketTests
     {
         var server = TestServer.Start(config =>
         {
-            config.WebSocketOptions.MaxConnectionsPerIp = 1;
+            config.WebSockets.MaxConnectionsPerIp = 1;
             config.WebSocket("/ws", socket => socket.OnMessage(m => socket.Send(m.Text)));
         });
 
@@ -388,7 +388,7 @@ public sealed class WebSocketHardeningTests
     [Fact]
     public async Task AllowAnyOrigin_RestoresTheOldBehaviour()
     {
-        var server = StartEcho(config => config.WebSocketOptions.AllowAnyOrigin = true);
+        var server = StartEcho(config => config.WebSockets.AllowAnyOrigin = true);
         using var ws = await RawWsClient.ConnectAsync(server.Port, extraHeaders: "Origin: https://anywhere.example\r\n");
         Assert.Equal(101, ws.HandshakeStatus);
     }
@@ -425,7 +425,7 @@ public sealed class WebSocketHardeningTests
     [Fact]
     public async Task MessageFlood_ClosesWith1008()
     {
-        var server = StartEcho(config => config.WebSocketOptions.MaxMessagesPerSecond = 5);
+        var server = StartEcho(config => config.WebSockets.MaxMessagesPerSecond = 5);
         using var ws = await RawWsClient.ConnectAsync(server.Port);
 
         await FloodAsync(() => ws.SendTextAsync("x"), 40);
@@ -436,7 +436,7 @@ public sealed class WebSocketHardeningTests
     [Fact]
     public async Task PingFlood_ClosesWith1008()
     {
-        var server = StartEcho(config => config.WebSocketOptions.MaxControlFramesPerSecond = 3);
+        var server = StartEcho(config => config.WebSockets.MaxControlFramesPerSecond = 3);
         using var ws = await RawWsClient.ConnectAsync(server.Port);
 
         await FloodAsync(() => ws.SendFrameAsync(HSB.Constants.WebSocket.Opcode.PING, []), 30);
@@ -463,7 +463,7 @@ public sealed class WebSocketHardeningTests
     [Fact]
     public async Task EndpointLimit_IsNotOvershotByParallelHandshakes()
     {
-        var server = StartEcho(config => config.WebSocketOptions.MaxConnectionsPerEndpoint = 3);
+        var server = StartEcho(config => config.WebSockets.MaxConnectionsPerEndpoint = 3);
 
         var attempts = await Task.WhenAll(Enumerable.Range(0, 24)
             .Select(_ => Task.Run(() => RawWsClient.ConnectAsync(server.Port))));

@@ -50,7 +50,7 @@
 <h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>string Body { get; }</code></td><td>Return the body of the request parsed as string</td></tr>
-<tr><td><code>Stream BodyStream { get; }</code></td><td>The request body as a stream. On a <code>StreamBody</code> route it reads from the client as the data arrives (read it asynchronously, once); elsewhere it is a read-only view of <code>RawBody</code>.</td></tr>
+<tr><td><code>Stream BodyStream { get; }</code></td><td>The request body as a stream. On a <code>StreamBodyAttribute</code> route it reads from the client as the data arrives (read it asynchronously, once); elsewhere it is a read-only view of <code>RawBody</code>.</td></tr>
 <tr><td><code>string ClientIp { get; }</code></td><td>Return the ip of the client (request source ip)</td></tr>
 <tr><td><code>AddressFamily ClientIpVersion { get; }</code></td><td>Return the ip version of the client (request source ip version (v4 or v6))</td></tr>
 <tr><td><code>int ClientPort { get; }</code></td><td>Return the port of the client (request source port)</td></tr>
@@ -58,7 +58,7 @@
 <tr><td><code>AuthenticationManager Credentials { get; }</code></td><td>The identities of the server that received the request, for example to register a token at login.</td></tr>
 <tr><td><code>Dictionary&lt;string, string&gt; Headers { get; }</code></td><td>Return the headers</td></tr>
 <tr><td><code>bool IsAjaxRequest { get; }</code></td><td>Returns if the request is an ajax request</td></tr>
-<tr><td><code>bool IsBodyStreamed { get; }</code></td><td>True on a route marked <code>StreamBody</code> whose request has a body.</td></tr>
+<tr><td><code>bool IsBodyStreamed { get; }</code></td><td>True on a route marked <code>StreamBodyAttribute</code> whose request has a body.</td></tr>
 <tr><td><code>bool IsTls { get; }</code></td><td></td></tr>
 <tr><td><code>IDictionary&lt;string, object&gt; Items { get; }</code></td><td></td></tr>
 <tr><td><code>HttpMethod Method { get; }</code></td><td>Return the method of the request</td></tr>

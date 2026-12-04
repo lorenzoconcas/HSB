@@ -21,7 +21,7 @@ public class SystemTLS
     {
         Console.WriteLine("Hello from HSB (SystemTLS)");
 
-        c.SetTLSVersion(TLS.Constants.TLSVersion.TLS_1_2);
+        c.SetTLSVersion(TLS.Constants.TlsVersion.Tls12);
         c.RunAsync(false, 700);
 
 

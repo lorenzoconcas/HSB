@@ -11,8 +11,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using HSB.Components.Attributes;
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.Components;
 using HSB.Http;
 using HSB.Utils;
@@ -33,7 +32,7 @@ public partial class Server
         }
         catch (HttpRequestRejectedException ex)
         {
-            _config.Debug.WARNING($"Closing connection: {ex.Message}");
+            _config.Log.Warning($"Closing connection: {ex.Message}");
             await SendSimpleResponseAsync(transport, ex.StatusCode, ex.Message);
             return null;
         }
@@ -105,7 +104,7 @@ public partial class Server
                     var remoteIp = transport.RemoteEndPoint is IPEndPoint endpoint
                         ? endpoint.Address.ToString()
                         : "unknown";
-                    _config.Debug.WARNING($"[UPLOAD][ERROR] client={remoteIp} reason=too_many_uploads");
+                    _config.Log.Warning($"[UPLOAD][ERROR] client={remoteIp} reason=too_many_uploads");
                     await SendSimpleResponseAsync(transport, HttpCodes.TOO_MANY_REQUESTS, "Too many uploads");
                     return null;
                 }
@@ -188,13 +187,13 @@ public partial class Server
                 }
                 catch (SocketException ex) when (ex.SocketErrorCode == SocketError.TimedOut)
                 {
-                    _config.Debug.WARNING("Closing connection: body receive timeout");
+                    _config.Log.Warning("Closing connection: body receive timeout");
                     await SendSimpleResponseAsync(transport, HttpCodes.REQUEST_TIMEOUT, "Body receive timeout");
                     return null;
                 }
                 catch (IOException ex) when (ex.InnerException is SocketException {SocketErrorCode: SocketError.TimedOut})
                 {
-                    _config.Debug.WARNING("Closing connection: body receive timeout");
+                    _config.Log.Warning("Closing connection: body receive timeout");
                     await SendSimpleResponseAsync(transport, HttpCodes.REQUEST_TIMEOUT, "Body receive timeout");
                     return null;
                 }
@@ -244,13 +243,13 @@ public partial class Server
             }
             catch (SocketException ex) when (ex.SocketErrorCode == SocketError.TimedOut)
             {
-                _config.Debug.WARNING("Closing connection: body receive timeout");
+                _config.Log.Warning("Closing connection: body receive timeout");
                 await SendSimpleResponseAsync(transport, HttpCodes.REQUEST_TIMEOUT, "Body receive timeout");
                 return null;
             }
             catch (IOException ex) when (ex.InnerException is SocketException {SocketErrorCode: SocketError.TimedOut})
             {
-                _config.Debug.WARNING("Closing connection: body receive timeout");
+                _config.Log.Warning("Closing connection: body receive timeout");
                 await SendSimpleResponseAsync(transport, HttpCodes.REQUEST_TIMEOUT, "Body receive timeout");
                 return null;
             }
@@ -304,7 +303,7 @@ public partial class Server
         var nextProgressThreshold = 64L * 1024L * 1024L;
         var uploadSizeLabel = headInfo.ContentLength?.ToString() ?? "chunked";
 
-        _config.Debug.INFO($"[UPLOAD][START] client={clientIp} size={uploadSizeLabel} mime=\"{headInfo.ContentType}\"");
+        _config.Log.Info($"[UPLOAD][START] client={clientIp} size={uploadSizeLabel} mime=\"{headInfo.ContentType}\"");
 
         await using var trackedStream = new ProgressTrackingReadStream(bodyStream, bytesRead =>
         {
@@ -313,12 +312,12 @@ public partial class Server
             if (headInfo.ContentLength.HasValue)
             {
                 var remaining = Math.Max(0, headInfo.ContentLength.Value - received);
-                _config.Debug.INFO(
+                _config.Log.Info(
                     $"[UPLOAD][PROGRESS] client={clientIp} received={received} remaining={remaining}");
             }
             else
             {
-                _config.Debug.INFO($"[UPLOAD][PROGRESS] client={clientIp} received={received}");
+                _config.Log.Info($"[UPLOAD][PROGRESS] client={clientIp} received={received}");
             }
 
             nextProgressThreshold += 64L * 1024L * 1024L;
@@ -333,37 +332,37 @@ public partial class Server
                 _config.Http,
                 leaveSourceStreamOpen: true);
 
-            _config.Debug.INFO(
+            _config.Log.Info(
                 $"[UPLOAD][DONE] client={clientIp} size={received} durationMs={startedAt.ElapsedMilliseconds}");
             return multipart;
         }
         catch (MultipartParseException ex)
         {
-            _config.Debug.WARNING($"[UPLOAD][ERROR] client={clientIp} reason={SanitizeLogToken(ex.Message)}");
+            _config.Log.Warning($"[UPLOAD][ERROR] client={clientIp} reason={SanitizeLogToken(ex.Message)}");
             await SendSimpleResponseAsync(transport, ex.StatusCode, ex.Message);
             return null;
         }
         catch (HttpRequestRejectedException ex)
         {
-            _config.Debug.WARNING($"[UPLOAD][ERROR] client={clientIp} reason={SanitizeLogToken(ex.Message)}");
+            _config.Log.Warning($"[UPLOAD][ERROR] client={clientIp} reason={SanitizeLogToken(ex.Message)}");
             await SendSimpleResponseAsync(transport, ex.StatusCode, ex.Message);
             return null;
         }
         catch (SocketException ex) when (ex.SocketErrorCode == SocketError.TimedOut)
         {
-            _config.Debug.WARNING($"[UPLOAD][ERROR] client={clientIp} reason=timeout");
+            _config.Log.Warning($"[UPLOAD][ERROR] client={clientIp} reason=timeout");
             await SendSimpleResponseAsync(transport, HttpCodes.REQUEST_TIMEOUT, "Upload timeout");
             return null;
         }
         catch (IOException ex) when (ex.InnerException is SocketException {SocketErrorCode: SocketError.TimedOut})
         {
-            _config.Debug.WARNING($"[UPLOAD][ERROR] client={clientIp} reason=timeout");
+            _config.Log.Warning($"[UPLOAD][ERROR] client={clientIp} reason=timeout");
             await SendSimpleResponseAsync(transport, HttpCodes.REQUEST_TIMEOUT, "Upload timeout");
             return null;
         }
         catch (Exception ex) when (IsExpectedDisconnect(ex))
         {
-            _config.Debug.WARNING($"[UPLOAD][ERROR] client={clientIp} reason=client_disconnect");
+            _config.Log.Warning($"[UPLOAD][ERROR] client={clientIp} reason=client_disconnect");
             return null;
         }
     }

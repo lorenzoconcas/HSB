@@ -46,7 +46,7 @@
 <p class="crumbs"><a href="../index.html">Developers</a> › Guides</p>
 <h1 id="troubleshooting">Troubleshooting</h1>
 <h2 id="see-what-the-server-logs">See what the server logs</h2>
-<pre data-lang="C#"><code>config.<span class="tok-t">Debug</span>.<span class="tok-t">Enabled</span> = <span class="tok-k">true</span>;     <span class="tok-c">// log requests, routes, rejections and errors to the console</span>
+<pre data-lang="C#"><code>config.<span class="tok-t">Log</span>.<span class="tok-t">Enabled</span> = <span class="tok-k">true</span>;     <span class="tok-c">// log requests, routes, rejections and errors to the console</span>
 </code></pre>
 <p>Without it HSB only prints start-up information, and the details of a handler exception are not sent to the client (a <code>500</code> page with a generic message).</p>
 <h2 id="symptoms">Symptoms</h2>
@@ -88,7 +88,7 @@
 </tr>
 <tr>
 <td><strong><code>403</code> with a CORS message</strong></td>
-<td>The <code>Origin</code> is not in <code>GlobalCors.AllowedOrigins</code>, or the method / header is not allowed (<a href="cors.html">CORS</a>)</td>
+<td>The <code>Origin</code> is not in <code>Cors.AllowedOrigins</code>, or the method / header is not allowed (<a href="cors.html">CORS</a>)</td>
 </tr>
 <tr>
 <td><strong>WebSocket handshake <code>403</code></strong></td>
@@ -142,7 +142,7 @@
 </table>
 <h2 id="reporting-a-problem">Reporting a problem</h2>
 <p>Include the HSB version (<code>Server</code> logs it at start), the request as sent (<code>curl -v</code> output), the response headers and what the server logged with
-<code>Debug.Enabled = true</code>. Security issues should be reported privately, see <a href="https://github.com/lorenzoconcas/HSB/blob/main/SECURITY.md"><code>SECURITY.md</code></a>.</p>
+<code>config.Log.Enabled = true</code>. Security issues should be reported privately, see <a href="https://github.com/lorenzoconcas/HSB/blob/main/SECURITY.md"><code>SECURITY.md</code></a>.</p>
 
 <p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/guides/troubleshooting.md" rel="noopener">Edit this page on GitHub</a></p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/performance.html"><small>Previous</small>Performance tuning</a><span></span></nav>

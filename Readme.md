@@ -169,8 +169,8 @@ public class UserController
 You can also request typed parameters through `[NamedParameter]`:
 
 ```csharp
-using HSB.Components.Attributes;
-using HSB.Components.Controller;
+using HSB.Routing;
+using HSB.Routing;
 
 [Controller("/users")]
 public class UserController
@@ -223,7 +223,7 @@ Controllers are the recommended way to build HSB applications. A controller is a
 
 ```csharp
 using HSB;
-using HSB.Components.Controller;
+using HSB.Routing;
 
 [Controller("/api")]
 public class UserController
@@ -292,7 +292,7 @@ The WebSocket model uses `WebSocketConnection`. Each connection exposes lifecycl
 
 ```csharp
 using HSB;
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.Components.WebSockets;
 
 [Controller("/realtime")]
@@ -469,7 +469,7 @@ using HSB.Constants.TLS;
 
 SslConfiguration ssl = new("certificate.p12", "password")
 {
-    PortMode = SSL_PORT_MODE.DUAL_PORT,
+    PortMode = SslPortMode.DualPort,
     SslPort = 8443,
     UpgradeUnsecureRequests = true
 };
@@ -477,7 +477,7 @@ SslConfiguration ssl = new("certificate.p12", "password")
 Configuration config = new()
 {
     Port = 8080,
-    SslSettings = ssl
+    Ssl = ssl
 };
 
 new Server(config).Start();

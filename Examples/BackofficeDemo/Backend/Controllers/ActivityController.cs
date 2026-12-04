@@ -1,6 +1,6 @@
 using BackofficeDemo.Backend.Infrastructure;
 using HSB;
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.Auth;
 
 namespace BackofficeDemo.Backend.Controllers;

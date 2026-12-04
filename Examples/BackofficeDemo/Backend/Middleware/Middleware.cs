@@ -63,7 +63,7 @@ public static class RequestLoggingMiddleware
 {
     public static async ValueTask InvokeAsync(RequestContext context, MiddlewareNext next)
     {
-        context.Configuration.Debug.INFO(
+        context.Configuration.Log.Info(
             $"[REQ] {context.Request.Method} {context.Request.Path} ip={context.Request.ClientIp}");
         await next();
     }

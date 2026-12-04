@@ -1,7 +1,7 @@
 using System.Reflection;
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.OpenApi.Attributes;
-using HSB.OpenApi.models;
+using HSB.OpenApi.Models;
 using HSB.Utils;
 using HttpMethod = HSB.Constants.HttpMethod;
 
@@ -53,7 +53,7 @@ internal static partial class OpenApiBuilder
                     Query = GetOperation(methods.FirstOrDefault(r => r.HttpMethod == HttpMethod.Query))
                 };
                 
-                var suggestedTag = route.Class?.GetCustomAttribute<ApiTag>()?.Tag ?? "default";
+                var suggestedTag = route.Class?.GetCustomAttribute<ApiTagAttribute>()?.Tag ?? "default";
 
                 pathItem.Get?.Tags = [suggestedTag];
                 pathItem.Post?.Tags = [suggestedTag];
@@ -111,7 +111,7 @@ internal static partial class OpenApiBuilder
         var models = assemblies.SelectMany(assembly => assembly.GetTypes(), (assembly, type) => new {assembly, type})
             .Where(@t => @t.type.IsClass || @t.type.IsInterface)
             .Select(@t => @t.type)
-            .Where(@t => @t.GetCustomAttribute<ApiResponseModel>() != null)
+            .Where(@t => @t.GetCustomAttribute<ApiResponseModelAttribute>() != null)
             .ToList();
 
 
@@ -137,7 +137,7 @@ internal static partial class OpenApiBuilder
                 modelSchema.Add(prop.Name, propSchema);
             }
 
-            var suggestedName = model.GetCustomAttribute<ApiResponseModel>()?.Name ?? model.Name;
+            var suggestedName = model.GetCustomAttribute<ApiResponseModelAttribute>()?.Name ?? model.Name;
 
             components.Add(model.Name, new Schema(suggestedName, modelSchema));
         }
@@ -153,12 +153,12 @@ internal static partial class OpenApiBuilder
       
         var method = routableMethod.MethodInfo;
         var del = routableMethod.Delegate;
-        var summary = (del?.Method ?? method)?.GetCustomAttribute<ApiSummary>()?.Summary ??  "No summary provided";
-        var description = (del?.Method ?? method)?.GetCustomAttribute<ApiDescription>()?.Description ?? "No description provided";
+        var summary = (del?.Method ?? method)?.GetCustomAttribute<ApiSummaryAttribute>()?.Summary ??  "No summary provided";
+        var description = (del?.Method ?? method)?.GetCustomAttribute<ApiDescriptionAttribute>()?.Description ?? "No description provided";
         var operationId = (del?.Method ?? method)?.Name ?? "No operation provided";
 
         var parameters = (del?.Method ?? method)?
-            .GetCustomAttributes<ApiParameter>()
+            .GetCustomAttributes<ApiParameterAttribute>()
             .Select(p => new Parameter(p.Name, p.Description)
             {
                 In = "query", // Default to query, can be adjusted based on attribute
@@ -168,8 +168,8 @@ internal static partial class OpenApiBuilder
             .ToList();
 
         var responses = method?
-            .GetCustomAttributes<ApiResponse>()
-            .ToDictionary(r => r.StatusCode.ToString(), r => new HSB.OpenApi.models.Response(r.Description)
+            .GetCustomAttributes<ApiResponseAttribute>()
+            .ToDictionary(r => r.StatusCode.ToString(), r => new HSB.OpenApi.Models.Response(r.Description)
             {
                 Ref = $"#/components/schemas/{r.ResponseType}"
             });
@@ -188,18 +188,18 @@ internal static partial class OpenApiBuilder
     public static void BuildOpenApiYaml(Configuration configuration)
     {
         // "info" with a title and a version is mandatory in an OpenAPI document: never emit an invalid one.
-        var info = configuration.OpenApiSettings.Info ?? new Info("HSB API", "API served by HSB");
+        var info = configuration.OpenApi.Info ?? new Info("HSB API", "API served by HSB");
         if (string.IsNullOrWhiteSpace(info.Version))
         {
             info.Version = "1.0.0";
         }
 
-        var api = new models.OpenApi("3.2.0")
+        var api = new Models.OpenApi("3.2.0")
         {
             Info = info,
             Servers = [],
             Paths = GetPaths(configuration.GetDetectedRoutes()),
-            Components = new models.Components(CollectAllResponseModels()),
+            Components = new Models.Components(CollectAllResponseModels()),
         };
 
         var json = System.Text.Json.JsonSerializer.Serialize(api,

@@ -30,21 +30,21 @@ public partial class Server
 
         if (_serverCertificate == null)
         {
-            _config.Debug.WARNING("HTTP/3 is enabled but TLS is not: HTTP/3 needs a certificate, so it is not started");
+            _config.Log.Warning("HTTP/3 is enabled but TLS is not: HTTP/3 needs a certificate, so it is not started");
             return;
         }
 
         if (!QuicListener.IsSupported)
         {
-            _config.Debug.WARNING("HTTP/3 is enabled but this platform has no QUIC support for .NET (Linux needs libmsquic, " +
+            _config.Log.Warning("HTTP/3 is enabled but this platform has no QUIC support for .NET (Linux needs libmsquic, " +
                                   "Windows 11 or Server 2022; on macOS see the HTTP/3 guide): HTTP/3 is not started");
             return;
         }
 
         try
         {
-            var sslSettings = _config.SslSettings;
-            var port = sslSettings.PortMode == SSL_PORT_MODE.DUAL_PORT ? sslSettings.SslPort : _config.Port;
+            var sslSettings = _config.Ssl;
+            var port = sslSettings.PortMode == SslPortMode.DualPort ? sslSettings.SslPort : _config.Port;
             var options = _config.Http.Http3;
             var certificate = _serverCertificate;
             var http3Protocol = new SslApplicationProtocol("h3");
@@ -67,13 +67,13 @@ public partial class Server
                 })
             }).AsTask().GetAwaiter().GetResult();
             Volatile.Write(ref _http3Port, port);
-            _config.Debug.INFO($"HTTP/3 is listening on udp {port}");
+            _config.Log.Info($"HTTP/3 is listening on udp {port}");
             var listener = _quicListener;
             _ = Task.Run(() => AcceptHttp3Async(listener));
         }
         catch (Exception e)
         {
-            _config.Debug.WARNING($"HTTP/3 could not be started: {e.Message}");
+            _config.Log.Warning($"HTTP/3 could not be started: {e.Message}");
             _quicListener = null;
         }
     }
@@ -97,7 +97,7 @@ public partial class Server
             }
             catch (Exception e)
             {
-                _config.Debug.WARNING($"HTTP/3 accept failed: {e.Message}");
+                _config.Log.Warning($"HTTP/3 accept failed: {e.Message}");
                 await Task.Delay(50);
                 continue;
             }
@@ -116,7 +116,7 @@ public partial class Server
                 }
                 catch (Exception e)
                 {
-                    _config.Debug.DEBUG(e);
+                    _config.Log.Debug(e);
                 }
                 finally
                 {

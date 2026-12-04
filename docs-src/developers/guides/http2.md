@@ -15,7 +15,7 @@ HTTP/2 is **off by default** in 0.3. Switch it on in the configuration:
 ```csharp
 var config = new Configuration { Port = 8080 };
 config.Http.Versions = HttpVersions.Http11 | HttpVersions.Http2;
-config.SslSettings = new SslConfiguration("cert.p12", "password");   // browsers only use HTTP/2 over TLS
+config.Ssl = new SslConfiguration("cert.p12", "password");   // browsers only use HTTP/2 over TLS
 ```
 
 ## How the version is chosen

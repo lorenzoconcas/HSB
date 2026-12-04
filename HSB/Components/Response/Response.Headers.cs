@@ -67,7 +67,7 @@ public partial class Response
             responseCookiesSnapshot = responseCookies.ToArray();
         }
 
-        var globalCorsOriginsSnapshot = config.GlobalCors?.AllowedOrigins?.ToArray();
+        var globalCorsOriginsSnapshot = config.Cors?.AllowedOrigins?.ToArray();
         var corsOriginsSnapshot = cors?.AllowedOrigins?.ToArray();
 
         var mergedHeaders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -170,7 +170,7 @@ public partial class Response
         if (corsAllowOrigin != null)
         {
             headers += $"Access-Control-Allow-Origin: {HeaderSafety.Sanitize(corsAllowOrigin)}{NewLine}";
-            var exposed = config.GlobalCors?.ExposedHeaders;
+            var exposed = config.Cors?.ExposedHeaders;
             if (exposed is { Count: > 0 })
             {
                 headers += $"Access-Control-Expose-Headers: {HeaderSafety.Sanitize(string.Join(", ", exposed))}{NewLine}";
@@ -190,13 +190,13 @@ public partial class Response
         //visit https://httpwg.org/specs/rfc9113.html#ConnectionSpecific, p8.2.2 (27-Jun-23)
         var hasConnectionHeader = mergedHeaders.ContainsKey("Connection");
 
-        if ((request.Protocol == HttpProtocol.HTTP1_0 ||
-             request.Protocol == HttpProtocol.HTTP1_1) &&
+        if ((request.Protocol == HttpProtocol.Http10 ||
+             request.Protocol == HttpProtocol.Http11) &&
             !hasConnectionHeader)
 
         {
             headers += EffectiveKeepAlive
-                ? request.Protocol == HttpProtocol.HTTP1_0 ? $"Connection: keep-alive{NewLine}" : string.Empty
+                ? request.Protocol == HttpProtocol.Http10 ? $"Connection: keep-alive{NewLine}" : string.Empty
                 : $"Connection: Close{NewLine}";
         }
 

@@ -51,7 +51,7 @@ visitor's cookies (cross-site WebSocket hijacking). HSB closes that door by defa
 
 * With no `AllowedOrigins` and no global [CORS](cors.md) policy, a browser handshake is accepted only from **the same origin**
   (the `Origin` host and port equal the `Host` header).
-* `AllowedOrigins` lists the origins allowed; `ValidateOriginWithCors` (default on) also applies `GlobalCors`.
+* `AllowedOrigins` lists the origins allowed; `ValidateOriginWithCors` (default on) also applies `Cors`.
 * Clients that send no `Origin` (native apps, scripts) are not affected by the origin policy.
 
 @sample ws-origins

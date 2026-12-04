@@ -1,4 +1,4 @@
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.Auth;
 using Xunit;
 

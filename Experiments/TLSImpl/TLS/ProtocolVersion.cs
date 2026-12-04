@@ -2,13 +2,13 @@ using HSB.TLS.Constants;
 namespace HSB.TLS;
 public class ProtocolVersion
 {
-    readonly TLSVersion version;
+    readonly TlsVersion version;
 
     public ProtocolVersion(byte[] clientHello)
     {
-        version = (TLSVersion)Utils.BytesToUShort(clientHello);
+        version = (TlsVersion)Utils.BytesToUShort(clientHello);
     }
-    public ProtocolVersion(TLSVersion tlsVersion)
+    public ProtocolVersion(TlsVersion tlsVersion)
     {
         version = tlsVersion;
     }
@@ -19,10 +19,10 @@ public class ProtocolVersion
     /// <returns></returns>
     public override string ToString() => version switch
     {
-        TLSVersion.TLS_1_0 => "1.0",
-        TLSVersion.TLS_1_1 => "1.1",
-        TLSVersion.TLS_1_2 => "1.2",
-        TLSVersion.TLS_1_3 => "1.3",
+        TlsVersion.Tls10 => "1.0",
+        TlsVersion.Tls11 => "1.1",
+        TlsVersion.Tls12 => "1.2",
+        TlsVersion.Tls13 => "1.3",
         _ => "Unknown",
     };
 

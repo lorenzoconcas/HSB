@@ -51,7 +51,7 @@ public class Bootstrapper
             {
                 if (s.StartsWith("--no-verbose"))
                 {
-                    conf.Debug = new Debugger
+                    conf.Log = new Logger
                     {
                         Verbose = false
                     };
@@ -136,7 +136,7 @@ public class Bootstrapper
                 return;
             }
 
-            if (conf.Debug.Verbose)
+            if (conf.Log.Verbose)
             {
                 Terminal.Info("Configuration file loaded successfully, preview:");
                 Terminal.Info(json);

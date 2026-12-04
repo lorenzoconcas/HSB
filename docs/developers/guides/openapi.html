@@ -47,9 +47,9 @@
 <h1 id="openapi-and-swagger">OpenAPI and Swagger</h1>
 <p>At start-up HSB reads your routes and builds an OpenAPI 3.2 document. It is served at <strong><code>/openapi.json</code></strong>, a Swagger UI page is served at
 <strong><code>/api</code></strong>, and a copy is written to <code>openapi.json</code> in the working directory (a failure to write that file only logs a warning).</p>
-<pre data-lang="C#"><code>config.<span class="tok-t">OpenApiSettings</span>.<span class="tok-t">Info</span> = <span class="tok-k">new</span> <span class="tok-t">Info</span>(<span class="tok-s">&quot;Orders API&quot;</span>, <span class="tok-s">&quot;Create and query orders&quot;</span>) { <span class="tok-t">Version</span> = <span class="tok-s">&quot;1.2.0&quot;</span> };
-config.<span class="tok-t">OpenApiSettings</span>.<span class="tok-t">Path</span> = <span class="tok-s">&quot;/docs&quot;</span>;                    <span class="tok-c">// Swagger page (default: /api)</span>
-config.<span class="tok-t">OpenApiSettings</span>.<span class="tok-t">Mode</span> = <span class="tok-t">Mode</span>.<span class="tok-t">Full</span>;                  <span class="tok-c">// Disabled | SwaggerOnly | FileOnly | Full</span>
+<pre data-lang="C#"><code>config.<span class="tok-t">OpenApi</span>.<span class="tok-t">Info</span> = <span class="tok-k">new</span> <span class="tok-t">Info</span>(<span class="tok-s">&quot;Orders API&quot;</span>, <span class="tok-s">&quot;Create and query orders&quot;</span>) { <span class="tok-t">Version</span> = <span class="tok-s">&quot;1.2.0&quot;</span> };
+config.<span class="tok-t">OpenApi</span>.<span class="tok-t">Path</span> = <span class="tok-s">&quot;/docs&quot;</span>;                    <span class="tok-c">// Swagger page (default: /api)</span>
+config.<span class="tok-t">OpenApi</span>.<span class="tok-t">Mode</span> = <span class="tok-t">Mode</span>.<span class="tok-t">Full</span>;                  <span class="tok-c">// Disabled | SwaggerOnly | FileOnly | Full</span>
 </code></pre>
 <table>
 <thead>

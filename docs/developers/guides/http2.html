@@ -50,7 +50,7 @@
 <p>HTTP/2 is <strong>off by default</strong> in 0.3. Switch it on in the configuration:</p>
 <pre data-lang="C#"><code><span class="tok-k">var</span> config = <span class="tok-k">new</span> <span class="tok-t">Configuration</span> { <span class="tok-t">Port</span> = <span class="tok-n">8080</span> };
 config.<span class="tok-t">Http</span>.<span class="tok-t">Versions</span> = <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http11</span> | <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http2</span>;
-config.<span class="tok-t">SslSettings</span> = <span class="tok-k">new</span> <span class="tok-t">SslConfiguration</span>(<span class="tok-s">&quot;cert.p12&quot;</span>, <span class="tok-s">&quot;password&quot;</span>);   <span class="tok-c">// browsers only use HTTP/2 over TLS</span>
+config.<span class="tok-t">Ssl</span> = <span class="tok-k">new</span> <span class="tok-t">SslConfiguration</span>(<span class="tok-s">&quot;cert.p12&quot;</span>, <span class="tok-s">&quot;password&quot;</span>);   <span class="tok-c">// browsers only use HTTP/2 over TLS</span>
 </code></pre>
 <h2 id="how-the-version-is-chosen">How the version is chosen</h2>
 <ul>

@@ -1,8 +1,7 @@
 using System.Reflection;
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.Components.WebSockets;
 using HSB.Constants;
-using HSB.Routing;
 using HSB.Utils;
 using HttpMethod = HSB.Constants.HttpMethod;
 
@@ -15,7 +14,7 @@ public partial class Server
 
     private void MapRoutes()
     {
-        _config.Debug.INFO("Collecting routes...");
+        _config.Log.Info("Collecting routes...");
 
         // minimal routes first: between two routes for the same path the first one wins
         foreach (var route in _config.ExpressRoutes)
@@ -35,7 +34,7 @@ public partial class Server
         var action = RouteAction.ForDelegate(route.Delegate, route.Path);
         if (!_routeTable.Add(new RouteEntry(RouteTable.Normalize(route.Path), route.HttpMethod, action), withParameters: false))
         {
-            _config.Debug.WARNING($"Route {route.HttpMethod} '{route.Path}' is registered twice: the first registration stays");
+            _config.Log.Warning($"Route {route.HttpMethod} '{route.Path}' is registered twice: the first registration stays");
             return;
         }
 
@@ -52,32 +51,32 @@ public partial class Server
     /// <summary>The classes marked <c>[Controller]</c> this server serves: those found by discovery and those added by hand.</summary>
     private IEnumerable<Type> FindControllers()
     {
-        var found = _config.DiscoverControllers ? ClassUtils.GetClassesWithAttribute<Controller>() : [];
+        var found = _config.DiscoverControllers ? ClassUtils.GetClassesWithAttribute<ControllerAttribute>() : [];
         return found
-            .Where(type => type.GetCustomAttribute<Controller>(false) is {AutoDiscover: true})
+            .Where(type => type.GetCustomAttribute<ControllerAttribute>(false) is {AutoDiscover: true})
             .Concat(_config.AddedControllers)
             .Distinct()
-            .Where(type => type.GetCustomAttribute<Controller>(false) is {Enabled: true})
+            .Where(type => type.GetCustomAttribute<ControllerAttribute>(false) is {Enabled: true})
             // the order in which assemblies list their types is not a promise
             .OrderBy(type => type.FullName, StringComparer.Ordinal);
     }
 
     private void MapController(Type type, Dictionary<RouteEntry, string> declared)
     {
-        var controller = type.GetCustomAttribute<Controller>(false)!;
+        var controller = type.GetCustomAttribute<ControllerAttribute>(false)!;
         if (type.IsAbstract || type.ContainsGenericParameters || type.GetConstructor(Type.EmptyTypes) == null)
         {
             throw new InvalidOperationException(
                 $"Invalid controller {type.FullName}: it must be a concrete, non-generic class with a public parameterless constructor.");
         }
 
-        _config.Debug.INFO($"Controller | {type.Name} -> {controller.Path}");
+        _config.Log.Info($"Controller | {type.Name} -> {controller.Path}");
         var map = new Map {Path = RouteTable.Normalize(controller.Path), Class = type, SubRoutes = []};
         var methods = type.GetMethods(RouteMethods);
 
         foreach (var method in methods)
         {
-            foreach (var route in method.GetCustomAttributes<Route>(false))
+            foreach (var route in method.GetCustomAttributes<RouteAttribute>(false))
             {
                 var pattern = RouteTable.Join(controller.Path, route.Path);
                 var entry = new RouteEntry(pattern, route.Method, RouteAction.ForMethod(type, method));
@@ -90,18 +89,18 @@ public partial class Server
                         throw new InvalidOperationException($"Two controller routes take {route.Method} '{pattern}': {other} and {name}.");
                     }
 
-                    _config.Debug.WARNING($"Route {route.Method} '{pattern}' ({name}) is hidden by a minimal route");
+                    _config.Log.Warning($"Route {route.Method} '{pattern}' ({name}) is hidden by a minimal route");
                     continue;
                 }
 
                 declared[entry] = name;
-                _config.Debug.INFO(
+                _config.Log.Info(
                     $"ROUTE | {Terminal.FG_TO_STRING(FgColor.Green)}{route.Method}{Terminal.RESET} -> {Terminal.FG_TO_STRING(FgColor.Yellow)}{pattern}{Terminal.RESET} {method.Name}");
                 var relative = pattern[map.Path.TrimEnd('/').Length..];
                 map.SubRoutes.Add(new RoutableMethod {Path = relative.Length == 0 ? "/" : relative, HttpMethod = route.Method, MethodInfo = method});
             }
 
-            if (method.GetCustomAttribute<Ws>(false) is { } ws)
+            if (method.GetCustomAttribute<WsAttribute>(false) is { } ws)
             {
                 MapControllerWebSocket(RouteTable.Join(controller.Path, ws.Path), RouteAction.ForMethod(type, method, webSocket: true));
             }

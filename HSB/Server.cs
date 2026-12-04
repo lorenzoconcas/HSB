@@ -11,10 +11,8 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using HSB.Components.Attributes;
-using HSB.Components.Controller;
-using HSB.Components;
 using HSB.Routing;
+using HSB.Components;
 using HSB.Http;
 using HSB.Utils;
 using HttpMethod = HSB.Constants.HttpMethod;
@@ -107,7 +105,7 @@ public partial class Server : IDisposable
     /// </summary>
     private void SetSsl()
     {
-        var sslConf = _config.SslSettings;
+        var sslConf = _config.Ssl;
 
 
         //if ssl is set and configuration is set to use two ports we start the sslListener
@@ -115,7 +113,7 @@ public partial class Server : IDisposable
         X509Certificate2? cert = null;
         if (sslConf.UseDebugCertificate)
         {
-            _config.Debug.INFO("Server is set to use a debug certificate");
+            _config.Log.Info("Server is set to use a debug certificate");
             cert = SslConfiguration.TryLoadDebugCertificate(c: _config);
             if (cert == null)
             {
@@ -145,8 +143,8 @@ public partial class Server : IDisposable
         }
 
 
-        if (sslConf.PortMode != SSL_PORT_MODE.DUAL_PORT) return;
-        _sslLocalEndPoint = new IPEndPoint(_ipAddress!, _config.SslSettings.SslPort);
+        if (sslConf.PortMode != SslPortMode.DualPort) return;
+        _sslLocalEndPoint = new IPEndPoint(_ipAddress!, _config.Ssl.SslPort);
 
         _sslListener = new Socket(_ipAddress!.AddressFamily,
             SocketType.Stream, ProtocolType.Tcp);
@@ -159,30 +157,30 @@ public partial class Server : IDisposable
 
     private void PrintFinalInfo()
     {
-        if (_config.SslSettings.IsEnabled() || _config.SslSettings.IsDebugModeEnabled())
+        if (_config.Ssl.IsEnabled() || _config.Ssl.IsDebugModeEnabled())
         {
-            _config.Debug.INFO("Server is running in SSL mode");
+            _config.Log.Info("Server is running in SSL mode");
         }
 
 
         var prefix = "http";
-        if ((_config.SslSettings.IsEnabled() || _config.SslSettings.IsDebugModeEnabled()) &&
-            _config.SslSettings.PortMode == SSL_PORT_MODE.DUAL_PORT)
+        if ((_config.Ssl.IsEnabled() || _config.Ssl.IsDebugModeEnabled()) &&
+            _config.Ssl.PortMode == SslPortMode.DualPort)
         {
-            _config.Debug.INFO(_config.PublicUrl == ""
+            _config.Log.Info(_config.PublicUrl == ""
                 ? $"Listening at https://{_sslLocalEndPoint}/"
-                : $"Listening at https://{_config.PublicUrl}:{_config.SslSettings.SslPort}/");
+                : $"Listening at https://{_config.PublicUrl}:{_config.Ssl.SslPort}/");
         }
 
-        else if ((_config.SslSettings.IsEnabled() || _config.SslSettings.IsDebugModeEnabled()) &&
-                 _config.SslSettings.PortMode == SSL_PORT_MODE.SINGLE_PORT)
+        else if ((_config.Ssl.IsEnabled() || _config.Ssl.IsDebugModeEnabled()) &&
+                 _config.Ssl.PortMode == SslPortMode.SinglePort)
             prefix += "s";
 
-        _config.Debug.INFO(_config.PublicUrl == ""
+        _config.Log.Info(_config.PublicUrl == ""
             ? $"Listening at {prefix}://{_localEndPoint}/"
             : $"Listening at {prefix}://{_config.PublicUrl}:{_config.Port}/");
 
-        _config.Debug.INFO("Server started");
+        _config.Log.Info("Server started");
     }
 
     public Server(Configuration? config = null)
@@ -217,18 +215,18 @@ public partial class Server : IDisposable
         _config.ExpressRouteAdded += (r) =>
         {
             MapMinimalRoute(r);
-            _config.Debug.INFO(
+            _config.Log.Info(
                 $"Route |{Terminal.FG_TO_STRING(FgColor.Green)}{r.HttpMethod}{Terminal.RESET} -> {r.Path} (Delegate)");
         };
 
         _config.WebSocketRouteAdded += endpoint =>
         {
-            _config.Debug.INFO(
+            _config.Log.Info(
                 $"WebSocket | {Terminal.FG_TO_STRING(FgColor.Green)}WS{Terminal.RESET} -> {endpoint.Path} (Delegate)");
         };
 
 
-        config.Debug.INFO("Starting logging...");
+        config.Log.Info("Starting logging...");
 
 
         SetIpAddress();
@@ -308,7 +306,7 @@ public partial class Server : IDisposable
             _listener.Bind(_localEndPoint);
             _listener.Listen(ListenBacklog);
 
-            var sslConf = _config.SslSettings;
+            var sslConf = _config.Ssl;
 
             if (sslConf.IsEnabled() || sslConf.IsDebugModeEnabled())
             {
@@ -321,17 +319,17 @@ public partial class Server : IDisposable
             }
 
             OpenInBrowserIfSet(openInBrowser, sslConf.IsEnabled(),
-                sslConf.PortMode == SSL_PORT_MODE.DUAL_PORT ? _sslLocalEndPoint! : _localEndPoint);
+                sslConf.PortMode == SslPortMode.DualPort ? _sslLocalEndPoint! : _localEndPoint);
 
             //this makes the second port listen to SSL requests
-            if ((sslConf.IsEnabled() || sslConf.IsDebugModeEnabled()) && sslConf.PortMode == SSL_PORT_MODE.DUAL_PORT)
+            if ((sslConf.IsEnabled() || sslConf.IsDebugModeEnabled()) && sslConf.PortMode == SslPortMode.DualPort)
             {
                 _ = Task.Run(() => AcceptLoopAsync(_sslListener!, true));
             }
 
             //since the base port is always listening this is always executed
             var sslMode = (sslConf.IsEnabled() || sslConf.IsDebugModeEnabled()) &&
-                          sslConf.PortMode == SSL_PORT_MODE.SINGLE_PORT;
+                          sslConf.PortMode == SslPortMode.SinglePort;
 
             _ = Task.Run(() => AcceptLoopAsync(_listener, sslMode));
 
@@ -365,7 +363,7 @@ public partial class Server : IDisposable
         }
 
         var timeout = drainTimeout ?? TimeSpan.FromSeconds(10);
-        _config.Debug.INFO($"Stopping the server ({_openConnections.Count} open connections)");
+        _config.Log.Info($"Stopping the server ({_openConnections.Count} open connections)");
 
         _config.ShuttingDown = true;
         _shutdown.Cancel(); // wakes idle keep-alive connections, makes responses say "Connection: close"
@@ -381,7 +379,7 @@ public partial class Server : IDisposable
                 }
                 catch (Exception e)
                 {
-                    _config.Debug.DEBUG(e);
+                    _config.Log.Debug(e);
                 }
             }
         }

@@ -4,7 +4,7 @@ using BackofficeDemo.Backend.WebSockets;
 using HSB;
 using HSB.Components.WebSockets;
 using HSB.OpenApi;
-using Info = HSB.OpenApi.models.Info;
+using Info = HSB.OpenApi.Models.Info;
 
 var projectRoot = ProjectPaths.ResolveProjectRoot();
 var staticRoot = Path.Combine(projectRoot, "frontend", "dist");
@@ -13,11 +13,11 @@ var configuration = new Configuration
 {
     Port = 5098,
     StaticFolderPath = staticRoot,
-    GlobalCors = new Cors
+    Cors = new Cors
     {
         AllowedOrigins = ["*"]
     },
-    OpenApiSettings = new OpenApiSettings
+    OpenApi = new OpenApiSettings
     {
         Mode = Mode.Full,
         Path = "/swagger/index.html",

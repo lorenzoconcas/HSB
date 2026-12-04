@@ -59,7 +59,7 @@ config.<span class="tok-t">Http</span>.<span class="tok-t">MaxBodySizeBytes</spa
 config.<span class="tok-t">Http</span>.<span class="tok-t">KeepAliveTimeoutSeconds</span> = <span class="tok-n">30</span>;
 config.<span class="tok-t">Upload</span>.<span class="tok-t">MaxParts</span> = <span class="tok-n">100</span>;
 config.<span class="tok-t">Compression</span>.<span class="tok-t">Enabled</span> = <span class="tok-k">true</span>;
-config.<span class="tok-t">WebSocketOptions</span>.<span class="tok-t">MaxMessagesPerSecond</span> = <span class="tok-n">100</span>;
+config.<span class="tok-t">WebSockets</span>.<span class="tok-t">MaxMessagesPerSecond</span> = <span class="tok-n">100</span>;
 config.<span class="tok-t">Security</span>.<span class="tok-t">RateLimit</span>.<span class="tok-t">Enabled</span> = <span class="tok-k">true</span>;
 config.<span class="tok-t">Security</span>.<span class="tok-t">RateLimit</span>.<span class="tok-t">PermitLimit</span> = <span class="tok-n">300</span>;
 
@@ -96,7 +96,7 @@ config.<span class="tok-t">AddCustomGlobalHeader</span>(<span class="tok-s">&quo
 <td><a href="security.html">Security</a></td>
 </tr>
 <tr>
-<td><code>WebSocketOptions</code></td>
+<td><code>WebSockets</code></td>
 <td>WebSocket limits and origin policy</td>
 <td><a href="websockets.html">WebSockets</a></td>
 </tr>
@@ -106,22 +106,22 @@ config.<span class="tok-t">AddCustomGlobalHeader</span>(<span class="tok-s">&quo
 <td><a href="static-files.html">Static files</a></td>
 </tr>
 <tr>
-<td><code>SslSettings</code></td>
+<td><code>Ssl</code></td>
 <td>TLS</td>
 <td><a href="tls.html">TLS</a></td>
 </tr>
 <tr>
-<td><code>OpenApiSettings</code></td>
+<td><code>OpenApi</code></td>
 <td>The OpenAPI document and the Swagger page</td>
 <td><a href="openapi.html">OpenAPI</a></td>
 </tr>
 <tr>
-<td><code>GlobalCors</code></td>
+<td><code>Cors</code></td>
 <td>Cross-origin policy</td>
 <td><a href="cors.html">CORS</a></td>
 </tr>
 <tr>
-<td><code>Debug</code></td>
+<td><code>Log</code></td>
 <td>Logging</td>
 <td><a href="troubleshooting.html">Troubleshooting</a></td>
 </tr>
@@ -139,6 +139,7 @@ config.<span class="tok-t">AddCustomGlobalHeader</span>(<span class="tok-s">&quo
 <li><strong>Keys are case-insensitive</strong>: <code>port</code>, <code>Port</code> and <code>PORT</code> are the same key. Unknown keys are ignored.</li>
 <li><strong>Sizes</strong> in the <code>http</code> and <code>upload</code> groups also accept short forms (<code>&quot;maxBodySize&quot;: &quot;2MB&quot;</code>), and both <code>maxBodySize</code> and
 <code>MaxBodySizeBytes</code> work.</li>
+<li><strong>Keys renamed in 0.5</strong> are still read: <code>Debug</code> (now <code>Log</code>), <code>SslSettings</code> (<code>Ssl</code>), <code>GlobalCors</code> (<code>Cors</code>), <code>WebSocketOptions</code> (<code>WebSockets</code>).</li>
 <li><strong>A bad value throws <code>InvalidDataException</code></strong> naming the property that failed; it does not end the process.</li>
 </ul>
 <pre data-lang="JSON"><code>{
@@ -151,10 +152,10 @@ config.<span class="tok-t">AddCustomGlobalHeader</span>(<span class="tok-s">&quo
 </code></pre>
 <div class="markdown-alert markdown-alert-warning">
 <p class="markdown-alert-title"><svg viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
-<p><code>SaveToJson</code> also writes <code>SslSettings.CertificatePassword</code>. Do not commit the file if it contains a password; build the
+<p><code>SaveToJson</code> also writes <code>Ssl.CertificatePassword</code>. Do not commit the file if it contains a password; build the
 configuration in code from your secrets store or environment variables instead. HSB reads no environment variables by itself.</p>
 </div>
-<h2 id="shared-objects-and-global-headers">Shared objects and global headers</h2>
+<h2 id="global-headers">Global headers</h2>
 <ul>
 <li><code>config.AddCustomGlobalHeader(&quot;X-Name&quot;, &quot;value&quot;)</code> adds a header to every response; <code>AddCustomGlobalCookie</code> does the same for a cookie.</li>
 </ul>
@@ -167,7 +168,7 @@ loaded assemblies is registered on every server.</p>
 <nav class="pager" aria-label="Previous and next page"><span></span><a class="next" href="../guides/routing.html"><small>Next</small>Routing</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#in-code">In code</a></li><li class="l2"><a href="#from-a-json-file">From a JSON file</a></li><li class="l2"><a href="#shared-objects-and-global-headers">Shared objects and global headers</a></li><li class="l2"><a href="#several-servers-in-one-process">Several servers in one process</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#in-code">In code</a></li><li class="l2"><a href="#from-a-json-file">From a JSON file</a></li><li class="l2"><a href="#global-headers">Global headers</a></li><li class="l2"><a href="#several-servers-in-one-process">Several servers in one process</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.4.2 · GPL-3.0</span>

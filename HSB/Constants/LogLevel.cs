@@ -1,4 +1,4 @@
-//set the Debugger log level
+//set the Logger log level
 
 namespace HSB.Constants;
 public enum LogLevel

@@ -22,10 +22,10 @@ public sealed class ConfigurationJsonTests : IDisposable
         original.Security.RateLimit.Enabled = true;
         original.Security.RateLimit.PermitLimit = 77;
         original.Security.Headers.Enabled = false;
-        original.WebSocketOptions.MaxMessagesPerSecond = 33;
-        original.WebSocketOptions.AllowAnyOrigin = true;
-        original.SslSettings.SslPort = 9443;
-        original.SslSettings.PortMode = SSL_PORT_MODE.SINGLE_PORT;
+        original.WebSockets.MaxMessagesPerSecond = 33;
+        original.WebSockets.AllowAnyOrigin = true;
+        original.Ssl.SslPort = 9443;
+        original.Ssl.PortMode = SslPortMode.SinglePort;
         original.SaveToJson(path);
 
         var loaded = Configuration.LoadFromJson(path);
@@ -43,10 +43,10 @@ public sealed class ConfigurationJsonTests : IDisposable
         Assert.True(loaded.Security.RateLimit.Enabled);
         Assert.Equal(77, loaded.Security.RateLimit.PermitLimit);
         Assert.False(loaded.Security.Headers.Enabled);
-        Assert.Equal(33, loaded.WebSocketOptions.MaxMessagesPerSecond);
-        Assert.True(loaded.WebSocketOptions.AllowAnyOrigin);
-        Assert.Equal(9443, loaded.SslSettings.SslPort);
-        Assert.Equal(SSL_PORT_MODE.SINGLE_PORT, loaded.SslSettings.PortMode);
+        Assert.Equal(33, loaded.WebSockets.MaxMessagesPerSecond);
+        Assert.True(loaded.WebSockets.AllowAnyOrigin);
+        Assert.Equal(9443, loaded.Ssl.SslPort);
+        Assert.Equal(SslPortMode.SinglePort, loaded.Ssl.PortMode);
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class ConfigurationJsonTests : IDisposable
     {
         new Configuration().SaveToJson(path);
 
-        Assert.Null(Configuration.LoadFromJson(path).GlobalCors);
+        Assert.Null(Configuration.LoadFromJson(path).Cors);
     }
 
     [Fact]
@@ -88,9 +88,9 @@ public sealed class ConfigurationJsonTests : IDisposable
     {
         var config = new Configuration("""{ "allowedOrigins": ["https://a.example"], "allowedMethods": ["GET"] }""");
 
-        Assert.NotNull(config.GlobalCors);
-        Assert.True(config.GlobalCors!.IsOriginAllowed("https://a.example"));
-        Assert.False(config.GlobalCors.IsOriginAllowed("https://b.example"));
+        Assert.NotNull(config.Cors);
+        Assert.True(config.Cors!.IsOriginAllowed("https://a.example"));
+        Assert.False(config.Cors.IsOriginAllowed("https://b.example"));
     }
 
     [Fact]

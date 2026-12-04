@@ -18,7 +18,7 @@ public partial class Request
         {
             //empty request
             Url = "/";
-            Protocol = HttpProtocol.HTTP1_0;
+            Protocol = HttpProtocol.Http10;
             Method = HttpMethod.Get;
             body = "";
             rawBody = [];
@@ -145,7 +145,7 @@ public partial class Request
 
     private void MarkInvalidRequest(string reason, int statusCode = HttpCodes.BAD_REQUEST)
     {
-        config.Debug.WARNING($"Invalid request: {reason}");
+        config.Log.Warning($"Invalid request: {reason}");
         ValidRequest = false;
         IsValidRequest = false;
         InvalidStatusCode = statusCode;

@@ -14,7 +14,7 @@ public partial class Server
             return next();
         }
 
-        _config.Debug.WARNING($"Request from {context.Request.ClientIp} refused by the IP filter ({reason})");
+        _config.Log.Warning($"Request from {context.Request.ClientIp} refused by the IP filter ({reason})");
         if (_config.Security.Headers.Enabled)
         {
             _ = ApplySecurityHeadersAsync(context, static () => ValueTask.CompletedTask);
@@ -30,9 +30,9 @@ public partial class Server
         var permanent = _config.PermanentIpList.Any(ip => ip == clientIp);
         switch (_config.BlockMode)
         {
-            case BLOCK_MODE.NONE:
+            case BlockMode.None:
                 return null;
-            case BLOCK_MODE.BANLIST:
+            case BlockMode.BanList:
                 if (permanent)
                 {
                     return "permanently banned";
@@ -40,7 +40,7 @@ public partial class Server
 
                 // A missing banned_ips.txt means "nobody banned yet".
                 return IpListStore.Contains("./banned_ips.txt", clientIp) ? "banned" : null;
-            case BLOCK_MODE.OKLIST:
+            case BlockMode.AllowList:
                 if (permanent)
                 {
                     return null;

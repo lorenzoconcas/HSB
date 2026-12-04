@@ -1,7 +1,6 @@
 using System.Net;
 using System.Security.Cryptography;
-using HSB.Components.Attributes;
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.Auth;
 using Xunit;
 

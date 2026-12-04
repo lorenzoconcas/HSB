@@ -1,5 +1,5 @@
 ﻿using HSB;
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.Auth;
 using HSB.Utils;
 

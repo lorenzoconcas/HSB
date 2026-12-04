@@ -20,6 +20,11 @@ The complete history is in the [changelog](https://github.com/lorenzoconcas/HSB/
 | Namespaces | `HSB.Modules` (authentication) is now `HSB.Auth` |
 | Start-up | Errors are thrown by `new Server` and `Start()` |
 | Internal members | `Terminal`, the shared objects, the debugging helpers of `Request` and a few others are no longer public; `HSB.Exceptions` is gone. The full list is in the changelog |
+| Attributes | The classes end in `Attribute` (`[Get]` is unchanged; `GetCustomAttribute<Get>()` becomes `<GetAttribute>`) |
+| Namespaces | `HSB.Components.Controller` and `HSB.Components.Attributes` are now `HSB.Routing`; `HSB.OpenApi.models` is `HSB.OpenApi.Models` |
+| Logging | `config.Debug` (`Debugger`) is `config.Log` (`Logger`), with `Error`, `Warning`, `Info`, `Debug` |
+| Configuration | `SslSettings` → `Ssl`, `GlobalCors` → `Cors`, `OpenApiSettings` → `OpenApi`, `WebSocketOptions` → `WebSockets`. Old JSON keys are still read |
+| Enums | `SSL_PORT_MODE.DUAL_PORT` → `SslPortMode.DualPort`, `BLOCK_MODE.OKLIST`/`BANLIST` → `BlockMode.AllowList`/`BanList`, `TLSVersion.TLS_1_2` → `TlsVersion.Tls12`, `HttpProtocol.HTTP1_1` → `HttpProtocol.Http11`, `CookiePriority.LOW` → `CookiePriority.Low`. Numbers in JSON files keep their meaning |
 | Experimental TLS | Removed, with `SslHandler` and `AllowExperimentalHsbTls` |
 | Controllers and handlers | A handler HSB cannot call now stops the server at start-up; see [Checked at start-up](../guides/routing.md#checked-at-start-up). Prefix and route are always joined with one slash and match whole segments; route values are percent-decoded; literal routes win over `:name` ones |
 

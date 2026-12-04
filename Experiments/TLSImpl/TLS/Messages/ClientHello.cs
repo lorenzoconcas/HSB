@@ -9,7 +9,7 @@ public class ClientHello
     private static readonly JsonSerializerOptions jo = new() { WriteIndented = true, IncludeFields = true };
 
 
-    public readonly ProtocolVersion protocolVersion = new(TLSVersion.TLS_1_3);
+    public readonly ProtocolVersion protocolVersion = new(TlsVersion.Tls13);
     public readonly byte[] clientRandom = [];
     public readonly byte[] legacy_session_id_echo = [];
     public readonly byte[] sessionID = [];

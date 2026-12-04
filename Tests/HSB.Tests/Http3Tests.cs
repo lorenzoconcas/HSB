@@ -75,13 +75,13 @@ public sealed class Http3Tests
         {
             var sslPort = TestServer.GetFreePort();
             config.HideBranding = true;
-            config.Debug.Enabled = Environment.GetEnvironmentVariable("HSB_TEST_DEBUG") == "1";
+            config.Log.Enabled = Environment.GetEnvironmentVariable("HSB_TEST_DEBUG") == "1";
             config.Http.Versions = HttpVersions.Http11 | HttpVersions.Http2 | (http3 ? HttpVersions.Http3 : 0);
-            config.SslSettings = new SslConfiguration
+            config.Ssl = new SslConfiguration
             {
                 UseDebugCertificate = true,
                 CheckCertificateRevocation = false,
-                PortMode = SSL_PORT_MODE.DUAL_PORT,
+                PortMode = SslPortMode.DualPort,
                 SslPort = (ushort) sslPort
             };
             config.Get("/hello", (Request req, Response res) => res.Send("hello over " + (req.Headers.GetValueOrDefault("Host", "?"))));
@@ -102,7 +102,7 @@ public sealed class Http3Tests
         });
     }
 
-    private static int SslPortOf(TestServer server) => server.Config.SslSettings.SslPort;
+    private static int SslPortOf(TestServer server) => server.Config.Ssl.SslPort;
 
     private static HttpClient Client(Version version, HttpVersionPolicy policy = HttpVersionPolicy.RequestVersionExact) =>
         new(new SocketsHttpHandler
@@ -387,11 +387,11 @@ public sealed class Http3SecurityTests
             var sslPort = TestServer.GetFreePort();
             config.HideBranding = true;
             config.Http.Versions = HttpVersions.Http11 | HttpVersions.Http3;
-            config.SslSettings = new SslConfiguration
+            config.Ssl = new SslConfiguration
             {
                 UseDebugCertificate = true,
                 CheckCertificateRevocation = false,
-                PortMode = SSL_PORT_MODE.DUAL_PORT,
+                PortMode = SslPortMode.DualPort,
                 SslPort = (ushort) sslPort
             };
             config.Get("/hello", (Request req, Response res) => res.Send("hello"));
@@ -399,7 +399,7 @@ public sealed class Http3SecurityTests
         });
     }
 
-    private static int H3Port(TestServer server) => server.Config.SslSettings.SslPort;
+    private static int H3Port(TestServer server) => server.Config.Ssl.SslPort;
 
     [Http3Fact]
     public async Task ASimpleRequest_ReturnsAStatusAndABody()

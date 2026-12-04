@@ -12,7 +12,7 @@ public class Runner
     {
         SslConfiguration ssl = new()
         {
-            PortMode = HSB.Constants.TLS.SSL_PORT_MODE.DUAL_PORT,
+            PortMode = HSB.Constants.TLS.SslPortMode.DualPort,
             SslPort = 8081,
             UseDebugCertificate = false,
             UpgradeUnsecureRequests = false
@@ -26,8 +26,8 @@ public class Runner
             ListeningMode = IpMode.Ipv4, //valid only if address == "",
             StaticFolderPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "static"),
             //CustomServerName = "Runner powered by HSB",
-            SslSettings = ssl,
-            OpenApiSettings = new OpenApiSettings()
+            Ssl = ssl,
+            OpenApi = new OpenApiSettings()
             {
                 Mode = Mode.SwaggerOnly
             }
@@ -151,16 +151,16 @@ public class Runner
             html += "</tbody></table>";
             var favicon = "<link rel=\"icon\" type=\"image/png\" href=\"/favicon.ico\" />";
 
-            if ((c.SslSettings.IsEnabled() || c.SslSettings.IsDebugModeEnabled()) &&
-                !c.SslSettings.UpgradeUnsecureRequests)
+            if ((c.Ssl.IsEnabled() || c.Ssl.IsDebugModeEnabled()) &&
+                !c.Ssl.UpgradeUnsecureRequests)
             {
                 html += "<hr/>";
                 int port;
                 if (req.IsTls)
                 {
-                    port = c.SslSettings.PortMode == HSB.Constants.TLS.SSL_PORT_MODE.SINGLE_PORT
+                    port = c.Ssl.PortMode == HSB.Constants.TLS.SslPortMode.SinglePort
                         ? c.Port
-                        : c.SslSettings.SslPort;
+                        : c.Ssl.SslPort;
 
                     html += "<script>function ssl(){ return window.location.href.replace('https', 'http').replace('" +
                             port + "', '" + c.Port + "');}</script>";
@@ -170,9 +170,9 @@ public class Runner
                 }
                 else
                 {
-                    port = c.SslSettings.PortMode == HSB.Constants.TLS.SSL_PORT_MODE.SINGLE_PORT
+                    port = c.Ssl.PortMode == HSB.Constants.TLS.SslPortMode.SinglePort
                         ? c.Port
-                        : c.SslSettings.SslPort;
+                        : c.Ssl.SslPort;
 
                     html += "<script>function ssl(){ return window.location.href.replace('http', 'https').replace('" +
                             c.Port + "', '" + port + "');}</script>";

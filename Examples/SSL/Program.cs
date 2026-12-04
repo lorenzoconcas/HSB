@@ -14,7 +14,7 @@ var sslConfig = new SslConfiguration
 Configuration c = new()
 {
     Port = 8080,
-    SslSettings = sslConfig,
+    Ssl = sslConfig,
 };
 
 Console.WriteLine("Starting server with TLS... (OpenSSL required for cert generation)");

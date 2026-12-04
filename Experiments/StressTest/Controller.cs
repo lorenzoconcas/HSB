@@ -1,7 +1,6 @@
 namespace StressTest;
 using HSB;
-using HSB.Components.Attributes;
-using HSB.Components.Controller;
+using HSB.Routing;
 using HSB.Constants;
 using HSB.OpenApi.Attributes;
 [Controller("/TestController")]

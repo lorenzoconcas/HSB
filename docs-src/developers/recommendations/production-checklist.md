@@ -33,8 +33,8 @@ Tick these off before you go live. The ones marked **must** are cheap and preven
 
 ## Information leakage
 
-- [ ] **Must:** `config.Debug.Enabled` is **false** (it shows exception details to clients)
-- [ ] `OpenApiSettings.Mode = Disabled`, or `/openapi.json` and `/api` are protected, if the API is not public
+- [ ] **Must:** `config.Log.Enabled` is **false** (it shows exception details to clients)
+- [ ] `OpenApi.Mode = Disabled`, or `/openapi.json` and `/api` are protected, if the API is not public
 - [ ] `CustomServerName` is empty or generic; error pages do not show versions
 - [ ] The static folder contains only files you intend to publish (no `.git`, `.env`, backups); uploads are stored elsewhere
 
@@ -43,7 +43,7 @@ Tick these off before you go live. The ones marked **must** are cheap and preven
 - [ ] The process runs as an unprivileged user with the right `WorkingDirectory` (relative paths!)
 - [ ] `SIGTERM` stops the server cleanly ([Hosting](../guides/hosting.md#stop-cleanly)) and your orchestrator waits long enough
 - [ ] A cheap `/health` route is monitored
-- [ ] Logs are collected somewhere (HSB writes to the console, and to a file if you set `Debug.logPath`) and contain request ids, not secrets
+- [ ] Logs are collected somewhere (HSB writes to the console, and to a file if you set `Log.LogPath`) and contain request ids, not secrets
 - [ ] You watch `Server.OpenConnections` or the proxy's connection count
 - [ ] .NET and HSB are updated; you read the changelog before upgrading ([Upgrading](../reference/upgrading.md))
 

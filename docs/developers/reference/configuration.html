@@ -51,7 +51,7 @@
 <p>Set on <code>Configuration</code>. Options marked † can only be set from the JSON configuration file.</p>
 <table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>Address</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>The server listening address, ex : &quot;127.0.0.1&quot; or &quot;192.168.1.2&quot; or &quot;&quot; (for any address)</td></tr>
-<tr><td><code>BlockMode</code></td><td><code>BLOCK_MODE</code></td><td><code>NONE</code></td><td>IP filter. <code>OKLIST</code> accepts only the addresses in <code>PermanentIpList</code> and in <code>allowed_ips.txt</code> (nobody else, also when the file is missing); <code>BANLIST</code> refuses the addresses in <code>PermanentIpList</code> and in <code>banned_ips.txt</code>; <code>NONE</code> (default) accepts everyone. Remember that behind a proxy every client has the proxy&#39;s address.</td></tr>
+<tr><td><code>BlockMode</code></td><td><code>BlockMode</code></td><td><code>None</code></td><td>IP filter. <code>AllowList</code> accepts only the addresses in <code>PermanentIpList</code> and in <code>allowed_ips.txt</code> (nobody else, also when the file is missing); <code>BanList</code> refuses the addresses in <code>PermanentIpList</code> and in <code>banned_ips.txt</code>; <code>NONE</code> (default) accepts everyone. Remember that behind a proxy every client has the proxy&#39;s address.</td></tr>
 <tr><td><code>CustomServerName</code></td><td><code>string</code></td><td><code>none</code></td><td>When set, the server will use this name instead of the default one (default is: HSB-#/assembly_version (os_version)) This value will also override the server name inside the error pages</td></tr>
 <tr><td><code>DefaultSessionExpirationTime</code></td><td><code>ulong</code></td><td><code>1.00:00:00 (864000000000 ticks)</code></td><td>How long a session lives, in ticks (default: one day, <code>TimeSpan.FromDays(1).Ticks</code>).</td></tr>
 <tr><td><code>DiscoverControllers</code></td><td><code>bool</code></td><td><code>true</code></td><td>Whether the server serves every class marked <code>[Controller]</code> found in the loaded assemblies (default). Turn it off to serve only the ones given to <code>AddController``1</code>.</td></tr>
@@ -141,7 +141,7 @@
 <tr><td><code>RefillPeriodSeconds</code></td><td><code>int</code></td><td><code>60</code></td><td>Seconds over which PermitLimit tokens are refilled.</td></tr>
 </tbody></table>
 <h2 id="websocket">WebSocketOptions</h2>
-<p><code>config.WebSocketOptions</code>: limits and origin policy of WebSocket connections.</p>
+<p><code>config.WebSockets</code>: limits and origin policy of WebSocket connections.</p>
 <table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>AllowAnyOrigin</code></td><td><code>bool</code></td><td><code>false</code></td><td>Accept browser handshakes from any Origin when no <code>AllowedOrigins</code> list and no global CORS policy is configured. Off by default: without it only same-origin browser handshakes (Origin host == Host header) are accepted, which blocks cross-site WebSocket hijacking of cookie-authenticated sockets. Clients that send no Origin header (non-browser clients) are never affected.</td></tr>
 <tr><td><code>AllowedOrigins</code></td><td><code>string[]</code></td><td><code>empty</code></td><td>Origins accepted for browser handshakes (&quot;*&quot; for any).</td></tr>
@@ -160,7 +160,7 @@
 <tr><td><code>RequireKnownSubProtocol</code></td><td><code>bool</code></td><td><code>false</code></td><td>Refuse handshakes that do not offer a subprotocol from AllowedSubProtocols.</td></tr>
 <tr><td><code>RequireOriginHeader</code></td><td><code>bool</code></td><td><code>false</code></td><td>Refuse handshakes without an Origin header (this excludes non-browser clients).</td></tr>
 <tr><td><code>SuppressExpectedDisconnectErrors</code></td><td><code>bool</code></td><td><code>true</code></td><td>Do not log errors caused by clients that simply went away.</td></tr>
-<tr><td><code>ValidateOriginWithCors</code></td><td><code>bool</code></td><td><code>true</code></td><td>Also check the handshake Origin against Configuration.GlobalCors when one is set.</td></tr>
+<tr><td><code>ValidateOriginWithCors</code></td><td><code>bool</code></td><td><code>true</code></td><td>Also check the handshake Origin against Configuration.Cors when one is set.</td></tr>
 </tbody></table>
 <h2 id="compression">Compression</h2>
 <p><code>config.Compression</code>: gzip and Brotli. Off by default.</p>
@@ -171,19 +171,19 @@
 <tr><td><code>MimeTypes</code></td><td><code>string[]</code></td><td><code>text/*, application/json, application/javascript, application/xml, application/x-ndjson, image/svg+xml</code></td><td>Media types to compress: exact (<code>application/json</code>) or a prefix ending in <code>/*</code> (<code>text/*</code>).</td></tr>
 <tr><td><code>MinSizeBytes</code></td><td><code>int</code></td><td><code>1024 (1 KB)</code></td><td>Bodies smaller than this are sent as they are: the saving does not pay for the CPU.</td></tr>
 </tbody></table>
-<h2 id="ssl">SslSettings</h2>
-<p><code>config.SslSettings</code>: HTTPS.</p>
+<h2 id="ssl">Ssl</h2>
+<p><code>config.Ssl</code>: HTTPS.</p>
 <table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>CheckCertificateRevocation</code></td><td><code>bool</code></td><td><code>true</code></td><td>Check whether the certificate has been revoked.</td></tr>
 <tr><td><code>ClientCertificateRequired</code></td><td><code>bool</code></td><td><code>false</code></td><td>Require clients to present a certificate.</td></tr>
-<tr><td><code>PortMode</code></td><td><code>SSL_PORT_MODE</code></td><td><code>DUAL_PORT</code></td><td>DUAL_PORT: HTTP on Port and HTTPS on SslPort. SINGLE_PORT: HTTPS only, on Port.</td></tr>
-<tr><td><code>SslPort</code></td><td><code>ushort</code></td><td><code>8443</code></td><td>Port for HTTPS when PortMode is DUAL_PORT.</td></tr>
+<tr><td><code>PortMode</code></td><td><code>SslPortMode</code></td><td><code>DualPort</code></td><td>DualPort: HTTP on Port and HTTPS on SslPort. SinglePort: HTTPS only, on Port.</td></tr>
+<tr><td><code>SslPort</code></td><td><code>ushort</code></td><td><code>8443</code></td><td>Port for HTTPS when PortMode is DualPort.</td></tr>
 <tr><td><code>UpgradeUnsecureRequests</code></td><td><code>bool</code></td><td><code>true</code></td><td>Redirect plain HTTP requests to the HTTPS address.</td></tr>
 <tr><td><code>UseDebugCertificate</code></td><td><code>bool</code></td><td><code>false</code></td><td>When set, a developer certificate valid only for 1 month and for localhost will be created (if doesn&#39;t exist or is expired) and used. OpenSSL is required to use this feature.</td></tr>
 <tr><td><code>ValidateClientCertificate</code></td><td><code>bool</code></td><td><code>true</code></td><td>Validate the certificate a client presents.</td></tr>
 </tbody></table>
 <h2 id="openapi">OpenApiSettings</h2>
-<p><code>config.OpenApiSettings</code>: the generated API description.</p>
+<p><code>config.OpenApi</code>: the generated API description.</p>
 <table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>FilePath</code></td><td><code>string</code></td><td><code>&quot;openapi.json&quot;</code></td><td>Path of the openapi.json file. This is the path on disk where the file will be saved</td></tr>
 <tr><td><code>Mode</code></td><td><code>Mode</code></td><td><code>Full</code></td><td>Set OpenApi mode. This determines how and if the OpenAPI documentation will be generated and served.</td></tr>
@@ -206,7 +206,7 @@
 <nav class="pager" aria-label="Previous and next page"><span></span><a class="next" href="../reference/http-behavior.html"><small>Next</small>HTTP behaviour</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#general">General</a></li><li class="l2"><a href="#http">Http</a></li><li class="l2"><a href="#upload">Upload</a></li><li class="l2"><a href="#security-headers">Security.Headers</a></li><li class="l2"><a href="#security-validation">Security.Validation</a></li><li class="l2"><a href="#security-ratelimit">Security.RateLimit</a></li><li class="l2"><a href="#websocket">WebSocketOptions</a></li><li class="l2"><a href="#compression">Compression</a></li><li class="l2"><a href="#ssl">SslSettings</a></li><li class="l2"><a href="#openapi">OpenApiSettings</a></li><li class="l2"><a href="#authentication">Authentication</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#general">General</a></li><li class="l2"><a href="#http">Http</a></li><li class="l2"><a href="#upload">Upload</a></li><li class="l2"><a href="#security-headers">Security.Headers</a></li><li class="l2"><a href="#security-validation">Security.Validation</a></li><li class="l2"><a href="#security-ratelimit">Security.RateLimit</a></li><li class="l2"><a href="#websocket">WebSocketOptions</a></li><li class="l2"><a href="#compression">Compression</a></li><li class="l2"><a href="#ssl">Ssl</a></li><li class="l2"><a href="#openapi">OpenApiSettings</a></li><li class="l2"><a href="#authentication">Authentication</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.4.2 · GPL-3.0</span>

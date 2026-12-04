@@ -34,7 +34,7 @@ internal class Error(Response res, Configuration config, string errorMessage, in
         {
             case >= 500 and <= 599:
             {
-                if (debugMode || config.Debug.Enabled)
+                if (debugMode || config.Log.Enabled)
                     content = GetStacktracePage();
                 else content = Get5XxPage();
 
@@ -57,7 +57,7 @@ internal class Error(Response res, Configuration config, string errorMessage, in
     /// </summary>
     private string BuildSafeMessage()
     {
-        if (errorCode >= 500 && !config.Debug.Enabled)
+        if (errorCode >= 500 && !config.Log.Enabled)
         {
             return "An internal error occurred while elaborating the request";
         }

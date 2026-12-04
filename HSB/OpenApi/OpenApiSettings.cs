@@ -1,4 +1,4 @@
-using HSB.OpenApi.models;
+using HSB.OpenApi.Models;
 
 namespace HSB.OpenApi;
 

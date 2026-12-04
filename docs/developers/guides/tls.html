@@ -46,9 +46,9 @@
 <p class="crumbs"><a href="../index.html">Developers</a> › Guides</p>
 <h1 id="tls-and-https">TLS and HTTPS</h1>
 <p>HSB can serve HTTPS itself, using the TLS implementation of .NET, or you can terminate TLS in a reverse proxy.</p>
-<pre data-lang="C#"><code>config.<span class="tok-t">SslSettings</span> = <span class="tok-k">new</span> <span class="tok-t">SslConfiguration</span>(<span class="tok-s">&quot;certificate.p12&quot;</span>, <span class="tok-s">&quot;password&quot;</span>)
+<pre data-lang="C#"><code>config.<span class="tok-t">Ssl</span> = <span class="tok-k">new</span> <span class="tok-t">SslConfiguration</span>(<span class="tok-s">&quot;certificate.p12&quot;</span>, <span class="tok-s">&quot;password&quot;</span>)
 {
-    <span class="tok-t">PortMode</span> = <span class="tok-t">SSL_PORT_MODE</span>.<span class="tok-t">DUAL_PORT</span>,   <span class="tok-c">// HTTP on Port, HTTPS on SslPort</span>
+    <span class="tok-t">PortMode</span> = <span class="tok-t">SslPortMode</span>.<span class="tok-t">DualPort</span>,   <span class="tok-c">// HTTP on Port, HTTPS on SslPort</span>
     <span class="tok-t">SslPort</span> = <span class="tok-n">8443</span>,
     <span class="tok-t">UpgradeUnsecureRequests</span> = <span class="tok-k">true</span>        <span class="tok-c">// redirect plain HTTP requests to HTTPS</span>
 };
@@ -67,7 +67,7 @@
 </tr>
 <tr>
 <td><code>PortMode</code></td>
-<td><code>DUAL_PORT</code>: HTTP on <code>Port</code> and HTTPS on <code>SslPort</code>. <code>SINGLE_PORT</code>: HTTPS only on <code>Port</code></td>
+<td><code>DualPort</code>: HTTP on <code>Port</code> and HTTPS on <code>SslPort</code>. <code>SinglePort</code>: HTTPS only on <code>Port</code></td>
 </tr>
 <tr>
 <td><code>UpgradeUnsecureRequests</code></td>

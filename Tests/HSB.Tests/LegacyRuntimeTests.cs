@@ -150,7 +150,7 @@ public class LegacyRuntimeTests
             "logPath": "",
             "logLevel": 3
           },
-          "SslSettings": {
+          "Ssl": {
             "SslPort": 8443,
             "PortMode": 0,
             "UpgradeUnsecureRequests": false,
@@ -159,7 +159,7 @@ public class LegacyRuntimeTests
             "CheckCertificateRevocation": false,
             "ValidateClientCertificate": false,
             "ClientCertificateRequired": false,
-            "TLSVersions": []
+            "TlsVersions": []
           },
           "RequestMaxSize": 1024,
           "BlockMode": 0,
@@ -205,7 +205,7 @@ public class LegacyRuntimeTests
         using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         var configuration = new HSB.Configuration
         {
-            Debug = new HSB.Debugger(false, false)
+            Log = new HSB.Logger(false, false)
         };
         var rawRequest = Encoding.UTF8.GetBytes(
             "POST /upload HTTP/1.1\r\n" +

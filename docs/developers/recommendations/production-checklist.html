@@ -70,8 +70,8 @@
 </ul>
 <h2 id="information-leakage">Information leakage</h2>
 <ul class="contains-task-list">
-<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <strong>Must:</strong> <code>config.Debug.Enabled</code> is <strong>false</strong> (it shows exception details to clients)</li>
-<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>OpenApiSettings.Mode = Disabled</code>, or <code>/openapi.json</code> and <code>/api</code> are protected, if the API is not public</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <strong>Must:</strong> <code>config.Log.Enabled</code> is <strong>false</strong> (it shows exception details to clients)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>OpenApi.Mode = Disabled</code>, or <code>/openapi.json</code> and <code>/api</code> are protected, if the API is not public</li>
 <li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>CustomServerName</code> is empty or generic; error pages do not show versions</li>
 <li class="task-list-item"><input disabled="disabled" type="checkbox" /> The static folder contains only files you intend to publish (no <code>.git</code>, <code>.env</code>, backups); uploads are stored elsewhere</li>
 </ul>
@@ -80,7 +80,7 @@
 <li class="task-list-item"><input disabled="disabled" type="checkbox" /> The process runs as an unprivileged user with the right <code>WorkingDirectory</code> (relative paths!)</li>
 <li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>SIGTERM</code> stops the server cleanly (<a href="../guides/hosting.html#stop-cleanly">Hosting</a>) and your orchestrator waits long enough</li>
 <li class="task-list-item"><input disabled="disabled" type="checkbox" /> A cheap <code>/health</code> route is monitored</li>
-<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Logs are collected somewhere (HSB writes to the console, and to a file if you set <code>Debug.logPath</code>) and contain request ids, not secrets</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Logs are collected somewhere (HSB writes to the console, and to a file if you set <code>Log.LogPath</code>) and contain request ids, not secrets</li>
 <li class="task-list-item"><input disabled="disabled" type="checkbox" /> You watch <code>Server.OpenConnections</code> or the proxy's connection count</li>
 <li class="task-list-item"><input disabled="disabled" type="checkbox" /> .NET and HSB are updated; you read the changelog before upgrading (<a href="../reference/upgrading.html">Upgrading</a>)</li>
 </ul>

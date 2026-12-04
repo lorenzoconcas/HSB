@@ -71,7 +71,7 @@ internal class PageBuilder(string title)
     public static string GetFooterString(Configuration c)
     {
         // The exact version is only shown when debugging: it tells an attacker which known issues apply.
-        var version = c.Debug.Enabled
+        var version = c.Log.Enabled
             ? $" v{Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "1.0.0"}"
             : "";
         return c.CustomServerName ??

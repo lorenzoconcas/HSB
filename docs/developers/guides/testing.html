@@ -79,7 +79,7 @@ keep-alive connections and WebSockets at once; <code>StopAsync(timeout)</code> w
 server in the process. Use distinct paths in test controllers.</li>
 <li><strong>Raw requests</strong> are useful to test edge cases (malformed heads, pipelining, <code>Expect</code>): open a <code>TcpClient</code> and write the bytes yourself.
 HSB's own tests do this, see <code>Tests/HSB.Tests</code> in the repository for ready-made helpers (<code>TestServer</code>, <code>HttpTestClient</code>, <code>RawWsClient</code>).</li>
-<li>Set <code>config.HideBranding = true</code> to keep the test output clean, and <code>config.Debug.Enabled = true</code> to see what the server logs.</li>
+<li>Set <code>config.HideBranding = true</code> to keep the test output clean, and <code>config.Log.Enabled = true</code> to see what the server logs.</li>
 </ul>
 
 <p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/guides/testing.md" rel="noopener">Edit this page on GitHub</a></p>

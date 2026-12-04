@@ -51,20 +51,20 @@
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>SslConfiguration()</code></td><td></td></tr>
 <tr><td><code>SslConfiguration(string certificatePath, string certificatePassword)</code></td><td></td></tr>
-<tr><td><code>SslConfiguration(string certificatePath, string certificatePassword, List&lt;TLSVersion&gt; tlsVersions, bool checkCertificateRevocation = true, bool validateClientCertificate = false, bool clientCertificateRequired = false)</code></td><td></td></tr>
+<tr><td><code>SslConfiguration(string certificatePath, string certificatePassword, List&lt;TlsVersion&gt; tlsVersions, bool checkCertificateRevocation = true, bool validateClientCertificate = false, bool clientCertificateRequired = false)</code></td><td></td></tr>
 </tbody></table>
 <h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>bool CheckCertificateRevocation { get; set; }</code></td><td>Check whether the certificate has been revoked.</td></tr>
 <tr><td><code>bool ClientCertificateRequired { get; set; }</code></td><td>Require clients to present a certificate.</td></tr>
-<tr><td><code>ushort SslPort { get; set; }</code></td><td>Port for HTTPS when PortMode is DUAL_PORT.</td></tr>
+<tr><td><code>ushort SslPort { get; set; }</code></td><td>Port for HTTPS when PortMode is DualPort.</td></tr>
 <tr><td><code>bool UpgradeUnsecureRequests { get; set; }</code></td><td>Redirect plain HTTP requests to the HTTPS address.</td></tr>
 <tr><td><code>bool UseDebugCertificate { get; set; }</code></td><td>When set, a developer certificate valid only for 1 month and for localhost will be created (if doesn&#39;t exist or is expired) and used. OpenSSL is required to use this feature.</td></tr>
 <tr><td><code>bool ValidateClientCertificate { get; set; }</code></td><td>Validate the certificate a client presents.</td></tr>
 </tbody></table>
 <h2 id="fields">Fields</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>SSL_PORT_MODE PortMode</code></td><td>DUAL_PORT: HTTP on Port and HTTPS on SslPort. SINGLE_PORT: HTTPS only, on Port.</td></tr>
+<tr><td><code>SslPortMode PortMode</code></td><td>DualPort: HTTP on Port and HTTPS on SslPort. SinglePort: HTTPS only, on Port.</td></tr>
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
@@ -74,7 +74,7 @@
 <tr><td><code>void SetCertificatePassword(string password)</code></td><td>Sets the certificate password<ul><li><code>password</code>: </li></ul></td></tr>
 </tbody></table>
 
-<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.SessionManager.html"><small>Previous</small>SessionManager</a><a class="next" href="../api/HSB.Constants.TLS.SSL_PORT_MODE.html"><small>Next</small>SSL_PORT_MODE</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.SessionManager.html"><small>Previous</small>SessionManager</a><a class="next" href="../api/HSB.Constants.TLS.SslPortMode.html"><small>Next</small>SslPortMode</a></nav>
 </article>
 </main>
 <aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li><li class="l2"><a href="#fields">Fields</a></li><li class="l2"><a href="#methods">Methods</a></li></ul></aside>

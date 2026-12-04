@@ -22,12 +22,12 @@ The groups of options:
 | `Http` | Limits, timeouts, keep-alive | [HTTP options](../reference/configuration.md#http) |
 | `Upload` | Multipart limits and the temp folder | [Upload options](../reference/configuration.md#upload) |
 | `Security` | Response headers, request validation, rate limiting | [Security](security.md) |
-| `WebSocketOptions` | WebSocket limits and origin policy | [WebSockets](websockets.md) |
+| `WebSockets` | WebSocket limits and origin policy | [WebSockets](websockets.md) |
 | `Compression` | gzip / Brotli | [Static files](static-files.md) |
-| `SslSettings` | TLS | [TLS](tls.md) |
-| `OpenApiSettings` | The OpenAPI document and the Swagger page | [OpenAPI](openapi.md) |
-| `GlobalCors` | Cross-origin policy | [CORS](cors.md) |
-| `Debug` | Logging | [Troubleshooting](troubleshooting.md) |
+| `Ssl` | TLS | [TLS](tls.md) |
+| `OpenApi` | The OpenAPI document and the Swagger page | [OpenAPI](openapi.md) |
+| `Cors` | Cross-origin policy | [CORS](cors.md) |
+| `Log` | Logging | [Troubleshooting](troubleshooting.md) |
 
 ## From a JSON file
 
@@ -39,6 +39,7 @@ The groups of options:
 * **Keys are case-insensitive**: `port`, `Port` and `PORT` are the same key. Unknown keys are ignored.
 * **Sizes** in the `http` and `upload` groups also accept short forms (`"maxBodySize": "2MB"`), and both `maxBodySize` and
   `MaxBodySizeBytes` work.
+* **Keys renamed in 0.5** are still read: `Debug` (now `Log`), `SslSettings` (`Ssl`), `GlobalCors` (`Cors`), `WebSocketOptions` (`WebSockets`).
 * **A bad value throws `InvalidDataException`** naming the property that failed; it does not end the process.
 
 ```json
@@ -52,10 +53,10 @@ The groups of options:
 ```
 
 > [!WARNING]
-> `SaveToJson` also writes `SslSettings.CertificatePassword`. Do not commit the file if it contains a password; build the
+> `SaveToJson` also writes `Ssl.CertificatePassword`. Do not commit the file if it contains a password; build the
 > configuration in code from your secrets store or environment variables instead. HSB reads no environment variables by itself.
 
-## Shared objects and global headers
+## Global headers
 
 * `config.AddCustomGlobalHeader("X-Name", "value")` adds a header to every response; `AddCustomGlobalCookie` does the same for a cookie.
 

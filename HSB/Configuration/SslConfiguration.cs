@@ -208,15 +208,10 @@ public class SslConfiguration
             startInfo.Arguments = $"version";
         }
 
-        var process = new Process
-        {
-            StartInfo = startInfo
-        };
-
+        int exitCode;
         try
         {
-            process.Start();
-            process.WaitForExit();
+            exitCode = RunTool(startInfo, TimeSpan.FromSeconds(30));
         }
         catch
         {
@@ -224,15 +219,52 @@ public class SslConfiguration
             return false;
         }
 
-        if (process.ExitCode != 0)
+        if (exitCode != 0)
         {
-            Terminal.Error($"❌ Openssl is not installed, cannot continue ({process.ExitCode})", true);
+            Terminal.Error($"❌ Openssl is not installed, cannot continue ({exitCode})", true);
             return false;
         }
 
         Terminal.Debug("Openssl is installed", true);
 
         return true;
+    }
+
+
+    /// <summary>
+    /// Runs an external program and returns its exit code, or -1 if it was stopped because it took longer than
+    /// <paramref name="timeout"/>. Redirected output is read while the program runs: a program that fills an unread pipe
+    /// waits for the reader forever.
+    /// </summary>
+    internal static int RunTool(ProcessStartInfo startInfo, TimeSpan timeout)
+    {
+        using var process = new Process {StartInfo = startInfo};
+        process.Start();
+        if (startInfo.RedirectStandardOutput)
+        {
+            _ = process.StandardOutput.BaseStream.CopyToAsync(Stream.Null);
+        }
+
+        if (startInfo.RedirectStandardError)
+        {
+            _ = process.StandardError.BaseStream.CopyToAsync(Stream.Null);
+        }
+
+        if (process.WaitForExit(timeout))
+        {
+            return process.ExitCode;
+        }
+
+        try
+        {
+            process.Kill(entireProcessTree: true);
+        }
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            // it ended in the meantime
+        }
+
+        return -1;
     }
 
 
@@ -316,22 +348,12 @@ public class SslConfiguration
             $"-passout pass:\"{DebugCertPassword}\""
         ];
 
-        Process process;
-
         foreach (var arg in commands)
         {
             //set the command argument
             startInfo.Arguments = arg;
 
-            process = new()
-            {
-                StartInfo = startInfo
-            };
-
-            process.Start();
-            process.WaitForExit();
-
-            if (process.ExitCode != 0)
+            if (RunTool(startInfo, TimeSpan.FromMinutes(2)) != 0)
             {
                 Terminal.Warning($"Openssl error, certificate has not been created", true);
                 return false;

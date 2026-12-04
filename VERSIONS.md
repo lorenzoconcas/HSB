@@ -8,6 +8,8 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 - Controller registration can be chosen per server: `config.DiscoverControllers`, `config.AddController<T>()`, `[Controller(AutoDiscover = false)]`. Disposable controllers are disposed after the request; minimal handlers can take `Configuration` and `[NamedParameter]` values.
 - Streaming request bodies: a route marked `[StreamBody]` (optionally with `MaxBytes`) reads from `Request.BodyStream` as the data arrives, after middleware and authentication have run, with a delayed `100 Continue`. It works on HTTP/1.1, HTTP/2 and HTTP/3: on the multiplexed protocols the client gets new flow-control credit only as the handler reads.
 ### Fixed
+- HTTP/3: two control or QPACK streams arriving together could both be accepted instead of closing the connection.
+- Creating the debug certificate could hang forever: the output of `openssl` was redirected but never read, so once it filled the pipe (a few KB, easily reached on Windows) neither side went on.
 - Controllers: `[NamedParameter]` together with a `Request` or `Response` parameter always answered `500`, as did a missing optional value, a value that did not parse (now `400`) and every `body: true` parameter. Decimal values depended on the culture of the machine.
 - Controllers: `[Controller(..., enabled: false)]` was served anyway; a method with two route attributes stopped the server; a controller under `/` or with a route not starting with `/` was not reachable; two controllers sharing a prefix could hide each other; a prefix matched in the middle of a segment.
 - Several servers starting at once with `UseDebugCertificate` could fail while one was creating the certificate another was reading.

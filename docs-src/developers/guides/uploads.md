@@ -38,7 +38,10 @@ the route `[StreamBody]` and read `req.BodyStream` yourself:
 * If you answer without reading everything, the response is delivered and the connection is then closed.
 * `Upload.MaxConcurrentUploads` and the other `Upload` limits do not apply: they belong to multipart parsing. Limit concurrency yourself
   if the route needs it.
-* **HTTP/2 and HTTP/3:** the same code works, but for now the body is still received whole before the handler runs, within
+* **HTTP/2:** the body is streamed too. The client only gets more flow-control credit as you read, so a slow handler slows the upload
+  instead of filling memory: at most `Http2.InitialStreamWindowSizeBytes` per request and `Http2.ConnectionWindowSizeBytes` per connection are
+  buffered. Streams of one connection share the latter, so several uploads left unread hold the others back.
+* **HTTP/3:** the same code works, but for now the body is still received whole before the handler runs, within
   `Http.MaxBodySizeBytes`.
 
 ## Limits

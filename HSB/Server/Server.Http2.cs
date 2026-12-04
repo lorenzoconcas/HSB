@@ -46,7 +46,7 @@ public partial class Server
 
         var connection = new Http2Connection(transport, _config.Http,
             (request, responseTransport) => ServeMultiplexedRequestAsync(request, responseTransport, socket, socket.RemoteEndPoint, sslMode),
-            _shutdown.Token, prefaceConsumed);
+            _shutdown.Token, prefaceConsumed, StreamedBodyLimit);
         await connection.RunAsync();
         return true;
     }
@@ -89,7 +89,8 @@ public partial class Server
     internal async Task ServeMultiplexedRequestAsync(Http2Request h2, StreamResponseTransport responseTransport, Socket? socket,
         EndPoint? remoteEndPoint, bool sslMode)
     {
-        using var requestTransport = new SyntheticRequestTransport(socket, remoteEndPoint, BuildHttp11Request(h2), responseTransport);
+        using var requestTransport = new SyntheticRequestTransport(socket, remoteEndPoint, BuildHttp11Request(h2), responseTransport)
+            {LiveBody = h2.LiveBody};
         RequestEnvelope? envelope = null;
         Request? req = null;
         try
@@ -135,6 +136,12 @@ public partial class Server
         }
     }
 
+    /// <summary>The body limit of the route a request head addresses when that route streams its body, otherwise null.</summary>
+    private long? StreamedBodyLimit(string method, string target) =>
+        FindStreamBody(method, target) is { } streaming
+            ? streaming.MaxBytes > 0 ? streaming.MaxBytes : _config.Http.MaxBodySizeBytes
+            : null;
+
     /// <summary>The HTTP/1.1 form of an HTTP/2 request, so the whole existing pipeline (limits, parsing, routing) applies unchanged.</summary>
     private static byte[] BuildHttp11Request(Http2Request request)
     {
@@ -146,7 +153,14 @@ public partial class Server
             head.Append(name).Append(": ").Append(value).Append("\r\n");
         }
 
-        if (request.Body.Length > 0 || request.Method is "POST" or "PUT" or "PATCH")
+        if (request.LiveBody != null)
+        {
+            if (request.LiveBody.DeclaredLength is { } declared)
+            {
+                head.Append("Content-Length: ").Append(declared).Append("\r\n");
+            }
+        }
+        else if (request.Body.Length > 0 || request.Method is "POST" or "PUT" or "PATCH")
         {
             head.Append("Content-Length: ").Append(request.Body.Length).Append("\r\n");
         }
@@ -166,6 +180,9 @@ internal sealed class SyntheticRequestTransport(Socket? socket, EndPoint? remote
     private int offset;
 
     public Socket? Socket => socket;
+
+    /// <summary>The body of a streamed request, still arriving; <c>request</c> then holds the head only.</summary>
+    public StreamedBodyPipe? LiveBody { get; init; }
     public EndPoint? RemoteEndPoint => remoteEndPoint;
 
     public ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)

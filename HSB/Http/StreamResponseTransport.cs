@@ -15,6 +15,9 @@ internal interface IStreamResponseSink
     Task SendHeadersAsync(IReadOnlyList<(string Name, string Value)> headers, bool endStream);
     Task SendDataAsync(ReadOnlyMemory<byte> data, bool endStream);
 
+    /// <summary>Tells a peer that waits for it to send the request body.</summary>
+    Task SendContinueAsync() => Task.CompletedTask;
+
     /// <summary>Abandons the stream because the response cannot be completed.</summary>
     Task ResetAsync();
 
@@ -232,7 +235,13 @@ internal sealed class StreamResponseTransport : IResponseTransport
 
         if (status is >= 100 and < 200)
         {
-            return; // interim responses (100 Continue) have no meaning here: the next head is the real one
+            // Only "100 Continue" is passed on, and only while a body is still expected; the next head is the real one.
+            if (status == 100 && !sink.RequestEnded)
+            {
+                await sink.SendContinueAsync();
+            }
+
+            return;
         }
 
         var headers = new List<(string Name, string Value)> { (":status", status.ToString()) };

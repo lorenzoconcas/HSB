@@ -50,6 +50,14 @@ public partial class Server
         }
 
         var headInfo = requestReadResult.Head;
+        if (transport is SyntheticRequestTransport {LiveBody: { } liveBody})
+        {
+            // HTTP/2 and HTTP/3 already resolved the route and its limit; the head carries no body
+            requestReadResult.Dispose();
+            var body = new StreamedRequestBody(liveBody, transport, headInfo.ExpectContinue, ownsConnection: false);
+            return new RequestEnvelope(requestReadResult.HeaderBytes, [], null, null) {StreamedBody = body};
+        }
+
         var hasRequestBody = headInfo.HasChunkedTransferEncoding || headInfo.ContentLength is > 0;
         var streaming = hasRequestBody ? FindStreamBody(requestReadResult.HeaderBytes) : null;
         var maxBodySize = streaming is {MaxBytes: > 0} ? streaming.MaxBytes : _config.Http.MaxBodySizeBytes;

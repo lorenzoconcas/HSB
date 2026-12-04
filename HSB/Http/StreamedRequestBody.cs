@@ -24,6 +24,7 @@ internal sealed class StreamedRequestBody(Stream framed, ITransportConnection tr
     {
         RequestBodyStream fixedLength => fixedLength.IsComplete,
         ChunkedRequestBodyStream chunked => chunked.IsComplete,
+        StreamedBodyPipe pipe => pipe.IsComplete,
         _ => true
     };
 
@@ -38,7 +39,7 @@ internal sealed class StreamedRequestBody(Stream framed, ITransportConnection tr
     public override bool CanRead => !closed;
     public override bool CanSeek => false;
     public override bool CanWrite => false;
-    public override long Length => framed is RequestBodyStream ? framed.Length : throw new NotSupportedException("The length of a chunked body is not known in advance");
+    public override long Length => framed is RequestBodyStream or StreamedBodyPipe {DeclaredLength: not null} ? framed.Length : throw new NotSupportedException("The length of a chunked body is not known in advance");
 
     public override long Position
     {

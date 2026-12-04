@@ -1,17 +1,22 @@
 using System.Buffers.Binary;
 using System.Net.Sockets;
 using System.Text;
+using HSB.Constants;
 
 namespace HSB.Http.Http2;
 
-/// <summary>A request as received on an HTTP/2 stream, already validated and with its body fully buffered.</summary>
+/// <summary>
+/// A request as received on an HTTP/2 or HTTP/3 stream, already validated. The body is either complete in
+/// <paramref name="Body"/> or, for routes that stream it, still arriving through <paramref name="LiveBody"/>.
+/// </summary>
 internal sealed record Http2Request(
     string Method,
     string Scheme,
     string Authority,
     string Path,
     IReadOnlyList<(string Name, string Value)> Headers,
-    byte[] Body);
+    byte[] Body,
+    StreamedBodyPipe? LiveBody = null);
 
 internal sealed class Http2Stream(int id, long sendWindow, long receiveWindow)
 {
@@ -24,6 +29,12 @@ internal sealed class Http2Stream(int id, long sendWindow, long receiveWindow)
 
     public List<(string Name, string Value)>? RequestHeaders;
     public MemoryStream Body { get; } = new();
+
+    /// <summary>Set when the route streams its body: the data goes here instead of <see cref="Body"/>.</summary>
+    public StreamedBodyPipe? Pipe;
+
+    public long PipeLimit;
+    public long ReceivedBytes;
     public long? DeclaredLength;
     public bool EndStreamReceived;
     public bool Dispatched;
@@ -38,7 +49,7 @@ internal sealed class Http2Stream(int id, long sendWindow, long receiveWindow)
 /// <summary>
 /// One HTTP/2 connection (RFC 9113): frame parsing, the stream state machine, flow control and the protections
 /// against the known attacks (Rapid Reset, CONTINUATION flood, SETTINGS/PING/PRIORITY floods). Requests are handed to
-/// the supplied handler once complete; responses are written through <see cref="StreamResponseTransport"/>.
+/// the supplied handler once complete (at once, for routes that stream their body); responses are written through <see cref="StreamResponseTransport"/>.
 /// </summary>
 internal sealed class Http2Connection
 {
@@ -62,7 +73,9 @@ internal sealed class Http2Connection
     private TaskCompletionSource windowSignal = NewSignal();
 
     private long connectionSendWindow = 65535;
-    private long connectionReceiveWindow;
+    private long connectionReceiveWindow; // guarded by flowLock, like the two stream windows
+    private long heldBodyBytes;           // streamed bytes received and not yet read by a handler; guarded by flowLock
+    private readonly Func<string, string, long?>? streamedBodyLimit;
     private int peerMaxFrameSize = 16384;
     private int peerInitialWindow = 65535;
     private int lastClientStream;
@@ -82,8 +95,9 @@ internal sealed class Http2Connection
     private bool pendingRefused;
 
     public Http2Connection(ITransportConnection transport, HttpOptions http, Func<Http2Request, StreamResponseTransport, Task> handler,
-        CancellationToken shutdown, bool prefaceConsumed = false)
+        CancellationToken shutdown, bool prefaceConsumed = false, Func<string, string, long?>? streamedBodyLimit = null)
     {
+        this.streamedBodyLimit = streamedBodyLimit;
         this.transport = transport;
         this.http = http;
         options = http.Http2;
@@ -142,6 +156,7 @@ internal sealed class Http2Connection
             foreach (var stream in remaining)
             {
                 stream.Reset = true;
+                DropBody(stream, "the connection was closed");
                 try { stream.Cancellation.Cancel(); } catch (ObjectDisposedException) { }
             }
 
@@ -550,7 +565,9 @@ internal sealed class Http2Connection
         if (stream != null)
         {
             stream.Reset = true;
+            DropBody(stream, "the client reset the stream");
             try { stream.Cancellation.Cancel(); } catch (ObjectDisposedException) { }
+            await ReplenishConnectionAsync();
             if (!stream.Dispatched)
             {
                 ReleaseStream(stream);
@@ -559,8 +576,6 @@ internal sealed class Http2Connection
             SignalWindow();
             OnStreamRemoved();
         }
-
-        await Task.CompletedTask;
     }
 
     private async Task HandleHeadersAsync(Http2Frame frame)
@@ -735,6 +750,68 @@ internal sealed class Http2Connection
         {
             await EndRequestAsync(stream);
         }
+        else
+        {
+            await TryStartStreamedRequestAsync(stream);
+        }
+    }
+
+    /// <summary>A route that streams its body starts as soon as the headers are in.</summary>
+    private async Task TryStartStreamedRequestAsync(Http2Stream stream)
+    {
+        var head = Http2RequestValidator.Build(stream.RequestHeaders!, []);
+        if (streamedBodyLimit?.Invoke(head.Method, head.Path) is not { } limit)
+        {
+            return;
+        }
+
+        if (stream.DeclaredLength > limit)
+        {
+            stream.Rejected = true;
+            await RejectTooLargeAsync(stream);
+            return;
+        }
+
+        stream.PipeLimit = limit;
+        stream.Pipe = new StreamedBodyPipe(stream.DeclaredLength, TimeSpan.FromSeconds(http.BodyReadTimeoutSeconds),
+            count => BodyConsumedAsync(stream, count));
+        stream.Dispatched = true;
+        var request = head with {LiveBody = stream.Pipe};
+        _ = Task.Run(() => RunHandlerAsync(stream, request));
+    }
+
+    /// <summary>A handler took bytes of a streamed body: the peer may now send as many again.</summary>
+    private async ValueTask BodyConsumedAsync(Http2Stream stream, int count)
+    {
+        lock (flowLock)
+        {
+            heldBodyBytes -= count;
+        }
+
+        try
+        {
+            await ReplenishConnectionAsync();
+            await ReplenishStreamAsync(stream);
+        }
+        catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException or SocketException)
+        {
+            // the connection is going away: the next read reports it
+        }
+    }
+
+    /// <summary>Makes pending and future reads of a streamed body fail, and forgets what was buffered.</summary>
+    private void DropBody(Http2Stream stream, string reason, HttpRequestRejectedException? failure = null)
+    {
+        if (stream.Pipe == null)
+        {
+            return;
+        }
+
+        var dropped = stream.Pipe.Fail(failure ?? HttpRequestRejectedException.BadRequest($"The request body was cut short: {reason}"));
+        lock (flowLock)
+        {
+            heldBodyBytes -= dropped;
+        }
     }
 
     private async Task HandleDataAsync(Http2Frame frame)
@@ -775,10 +852,13 @@ internal sealed class Http2Connection
             CountControlFrame(); // empty DATA frames are a flood vector
         }
 
-        connectionReceiveWindow -= flowLength;
-        if (connectionReceiveWindow < 0)
+        lock (flowLock)
         {
-            throw new Http2ConnectionException(Http2Error.FlowControlError, "connection receive window exceeded");
+            connectionReceiveWindow -= flowLength;
+            if (connectionReceiveWindow < 0)
+            {
+                throw new Http2ConnectionException(Http2Error.FlowControlError, "connection receive window exceeded");
+            }
         }
 
         Http2Stream? stream;
@@ -801,11 +881,23 @@ internal sealed class Http2Connection
             return;
         }
 
-        stream.ReceiveWindow -= flowLength;
-        if (stream.ReceiveWindow < 0)
+        bool streamOverrun;
+        lock (flowLock)
+        {
+            stream.ReceiveWindow -= flowLength;
+            streamOverrun = stream.ReceiveWindow < 0;
+        }
+
+        if (streamOverrun)
         {
             await ReplenishConnectionAsync();
             await AbortStreamAsync(stream, Http2Error.FlowControlError);
+            return;
+        }
+
+        if (stream.Pipe != null)
+        {
+            await HandleStreamedDataAsync(stream, frame, data.ToArray());
             return;
         }
 
@@ -835,11 +927,9 @@ internal sealed class Http2Connection
         }
 
         await ReplenishConnectionAsync();
-        if (stream.ReceiveWindow < options.InitialStreamWindowSizeBytes / 2 && (frame.Flags & Http2Flags.EndStream) == 0)
+        if ((frame.Flags & Http2Flags.EndStream) == 0)
         {
-            var increment = options.InitialStreamWindowSizeBytes - stream.ReceiveWindow;
-            stream.ReceiveWindow += increment;
-            await SendWindowUpdateAsync(stream.Id, (int) increment);
+            await ReplenishStreamAsync(stream);
         }
 
         if ((frame.Flags & Http2Flags.EndStream) != 0 && !stream.Rejected)
@@ -848,15 +938,84 @@ internal sealed class Http2Connection
         }
     }
 
+    private async Task HandleStreamedDataAsync(Http2Stream stream, Http2Frame frame, byte[] data)
+    {
+        stream.ReceivedBytes += data.Length;
+        if (stream.DeclaredLength is { } declared && stream.ReceivedBytes > declared)
+        {
+            await AbortStreamAsync(stream, Http2Error.ProtocolError);
+            await ReplenishConnectionAsync();
+            return;
+        }
+
+        if (stream.ReceivedBytes > stream.PipeLimit)
+        {
+            // the handler's next read fails with 413; what keeps arriving is discarded until it has answered
+            DropBody(stream, "too large", HttpRequestRejectedException.FromStatus(HttpCodes.PAYLOAD_TOO_LARGE, "Request body too large"));
+        }
+        else
+        {
+            lock (flowLock)
+            {
+                if (stream.Pipe!.Push(data))
+                {
+                    heldBodyBytes += data.Length;
+                }
+            }
+        }
+
+        // padding and discarded bytes are free again at once; held ones only when the handler reads them
+        await ReplenishConnectionAsync();
+        if ((frame.Flags & Http2Flags.EndStream) != 0)
+        {
+            await EndRequestAsync(stream);
+        }
+        else
+        {
+            await ReplenishStreamAsync(stream);
+        }
+    }
+
+    /// <summary>Tops up the connection window, leaving out the bytes that handlers have not read yet.</summary>
     private async Task ReplenishConnectionAsync()
     {
         var target = Math.Max(options.ConnectionWindowSizeBytes, 65535);
-        if (connectionReceiveWindow < target / 2)
+        long increment;
+        lock (flowLock)
         {
-            var increment = target - connectionReceiveWindow;
+            increment = target - connectionReceiveWindow - heldBodyBytes;
+            if (increment < target / 2)
+            {
+                return;
+            }
+
             connectionReceiveWindow += increment;
-            await SendWindowUpdateAsync(0, (int) increment);
         }
+
+        await SendWindowUpdateAsync(0, (int) increment);
+    }
+
+    private async Task ReplenishStreamAsync(Http2Stream stream)
+    {
+        if (stream.Reset || stream.EndStreamReceived)
+        {
+            return;
+        }
+
+        var target = options.InitialStreamWindowSizeBytes;
+        long increment;
+        lock (flowLock)
+        {
+            increment = target - stream.ReceiveWindow - (stream.Pipe?.Buffered ?? 0);
+            if (increment < target / 2)
+            {
+                return;
+            }
+
+            stream.ReceiveWindow += increment;
+        }
+
+        await SendWindowUpdateAsync(stream.Id, (int) increment);
     }
 
     private async Task RejectTooLargeAsync(Http2Stream stream)
@@ -886,12 +1045,14 @@ internal sealed class Http2Connection
     private async Task EndRequestAsync(Http2Stream stream)
     {
         stream.EndStreamReceived = true;
-        if (stream.DeclaredLength is { } declared && stream.Body.Length != declared)
+        var received = stream.Pipe != null ? stream.ReceivedBytes : stream.Body.Length;
+        if (stream.DeclaredLength is { } declared && received != declared)
         {
             await AbortStreamAsync(stream, Http2Error.ProtocolError);
             return;
         }
 
+        stream.Pipe?.Complete();
         if (stream.Dispatched)
         {
             return;
@@ -923,8 +1084,11 @@ internal sealed class Http2Connection
                 streams.Remove(stream.Id);
             }
 
+            // whatever the handler left unread gives its share of the connection window back
+            DropBody(stream, "the request is over");
             ReleaseStream(stream);
             OnStreamRemoved();
+            try { await ReplenishConnectionAsync(); } catch { /* connection gone */ }
         }
     }
 
@@ -978,6 +1142,7 @@ internal sealed class Http2Connection
             streams.Remove(stream.Id);
         }
 
+        DropBody(stream, "the stream was aborted");
         try { stream.Cancellation.Cancel(); } catch (ObjectDisposedException) { }
         if (!stream.Dispatched)
         {
@@ -1093,6 +1258,22 @@ internal sealed class Http2Connection
         }
     }
 
+    /// <summary>Sends "100 Continue": an interim header block, which does not start the response.</summary>
+    internal async Task SendContinueAsync(Http2Stream stream)
+    {
+        var block = encoder.Encode([(":status", "100")]);
+        await writeLock.WaitAsync(Lifetime);
+        try
+        {
+            ThrowIfStreamClosed(stream);
+            await transport.WriteAsync(Http2FrameIO.Build(Http2FrameType.Headers, Http2Flags.EndHeaders, stream.Id, block), Lifetime);
+        }
+        finally
+        {
+            writeLock.Release();
+        }
+    }
+
     /// <summary>Sends body bytes, waiting for the peer's flow-control windows; optionally ends the stream.</summary>
     internal async Task SendDataAsync(Http2Stream stream, ReadOnlyMemory<byte> data, bool endStream)
     {
@@ -1183,6 +1364,8 @@ internal sealed class Http2StreamSink(Http2Connection connection, Http2Stream st
 
     public Task SendDataAsync(ReadOnlyMemory<byte> data, bool endStream) =>
         connection.SendDataAsync(stream, data, endStream);
+
+    public Task SendContinueAsync() => connection.SendContinueAsync(stream);
 
     public Task ResetAsync() => connection.ResetStreamAsync(stream, Http2Error.InternalError);
 

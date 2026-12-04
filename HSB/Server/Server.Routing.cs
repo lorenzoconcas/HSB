@@ -37,13 +37,13 @@ public partial class Server
     {
         var lineEnd = head.AsSpan().IndexOf("\r\n"u8);
         var requestLine = Encoding.UTF8.GetString(head, 0, Math.Max(0, lineEnd)).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (requestLine.Length != 3)
-        {
-            return null;
-        }
+        return requestLine.Length == 3 ? FindStreamBody(requestLine[0], requestLine[1]) : null;
+    }
 
-        var url = requestLine[1].Split('?', 2)[0];
-        return GetInstance(HttpUtils.GetMethod(requestLine[0]), url.Length == 0 ? "/" : url, null) switch
+    private StreamBody? FindStreamBody(string method, string target)
+    {
+        var url = target.Split('?', 2)[0];
+        return GetInstance(HttpUtils.GetMethod(method), url.Length == 0 ? "/" : url, null) switch
         {
             (Type _, RoutableMethod route) => route.MethodInfo?.GetCustomAttribute<StreamBody>(),
             (null, RoutableMethod route) => route.Delegate?.Method.GetCustomAttribute<StreamBody>(),

@@ -2,11 +2,12 @@
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
 ## 0.5.0 (in development)
+### Security
+- `Http.BodyReadTimeoutSeconds` and `Upload.TimeoutSeconds` never fired, because socket receive timeouts do not apply to asynchronous reads: a client that announced a body and then stayed silent kept its connection (and an upload slot) open indefinitely. Both are now enforced between reads, with `408`.
 ### Added
-- Streaming request bodies: a route marked `[StreamBody]` (optionally with `MaxBytes`) reads from `Request.BodyStream` as the data arrives, after middleware and authentication have run, with a delayed `100 Continue`. Currently true streaming on HTTP/1.1; on HTTP/2 and HTTP/3 the body is still received first.
+- Streaming request bodies: a route marked `[StreamBody]` (optionally with `MaxBytes`) reads from `Request.BodyStream` as the data arrives, after middleware and authentication have run, with a delayed `100 Continue`. True streaming on HTTP/1.1 and HTTP/2 (flow-control credit is returned only as the handler reads); on HTTP/3 the body is still received first.
 ### Fixed
 - Several servers starting at once with `UseDebugCertificate` could fail while one was creating the certificate another was reading.
-- `Http.BodyReadTimeoutSeconds` and `Upload.TimeoutSeconds` never fired, because socket receive timeouts do not apply to asynchronous reads: a client that announced a body and then stayed silent kept its connection (and an upload slot) open indefinitely. Both are now enforced between reads, with `408`.
 ### Breaking changes
 - Sessions and authentication belong to a server instead of the process. Replace `AuthenticationSettings.Instance` with `config.Authentication`, `AuthenticationManager.Instance` with `config.Credentials` (or `req.Credentials` inside a handler) and `SessionManager.GetInstance()` with `config.Sessions` (or `req.Sessions`). Two servers share them only if you assign the same object to both. `config.Authentication` can now be set in the JSON configuration; credentials are never written to it.
 - The experimental TLS handler was removed, with `SslConfiguration.SslHandler`, `SslConfiguration.AllowExperimentalHsbTls`, the `SslHandler` enum and `NonHttpRequestException`. Delete those assignments: TLS is provided by .NET. The same keys in a JSON configuration are ignored. A TLS stack owned by the framework is planned for 2.0.

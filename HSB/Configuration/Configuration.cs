@@ -191,6 +191,30 @@ public class Configuration
     public SecurityOptions Security { get; } = new();
 
     /// <summary>
+    /// Whether the server serves every class marked <c>[Controller]</c> found in the loaded assemblies (default). Turn it off
+    /// to serve only the ones given to <see cref="AddController{T}"/>.
+    /// </summary>
+    public bool DiscoverControllers { get; set; } = true;
+
+    private readonly List<Type> addedControllers = [];
+    internal IReadOnlyList<Type> AddedControllers => addedControllers;
+
+    /// <summary>Serves a controller whether or not discovery would find it. Call it before creating the server.</summary>
+    public void AddController<T>() where T : class => AddController(typeof(T));
+
+    /// <inheritdoc cref="AddController{T}"/>
+    public void AddController(Type controller)
+    {
+        ArgumentNullException.ThrowIfNull(controller);
+        if (controller.GetCustomAttributes(typeof(Components.Controller.Controller), false).Length == 0)
+        {
+            throw new ArgumentException($"{controller.FullName} is not marked [Controller]", nameof(controller));
+        }
+
+        addedControllers.Add(controller);
+    }
+
+    /// <summary>
     /// The sessions of the server. Each configuration has its own store; assign the same one to two configurations to share it.
     /// </summary>
     [JsonIgnore]
@@ -273,6 +297,7 @@ public class Configuration
             if (Has("RequestMaxSize", out v)) RequestMaxSize = v.GetInt32();
             if (Has("BlockMode", out v)) BlockMode = (BLOCK_MODE) v.GetInt32();
             if (Has("HideBranding", out v)) HideBranding = v.GetBoolean();
+            if (Has("DiscoverControllers", out v)) DiscoverControllers = v.GetBoolean();
             if (Has("IpAutoblock", out v)) IpAutoblock = v.GetBoolean();
             if (Has("ListeningMode", out v)) ListeningMode = (IpMode) v.GetInt32();
             if (Has("CustomServerName", out v)) CustomServerName = v.GetString() ?? "";

@@ -72,11 +72,18 @@ config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/slow&quot;</spa
     res.<span class="tok-t">Send</span>(<span class="tok-s">&quot;done&quot;</span>);
 });
 </code></pre>
-<p>A handler is a delegate whose parameters are <code>Request</code> and/or <code>Response</code>, in any order (other parameter types are not supported).
-It can be <code>async</code>. The path must match exactly: minimal routes have no <code>:id</code> parameters, use the query string or a controller for that.</p>
+<p>A handler is a delegate whose parameters are usually <code>Request</code> and <code>Response</code>, in any order.
+It can be <code>async</code> (return <code>Task</code>, never <code>async void</code>). It may also take <code>Configuration</code>, and
+<a href="#values-as-parameters"><code>[NamedParameter]</code></a> values from the query string or the body. Minimal routes have no <code>:id</code> parameters: use the
+query string or a controller for that.</p>
 <h2 id="controllers">Controllers</h2>
 <p>A controller is a plain class marked <code>[Controller(&quot;/prefix&quot;)]</code> with one method per route. Every controller found in the loaded
 assemblies is registered when the server is created.</p>
+<p>To choose them yourself, for example when one process runs several servers, turn discovery off and name them:</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">DiscoverControllers</span> = <span class="tok-k">false</span>;
+config.<span class="tok-t">AddController</span>&lt;<span class="tok-t">UsersController</span>&gt;();
+</code></pre>
+<p><code>[Controller(&quot;/x&quot;, AutoDiscover = false)]</code> keeps a controller out of discovery, and <code>enabled: false</code> switches it off altogether.</p>
 <pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/api/users&quot;</span>)]
 <span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">UsersController</span>
 {
@@ -133,11 +140,11 @@ assemblies is registered when the server is created.</p>
 </tbody>
 </table>
 <h3 id="route-parameters">Route parameters</h3>
-<p>A <code>:name</code> segment matches one path segment and its value lands in <code>req.Parameters[&quot;name&quot;]</code>, together with the query string
-parameters (<code>/api/users/7?verbose=1</code> gives <code>id</code> and <code>verbose</code>).</p>
-<h3 id="typed-parameters-and-field-injection">Typed parameters and field injection</h3>
-<p><code>[NamedParameter]</code> converts a route or query value to the method's parameter type, and <code>Request</code> / <code>Response</code> can be injected
-into fields:</p>
+<p>A <code>:name</code> segment matches one non-empty path segment and its value lands, percent-decoded, in <code>req.Parameters[&quot;name&quot;]</code>, together with
+the query string parameters (<code>/api/users/7?verbose=1</code> gives <code>id</code> and <code>verbose</code>). An encoded slash stays <code>%2F</code>. The value is whatever the
+client sent: check it before using it in a file path or a query.</p>
+<h3 id="field-injection">Field injection</h3>
+<p>Fields of type <code>Request</code> and <code>Response</code>, inherited ones too, are filled in before your method runs:</p>
 <pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/api/reports&quot;</span>)]
 <span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">ReportsController</span>
 {
@@ -153,22 +160,63 @@ into fields:</p>
     }
 }
 </code></pre>
-<p>With <code>required: true</code>, a missing value is answered with <code>400</code> before your method runs.</p>
+<h3 id="values-as-parameters">Values as parameters</h3>
+<p><code>[NamedParameter]</code> takes a route or query value, or with <code>body: true</code> a property of a JSON body, as a typed parameter:</p>
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/api/search&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">SearchController</span> : <span class="tok-t">IDisposable</span>
+{
+    <span class="tok-c">// GET /api/search/books?page=2        -&gt; category &quot;books&quot;, page 2, size 20</span>
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/:category&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Find</span>(<span class="tok-t">Response</span> res,
+        [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;category&quot;</span>)] <span class="tok-k">string</span> category,
+        [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;page&quot;</span>)] <span class="tok-k">int</span> page = <span class="tok-n">1</span>,
+        [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;size&quot;</span>)] <span class="tok-k">int</span>? size = <span class="tok-k">null</span>) =&gt;
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { category, page, size = size ?? <span class="tok-n">20</span> });
+
+    <span class="tok-c">// POST /api/search  {&quot;text&quot;:&quot;ada&quot;,&quot;tags&quot;:[&quot;a&quot;,&quot;b&quot;]}</span>
+    [<span class="tok-a">Post</span>(<span class="tok-s">&quot;/&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Save</span>(<span class="tok-t">Response</span> res,
+        [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;text&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span> text,
+        [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;tags&quot;</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span>[]? tags = <span class="tok-k">null</span>) =&gt;
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { text, tags = tags ?? [] }, <span class="tok-n">201</span>);
+
+    <span class="tok-c">// a disposable controller is disposed when its request is over</span>
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Dispose</span>()
+    {
+    }
+}
+</code></pre>
+<ul>
+<li>Route and query values can be strings, numbers, <code>bool</code>, enums, <code>Guid</code>, dates and times, and their nullable forms. They are always read
+with the invariant culture. Body properties may be of any type <code>System.Text.Json</code> can fill.</li>
+<li>A value that does not fit, or a body that is not a JSON object, is answered with <code>400</code> before your method runs.</li>
+<li>A missing value gives the parameter its C# default; with <code>required: true</code> it is a <code>400</code>.</li>
+<li><code>[RequireAuth]</code> and the other interceptors run first, so a refused caller learns nothing about the parameters.</li>
+</ul>
 <div class="markdown-alert markdown-alert-note">
 <p class="markdown-alert-title"><svg viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p>
-<p>A <strong>new controller instance is created for every request</strong> and needs a public parameterless constructor. Fields are not shared
-between requests; keep shared state in <code>static</code> members or a service of your own.</p>
+<p>A <strong>new controller instance is created for every request</strong>, needs a public parameterless constructor and is disposed afterwards if it is
+<code>IDisposable</code> or <code>IAsyncDisposable</code>. Fields are not shared between requests; keep shared state in <code>static</code> members or a service of
+your own.</p>
 </div>
+<h3 id="checked-at-start-up">Checked at start-up</h3>
+<p>The server refuses to start, with an <code>InvalidOperationException</code> naming the method, if a controller or handler could never work: an
+unsupported parameter type, <code>async void</code> or a return value, a <code>static</code> route method, no public parameterless constructor, two controller
+routes taking the same method and path, or a <code>[StreamBody]</code> route that wants values from the body.</p>
 <h2 id="how-a-path-is-matched">How a path is matched</h2>
 <ol>
-<li>Routes are tried longest path first.</li>
+<li>A route whose path is written out wins over one with <code>:name</code> segments (<code>/users/me</code> before <code>/users/:id</code>); among those with segments to
+fill, the one with a literal segment further left wins.</li>
 <li>The method must match. A <code>HEAD</code> request without a <code>Head</code> route is served by the <code>Get</code> route, without a body.</li>
+<li>Paths are case-sensitive, and a trailing slash makes no difference. The prefix of a controller and the path of its route are joined
+with exactly one slash, however you write them.</li>
 <li>If nothing matches: the home page for <code>/</code>, then <a href="static-files.html">static files</a>, then embedded resources, then <code>404</code>.</li>
 </ol>
 <h2 id="pitfalls">Pitfalls</h2>
 <ul>
 <li><code>res.Json(&quot;literal string&quot;)</code> does not compile (it matches two overloads). Pass an object, or use <code>res.Send(json, &quot;application/json&quot;)</code>.</li>
-<li>Two routes with the same method and path are not detected: the first registered wins. Use one registration per method and path.</li>
+<li>Between two minimal routes with the same method and path, or a minimal route and a controller route, the minimal one registered first
+wins; the server logs a warning.</li>
 <li>Handlers must send exactly one response. See <a href="../concepts.html#rules-to-keep-in-mind">How HSB works</a>.</li>
 </ul>
 
@@ -176,7 +224,7 @@ between requests; keep shared state in <code>static</code> members or a service 
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/configuration.html"><small>Previous</small>Configuration</a><a class="next" href="../guides/requests.html"><small>Next</small>Requests</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#minimal-routes">Minimal routes</a></li><li class="l2"><a href="#controllers">Controllers</a></li><li class="l3"><a href="#route-parameters">Route parameters</a></li><li class="l3"><a href="#typed-parameters-and-field-injection">Typed parameters and field injection</a></li><li class="l2"><a href="#how-a-path-is-matched">How a path is matched</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#minimal-routes">Minimal routes</a></li><li class="l2"><a href="#controllers">Controllers</a></li><li class="l3"><a href="#route-parameters">Route parameters</a></li><li class="l3"><a href="#field-injection">Field injection</a></li><li class="l3"><a href="#values-as-parameters">Values as parameters</a></li><li class="l3"><a href="#checked-at-start-up">Checked at start-up</a></li><li class="l2"><a href="#how-a-path-is-matched">How a path is matched</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.4.2 · GPL-3.0</span>

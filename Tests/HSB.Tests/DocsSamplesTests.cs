@@ -69,6 +69,16 @@ public sealed class DocsSamplesTests
         Assert.False(string.IsNullOrEmpty(json.GetProperty("requestedFrom").GetString()));
     }
 
+    [Fact]
+    public async Task Controller_ValuesAsParameters()
+    {
+        var found = JsonDocument.Parse((await Send(Get("/api/search/books?page=2"))).Body).RootElement;
+        Assert.Equal(("books", 2, 20), (found.GetProperty("category").GetString(), found.GetProperty("page").GetInt32(), found.GetProperty("size").GetInt32()));
+
+        Assert.Equal(201, (await Send(PostJson("/api/search", "{\"text\":\"ada\",\"tags\":[\"a\"]}"))).Status);
+        Assert.Equal(400, (await Send(PostJson("/api/search", "{}"))).Status);
+    }
+
     // ---- requests ----------------------------------------------------------------------------------
 
     [Fact]

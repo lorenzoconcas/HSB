@@ -6,31 +6,27 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
-using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using HSB.Components.Attributes;
-using HSB.Components.Controller;
 using HSB.Exceptions;
 using HSB.Components;
 using HSB.Http;
+using HSB.Routing;
 using HSB.Utils;
 using HttpMethod = HSB.Constants.HttpMethod;
 using Index = HSB.DefaultPages.Index;
 
 namespace HSB;
 
-// Request dispatch: modules, minimal routes, controllers, static files and route mapping.
+// Request dispatch: modules, WebSockets, routes and static files.
 public partial class Server
 {
     /// <summary>Finds the route for the request; a HEAD request without its own route is served by the GET route.</summary>
-    private object? GetInstance(Request req)
-    {
-        return GetInstance(req.Method, req.Url, req.Parameters) ??
-               (req.Method == HttpMethod.Head ? GetInstance(HttpMethod.Get, req.Url, req.Parameters) : null);
-    }
+    private RouteEntry? FindRoute(Request req) =>
+        _routeTable.Match(req.Method, req.Url, req.Parameters) ??
+        (req.Method == HttpMethod.Head ? _routeTable.Match(HttpMethod.Get, req.Url, req.Parameters) : null);
 
     /// <summary>The <see cref="StreamBody"/> attribute of the route a request head addresses, if it has one.</summary>
     private StreamBody? FindStreamBody(byte[] head)
@@ -43,117 +39,7 @@ public partial class Server
     private StreamBody? FindStreamBody(string method, string target)
     {
         var url = target.Split('?', 2)[0];
-        return GetInstance(HttpUtils.GetMethod(method), url.Length == 0 ? "/" : url, null) switch
-        {
-            (Type _, RoutableMethod route) => route.MethodInfo?.GetCustomAttribute<StreamBody>(),
-            (null, RoutableMethod route) => route.Delegate?.Method.GetCustomAttribute<StreamBody>(),
-            _ => null
-        };
-    }
-
-    private object? GetInstance(HttpMethod method, string url, IDictionary<string, string>? parameters)
-    {
-        if (!_routesByMethod.TryGetValue(method, out var candidateControllers))
-        {
-            return null;
-        }
-
-        foreach (var map in candidateControllers)
-        {
-            if (!url.StartsWith(map.Path, StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            if (map.SubRoutes.Count == 0)
-            {
-                continue;
-            }
-
-            //slice relative path, for example if the map path is "/api" and the request url is "/api/status", the relative path will be "/status"
-            var relativePath = url[map.Path.Length..];
-
-            //if the root is called, activate the first "/" subRoute if exists, else return 404
-            if (relativePath == "")
-            {
-                foreach (var subRoute in map.SubRoutes)
-                {
-                    if (subRoute.HttpMethod == method && subRoute.Path == "/")
-                    {
-                        return (map.Class, subRoute);
-                    }
-                }
-
-                return null;
-            }
-
-            foreach (var route in map.SubRoutes)
-            {
-                if (route.HttpMethod != method)
-                {
-                    continue;
-                }
-
-                if (route.Path == relativePath)
-                {
-                    return (map.Class, route);
-                }
-
-                if (!route.HasRouteParameters)
-                {
-                    continue;
-                }
-
-                var routeParts = route.PathSegments;
-                if (routeParts == null)
-                {
-                    continue;
-                }
-
-                var relativeParts = relativePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
-                if (routeParts.Length != relativeParts.Length)
-                {
-                    continue;
-                }
-
-                var matches = true;
-                for (var i = 0; i < routeParts.Length; i++)
-                {
-                    var routePart = routeParts[i];
-                    if (routePart.StartsWith(':'))
-                    {
-                        continue;
-                    }
-
-                    if (string.Equals(routePart, relativeParts[i], StringComparison.Ordinal)) continue;
-                    matches = false;
-                    break;
-                }
-
-                if (!matches)
-                {
-                    continue;
-                }
-
-                for (var i = 0; i < routeParts.Length; i++)
-                {
-                    var routePart = routeParts[i];
-                    if (!routePart.StartsWith(':'))
-                    {
-                        continue;
-                    }
-
-                    if (parameters != null)
-                    {
-                        parameters[routePart[1..]] = relativeParts[i];
-                    }
-                }
-
-                return (map.Class, route);
-            }
-        }
-
-        return null;
+        return _routeTable.Match(HttpUtils.GetMethod(method), url.Length == 0 ? "/" : url, null)?.Action.StreamBody;
     }
 
 
@@ -292,150 +178,35 @@ public partial class Server
             return;
         }
 
-        var o = GetInstance(req);
-        if (o != null)
+        if (FindRoute(req) is { } route)
         {
-            ParameterInfo[] parameters;
-            switch (o)
+            var action = route.Action;
+
+            // interceptors first: a caller that is refused learns nothing about the parameters
+            if (!ExecuteModule(ModuleType.RequestHandlerInterceptor, _config, req, res, action.Method))
             {
-                case (null, RoutableMethod route):
-                    if (route.Type != RoutableMethodType.Delegate)
-                    {
-                        throw new Exception("Invalid route type, expected delegate");
-                    }
-
-                    parameters = route.Delegate!.GetMethodInfo().GetParameters();
-                    List<object> callingParams = [];
-
-                    foreach (var field in parameters)
-                    {
-                        if (field.ParameterType == typeof(Request))
-                        {
-                            callingParams.Add(req);
-                        }
-                        else if (field.ParameterType == typeof(Response))
-                        {
-                            callingParams.Add(res);
-                        }
-                    }
-
-                    if (!ExecuteModule(ModuleType.RequestHandlerInterceptor, _config, req, res,
-                            route.Delegate!.Method))
-                    {
-                        return;
-                    }
-
-                    await AwaitResultAsync(route.Delegate.DynamicInvoke(callingParams.ToArray()));
-                    return;
-                case (Type tipo, RoutableMethod route):
-                    if (route.Type != RoutableMethodType.Method)
-                    {
-                        throw new Exception("Invalid route type, expected Class and Method");
-                    }
-
-                    parameters = route.MethodInfo!.GetParameters();
-                    var instance = Activator.CreateInstance(tipo);
-
-                    var fields = tipo
-                        .GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
-                        .Where(fi => fi.FieldType == typeof(Request) || fi.FieldType == typeof(Response));
-                    foreach (var field in fields)
-                    {
-                        if (field.FieldType == typeof(Request))
-                        {
-                            field.SetValue(instance, req);
-                        }
-                        else if (field.FieldType == typeof(Response))
-                        {
-                            field.SetValue(instance, res);
-                        }
-                    }
-
-                    _config.Debug.INFO($"HTTP Request | {req.Method} {req.Url}");
-                    var methodParameters = route.MethodInfo.GetParameters()
-                        .Where(p => p.GetCustomAttribute<NamedParameter>() != null);
-
-                    List<object> injectionParameters = [];
-
-                    foreach (var methodParameter in methodParameters)
-                    {
-                        var paramAttributes = methodParameter.GetCustomAttribute<NamedParameter>();
-
-                        if (paramAttributes == null) break;
-                        if (paramAttributes.Body)
-                        {
-                            var deserializedBody = JsonSerializer.Deserialize<Dictionary<string, object>>(req.Body);
-
-                            if (deserializedBody == null || !deserializedBody.ContainsKey(paramAttributes.Name))
-                            {
-                                new Error(res,
-                                        _config,
-                                        $"Missing value for parameter {paramAttributes!.Name}",
-                                        HttpCodes.BAD_REQUEST)
-                                    .Throw();
-                                return;
-                            }
-
-                            var paramValue = deserializedBody[paramAttributes.Name] as string;
-                            var parsedType = TypeUtils.ConvertToType(paramValue!, methodParameter.ParameterType);
-                            injectionParameters.Add(parsedType);
-                        }
-                        else
-                        {
-                            if ((!req.Parameters.ContainsKey(paramAttributes.Name) ||
-                                 req.Parameters[paramAttributes.Name] == "") && paramAttributes.Required)
-                            {
-                                new Error(res,
-                                        _config,
-                                        $"Missing value for parameter {paramAttributes!.Name}",
-                                        HttpCodes.BAD_REQUEST)
-                                    .Throw();
-                                return;
-                            }
-
-                            var paramValue = req.Parameters[paramAttributes!.Name];
-                            var parsedType = TypeUtils.ConvertToType(paramValue, methodParameter.ParameterType);
-                            injectionParameters.Add(parsedType);
-                        }
-                    }
-
-                    if (parameters.Length != methodParameters.Count())
-                    {
-                        foreach (var parameter in parameters)
-                        {
-                            if (parameter.ParameterType == typeof(Request))
-                            {
-                                injectionParameters.Add(req);
-                            }
-                            else if (parameter.ParameterType == typeof(Response))
-                            {
-                                injectionParameters.Add(res);
-                            }
-                            else if (parameter.ParameterType == typeof(Configuration))
-                            {
-                                injectionParameters.Add(_config);
-                            }
-                            else
-                            {
-                                injectionParameters.Add(new object());
-                            }
-                        }
-                    }
-
-                    if (!ExecuteModule(ModuleType.RequestHandlerInterceptor, _config, req, res, route.MethodInfo))
-                    {
-                        return;
-                    }
-
-                    var invocationResult = parameters.Length == 0
-                        ? route.MethodInfo.Invoke(instance, null)
-                        : route.MethodInfo.Invoke(instance, injectionParameters.ToArray());
-                    await AwaitResultAsync(invocationResult);
-                    return;
-                default:
-                    Console.WriteLine(o.GetType());
-                    throw new Exception($"Developer tried to map an invalid object to a route -> {o.GetType()}");
+                return;
             }
+
+            if (action.Controller != null)
+            {
+                _config.Debug.INFO($"HTTP Request | {req.Method} {req.Url}");
+            }
+
+            object?[] arguments;
+            try
+            {
+                arguments = action.Bind(req, res, _config);
+            }
+            catch (BindingException e)
+            {
+                _config.Debug.WARNING($"{req.Method} '{req.Url}' {HttpCodes.BAD_REQUEST} ({e.Message})");
+                new Error(res, _config, e.Message, HttpCodes.BAD_REQUEST).Throw();
+                return;
+            }
+
+            await action.InvokeAsync(arguments, req, res);
+            return;
         }
 
         if (req.Url == "/")
@@ -480,176 +251,6 @@ public partial class Server
             new Error(res, _config, "Page not found", HttpCodes.NOT_FOUND).Throw();
         }
     }
-
-    private static async ValueTask AwaitResultAsync(object? result)
-    {
-        switch (result)
-        {
-            case null:
-                return;
-            case Task task:
-                await task;
-                return;
-            case ValueTask valueTask:
-                await valueTask;
-                return;
-        }
-    }
-
-    private void MapRoutes()
-    {
-        //order : ExpressMapping -> Controllers -> Servlets -> Static files
-        //Servlets must be deprecated
-
-        _config.Debug.INFO("Collecting routes...");
-
-        //express routes are now treated equally to controller routes
-        routes.AddRange(_config.ExpressRoutes.Select(r => new Map()
-        {
-            Path = r.Path,
-            SubRoutes =
-            [
-                CreateRoutableMethod("/", r.HttpMethod, null, r.Delegate)
-            ]
-        }));
-
-
-        var classes = ClassUtils.GetClassesWithAttribute<Controller>();
-
-
-        foreach (var c in classes)
-        {
-            //get only class with the attribute [Controller]
-
-            var attr = c.GetCustomAttribute<Controller>(false);
-            if (attr == null) continue;
-            _config.Debug.INFO($"Controller | {c.Name} -> {attr.Path}");
-
-            var map = new Map()
-            {
-                Path = attr.Path,
-                Class = c,
-                SubRoutes = []
-            };
-
-            var methods = c.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
-                .Where(m => m.GetCustomAttribute<Route>(false) != null);
-            foreach (var m in methods)
-            {
-                var routeAttr = m.GetCustomAttribute<Route>(true);
-                if (routeAttr == null) continue;
-                var logStr =
-                    $"ROUTE | {Terminal.FG_TO_STRING(FgColor.Green)}{routeAttr.Method}{Terminal.RESET} -> {Terminal.FG_TO_STRING(FgColor.Yellow)}{attr.Path}{routeAttr.Path}{Terminal.RESET} {m.Name}";
-                _config.Debug.INFO(logStr);
-
-                map.SubRoutes.Add(CreateRoutableMethod(routeAttr.Path, routeAttr.Method, m, null));
-            }
-
-            var webSocketMethods = c.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
-                .Where(m => m.GetCustomAttribute<Ws>(false) != null);
-
-            foreach (var m in webSocketMethods)
-            {
-                var wsAttr = m.GetCustomAttribute<Ws>(true);
-                if (wsAttr == null) continue;
-
-                var fullPath = WebSocketRouter.CombinePaths(attr.Path, wsAttr.Path);
-                var wsEndpoint = _config.WebSocket(fullPath, socket =>
-                {
-                    var instance = Activator.CreateInstance(c);
-                    if (instance == null)
-                    {
-                        throw new Exception($"Cannot create controller instance for {c.FullName}");
-                    }
-
-                    var fields = c
-                        .GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
-                        .Where(fi => fi.FieldType == typeof(Request) || fi.FieldType == typeof(Response));
-
-                    foreach (var field in fields)
-                    {
-                        if (field.FieldType == typeof(Request))
-                        {
-                            field.SetValue(instance, socket.Request);
-                        }
-                        else if (field.FieldType == typeof(Response))
-                        {
-                            field.SetValue(instance, socket.Response);
-                        }
-                    }
-
-                    var methodParameters = m.GetParameters();
-                    var callingParams = methodParameters.Select<ParameterInfo, object>(parameter =>
-                    {
-                        if (parameter.ParameterType == typeof(WebSocketConnection))
-                        {
-                            return socket;
-                        }
-
-                        if (parameter.ParameterType == typeof(Request))
-                        {
-                            return socket.Request;
-                        }
-
-                        if (parameter.ParameterType == typeof(Response))
-                        {
-                            return socket.Response;
-                        }
-
-                        if (parameter.ParameterType == typeof(Configuration))
-                        {
-                            return _config;
-                        }
-
-                        throw new Exception(
-                            $"Unsupported WebSocket controller parameter {parameter.Name} on {c.Name}.{m.Name}");
-                    }).ToArray();
-
-                    var result = m.Invoke(instance, callingParams);
-                    return result is Task task ? task : Task.CompletedTask;
-                });
-                wsEndpoint.HandlerMethod = m;
-            }
-
-            routes.Add(map);
-        }
-
-        routes = routes
-            .OrderByDescending(map => map.Path.Length)
-            .ToList();
-
-        _routesByMethod.Clear();
-        foreach (var method in Enum.GetValues<HttpMethod>())
-        {
-            if (method == HttpMethod.Unknown)
-            {
-                continue;
-            }
-
-            _routesByMethod[method] = routes
-                .Where(map => map.SubRoutes.Any(route => route.HttpMethod == method))
-                .OrderByDescending(map => map.Path.Length)
-                .ToList();
-        }
-    }
-
-    private static RoutableMethod CreateRoutableMethod(string path, HttpMethod httpMethod, MethodInfo? methodInfo,
-        Delegate? @delegate)
-    {
-        var normalizedPath = string.IsNullOrWhiteSpace(path) ? "/" : path;
-        return new RoutableMethod
-        {
-            Path = normalizedPath,
-            HttpMethod = httpMethod,
-            MethodInfo = methodInfo,
-            Delegate = @delegate,
-            HasRouteParameters = normalizedPath.Contains(':'),
-            PathSegments = normalizedPath.Contains(':')
-                ? normalizedPath.Split('/', StringSplitOptions.RemoveEmptyEntries)
-                : null
-        };
-    }
-
 
     internal List<Map> GetRoutes()
     {

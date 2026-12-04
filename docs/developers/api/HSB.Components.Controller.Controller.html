@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Controller · HSB developers</title>
-<meta name="description" content="class HSB.Components.Controller.Controller of the HSB assembly.">
+<meta name="description" content="Marks a class whose methods marked [Get], [Post], … or [Ws] are routes under path.">
 <link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/api/HSB.Components.Controller.Controller.html">
 <meta property="og:title" content="Controller · HSB developers">
-<meta property="og:description" content="class HSB.Components.Controller.Controller of the HSB assembly.">
+<meta property="og:description" content="Marks a class whose methods marked [Get], [Post], … or [Ws] are routes under path.">
 <meta property="og:type" content="article">
 <link rel="icon" type="image/png" href="../../icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,20 +47,22 @@
 <h1>Controller</h1>
 <p><span class="badge">class</span> <code>HSB.Components.Controller</code> · assembly <code>HSB</code></p>
 <pre class="api-sig"><code>public class Controller : Attribute</code></pre>
+<p class="lead">Marks a class whose methods marked <code>[Get]</code>, <code>[Post]</code>, … or <code>[Ws]</code> are routes under <code>path</code>. A new instance, made with its public parameterless constructor, serves each request and is disposed afterwards if it is disposable; its <code>Request</code> and <code>Response</code> fields are filled in.</p>
 <h2 id="constructors">Constructors</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>Controller(string path, bool enabled = true)</code></td><td></td></tr>
+<tr><td><code>Controller(string path, bool enabled = true)</code></td><td>Marks a class whose methods marked <code>[Get]</code>, <code>[Post]</code>, … or <code>[Ws]</code> are routes under <code>path</code>. A new instance, made with its public parameterless constructor, serves each request and is disposed afterwards if it is disposable; its <code>Request</code> and <code>Response</code> fields are filled in.</td></tr>
 </tbody></table>
-<h2 id="fields">Fields</h2>
+<h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>bool Enabled</code></td><td></td></tr>
-<tr><td><code>readonly string Path</code></td><td></td></tr>
+<tr><td><code>bool AutoDiscover { get; set; }</code></td><td>Set to false for a controller served only where <code>AddController``1</code> asks for it.</td></tr>
+<tr><td><code>bool Enabled { get; set; }</code></td><td>A disabled controller is never served.</td></tr>
+<tr><td><code>string Path { get; }</code></td><td></td></tr>
 </tbody></table>
 
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.OpenApi.models.Contact.html"><small>Previous</small>Contact</a><a class="next" href="../api/HSB.Cookie.html"><small>Next</small>Cookie</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#fields">Fields</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.4.2 · GPL-3.0</span>

@@ -3,10 +3,13 @@ using HttpMethod = HSB.Constants.HttpMethod;
 
 namespace HSB.Components.Controller;
 
-[AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+/// <summary>
+/// Marks a controller method as a route. A <c>:name</c> segment of the path matches any one segment, whose value is
+/// available as the parameter <c>name</c>. A method may carry several routes.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
 public class Route(string path, HttpMethod method) : Attribute
 {
-    public readonly string Path = path;
-    public readonly HttpMethod Method = method;
-    
+    public string Path { get; } = path;
+    public HttpMethod Method { get; } = method;
 }

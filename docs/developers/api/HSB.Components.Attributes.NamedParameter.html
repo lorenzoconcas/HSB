@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NamedParameter · HSB developers</title>
-<meta name="description" content="class HSB.Components.Attributes.NamedParameter of the HSB assembly.">
+<meta name="description" content="Takes a handler parameter from a route or query value, or from a property of a JSON body.">
 <link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/api/HSB.Components.Attributes.NamedParameter.html">
 <meta property="og:title" content="NamedParameter · HSB developers">
-<meta property="og:description" content="class HSB.Components.Attributes.NamedParameter of the HSB assembly.">
+<meta property="og:description" content="Takes a handler parameter from a route or query value, or from a property of a JSON body.">
 <meta property="og:type" content="article">
 <link rel="icon" type="image/png" href="../../icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,15 +47,16 @@
 <h1>NamedParameter</h1>
 <p><span class="badge">class</span> <code>HSB.Components.Attributes</code> · assembly <code>HSB</code></p>
 <pre class="api-sig"><code>public class NamedParameter : Attribute</code></pre>
+<p class="lead">Takes a handler parameter from a route or query value, or from a property of a JSON body. Numbers, booleans, enums, <code>Guid</code>, dates and times (and their nullable forms) can be read; body properties may be of any type JSON can fill. A value that does not fit is answered with <code>400</code>. A missing value gives the parameter its C# default.</p>
 <h2 id="constructors">Constructors</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>NamedParameter(string name, bool required = false, bool body = false)</code></td><td></td></tr>
+<tr><td><code>NamedParameter(string name, bool required = false, bool body = false)</code></td><td>Takes a handler parameter from a route or query value, or from a property of a JSON body. Numbers, booleans, enums, <code>Guid</code>, dates and times (and their nullable forms) can be read; body properties may be of any type JSON can fill. A value that does not fit is answered with <code>400</code>. A missing value gives the parameter its C# default.</td></tr>
 </tbody></table>
 <h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>bool Body { get; set; }</code></td><td>If this parameter is set to true the parameter is searched in the body</td></tr>
+<tr><td><code>bool Body { get; set; }</code></td><td>The value is a property of the JSON object sent as body, instead of a route or query value.</td></tr>
 <tr><td><code>string Name { get; }</code></td><td></td></tr>
-<tr><td><code>bool Required { get; set; }</code></td><td>If this parameter is set to true and a call is made without this parameter, the framework will return a 400 Bad Request response with a message indicating that the parameter is missing.</td></tr>
+<tr><td><code>bool Required { get; set; }</code></td><td>A request without this value is answered with <code>400</code> before the handler runs.</td></tr>
 </tbody></table>
 
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.Components.MultiPartFormData.html"><small>Previous</small>MultiPartFormData</a><a class="next" href="../api/HSB.Components.OAuth10Information.html"><small>Next</small>OAuth10Information</a></nav>

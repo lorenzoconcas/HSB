@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Route · HSB developers</title>
-<meta name="description" content="class HSB.Components.Controller.Route of the HSB assembly.">
+<meta name="description" content="Marks a controller method as a route.">
 <link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/api/HSB.Components.Controller.Route.html">
 <meta property="og:title" content="Route · HSB developers">
-<meta property="og:description" content="class HSB.Components.Controller.Route of the HSB assembly.">
+<meta property="og:description" content="Marks a controller method as a route.">
 <meta property="og:type" content="article">
 <link rel="icon" type="image/png" href="../../icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,20 +47,21 @@
 <h1>Route</h1>
 <p><span class="badge">class</span> <code>HSB.Components.Controller</code> · assembly <code>HSB</code></p>
 <pre class="api-sig"><code>public class Route : Attribute</code></pre>
+<p class="lead">Marks a controller method as a route. A <code>:name</code> segment of the path matches any one segment, whose value is available as the parameter <code>name</code>. A method may carry several routes.</p>
 <h2 id="constructors">Constructors</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>Route(string path, HttpMethod method)</code></td><td></td></tr>
+<tr><td><code>Route(string path, HttpMethod method)</code></td><td>Marks a controller method as a route. A <code>:name</code> segment of the path matches any one segment, whose value is available as the parameter <code>name</code>. A method may carry several routes.</td></tr>
 </tbody></table>
-<h2 id="fields">Fields</h2>
+<h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>readonly HttpMethod Method</code></td><td></td></tr>
-<tr><td><code>readonly string Path</code></td><td></td></tr>
+<tr><td><code>HttpMethod Method { get; }</code></td><td></td></tr>
+<tr><td><code>string Path { get; }</code></td><td></td></tr>
 </tbody></table>
 
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.ResponseSecurityHeadersOptions.html"><small>Previous</small>ResponseSecurityHeadersOptions</a><a class="next" href="../api/HSB.SecurityOptions.html"><small>Next</small>SecurityOptions</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#fields">Fields</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.4.2 · GPL-3.0</span>

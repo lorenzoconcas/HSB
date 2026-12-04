@@ -5,10 +5,15 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 ### Security
 - `Http.BodyReadTimeoutSeconds` and `Upload.TimeoutSeconds` never fired, because socket receive timeouts do not apply to asynchronous reads: a client that announced a body and then stayed silent kept its connection (and an upload slot) open indefinitely. Both are now enforced between reads, with `408`.
 ### Added
+- Controller registration can be chosen per server: `config.DiscoverControllers`, `config.AddController<T>()`, `[Controller(AutoDiscover = false)]`. Disposable controllers are disposed after the request; minimal handlers can take `Configuration` and `[NamedParameter]` values.
 - Streaming request bodies: a route marked `[StreamBody]` (optionally with `MaxBytes`) reads from `Request.BodyStream` as the data arrives, after middleware and authentication have run, with a delayed `100 Continue`. It works on HTTP/1.1, HTTP/2 and HTTP/3: on the multiplexed protocols the client gets new flow-control credit only as the handler reads.
 ### Fixed
+- Controllers: `[NamedParameter]` together with a `Request` or `Response` parameter always answered `500`, as did a missing optional value, a value that did not parse (now `400`) and every `body: true` parameter. Decimal values depended on the culture of the machine.
+- Controllers: `[Controller(..., enabled: false)]` was served anyway; a method with two route attributes stopped the server; a controller under `/` or with a route not starting with `/` was not reachable; two controllers sharing a prefix could hide each other; a prefix matched in the middle of a segment.
 - Several servers starting at once with `UseDebugCertificate` could fail while one was creating the certificate another was reading.
 ### Breaking changes
+- Controllers and handlers are checked when registered: unsupported parameter types, `async void`, return values, static route methods, a missing public constructor and duplicate controller routes now throw at start-up.
+- Routing: literal routes win over `:name` routes, a trailing slash never matters, route values are percent-decoded (except `%2F`), and `[RequireAuth]` runs before parameters are read. `RequestParameterAttribute` was removed; the fields of the route attributes became properties.
 - Sessions and authentication belong to a server instead of the process. Replace `AuthenticationSettings.Instance` with `config.Authentication`, `AuthenticationManager.Instance` with `config.Credentials` (or `req.Credentials` inside a handler) and `SessionManager.GetInstance()` with `config.Sessions` (or `req.Sessions`). Two servers share them only if you assign the same object to both. `config.Authentication` can now be set in the JSON configuration; credentials are never written to it.
 - The experimental TLS handler was removed, with `SslConfiguration.SslHandler`, `SslConfiguration.AllowExperimentalHsbTls`, the `SslHandler` enum and `NonHttpRequestException`. Delete those assignments: TLS is provided by .NET. The same keys in a JSON configuration are ignored. A TLS stack owned by the framework is planned for 2.0.
 

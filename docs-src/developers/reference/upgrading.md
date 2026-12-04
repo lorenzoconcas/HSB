@@ -11,6 +11,14 @@ The complete history is in the [changelog](https://github.com/lorenzoconcas/HSB/
 [Italian translation](https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md) is kept next to it). HSB is pre-1.0: read the
 "Breaking changes" of each version you cross.
 
+## Coming from 0.4
+
+| Area | What changed |
+|---|---|
+| Sessions, authentication | One per server: `config.Sessions`, `config.Authentication`, `config.Credentials` instead of the static instances |
+| Experimental TLS | Removed, with `SslHandler` and `AllowExperimentalHsbTls` |
+| Controllers and handlers | A handler HSB cannot call now stops the server at start-up; see [Checked at start-up](../guides/routing.md#checked-at-start-up). Prefix and route are always joined with one slash and match whole segments; route values are percent-decoded; literal routes win over `:name` ones |
+
 ## Coming from 0.0.22 or earlier
 
 | Area | What changed |

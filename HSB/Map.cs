@@ -4,13 +4,6 @@ using HttpMethod = HSB.Constants.HttpMethod;
 
 namespace HSB;
 
-internal enum RoutableMethodType
-{
-    Method,
-    Delegate
-}
-
-
 internal struct ExpressMap(string path, HttpMethod httpMethod, Delegate @delegate)
 {
     public string Path = path;
@@ -19,17 +12,13 @@ internal struct ExpressMap(string path, HttpMethod httpMethod, Delegate @delegat
 }
 
 
+/// <summary>A route as the OpenAPI document sees it.</summary>
 internal struct RoutableMethod
 {
     public string Path;
     public HttpMethod HttpMethod;
     public MethodInfo? MethodInfo;
     public Delegate? Delegate;
-    internal bool HasRouteParameters;
-    internal string[]? PathSegments;
-
-    public bool IsValid => !string.IsNullOrEmpty(Path) && MethodInfo != null;
-    public RoutableMethodType Type => MethodInfo != null ? RoutableMethodType.Method : RoutableMethodType.Delegate;
 }
 
 internal struct Map

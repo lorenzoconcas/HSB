@@ -16,13 +16,24 @@ One call per route on the `Configuration`: `Get`, `Post`, `Put`, `Delete`, `Patc
 
 @sample routing-minimal
 
-A handler is a delegate whose parameters are `Request` and/or `Response`, in any order (other parameter types are not supported).
-It can be `async`. The path must match exactly: minimal routes have no `:id` parameters, use the query string or a controller for that.
+A handler is a delegate whose parameters are usually `Request` and `Response`, in any order.
+It can be `async` (return `Task`, never `async void`). It may also take `Configuration`, and
+[`[NamedParameter]`](#values-as-parameters) values from the query string or the body. Minimal routes have no `:id` parameters: use the
+query string or a controller for that.
 
 ## Controllers
 
 A controller is a plain class marked `[Controller("/prefix")]` with one method per route. Every controller found in the loaded
 assemblies is registered when the server is created.
+
+To choose them yourself, for example when one process runs several servers, turn discovery off and name them:
+
+```csharp
+config.DiscoverControllers = false;
+config.AddController<UsersController>();
+```
+
+`[Controller("/x", AutoDiscover = false)]` keeps a controller out of discovery, and `enabled: false` switches it off altogether.
 
 @sample controller-basic
 
@@ -36,30 +47,51 @@ assemblies is registered when the server is created.
 
 ### Route parameters
 
-A `:name` segment matches one path segment and its value lands in `req.Parameters["name"]`, together with the query string
-parameters (`/api/users/7?verbose=1` gives `id` and `verbose`).
+A `:name` segment matches one non-empty path segment and its value lands, percent-decoded, in `req.Parameters["name"]`, together with
+the query string parameters (`/api/users/7?verbose=1` gives `id` and `verbose`). An encoded slash stays `%2F`. The value is whatever the
+client sent: check it before using it in a file path or a query.
 
-### Typed parameters and field injection
+### Field injection
 
-`[NamedParameter]` converts a route or query value to the method's parameter type, and `Request` / `Response` can be injected
-into fields:
+Fields of type `Request` and `Response`, inherited ones too, are filled in before your method runs:
 
 @sample controller-injection
 
-With `required: true`, a missing value is answered with `400` before your method runs.
+### Values as parameters
+
+`[NamedParameter]` takes a route or query value, or with `body: true` a property of a JSON body, as a typed parameter:
+
+@sample controller-values
+
+* Route and query values can be strings, numbers, `bool`, enums, `Guid`, dates and times, and their nullable forms. They are always read
+  with the invariant culture. Body properties may be of any type `System.Text.Json` can fill.
+* A value that does not fit, or a body that is not a JSON object, is answered with `400` before your method runs.
+* A missing value gives the parameter its C# default; with `required: true` it is a `400`.
+* `[RequireAuth]` and the other interceptors run first, so a refused caller learns nothing about the parameters.
 
 > [!NOTE]
-> A **new controller instance is created for every request** and needs a public parameterless constructor. Fields are not shared
-> between requests; keep shared state in `static` members or a service of your own.
+> A **new controller instance is created for every request**, needs a public parameterless constructor and is disposed afterwards if it is
+> `IDisposable` or `IAsyncDisposable`. Fields are not shared between requests; keep shared state in `static` members or a service of
+> your own.
+
+### Checked at start-up
+
+The server refuses to start, with an `InvalidOperationException` naming the method, if a controller or handler could never work: an
+unsupported parameter type, `async void` or a return value, a `static` route method, no public parameterless constructor, two controller
+routes taking the same method and path, or a `[StreamBody]` route that wants values from the body.
 
 ## How a path is matched
 
-1. Routes are tried longest path first.
+1. A route whose path is written out wins over one with `:name` segments (`/users/me` before `/users/:id`); among those with segments to
+   fill, the one with a literal segment further left wins.
 2. The method must match. A `HEAD` request without a `Head` route is served by the `Get` route, without a body.
-3. If nothing matches: the home page for `/`, then [static files](static-files.md), then embedded resources, then `404`.
+3. Paths are case-sensitive, and a trailing slash makes no difference. The prefix of a controller and the path of its route are joined
+   with exactly one slash, however you write them.
+4. If nothing matches: the home page for `/`, then [static files](static-files.md), then embedded resources, then `404`.
 
 ## Pitfalls
 
 * `res.Json("literal string")` does not compile (it matches two overloads). Pass an object, or use `res.Send(json, "application/json")`.
-* Two routes with the same method and path are not detected: the first registered wins. Use one registration per method and path.
+* Between two minimal routes with the same method and path, or a minimal route and a controller route, the minimal one registered first
+  wins; the server logs a warning.
 * Handlers must send exactly one response. See [How HSB works](../concepts.md#rules-to-keep-in-mind).

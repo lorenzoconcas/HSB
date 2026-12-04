@@ -15,6 +15,7 @@ using HSB.Components.Attributes;
 using HSB.Components.Controller;
 using HSB.Exceptions;
 using HSB.Components;
+using HSB.Routing;
 using HSB.Http;
 using HSB.Utils;
 using HttpMethod = HSB.Constants.HttpMethod;
@@ -32,7 +33,7 @@ public partial class Server : IDisposable
     private Socket? _sslListener;
     private TlsConnection? _tlsConnection;
     private readonly SemaphoreSlim _uploadConcurrencyLimiter;
-    private readonly Dictionary<HttpMethod, List<Map>> _routesByMethod = [];
+    private readonly RouteTable _routeTable = new();
     private readonly ConcurrentDictionary<string, int> _webSocketConnectionsByIp = new(StringComparer.OrdinalIgnoreCase);
     private readonly RequestRateLimiter? _requestRateLimiter;
     private RequestPipelineDelegate _requestPipeline;
@@ -223,24 +224,7 @@ public partial class Server : IDisposable
 
         _config.ExpressRouteAdded += (r) =>
         {
-            var newMap = new Map()
-            {
-                Path = r.Path,
-                SubRoutes =
-                [
-                    new RoutableMethod()
-                    {
-                        Delegate = r.Delegate,
-                        HttpMethod = r.HttpMethod,
-                        Path = "/"
-                    }
-                ]
-            };
-            routes.Add(newMap);
-            _routesByMethod[r.HttpMethod].Add(newMap);
-            
-          
-
+            MapMinimalRoute(r);
             _config.Debug.INFO(
                 $"Route |{Terminal.FG_TO_STRING(FgColor.Green)}{r.HttpMethod}{Terminal.RESET} -> {r.Path} (Delegate)");
         };

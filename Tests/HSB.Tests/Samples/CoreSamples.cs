@@ -196,6 +196,32 @@ public class UsersController
 }
 #endregion
 
+#region docs:controller-values
+[Controller("/api/search")]
+public class SearchController : IDisposable
+{
+    // GET /api/search/books?page=2        -> category "books", page 2, size 20
+    [Get("/:category")]
+    public void Find(Response res,
+        [NamedParameter("category")] string category,
+        [NamedParameter("page")] int page = 1,
+        [NamedParameter("size")] int? size = null) =>
+        res.Json(new { category, page, size = size ?? 20 });
+
+    // POST /api/search  {"text":"ada","tags":["a","b"]}
+    [Post("/")]
+    public void Save(Response res,
+        [NamedParameter("text", required: true, body: true)] string text,
+        [NamedParameter("tags", body: true)] string[]? tags = null) =>
+        res.Json(new { text, tags = tags ?? [] }, 201);
+
+    // a disposable controller is disposed when its request is over
+    public void Dispose()
+    {
+    }
+}
+#endregion
+
 #region docs:controller-injection
 [Controller("/api/reports")]
 public class ReportsController

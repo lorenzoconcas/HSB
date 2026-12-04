@@ -65,6 +65,7 @@
 <tr><td><code>string CustomServerName { get; set; }</code></td><td>When set, the server will use this name instead of the default one (default is: HSB-#/assembly_version (os_version)) This value will also override the server name inside the error pages</td></tr>
 <tr><td><code>Debugger Debug { get; set; }</code></td><td>Holds all debug information and routines</td></tr>
 <tr><td><code>ulong DefaultSessionExpirationTime { get; set; }</code></td><td>How long a session lives, in ticks (default: one day, <code>TimeSpan.FromDays(1).Ticks</code>).</td></tr>
+<tr><td><code>bool DiscoverControllers { get; set; }</code></td><td>Whether the server serves every class marked <code>[Controller]</code> found in the loaded assemblies (default). Turn it off to serve only the ones given to <code>AddController``1</code>.</td></tr>
 <tr><td><code>string[] EmbeddedPaths { get; set; }</code></td><td>If this is not empty the server will map any embedded resource with the prefix in this list as paths for example the folder ./dist/ is included as embedded resources and this folder contains the following files: ./dist/index.html ./dist/file.js ./dist/style.css those files will have this resource identifier: YourApplicationNameSpace.dist.FILE_NAME setting this prefix will make convert automatically those files in paths, ex ./dist/file.js -&gt; /file.js and so on WIP!</td></tr>
 <tr><td><code>string EmbeddedResourcePrefix { get; set; }</code></td><td>If ServeEmbeddedResource is set to true, this will be prepended to the requested resource ex: if the requested resource is /index.html and the prefix is set to &quot;www&quot; the server will search for the resource in the assembly resources at www/index.html</td></tr>
 <tr><td><code>List&lt;string&gt; EnabledModules { get; }</code></td><td>The modules that run: by default every class in the HSB.Modules namespace. Add your own modules by full type name.</td></tr>
@@ -96,6 +97,8 @@
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>void AddController&lt;T&gt;()</code></td><td>Serves a controller whether or not discovery would find it. Call it before creating the server.</td></tr>
+<tr><td><code>void AddController(Type controller)</code></td><td></td></tr>
 <tr><td><code>void AddCustomGlobalCookie(Cookie cookie)</code></td><td>Add (Or replaces) a cookie that will be added to ALL the responses<ul><li><code>cookie</code>: The cookie to add or replace</li></ul></td></tr>
 <tr><td><code>void AddCustomGlobalHeader(string name, string value)</code></td><td>Add an HTTP Response header that will be added to ALL the responses<ul><li><code>name</code>: Name of the header</li><li><code>value</code>: Value of the header</li></ul></td></tr>
 <tr><td><code>void AddExpressMapping(string path, HttpMethod method, Delegate func)</code></td><td></td></tr>

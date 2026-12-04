@@ -13,7 +13,7 @@ public sealed class UploadOptions
     public long MaxFileSizeBytes { get; set; } = 2L * 1024L * 1024L * 1024L;
     /// <summary>Largest text field of a multipart form, in bytes.</summary>
     public long MaxFormFieldSizeBytes { get; set; } = 1024L * 1024L;
-    /// <summary>Seconds allowed for receiving an upload.</summary>
+    /// <summary>Seconds a client may stay silent while an upload is being received.</summary>
     public int TimeoutSeconds { get; set; } = 300;
     /// <summary>Refuse parts whose declared Content-Type is not a valid media type.</summary>
     public bool RejectInvalidMimeType { get; set; } = true;

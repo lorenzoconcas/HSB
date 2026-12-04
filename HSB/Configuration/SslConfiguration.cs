@@ -344,6 +344,17 @@ public class SslConfiguration
 
     public static X509Certificate2? TryLoadDebugCertificate(bool create = true, Configuration? c = null)
     {
+        // One at a time: creating the certificate rewrites the files another server may be about to read.
+        lock (DebugCertificateLock)
+        {
+            return LoadOrCreateDebugCertificate(create, c);
+        }
+    }
+
+    private static readonly object DebugCertificateLock = new();
+
+    private static X509Certificate2? LoadOrCreateDebugCertificate(bool create, Configuration? c)
+    {
         c?.Debug.DEBUG("Loading debug certificate");
 
         if (!File.Exists(DebugCertP12Path))

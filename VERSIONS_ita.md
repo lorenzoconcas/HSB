@@ -5,6 +5,9 @@
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
 ## 0.5.0 (in sviluppo)
+### Fixed
+- Più server avviati insieme con `UseDebugCertificate` potevano fallire mentre uno creava il certificato che un altro stava leggendo.
+- `Http.BodyReadTimeoutSeconds` e `Upload.TimeoutSeconds` non scattavano mai, perché i timeout di ricezione del socket non valgono per le letture asincrone: un client che annunciava un corpo e poi taceva teneva aperta la connessione (e un posto per gli upload) a tempo indeterminato. Ora entrambi sono applicati tra una lettura e l'altra, con `408`.
 ### Breaking changes
 - Sessioni e autenticazione appartengono al server e non al processo. Sostituire `AuthenticationSettings.Instance` con `config.Authentication`, `AuthenticationManager.Instance` con `config.Credentials` (o `req.Credentials` dentro un handler) e `SessionManager.GetInstance()` con `config.Sessions` (o `req.Sessions`). Due server li condividono solo se si assegna lo stesso oggetto a entrambi. `config.Authentication` ora si può impostare nella configurazione JSON; le credenziali non vi vengono mai scritte.
 - Rimosso il gestore TLS sperimentale, con `SslConfiguration.SslHandler`, `SslConfiguration.AllowExperimentalHsbTls`, l'enum `SslHandler` e `NonHttpRequestException`. Eliminare quelle assegnazioni: il TLS è fornito da .NET. Le stesse chiavi in una configurazione JSON vengono ignorate. Uno stack TLS proprio del framework è previsto per la 2.0.

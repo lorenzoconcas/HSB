@@ -93,7 +93,7 @@
 <tr><td><code>MaxParts</code></td><td><code>int</code></td><td><code>1000</code></td><td>Maximum number of parts (fields + files) in one multipart request.</td></tr>
 <tr><td><code>RejectInvalidMimeType</code></td><td><code>bool</code></td><td><code>true</code></td><td>Refuse parts whose declared Content-Type is not a valid media type.</td></tr>
 <tr><td><code>TempPath</code></td><td><code>string</code></td><td><code>&quot;./temp&quot;</code></td><td>Folder where uploaded data is stored while a request is processed. Files are deleted when the request ends.</td></tr>
-<tr><td><code>TimeoutSeconds</code></td><td><code>int</code></td><td><code>300</code></td><td>Seconds allowed for receiving an upload.</td></tr>
+<tr><td><code>TimeoutSeconds</code></td><td><code>int</code></td><td><code>300</code></td><td>Seconds a client may stay silent while an upload is being received.</td></tr>
 </tbody></table>
 <h2 id="security-headers">Security.Headers</h2>
 <p><code>config.Security.Headers</code>: headers added to every response.</p>

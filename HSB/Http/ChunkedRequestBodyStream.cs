@@ -35,6 +35,9 @@ internal sealed class ChunkedRequestBodyStream : Stream
         transportReadBuffer = pool.Rent(8 * 1024);
     }
 
+    /// <summary>How long one read may wait for the client; zero means forever.</summary>
+    public TimeSpan IdleTimeout { get; set; }
+
     /// <summary>True once the terminating chunk and trailers have been consumed.</summary>
     public bool IsComplete => completed;
 
@@ -165,7 +168,7 @@ internal sealed class ChunkedRequestBodyStream : Stream
                 AdvancePending(pendingCount);
             }
 
-            var read = await transport.ReadAsync(transportReadBuffer.AsMemory(0, 8 * 1024), cancellationToken);
+            var read = await transport.ReadBodyAsync(transportReadBuffer.AsMemory(0, 8 * 1024), IdleTimeout, cancellationToken);
             if (read <= 0)
             {
                 throw HttpRequestRejectedException.BadRequest("Unexpected end of chunked body");
@@ -218,7 +221,7 @@ internal sealed class ChunkedRequestBodyStream : Stream
 
         while (totalRead < requestedLength)
         {
-            var read = await transport.ReadAsync(destination[totalRead..requestedLength], cancellationToken);
+            var read = await transport.ReadBodyAsync(destination[totalRead..requestedLength], IdleTimeout, cancellationToken);
             if (read <= 0)
             {
                 return totalRead;

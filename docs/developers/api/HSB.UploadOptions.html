@@ -59,7 +59,7 @@
 <tr><td><code>int MaxParts { get; set; }</code></td><td>Maximum number of parts (fields + files) in one multipart request.</td></tr>
 <tr><td><code>bool RejectInvalidMimeType { get; set; }</code></td><td>Refuse parts whose declared Content-Type is not a valid media type.</td></tr>
 <tr><td><code>string TempPath { get; set; }</code></td><td>Folder where uploaded data is stored while a request is processed. Files are deleted when the request ends.</td></tr>
-<tr><td><code>int TimeoutSeconds { get; set; }</code></td><td>Seconds allowed for receiving an upload.</td></tr>
+<tr><td><code>int TimeoutSeconds { get; set; }</code></td><td>Seconds a client may stay silent while an upload is being received.</td></tr>
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>

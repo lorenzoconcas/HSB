@@ -90,6 +90,7 @@ public partial class Server
                 var uploadLease = new SemaphoreLease(_uploadConcurrencyLimiter);
                 try
                 {
+                    SetIdleTimeout(requestReadResult.BodyStream, _config.Upload.TimeoutSeconds);
                     var multipartFormData = await ParseMultipartRequestAsync(
                         requestReadResult.BodyStream,
                         requestReadResult.HeaderBytes,
@@ -116,6 +117,7 @@ public partial class Server
                 }
             }
 
+            SetIdleTimeout(requestReadResult.BodyStream, _config.Http.BodyReadTimeoutSeconds);
             var bodyBytes = await ReadRequestBodyIntoMemoryAsync(requestReadResult.BodyStream, headInfo, transport);
             return bodyBytes == null
                 ? null
@@ -435,6 +437,16 @@ public partial class Server
             ChunkedRequestBodyStream { IsComplete: true } chunked => chunked.Remaining.ToArray(),
             _ => null
         };
+    }
+
+    private static void SetIdleTimeout(Stream bodyStream, int seconds)
+    {
+        var timeout = TimeSpan.FromSeconds(Math.Max(1, seconds));
+        switch (bodyStream)
+        {
+            case RequestBodyStream fixedLength: fixedLength.IdleTimeout = timeout; break;
+            case ChunkedRequestBodyStream chunked: chunked.IdleTimeout = timeout; break;
+        }
     }
 
     private static async Task DrainBodyAsync(Stream bodyStream)

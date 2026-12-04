@@ -24,6 +24,9 @@ internal sealed class RequestBodyStream : Stream
         remainingBytes = Math.Max(0, contentLength - this.bufferedPrefix.Length);
     }
 
+    /// <summary>How long one read may wait for the client; zero means forever.</summary>
+    public TimeSpan IdleTimeout { get; set; }
+
     /// <summary>True once the whole declared body has been consumed.</summary>
     public bool IsComplete => remainingBytes <= 0 && bufferedPrefix.IsEmpty;
 
@@ -81,7 +84,7 @@ internal sealed class RequestBodyStream : Stream
         }
 
         var requestedRead = (int)Math.Min(buffer.Length, remainingBytes);
-        var read = await transport.ReadAsync(buffer[..requestedRead], cancellationToken);
+        var read = await transport.ReadBodyAsync(buffer[..requestedRead], IdleTimeout, cancellationToken);
         if (read <= 0)
         {
             return totalRead;

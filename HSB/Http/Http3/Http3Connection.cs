@@ -23,9 +23,10 @@ internal sealed class Http3Connection
     // the closure of a control or QPACK stream as a connection error
     private readonly List<QuicStream> ownStreams = [];
 
-    private bool controlSeen;
-    private bool encoderSeen;
-    private bool decoderSeen;
+    // set once per connection; the streams are handled in parallel, so claiming one must be atomic
+    private int controlSeen;
+    private int encoderSeen;
+    private int decoderSeen;
     private long bufferedBodyBytes;
     private long windowStart = Environment.TickCount64;
     private int aborts;
@@ -167,30 +168,27 @@ internal sealed class Http3Connection
             switch (type.Value)
             {
                 case Http3StreamType.Control:
-                    if (controlSeen)
+                    if (Interlocked.Exchange(ref controlSeen, 1) == 1)
                     {
                         throw new Http3ConnectionException(Http3Error.StreamCreationError, "second control stream");
                     }
 
-                    controlSeen = true;
                     await ReadControlStreamAsync(reader);
                     throw new Http3ConnectionException(Http3Error.ClosedCriticalStream, "the control stream was closed");
                 case Http3StreamType.QpackEncoder:
-                    if (encoderSeen)
+                    if (Interlocked.Exchange(ref encoderSeen, 1) == 1)
                     {
                         throw new Http3ConnectionException(Http3Error.StreamCreationError, "second QPACK encoder stream");
                     }
 
-                    encoderSeen = true;
                     await DrainQpackStreamAsync(reader, Http3Error.QpackEncoderStreamError);
                     break;
                 case Http3StreamType.QpackDecoder:
-                    if (decoderSeen)
+                    if (Interlocked.Exchange(ref decoderSeen, 1) == 1)
                     {
                         throw new Http3ConnectionException(Http3Error.StreamCreationError, "second QPACK decoder stream");
                     }
 
-                    decoderSeen = true;
                     await DrainQpackStreamAsync(reader, Http3Error.QpackDecoderStreamError);
                     break;
                 case Http3StreamType.Push:

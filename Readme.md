@@ -650,11 +650,10 @@ HTTP/1.1 keep-alive, CORS preflight, OpenAPI conformance tests.
 | 0.2 | Public API cleanup: internals hidden, consistent member names, generated API reference limited to the supported surface (done) |
 | 0.3 | HTTP/2 (HPACK, multiplexed streams, flow control) over TLS with ALPN, plus cleartext h2c for testing (done, opt-in) |
 | 0.4 | HTTP/3 over QUIC, using .NET's QUIC (done, opt-in; needs Linux with libmsquic or Windows) |
-| pre-1.0 | Finish the custom TLS stack (TLS 1.3 and 1.2 with AEAD suites, certificate handling, ALPN) as a framework-owned implementation, so HSB depends as little as possible on .NET's networking and TLS pieces |
-| 1.0 | Stable API surface, documented compatibility and target framework support |
-| 1.1 | A QUIC implementation owned by the framework, so HTTP/3 does not depend on .NET's QUIC (and works on macOS) |
-
-Also planned: HEAD responses without a body (so they can keep the connection open) and a stabilized controller system.
+| 0.5 | API closing, 1.0 candidate: experimental TLS handler removed, sessions and authentication per server, streaming request bodies, stable controllers, final review of the public API |
+| 1.0 | Stable API surface with compatibility rules, documented target framework support; TLS provided by .NET |
+| 2.0 | A TLS stack owned by the framework (TLS 1.3 and 1.2 with AEAD suites, ALPN, hybrid post-quantum key exchange), see the [TLS plan](./Documentation/Plan_TLS_ita.md) (Italian) |
+| 2.1 | A QUIC implementation owned by the framework, built on that TLS stack, so HTTP/3 does not depend on .NET's QUIC |
 
 ## Resources
 

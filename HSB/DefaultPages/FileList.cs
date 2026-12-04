@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using System.Text;
 using HSB.Constants;
 using HSB.Utils;
 using System.Runtime.InteropServices;
@@ -6,105 +7,91 @@ using HSB.Utils.HtmlUtils;
 
 namespace HSB.DefaultPages;
 
+/// <summary>
+/// The development file server (<see cref="Configuration.ListFiles"/>), which behaves like <c>python -m http.server</c>:
+/// files are served from the static folder (or the current directory), and a folder answers with its <c>index.html</c> or
+/// <c>index.htm</c>, or with the list of what it contains when it has neither.
+/// </summary>
 internal class FileList(Request req, Response res, Configuration configuration)
 {
+    private static readonly string[] IndexFiles = ["index.html", "index.htm"];
+
     public void Get()
     {
-        //since this mode bypasses normal error handling we must handle them manually
-        try
+        var root = configuration.StaticFolderPath != "" ? configuration.StaticFolderPath : Environment.CurrentDirectory;
+        var url = SafeUnescape(req.Path);
+
+        // Containment check: ".." segments, absolute paths ("//etc/passwd") and sibling folders are refused.
+        if (!PathUtils.TryResolveUnderRoot(root, NormalizeIfWindows(url), out var path))
         {
-            var cd = Environment.CurrentDirectory;
-            //if a static file path is set use that as the current directory
-            if (configuration.StaticFolderPath != "")
-            {
-                cd = configuration.StaticFolderPath;
-            }
-
-            var url = NormalizeIfWindows(SafeUnescape(req.Path));
-            var cwd = cd;
-            var rootRequested = req.Path == "/";
-
-
-            /*
-             * If path == / -> list files and folders of the cd (Environment.CurrentDirectory)
-             * If path == / + subdirectory -> list file of subdirectory
-             * if path == / + file -> download
-             *
-             * Disk path == cd + requested path (url), if url starts with "..", we remove it before concatenating with cd
-             */
-
-
-            //if is file -> download 
-
-            // Containment check: ".." segments, absolute paths ("//etc/passwd") and sibling folders are refused.
-            if (!PathUtils.TryResolveUnderRoot(cd, url, out var filePath))
-            {
-                configuration.Log.Warning($"{req.Method} '{req.Path}' 404 (path outside the served folder)");
-                new Error(res, configuration, "Page not found", HttpCodes.NOT_FOUND).Throw();
-                return;
-            }
-
-            if (File.Exists(filePath))
-            {
-                configuration.Log.Info($"{req.Method} '{url}' 200 (Static file)");
-                res.SendFile(filePath);
-                return;
-            }
-
-            var fileList = "";
-            if (req.Path != "/")
-            {
-                var current = req.Path.TrimEnd('/');
-                var parent = current[..(current.LastIndexOf('/') + 1)];
-                fileList = "<div class='row'><a href='/'>.</a><br/></div>";
-                fileList += $"<div class='row'><a href='{WebUtility.HtmlEncode(parent)}'>..</a></br/></div>";
-                cwd = filePath;
-            }
-
-
-            //if requested path is directory -> list files
-            if (Directory.Exists(cwd))
-            {
-                configuration.Log.Info($"{req.Method} '{url}' 200");
-                List<string> items = [.. Directory.GetDirectories(cwd)];
-                items.AddRange(Directory.GetFiles(cwd).ToList());
-                foreach (var i in items)
-                {
-                    var filename = Path.GetFileName(i);
-                    var relativePath = i.Replace(cd, ""); //the path is relative to the current directory (cd)
-                    var href = string.Join("/", relativePath.Replace('\\', '/').Split('/').Select(Uri.EscapeDataString));
-                    fileList += $"<div class='row'><a href='{WebUtility.HtmlEncode(href)}'>{WebUtility.HtmlEncode(filename)}</a></div>";
-                }
-
-                var content = $"""
-                               <div class="scrollable-list">
-                                {fileList}
-                               </div>
-                               """;
-
-
-                var folder = rootRequested ? " / " : url[1..];
-                var title = $"Directory listing for {WebUtility.HtmlEncode(folder)}";
-                var builder = new PageBuilder(title);
-                builder.AddCard(
-                    title,
-                    content,
-                    PageBuilder.GetFooterString(configuration)
-                );
-
-
-                res.SendHtmlContent(builder.Render());
-                return;
-            }
-
-            configuration.Log.Info($"{req.Method} '{url}' 404 (Resource not found)");
-            new Error(res, configuration, "Page not found", HttpCodes.NOT_FOUND).Throw();
+            NotFound("path outside the served folder");
+            return;
         }
-        catch (Exception e)
+
+        if (File.Exists(path))
         {
-            configuration.Log.Error($"{req.Method} '{req.Path}' 500 (Internal Server Error)\n{e}");
-            new Error(res, configuration, e.ToString(), HttpCodes.INTERNAL_SERVER_ERROR).Throw();
+            configuration.Log.Info($"{req.Method} '{url}' 200 (Static file)");
+            res.SendFile(path);
+            return;
         }
+
+        if (!Directory.Exists(path))
+        {
+            NotFound("Resource not found");
+            return;
+        }
+
+        // without the trailing slash the relative links of an index page would point one folder up
+        if (!req.Path.EndsWith('/'))
+        {
+            var query = req.QueryString.Length == 0 ? "" : "?" + req.QueryString;
+            configuration.Log.Info($"{req.Method} '{url}' 301");
+            res.Redirect("/" + req.Path.TrimStart('/') + "/" + query, HttpCodes.MOVED_PERMANENTLY);
+            return;
+        }
+
+        var index = IndexFiles.Select(name => Path.Combine(path, name)).FirstOrDefault(File.Exists);
+        if (index != null)
+        {
+            configuration.Log.Info($"{req.Method} '{url}' 200 (Index file)");
+            res.SendFile(index);
+            return;
+        }
+
+        configuration.Log.Info($"{req.Method} '{url}' 200 (File list)");
+        res.SendHtmlContent(Render(path, url));
+    }
+
+    private string Render(string folder, string url)
+    {
+        var rows = new StringBuilder();
+        var current = req.Path.TrimEnd('/');
+        if (current.Length > 0)
+        {
+            Row(rows, current[..(current.LastIndexOf('/') + 1)], "..");
+        }
+
+        var entries = new DirectoryInfo(folder).GetFileSystemInfos()
+            .OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in entries)
+        {
+            var slash = entry is DirectoryInfo ? "/" : "";
+            Row(rows, $"{current}/{Uri.EscapeDataString(entry.Name)}{slash}", entry.Name + slash);
+        }
+
+        var title = $"Directory listing for {WebUtility.HtmlEncode(url)}";
+        var builder = new PageBuilder(title);
+        builder.AddCard(title, $"<div class=\"scrollable-list\">{rows}</div>", PageBuilder.GetFooterString(configuration));
+        return builder.Render();
+    }
+
+    private static void Row(StringBuilder rows, string href, string name) =>
+        rows.Append($"<div class='row'><a href='{WebUtility.HtmlEncode(href)}'>{WebUtility.HtmlEncode(name)}</a></div>");
+
+    private void NotFound(string reason)
+    {
+        configuration.Log.Warning($"{req.Method} '{req.Path}' 404 ({reason})");
+        new Error(res, configuration, "Page not found", HttpCodes.NOT_FOUND).Throw();
     }
 
     private static string SafeUnescape(string value)

@@ -15,8 +15,20 @@ Set `StaticFolderPath` and HSB serves the files in it whenever no route matches 
 * The path is resolved **inside** the folder: `..` segments (also percent-encoded) and absolute paths are refused, so `/../secret.txt` is a `404`.
 * The content type comes from the file extension.
 * A relative `StaticFolderPath` is relative to the **current directory of the process**, not to your executable.
-* Directory listings are not served, unless the development switch `config.ListFiles` (or the `--listFiles` argument) is on. It
-  lists every file under the folder, hidden ones included, and replaces the routes of the server: never use it in production.
+* Directory listings are not served, unless the development file server below is on.
+
+## Development file server
+
+`config.ListFiles = true`, or the `--listFiles` command line argument, makes HSB behave like `python -m http.server`:
+
+* files are served from `StaticFolderPath`, or from the current directory if it is not set;
+* a folder answers with its `index.html` or `index.htm`, and with the list of its content when it has neither;
+* a folder requested without the trailing slash is redirected to it, so relative links work;
+* registered routes come first.
+
+> [!WARNING]
+> It shows and serves **every** file under the folder, hidden ones such as `.env` included. It is a development tool: never use it in
+> production.
 
 ## Validators, conditional requests and ranges
 

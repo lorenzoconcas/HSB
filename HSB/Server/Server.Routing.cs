@@ -78,16 +78,6 @@ public partial class Server
         var req = context.Request;
         var res = context.Response;
 
-        if (ListFilesRequested)
-        {
-            if (!PathUtils.SafeRequestOrBan(_config, req, res))
-            {
-                new FileList(req, res, _config).Get();
-            }
-
-            return;
-        }
-
         if (_config.Cors != null && !_config.Cors.IsRequestAllowed(req))
         {
             _config.Log.Warning($"{req.Method} '{req.Path}' {HttpCodes.FORBIDDEN} (CORS not allowed)");
@@ -213,6 +203,17 @@ public partial class Server
             }
 
             await action.InvokeAsync(arguments, req, res);
+            return;
+        }
+
+        // the development file server takes over from the static files; registered routes have already had their turn
+        if (ListFilesRequested && req.Method is HttpMethod.Get or HttpMethod.Head)
+        {
+            if (!PathUtils.SafeRequestOrBan(_config, req, res))
+            {
+                new FileList(req, res, _config).Get();
+            }
+
             return;
         }
 

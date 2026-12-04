@@ -55,9 +55,21 @@ config.<span class="tok-t">Compression</span>.<span class="tok-t">Enabled</span>
 <li>The path is resolved <strong>inside</strong> the folder: <code>..</code> segments (also percent-encoded) and absolute paths are refused, so <code>/../secret.txt</code> is a <code>404</code>.</li>
 <li>The content type comes from the file extension.</li>
 <li>A relative <code>StaticFolderPath</code> is relative to the <strong>current directory of the process</strong>, not to your executable.</li>
-<li>Directory listings are not served, unless the development switch <code>config.ListFiles</code> (or the <code>--listFiles</code> argument) is on. It
-lists every file under the folder, hidden ones included, and replaces the routes of the server: never use it in production.</li>
+<li>Directory listings are not served, unless the development file server below is on.</li>
 </ul>
+<h2 id="development-file-server">Development file server</h2>
+<p><code>config.ListFiles = true</code>, or the <code>--listFiles</code> command line argument, makes HSB behave like <code>python -m http.server</code>:</p>
+<ul>
+<li>files are served from <code>StaticFolderPath</code>, or from the current directory if it is not set;</li>
+<li>a folder answers with its <code>index.html</code> or <code>index.htm</code>, and with the list of its content when it has neither;</li>
+<li>a folder requested without the trailing slash is redirected to it, so relative links work;</li>
+<li>registered routes come first.</li>
+</ul>
+<div class="markdown-alert markdown-alert-warning">
+<p class="markdown-alert-title"><svg viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
+<p>It shows and serves <strong>every</strong> file under the folder, hidden ones such as <code>.env</code> included. It is a development tool: never use it in
+production.</p>
+</div>
 <h2 id="validators-conditional-requests-and-ranges">Validators, conditional requests and ranges</h2>
 <p>Every file sent by <code>SendFile</code> (static folder or your own handler) carries <code>ETag</code>, <code>Last-Modified</code> and <code>Accept-Ranges: bytes</code>, and understands:</p>
 <table>
@@ -112,7 +124,7 @@ This is how a single-file application can carry its own web interface.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/uploads.html"><small>Previous</small>Uploads</a><a class="next" href="../guides/sessions.html"><small>Next</small>Sessions</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#validators-conditional-requests-and-ranges">Validators, conditional requests and ranges</a></li><li class="l2"><a href="#compression">Compression</a></li><li class="l2"><a href="#embedded-resources">Embedded resources</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#development-file-server">Development file server</a></li><li class="l2"><a href="#validators-conditional-requests-and-ranges">Validators, conditional requests and ranges</a></li><li class="l2"><a href="#compression">Compression</a></li><li class="l2"><a href="#embedded-resources">Embedded resources</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.5.0 · GPL-3.0</span>

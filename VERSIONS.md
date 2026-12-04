@@ -22,6 +22,7 @@ The candidate for 1.0: the public API has been reviewed and closed. Upgrading fr
 - Controllers: `[Controller(..., enabled: false)]` was served anyway; a method with two route attributes stopped the server; a controller under `/` or with a route not starting with `/` was not reachable; two controllers sharing a prefix could hide each other; a prefix matched in the middle of a segment.
 - Several servers starting at once with `UseDebugCertificate` could fail while one was creating the certificate another was reading.
 ### Breaking changes
+- The file listing mode behaves like `python -m http.server`: a folder with `index.html` or `index.htm` serves it, folders are redirected to their trailing slash, entries are sorted and registered routes now come first (before, the mode replaced them).
 - `SslConfiguration.PortMode` is a property; `Configuration.WebSocketRouteAdded` is no longer public.
 - Requests and sessions: `Request.Url` is removed (use `Path`); `Headers` and `Parameters` are read-only; `GetBasicAuthInformation` returns a named tuple; OAuth 1.0 parsing is removed; `Session.ExpirationTime` is `ExpiresAt`; `DefaultSessionExpirationTime` is `SessionLifetime`; `SessionManager.CreateSession(uuid, data)` is removed; `Server.GetConfiguration()` is the `Configuration` property.
 - Responses: `Json(object, status, options)` is the one way to serialize and `JsonText` sends ready JSON (`Json(string)` is now a compile error); removed `SendJson`, `Send(int)`, `E400`, `E401`, `E404`, `E500`, `SendObject`; `Send(byte[])` is `SendRaw`.

@@ -65,8 +65,10 @@ public class Configuration
     public const int MEGABYTE = KILOBYTE * KILOBYTE; //1024 * KILOBYTE;
 
     /// <summary>
-    /// Development aid: answer requests for a folder under <see cref="StaticFolderPath"/> with the list of its files.
-    /// Also switched on by the <c>--listFiles</c> command line argument. Never enable it in production.
+    /// Development file server, like <c>python -m http.server</c>: files come from <see cref="StaticFolderPath"/> (or the
+    /// current directory), and a folder without <c>index.html</c> or <c>index.htm</c> answers with the list of its files.
+    /// Registered routes come first. Also switched on by the <c>--listFiles</c> command line argument. Never enable it in
+    /// production.
     /// </summary>
     public bool ListFiles { get; set; }
 

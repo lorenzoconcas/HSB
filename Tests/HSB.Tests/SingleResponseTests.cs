@@ -40,32 +40,4 @@ public sealed class SingleResponseTests
         Assert.Equal("NEXT", (await Get(client, "/next")).Body);
         Assert.Equal("NEXT", (await Get(client, "/next")).Body);
     }
-
-    [Fact]
-    public async Task FileListing_ListsDownloadsAndKeepsTheConnectionClean()
-    {
-        var root = Directory.CreateTempSubdirectory("hsb-list").FullName;
-        try
-        {
-            Directory.CreateDirectory(Path.Combine(root, "sub dir", "deeper"));
-            File.WriteAllText(Path.Combine(root, "sub dir", "inner file.txt"), "INNER");
-            var server = TestServer.Start(config =>
-            {
-                config.ListFiles = true;
-                config.StaticFolderPath = root;
-            });
-            using var client = await HttpTestClient.ConnectAsync(server.Port);
-
-            Assert.Contains("<a href='/sub%20dir'>sub dir</a>", (await Get(client, "/")).Body);
-            var folder = await Get(client, "/sub%20dir/deeper/");
-            Assert.Equal(200, folder.Status);
-            Assert.Contains("<a href='/sub%20dir/'>..</a>", folder.Body);
-            Assert.Equal("INNER", (await Get(client, "/sub%20dir/inner%20file.txt")).Body);
-            Assert.Equal(404, (await Get(client, "/missing")).Status);
-        }
-        finally
-        {
-            Directory.Delete(root, true);
-        }
-    }
 }

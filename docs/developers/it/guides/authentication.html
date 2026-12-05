@@ -177,6 +177,8 @@ config.<span class="tok-t">Credentials</span>.<span class="tok-t">CustomContextV
     <span class="tok-k">return</span> <span class="tok-k">new</span> <span class="tok-t">AuthContext</span> { <span class="tok-t">Username</span> = <span class="tok-s">&quot;internal-job&quot;</span>, <span class="tok-t">AuthType</span> = <span class="tok-t">AuthType</span>.<span class="tok-t">Custom</span>, <span class="tok-t">Roles</span> = [<span class="tok-s">&quot;reader&quot;</span>] };
 };
 </code></pre>
+<p>Per riconoscere dal cookie di sessione un visitatore che ha fatto il login da una pagina web, vedi
+<a href="sessions.html#logging-in-with-a-session">Login con la sessione</a>.</p>
 <p>Metti <code>AuthType.Custom</code> nel <code>[RequireAuth]</code> delle route che lo accettano. HSB non ha una validazione JWT integrata: verifica firma, scadenza e
 audience con una libreria mantenuta, dentro il tuo validatore.</p>
 <h2 id="things-to-know">Cose da sapere</h2>

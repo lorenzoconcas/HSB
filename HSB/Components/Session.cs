@@ -77,6 +77,8 @@ public class SessionManager
         return false;
     }
 
+    internal void Remove(string token) => data.TryRemove(token, out _);
+
     public int Count => data.Count;
 
     private static string NewToken() => RandomNumberGenerator.GetHexString(32, lowercase: true);
@@ -126,6 +128,14 @@ public class Session
     }
 
     internal bool IsExpired(DateTimeOffset now) => ExpiresAt <= now;
+
+    internal void CopyAttributesTo(Session other)
+    {
+        foreach (var pair in attributes)
+        {
+            other.attributes[pair.Key] = pair.Value;
+        }
+    }
 
     public T? GetAttribute<T>(string name)
     {

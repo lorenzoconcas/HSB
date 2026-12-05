@@ -199,7 +199,7 @@ public partial class Server
                     res.AddCookie(cookie.ToString());
                 }
                 // Sessions are created on demand: their cookie goes straight onto this response.
-                req.SessionCookieSink = res.AddCookie;
+                req.Reply = res;
 
                 if (!req.IsValidRequest)
                 {

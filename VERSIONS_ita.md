@@ -6,6 +6,9 @@ This file documents the evolution of the HSB framework. Recent versions are desc
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
 ## Non rilasciato
 
+### Aggiunto
+- `Request.RegenerateSession()` dà alla sessione un id nuovo mantenendone gli attributi (per il login), e `Request.DestroySession()` la chiude e cancella il cookie (per il logout). La guida mostra un login completo con la sessione.
+
 ### Cambiato
 - Nuovo logo e nuove pagine integrate: la home rimanda alla documentazione, e le pagine di errore e l'elenco dei file ne condividono lo stile. Portano un'icona incorporata, salvo che sia impostato `CustomServerName`. La libreria pesa circa 240 KB in meno.
 - La guida per sviluppatori è disponibile anche in italiano, con il cambio lingua nell'intestazione. Le icone dei riquadri di nota e avviso sono allineate al titolo e ne prendono il colore.

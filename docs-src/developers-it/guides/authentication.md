@@ -52,6 +52,9 @@ validatore. Restituisce l'identità del chiamante, oppure `null` per rifiutare:
 
 @sample auth-custom
 
+Per riconoscere dal cookie di sessione un visitatore che ha fatto il login da una pagina web, vedi
+[Login con la sessione](sessions.md#logging-in-with-a-session).
+
 Metti `AuthType.Custom` nel `[RequireAuth]` delle route che lo accettano. HSB non ha una validazione JWT integrata: verifica firma, scadenza e
 audience con una libreria mantenuta, dentro il tuo validatore.
 

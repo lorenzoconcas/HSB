@@ -67,6 +67,15 @@ public sealed class StyleSamplesTests
             [401, 200, 403, 204]
         },
         {"cart", ["POST /cart {\"item\":\"pen\"}", "POST /cart {\"item\":\"ink\"}", "GET /cart"], [200, 200, 200]},
+        {
+            "login",
+            [
+                "GET /account/me", "POST /account/login {\"username\":\"ada\",\"password\":\"wrong\"}",
+                "POST /account/login {\"username\":\"ada\",\"password\":\"correct horse\"}", "GET /account/me",
+                "POST /account/logout", "GET /account/me"
+            ],
+            [401, 401, 200, 200, 204, 401]
+        },
         {"raw-upload", ["PUT /incoming/a.txt hello"], [201]},
         {"progress", ["GET /report"], [200]},
         {"documented", ["GET /stock/pen", "GET /stock/ink"], [200, 404]}
@@ -81,6 +90,8 @@ public sealed class StyleSamplesTests
         "redirect" => (MinimalStyleSamples.Redirect, c => c.AddController<ShopController>()),
         "roles" => (MinimalStyleSamples.Roles, c => c.AddController<OfficeController>()),
         "cart" => (MinimalStyleSamples.Cart, c => c.AddController<CartController>()),
+        "login" => (c => { GuideSamples.AuthenticationSession(c); MinimalStyleSamples.Login(c); },
+            c => { GuideSamples.AuthenticationSession(c); c.AddController<AccountController>(); }),
         "raw-upload" => (MinimalStyleSamples.RawUpload, c => c.AddController<IncomingController>()),
         "progress" => (MinimalStyleSamples.Progress, c => c.AddController<ReportStreamController>()),
         "documented" => (MinimalStyleSamples.Documented, c => c.AddController<StockController>()),

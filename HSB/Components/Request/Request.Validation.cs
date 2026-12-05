@@ -12,45 +12,80 @@ namespace HSB;
 // Request validation rules (host, path, traversal) and session resolution.
 public partial class Request
 {
+    private const string SessionCookieName = "hsbst";
+
     private void ResolveSession()
     {
-        if (cookies.TryGetValue("hsbst", out Cookie? cookie) &&
-            config.Sessions.TryGetValidSession(cookie.Value, out var existingSession) &&
-            existingSession != null)
+        var (token, existing) = FindSession();
+        if (existing != null)
         {
-            session = existingSession;
+            session = existing;
+            sessionToken = token;
             return;
         }
 
-        var expiresAt = DateTimeOffset.UtcNow + config.SessionLifetime;
-        session = new Session(expiresAt);
+        StartSession(new Session(DateTimeOffset.UtcNow + config.SessionLifetime));
+    }
 
-        if (!config.Sessions.TryCreateSession(session, out var sessionToken))
+    /// <summary>The session this request has, resolved already or named by its cookie, without creating one.</summary>
+    private (string? Token, Session? Session) FindSession()
+    {
+        if (session != null)
+        {
+            return (sessionToken, session);
+        }
+
+        return cookies.TryGetValue(SessionCookieName, out var cookie) &&
+               config.Sessions.TryGetValidSession(cookie.Value, out var existing)
+            ? (cookie.Value, existing)
+            : (null, null);
+    }
+
+    private void StartSession(Session fresh)
+    {
+        session = fresh;
+        sessionToken = null;
+
+        if (!config.Sessions.TryCreateSession(fresh, out var token))
         {
             // Session store is full: keep a transient session for this request only, no cookie is issued.
             config.Log.Warning("Session store is full, serving a transient session");
             return;
         }
 
-        Cookie c = new()
-        {
-            Name = "hsbst",
-            Value = sessionToken,
-            Expires = expiresAt.UtcDateTime,
-            Path = "/",
-            Priority = Cookie.CookiePriority.High,
-            HttpOnly = true,
-            Secure = IsTls ? true : null,
-            SameSitePolicy = Cookie.SameSite.Lax
-        };
+        sessionToken = token;
+        SetSessionCookie(NewSessionCookie(token, fresh.ExpiresAt!.Value.UtcDateTime));
+    }
 
-        if (SessionCookieSink != null)
+    /// <summary>Makes the client delete the cookie it sent, or drops the one this response was about to give it.</summary>
+    private void ForgetSessionCookie() =>
+        SetSessionCookie(cookies.ContainsKey(SessionCookieName) ? NewSessionCookie("", DateTime.UnixEpoch) : null);
+
+    private Cookie NewSessionCookie(string value, DateTime expires) => new()
+    {
+        Name = SessionCookieName,
+        Value = value,
+        Expires = expires,
+        Path = "/",
+        Priority = Cookie.CookiePriority.High,
+        HttpOnly = true,
+        Secure = IsTls ? true : null,
+        SameSitePolicy = Cookie.SameSite.Lax
+    };
+
+    /// <summary>The response has at most one session cookie: this one replaces any set before; null removes it.</summary>
+    private void SetSessionCookie(Cookie? cookie)
+    {
+        if (Reply != null)
         {
-            SessionCookieSink(c.ToString());
+            Reply.ReplaceCookie(SessionCookieName, cookie?.ToString());
+            return;
         }
-        else
+
+        responseCookies.RemoveAll(c => c.Name == SessionCookieName);
+        if (cookie != null)
         {
-            responseCookies.Add(c);
+            responseCookies.Add(cookie);
         }
     }
 

@@ -99,6 +99,21 @@ public static class GuideSamples
         #endregion
     }
 
+    public static void AuthenticationSession(Configuration config)
+    {
+        #region docs:login-setup
+        config.Authentication.EnableCustom = true;
+        config.Credentials.CustomContextValidator = request =>
+        {
+            // without a cookie there is no session to read, and no reason to create one
+            if (!request.Cookies.ContainsKey("hsbst")) return null;
+
+            var user = request.GetSession().GetAttribute<string>("user");
+            return user == null ? null : new AuthContext { Username = user };
+        };
+        #endregion
+    }
+
     public static void AuthenticationMinimalRoute(Configuration config)
     {
         #region docs:auth-minimal

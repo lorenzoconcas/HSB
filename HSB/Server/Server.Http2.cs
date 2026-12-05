@@ -119,7 +119,7 @@ public partial class Server
                 res.AddCookie(cookie.ToString());
             }
 
-            req.SessionCookieSink = res.AddCookie;
+            req.Reply = res;
 
             if (!req.IsValidRequest)
             {

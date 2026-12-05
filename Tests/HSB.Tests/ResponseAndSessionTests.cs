@@ -291,3 +291,99 @@ public sealed class CookieSafetyTests
         Assert.Equal("n=" + Uri.EscapeDataString("a b;c"), new Cookie("n", Uri.EscapeDataString("a b;c")).ToString());
     }
 }
+
+public sealed class SessionRenewalTests
+{
+    private static readonly TaskCompletionSource<Exception?> LateRenewal = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    private static readonly TestServer Server = TestServer.Start(config =>
+    {
+        config.DiscoverControllers = false;
+        config.Get("/remember", (Request req, Response res) =>
+        {
+            req.GetSession().SetAttribute("cart", "pen");
+            res.Send("ok");
+        });
+        config.Get("/read", (Request req, Response res) => res.Send(req.GetSession().GetAttribute<string>("cart") ?? "nothing"));
+        config.Get("/renew", (Request req, Response res) =>
+        {
+            var before = req.GetSession();
+            var after = req.RegenerateSession();
+            res.Send($"{!ReferenceEquals(before, after)} {ReferenceEquals(after, req.GetSession())} {after.GetAttribute<string>("cart") ?? "nothing"}");
+        });
+        config.Get("/end", (Request req, Response res) =>
+        {
+            req.DestroySession();
+            res.Send("bye");
+        });
+        config.Get("/create-and-end", (Request req, Response res) =>
+        {
+            req.GetSession();
+            req.DestroySession();
+            res.Send("bye");
+        });
+        config.Get("/late", (Request req, Response res) =>
+        {
+            res.Send("sent");
+            LateRenewal.TrySetResult(Record.Exception(() => req.RegenerateSession()));
+        });
+    });
+
+    private static Task<string> Get(string path, string? cookie = null) => Server.SendRawAsync(
+        $"GET {path} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n{(cookie == null ? "" : $"Cookie: {cookie}\r\n")}\r\n");
+
+    private static string[] SessionCookies(string response) =>
+        response.Split("\r\n").Where(l => l.StartsWith("Set-Cookie: hsbst=")).ToArray();
+
+    private static string CookieOf(string response) => Assert.Single(SessionCookies(response)).Split(' ')[1].TrimEnd(';');
+
+    [Fact]
+    public async Task Regenerate_GivesANewId_KeepsTheAttributes_AndRefusesTheOldOne()
+    {
+        var old = CookieOf(await Get("/remember"));
+
+        var renewed = await Get("/renew", old);
+        var fresh = CookieOf(renewed);
+
+        Assert.EndsWith("True True pen", renewed);
+        Assert.NotEqual(old, fresh);
+        Assert.EndsWith("pen", await Get("/read", fresh));
+        Assert.EndsWith("nothing", await Get("/read", old));
+    }
+
+    [Fact]
+    public async Task Regenerate_WithoutASession_SendsOneCookie()
+    {
+        var response = await Get("/renew"); // creates a session and replaces it in the same request
+
+        Assert.EndsWith("nothing", await Get("/read", CookieOf(response)));
+    }
+
+    [Fact]
+    public async Task Destroy_RemovesTheSession_AndExpiresTheCookie()
+    {
+        var cookie = CookieOf(await Get("/remember"));
+
+        var ended = await Get("/end", cookie);
+
+        var expired = Assert.Single(SessionCookies(ended));
+        Assert.StartsWith("Set-Cookie: hsbst=; Expires=Thu, 01 Jan 1970", expired);
+        Assert.EndsWith("nothing", await Get("/read", cookie));
+    }
+
+    [Fact]
+    public async Task Destroy_WithoutACookieFromTheClient_SendsNone()
+    {
+        Assert.Empty(SessionCookies(await Get("/end")));
+        Assert.Empty(SessionCookies(await Get("/create-and-end")));
+    }
+
+    [Fact]
+    public async Task Regenerate_AfterTheResponse_Throws()
+    {
+        await Get("/late");
+
+        Assert.IsType<InvalidOperationException>(await LateRenewal.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+    }
+}
+

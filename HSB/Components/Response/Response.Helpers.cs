@@ -109,6 +109,19 @@ public partial class Response
         }
     }
 
+    /// <summary>Replaces the cookies of this name added so far with the given one, or just removes them.</summary>
+    internal void ReplaceCookie(string name, string? cookie)
+    {
+        lock (responseCookies)
+        {
+            responseCookies.RemoveAll(c => c.StartsWith(name + "=", StringComparison.Ordinal));
+            if (cookie != null)
+            {
+                responseCookies.Add(cookie);
+            }
+        }
+    }
+
     public void SetHeader(string name, string value)
     {
         HeaderSafety.EnsureSafe(name, value);

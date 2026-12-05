@@ -73,6 +73,95 @@ instances behind a load balancer (use a sticky session, or keep the state in a d
 When the store is full a new visitor gets a session that lives for the one request and receives no cookie.</li>
 <li><code>GetAttribute&lt;T&gt;(name)</code> returns <code>default</code> for a missing key and <code>SetAttribute(name, value)</code> overwrites.</li>
 </ul>
+<h2 id="logging-in-with-a-session">Logging in with a session</h2>
+<p>A browser application usually logs in once and is then recognised by its cookie. The session cookie plays the part of the token: there is
+nothing else to generate or to send. What the session has to remember is <strong>who the visitor is</strong>.</p>
+<p><code>[RequireAuth]</code> does not look into sessions by itself (<code>AuthType.Bearer</code> only reads the <code>Authorization</code> header). You connect the two with a
+<a href="authentication.html#custom-validation">custom validator</a>, which reads the session and returns the identity, or <code>null</code>:</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">Authentication</span>.<span class="tok-t">EnableCustom</span> = <span class="tok-k">true</span>;
+config.<span class="tok-t">Credentials</span>.<span class="tok-t">CustomContextValidator</span> = request =&gt;
+{
+    <span class="tok-c">// without a cookie there is no session to read, and no reason to create one</span>
+    <span class="tok-k">if</span> (!request.<span class="tok-t">Cookies</span>.<span class="tok-t">ContainsKey</span>(<span class="tok-s">&quot;hsbst&quot;</span>)) <span class="tok-k">return</span> <span class="tok-k">null</span>;
+
+    <span class="tok-k">var</span> user = request.<span class="tok-t">GetSession</span>().<span class="tok-t">GetAttribute</span>&lt;<span class="tok-k">string</span>&gt;(<span class="tok-s">&quot;user&quot;</span>);
+    <span class="tok-k">return</span> user == <span class="tok-k">null</span> ? <span class="tok-k">null</span> : <span class="tok-k">new</span> <span class="tok-t">AuthContext</span> { <span class="tok-t">Username</span> = user };
+};
+</code></pre>
+<p>Then the login stores the user, the protected routes ask for <code>AuthType.Custom</code>, and the logout ends the session:</p>
+<div class="styles">
+<div class="style style-minimal">
+<pre data-lang="C#"><code>config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/account/login&quot;</span>, ([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;username&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span> username,
+    [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;password&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span> password, <span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">if</span> (!<span class="tok-t">MyUsers</span>.<span class="tok-t">PasswordIsRight</span>(username, password))          <span class="tok-c">// your own check</span>
+    {
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;wrong user name or password&quot;</span> }, <span class="tok-n">401</span>);
+        <span class="tok-k">return</span>;
+    }
+
+    <span class="tok-k">var</span> session = req.<span class="tok-t">RegenerateSession</span>();                     <span class="tok-c">// a new id for who has just logged in</span>
+    session.<span class="tok-t">SetAttribute</span>(<span class="tok-s">&quot;user&quot;</span>, username);
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { username });
+});
+
+config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/account/me&quot;</span>, [<span class="tok-a">RequireAuth</span>(<span class="tok-t">AuthType</span>.<span class="tok-t">Custom</span>)] (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { username = req.<span class="tok-t">GetAuthContext</span>()!.<span class="tok-t">Username</span> }));
+
+config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/account/logout&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    req.<span class="tok-t">DestroySession</span>();
+    res.<span class="tok-t">SendCode</span>(<span class="tok-n">204</span>);
+});
+</code></pre>
+</div>
+<div class="style style-controller">
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/account&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">AccountController</span>
+{
+    [<span class="tok-a">Post</span>(<span class="tok-s">&quot;/login&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Login</span>([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;username&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span> username,
+        [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;password&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span> password, <span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">if</span> (!<span class="tok-t">MyUsers</span>.<span class="tok-t">PasswordIsRight</span>(username, password))          <span class="tok-c">// your own check</span>
+        {
+            res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;wrong user name or password&quot;</span> }, <span class="tok-n">401</span>);
+            <span class="tok-k">return</span>;
+        }
+
+        <span class="tok-k">var</span> session = req.<span class="tok-t">RegenerateSession</span>();                     <span class="tok-c">// a new id for who has just logged in</span>
+        session.<span class="tok-t">SetAttribute</span>(<span class="tok-s">&quot;user&quot;</span>, username);
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { username });
+    }
+
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/me&quot;</span>)]
+    [<span class="tok-a">RequireAuth</span>(<span class="tok-t">AuthType</span>.<span class="tok-t">Custom</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Me</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { username = req.<span class="tok-t">GetAuthContext</span>()!.<span class="tok-t">Username</span> });
+
+    [<span class="tok-a">Post</span>(<span class="tok-s">&quot;/logout&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Logout</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res)
+    {
+        req.<span class="tok-t">DestroySession</span>();
+        res.<span class="tok-t">SendCode</span>(<span class="tok-n">204</span>);
+    }
+}
+</code></pre>
+</div>
+</div>
+<ol>
+<li><strong>Login.</strong> Check the password, then call <code>req.RegenerateSession()</code> and write the user into the session it returns. The visitor gets a new
+id, so one that somebody planted or saw before the login opens nothing. Attributes already there, a cart for instance, are kept.</li>
+<li><strong>Protected routes.</strong> The validator runs for each request; <code>req.GetAuthContext()</code> gives the identity it returned. For roles, save them at
+login too and set <code>Roles</code> on the <code>AuthContext</code>.</li>
+<li><strong>Logout.</strong> <code>req.DestroySession()</code> removes the session from the server and tells the browser to delete the cookie. A copy of the old
+cookie is refused.</li>
+</ol>
+<p>Call both before sending the response. From a terminal, <code>curl</code> keeps the cookie in a file:</p>
+<pre data-lang="Shell"><code><span class="tok-k">curl</span> <span class="tok-p">-c</span> jar <span class="tok-p">-H</span> <span class="tok-s">&quot;Content-Type: application/json&quot;</span> <span class="tok-p">-d</span> <span class="tok-s">&#39;{&quot;username&quot;:&quot;ada&quot;,&quot;password&quot;:&quot;correct horse&quot;}&#39;</span> http://localhost:8080/account/login
+<span class="tok-k">curl</span> <span class="tok-p">-b</span> jar http://localhost:8080/account/me
+</code></pre>
+<p><code>MyUsers.PasswordIsRight</code> stands for your user store: keep a salted, slow hash of each password (PBKDF2 with
+<code>Rfc2898DeriveBytes.Pbkdf2</code>, for example), never the password itself, and <a href="security.html#rate-limiting">limit the rate</a> of the login route.</p>
 <h2 id="example-a-cart">Example: a cart</h2>
 <div class="styles">
 <div class="style style-minimal">
@@ -113,7 +202,7 @@ config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/cart&quot;</spa
 <h2 id="advice">Advice</h2>
 <ul>
 <li>Use sessions for small things (a CSRF token, a wizard step). Keep data that must survive restarts in a database.</li>
-<li>Regenerate state after login: store the identity in a <strong>new</strong> session, never reuse one that existed before the user authenticated.</li>
+<li>Change the session id when the visitor logs in (<code>req.RegenerateSession()</code>), and end the session on logout (<code>req.DestroySession()</code>).</li>
 <li>For APIs, prefer <a href="authentication.html">Bearer tokens</a> to cookies; they avoid CSRF and do not need server memory.</li>
 <li>If your pages are served over HTTPS only, terminate TLS in HSB or tell the proxy to forward the scheme, so the cookie gets <code>Secure</code>.</li>
 </ul>
@@ -122,7 +211,7 @@ config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/cart&quot;</spa
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/static-files.html"><small>Previous</small>Static files and compression</a><a class="next" href="../guides/authentication.html"><small>Next</small>Authentication and authorization</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example-a-cart">Example: a cart</a></li><li class="l2"><a href="#advice">Advice</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#logging-in-with-a-session">Logging in with a session</a></li><li class="l2"><a href="#example-a-cart">Example: a cart</a></li><li class="l2"><a href="#advice">Advice</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 0.5.3 · GPL-3.0</span>

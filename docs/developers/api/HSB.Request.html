@@ -75,6 +75,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 </tbody></table>
 <h2 id="methods">Methods</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>void DestroySession()</code></td><td>Ends the session of the request, as for a logout: it leaves the store, so its id is refused from now on, and the client is told to delete the cookie (call it before the response is sent). Without a session it does nothing. A later <code>GetSession</code> starts a new, empty one.</td></tr>
 <tr><td><code>ValueTuple&lt;string, string&gt;? GetBasicAuthInformation()</code></td><td>User name and password of a Basic <code>Authorization</code> header, or null. Nothing is verified.</td></tr>
 <tr><td><code>Form GetFormData()</code></td><td>Returns the form data if the request is a form upload, else null</td></tr>
 <tr><td><code>MultiPartFormData GetMultiPartFormData()</code></td><td>Returns the form data if the request is a multipart form data upload, else null</td></tr>
@@ -84,6 +85,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <tr><td><code>bool IsFormUpload()</code></td><td>Returns true if the request is a form upload</td></tr>
 <tr><td><code>bool IsJson()</code></td><td>Test if a request contains a JSON document in the body</td></tr>
 <tr><td><code>bool IsWebSocket()</code></td><td>Returns true if the request is a websocket request</td></tr>
+<tr><td><code>Session RegenerateSession()</code></td><td>Replaces the session of the request with one under a new id, which keeps the attributes and starts a new lifetime; the old id stops being valid at once. Call it when what the visitor may do changes, a login above all: an id someone else knew before is then worth nothing. A request without a session gets a new one.<p><b>Returns:</b> The new session: write to this one, not to a reference taken before.</p></td></tr>
 <tr><td><code>bool RemoveItem(string key)</code></td><td></td></tr>
 <tr><td><code>void SetItem(string key, object value)</code></td><td></td></tr>
 <tr><td><code>virtual string ToString()</code></td><td></td></tr>

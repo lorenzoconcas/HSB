@@ -120,6 +120,34 @@ public static class MinimalStyleSamples
         #endregion
     }
 
+    public static void Login(Configuration config)
+    {
+        #region docs:login-minimal
+        config.Post("/account/login", ([NamedParameter("username", required: true, body: true)] string username,
+            [NamedParameter("password", required: true, body: true)] string password, Request req, Response res) =>
+        {
+            if (!MyUsers.PasswordIsRight(username, password))          // your own check
+            {
+                res.Json(new { error = "wrong user name or password" }, 401);
+                return;
+            }
+
+            var session = req.RegenerateSession();                     // a new id for who has just logged in
+            session.SetAttribute("user", username);
+            res.Json(new { username });
+        });
+
+        config.Get("/account/me", [RequireAuth(AuthType.Custom)] (Request req, Response res) =>
+            res.Json(new { username = req.GetAuthContext()!.Username }));
+
+        config.Post("/account/logout", (Request req, Response res) =>
+        {
+            req.DestroySession();
+            res.SendCode(204);
+        });
+        #endregion
+    }
+
     public static void Cart(Configuration config)
     {
         #region docs:cart-minimal
@@ -320,6 +348,44 @@ public class OfficeController
     public void EmptyArchive(Response res) => res.SendCode(204);
 }
 #endregion
+
+#region docs:login-controller
+[Controller("/account")]
+public class AccountController
+{
+    [Post("/login")]
+    public void Login([NamedParameter("username", required: true, body: true)] string username,
+        [NamedParameter("password", required: true, body: true)] string password, Request req, Response res)
+    {
+        if (!MyUsers.PasswordIsRight(username, password))          // your own check
+        {
+            res.Json(new { error = "wrong user name or password" }, 401);
+            return;
+        }
+
+        var session = req.RegenerateSession();                     // a new id for who has just logged in
+        session.SetAttribute("user", username);
+        res.Json(new { username });
+    }
+
+    [Get("/me")]
+    [RequireAuth(AuthType.Custom)]
+    public void Me(Request req, Response res) => res.Json(new { username = req.GetAuthContext()!.Username });
+
+    [Post("/logout")]
+    public void Logout(Request req, Response res)
+    {
+        req.DestroySession();
+        res.SendCode(204);
+    }
+}
+#endregion
+
+/// <summary>Stands for the user store of the application in the login examples.</summary>
+public static class MyUsers
+{
+    public static bool PasswordIsRight(string username, string password) => username == "ada" && password == "correct horse";
+}
 
 #region docs:cart-controller
 [Controller("/cart")]

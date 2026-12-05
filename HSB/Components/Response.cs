@@ -42,6 +42,10 @@ public partial class Response
 
     private volatile bool responseCompleted;
     private volatile bool rawBytesSent;
+    private volatile bool headersWritten;
+
+    /// <summary>True once the headers of the response have been composed: what is added later does not reach the client.</summary>
+    internal bool HeadersWritten => headersWritten;
 
     /// <summary>True when one complete, correctly framed response was written and the connection may serve the next request.</summary>
     internal bool CanReuseConnection => EffectiveKeepAlive && responseCompleted && !rawBytesSent && !streamClosed;

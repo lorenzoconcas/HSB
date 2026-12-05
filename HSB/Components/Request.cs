@@ -71,8 +71,11 @@ public partial class Request
     private Session? session;
     private readonly object sessionLock = new();
 
-    /// <summary>Receives the session cookie when the session is created; set by the server to the response.</summary>
-    internal Action<string>? SessionCookieSink { get; set; }
+    /// <summary>The id of <see cref="session"/> in the store; null while there is none, or when it is not stored.</summary>
+    private string? sessionToken;
+
+    /// <summary>The response to this request, which carries the session cookie; set by the server.</summary>
+    internal Response? Reply { get; set; }
     private MultiPartFormData? multiPartFormData;
     private Form? form;
     private string queryString = string.Empty;
@@ -217,6 +220,61 @@ public partial class Request
             }
 
             return session!;
+        }
+    }
+
+    /// <summary>
+    /// Replaces the session of the request with one under a new id, which keeps the attributes and starts a new
+    /// lifetime; the old id stops being valid at once. Call it when what the visitor may do changes, a login above all:
+    /// an id someone else knew before is then worth nothing. A request without a session gets a new one.
+    /// </summary>
+    /// <returns>The new session: write to this one, not to a reference taken before.</returns>
+    /// <exception cref="InvalidOperationException">The response has already been sent, so the new cookie cannot be.</exception>
+    public Session RegenerateSession()
+    {
+        lock (sessionLock)
+        {
+            if (Reply is { HeadersWritten: true })
+            {
+                throw new InvalidOperationException("The session cannot be regenerated after the response has been sent: the client would not receive the new cookie");
+            }
+
+            var (token, current) = FindSession();
+            var fresh = new Session(DateTimeOffset.UtcNow + config.SessionLifetime);
+            current?.CopyAttributesTo(fresh);
+            if (token != null)
+            {
+                config.Sessions.Remove(token);
+            }
+
+            StartSession(fresh);
+            if (sessionToken == null)
+            {
+                ForgetSessionCookie(); // the store is full: the client must not keep the old id
+            }
+
+            return fresh;
+        }
+    }
+
+    /// <summary>
+    /// Ends the session of the request, as for a logout: it leaves the store, so its id is refused from now on, and the
+    /// client is told to delete the cookie (call it before the response is sent). Without a session it does nothing.
+    /// A later <see cref="GetSession"/> starts a new, empty one.
+    /// </summary>
+    public void DestroySession()
+    {
+        lock (sessionLock)
+        {
+            var (token, _) = FindSession();
+            if (token != null)
+            {
+                config.Sessions.Remove(token);
+            }
+
+            session = null;
+            sessionToken = null;
+            ForgetSessionCookie();
         }
     }
     public IReadOnlyList<Cookie> ResponseCookies => responseCookies;

@@ -52,6 +52,9 @@ identity of the caller, or `null` to refuse:
 
 @sample auth-custom
 
+To recognise a visitor who logged in through a web page by the session cookie, see
+[Logging in with a session](sessions.md#logging-in-with-a-session).
+
 Put `AuthType.Custom` in the `[RequireAuth]` of the routes that accept it. HSB has no built-in JWT validation: verify the signature, expiry and
 audience with a maintained library inside your validator.
 

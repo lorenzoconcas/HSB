@@ -467,6 +467,7 @@ class HSB.Request
     HSB.Constants.HttpMethod Method { get; }
     HSB.Constants.HttpProtocol Protocol { get; }
     HSB.Session GetSession()
+    HSB.Session RegenerateSession()
     HSB.SessionManager Sessions { get; }
     System.Boolean IsAjaxRequest { get; }
     System.Boolean IsBodyStreamed { get; }
@@ -494,6 +495,7 @@ class HSB.Request
     System.String QueryString { get; }
     System.String RawTarget { get; }
     System.String ToString()
+    System.Void DestroySession()
     System.Void SetItem(System.String key, System.Object value)
 sealed class HSB.RequestContext
     HSB.Configuration Configuration { get; }

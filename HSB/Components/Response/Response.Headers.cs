@@ -50,6 +50,7 @@ public partial class Response
     private string GetHeaders(int responseCode, long size, string contentType,
         Dictionary<string, string>? customHeaders = null)
     {
+        headersWritten = true;
         CultureInfo ci = new("en-US");
 
         var globalHeadersSnapshot = config.CustomGlobalHeaders.ToArray();

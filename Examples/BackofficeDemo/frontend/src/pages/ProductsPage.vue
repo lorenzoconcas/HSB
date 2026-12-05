@@ -1,20 +1,20 @@
 <template>
   <AppShell>
-    <section class="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_0.85fr]">
+    <section class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
       <article class="panel overflow-hidden">
-        <div class="border-b border-slate-200 px-5 py-4">
+        <div class="panel-header">
           <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Catalog</p>
-              <h3 class="mt-1 text-lg font-semibold">Products</h3>
+              <p class="eyebrow">Catalog</p>
+              <h3 class="panel-title">Products</h3>
             </div>
             <div class="grid gap-3 md:grid-cols-3">
-              <input v-model="search" class="input-base" placeholder="Search name or SKU" />
-              <select v-model="category" class="input-base">
+              <input v-model="search" class="input" placeholder="Search name or SKU" />
+              <select v-model="category" class="input">
                 <option value="">All categories</option>
                 <option v-for="item in categories" :key="item" :value="item">{{ item }}</option>
               </select>
-              <label class="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700">
+              <label class="input flex items-center gap-2">
                 <input v-model="lowStockOnly" type="checkbox" />
                 Low stock only
               </label>
@@ -22,48 +22,48 @@
           </div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="min-w-full text-left text-sm">
-            <thead class="bg-slate-50 text-slate-500">
+        <div class="table-scroll">
+          <table class="table">
+            <thead>
               <tr>
-                <th class="px-5 py-3 font-medium">Product</th>
-                <th class="px-5 py-3 font-medium">Category</th>
-                <th class="px-5 py-3 font-medium">Price</th>
-                <th class="px-5 py-3 font-medium">Stock</th>
-                <th class="px-5 py-3 font-medium">Status</th>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
               <tr
                 v-for="product in products"
                 :key="product.id"
-                class="cursor-pointer border-t border-slate-100 transition hover:bg-slate-50"
+                class="selectable"
                 @click="selectProduct(product)"
               >
-                <td class="px-5 py-4">
+                <td>
                   <div class="flex items-center gap-3">
                     <img
                       v-if="product.imageUrl"
                       :src="product.imageUrl"
                       :alt="product.name"
-                      class="h-12 w-12 rounded-2xl object-cover"
+                      class="h-12 w-12 rounded-xl object-cover"
                     />
-                    <div v-else class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-xs font-semibold text-slate-400">IMG</div>
+                    <div v-else class="flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-subtle text-xs font-semibold text-muted">IMG</div>
                     <div>
-                      <p class="font-semibold text-slate-900">{{ product.name }}</p>
-                      <p class="text-xs text-slate-500">{{ product.sku }}</p>
+                      <p class="primary-text">{{ product.name }}</p>
+                      <p class="secondary-text">{{ product.sku }}</p>
                     </div>
                   </div>
                 </td>
-                <td class="px-5 py-4 text-slate-700">{{ product.category }}</td>
-                <td class="px-5 py-4 font-medium text-slate-900">{{ money(product.price) }}</td>
-                <td class="px-5 py-4">
-                  <span class="badge-base" :class="product.stockQuantity <= product.reorderLevel ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'">
+                <td>{{ product.category }}</td>
+                <td class="font-medium">{{ money(product.price) }}</td>
+                <td>
+                  <span class="badge" :class="product.stockQuantity <= product.reorderLevel ? 'tone-bad' : 'tone-ok'">
                     {{ product.stockQuantity }} / reorder {{ product.reorderLevel }}
                   </span>
                 </td>
-                <td class="px-5 py-4">
-                  <span class="badge-base" :class="product.isActive ? 'bg-slate-100 text-slate-700' : 'bg-amber-100 text-amber-700'">
+                <td>
+                  <span class="badge" :class="product.isActive ? '' : 'tone-warn'">
                     {{ product.isActive ? 'Active' : 'Inactive' }}
                   </span>
                 </td>
@@ -76,60 +76,60 @@
       <article class="panel p-5">
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Editor</p>
-            <h3 class="mt-1 text-lg font-semibold">{{ selectedProductId ? 'Update product' : 'Create product' }}</h3>
+            <p class="eyebrow">Editor</p>
+            <h3 class="panel-title">{{ selectedProductId ? 'Update product' : 'Create product' }}</h3>
           </div>
-          <button class="button-secondary" @click="resetForm">Reset</button>
+          <button class="btn" @click="resetForm">Reset</button>
         </div>
 
         <form class="mt-5 space-y-4" @submit.prevent="submit">
           <div class="grid gap-4 md:grid-cols-2">
             <div>
-              <label class="mb-2 block text-sm font-medium text-slate-700">SKU</label>
-              <input v-model="form.sku" class="input-base" />
+              <label class="field-label">SKU</label>
+              <input v-model="form.sku" class="input" />
             </div>
             <div>
-              <label class="mb-2 block text-sm font-medium text-slate-700">Category</label>
-              <input v-model="form.category" class="input-base" />
+              <label class="field-label">Category</label>
+              <input v-model="form.category" class="input" />
             </div>
           </div>
           <div>
-            <label class="mb-2 block text-sm font-medium text-slate-700">Name</label>
-            <input v-model="form.name" class="input-base" />
+            <label class="field-label">Name</label>
+            <input v-model="form.name" class="input" />
           </div>
           <div>
-            <label class="mb-2 block text-sm font-medium text-slate-700">Description</label>
-            <textarea v-model="form.description" class="input-base min-h-24"></textarea>
+            <label class="field-label">Description</label>
+            <textarea v-model="form.description" class="input min-h-24"></textarea>
           </div>
           <div class="grid gap-4 md:grid-cols-3">
             <div>
-              <label class="mb-2 block text-sm font-medium text-slate-700">Price</label>
-              <input v-model.number="form.price" class="input-base" type="number" min="0" step="0.01" />
+              <label class="field-label">Price</label>
+              <input v-model.number="form.price" class="input" type="number" min="0" step="0.01" />
             </div>
             <div>
-              <label class="mb-2 block text-sm font-medium text-slate-700">Stock</label>
-              <input v-model.number="form.stockQuantity" class="input-base" type="number" min="0" />
+              <label class="field-label">Stock</label>
+              <input v-model.number="form.stockQuantity" class="input" type="number" min="0" />
             </div>
             <div>
-              <label class="mb-2 block text-sm font-medium text-slate-700">Reorder level</label>
-              <input v-model.number="form.reorderLevel" class="input-base" type="number" min="0" />
+              <label class="field-label">Reorder level</label>
+              <input v-model.number="form.reorderLevel" class="input" type="number" min="0" />
             </div>
           </div>
-          <label class="flex items-center gap-2 text-sm text-slate-700">
+          <label class="flex items-center gap-2 text-sm">
             <input v-model="form.isActive" type="checkbox" />
             Active
           </label>
-          <p v-if="error" class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ error }}</p>
+          <p v-if="error" class="alert" role="alert">{{ error }}</p>
           <div class="flex flex-wrap gap-3">
-            <button class="button-primary" type="submit">{{ selectedProductId ? 'Save changes' : 'Create product' }}</button>
-            <button v-if="selectedProductId" class="button-secondary" type="button" @click="adjustStock(1)">+1 stock</button>
-            <button v-if="selectedProductId" class="button-secondary" type="button" @click="adjustStock(-1)">-1 stock</button>
+            <button class="btn btn-primary" type="submit">{{ selectedProductId ? 'Save changes' : 'Create product' }}</button>
+            <button v-if="selectedProductId" class="btn" type="button" @click="adjustStock(1)">+1 stock</button>
+            <button v-if="selectedProductId" class="btn" type="button" @click="adjustStock(-1)">-1 stock</button>
           </div>
         </form>
 
-        <div v-if="selectedProductId" class="mt-6 border-t border-slate-200 pt-5">
-          <p class="text-sm font-semibold text-slate-700">Product image</p>
-          <input class="mt-3 block w-full text-sm text-slate-600" type="file" accept="image/*" @change="uploadImage" />
+        <div v-if="selectedProductId" class="mt-6 border-t border-line pt-5">
+          <p class="primary-text text-sm">Product image</p>
+          <input class="file-input mt-3" type="file" accept="image/*" @change="uploadImage" />
         </div>
       </article>
     </section>
@@ -208,7 +208,8 @@ async function submit() {
 
 async function adjustStock(quantityDelta: number) {
   if (!selectedProductId.value) return
-  await api.updateProductStock(selectedProductId.value, quantityDelta)
+  const updated = await api.updateProductStock(selectedProductId.value, quantityDelta)
+  form.value.stockQuantity = updated.stockQuantity
   await load()
 }
 

@@ -89,8 +89,14 @@ export const api = {
     formData.append('file', file)
     return http.post<OrderRecord>(`/api/orders/${id}/attachment`, formData)
   },
-  exportOrdersCsv() {
-    return window.open('/api/orders/export.csv', '_blank')
+  // the route needs the token, which a plain link cannot send: fetch the file, then hand it to the browser
+  async exportOrdersCsv() {
+    const csv = await http.get<string>('/api/orders/export.csv')
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
+    link.download = 'orders.csv'
+    link.click()
+    URL.revokeObjectURL(link.href)
   },
   inventoryAdjustments() {
     return http.get<InventoryAdjustment[]>('/api/inventory/adjustments')

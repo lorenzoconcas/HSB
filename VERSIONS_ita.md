@@ -6,6 +6,9 @@ This file documents the evolution of the HSB framework. Recent versions are desc
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
 ## Non rilasciato
 
+### Changed
+- `BackofficeDemo`: dipendenze del frontend aggiornate (chiuse due segnalazioni di sicurezza, Tailwind CSS 4) e grafica rifatta come il sito di HSB, con tema chiaro e scuro. Corretti: gli stati degli ordini arrivavano come numeri e rompevano la dashboard; l'esportazione CSV non inviava il token; cambiando pagina le notifiche in tempo reale si moltiplicavano.
+
 ### Corretto
 - Le intestazioni `Date` e `Last-Modified` predefinita riportavano l'ora locale della macchina dichiarandola `GMT`; ora sono in UTC.
 - Esempi: `FormHandling` non inserisce più nella pagina il testo inviato senza codificarlo, e `AjaxRequest` serve solo la propria cartella `wwwroot` invece di quella corrente, sorgenti compresi.

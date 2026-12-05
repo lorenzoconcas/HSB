@@ -43,11 +43,12 @@ The app simulates a small order and inventory backoffice:
 * Vite
 * Vue Router
 * Pinia
-* Tailwind CSS
-* `lucide-vue-next`
+* Tailwind CSS 4
+* `@lucide/vue` icons
 
-The UI uses local Tailwind-based primitives with a `shadcn`-style feel.
-I kept it package-light so the example stays easy to clone and run.
+The interface follows the HSB site and developer documentation: same palette, type and logo, light and dark (from the
+system, or from the button in the header). The few shared styles are in `frontend/src/assets/main.css`; the example
+stays package-light, without a component library.
 
 ## Demo users
 
@@ -58,6 +59,8 @@ I kept it package-light so the example stays easy to clone and run.
 ## Run the example
 
 ### 1. Build the frontend
+
+Needs Node.js 22.12 or later (or 20.19). The build also type-checks the sources.
 
 ```bash
 cd Examples/BackofficeDemo/frontend
@@ -101,7 +104,6 @@ Examples/BackofficeDemo/
   frontend/
     package.json
     vite.config.ts
-    tailwind.config.ts
     src/
 ```
 

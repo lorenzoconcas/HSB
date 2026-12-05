@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace BackofficeDemo.Backend.Models;
 
 public enum UserRole
@@ -7,6 +9,8 @@ public enum UserRole
     Operator
 }
 
+// by name in the JSON, both ways: it is what the frontend shows and sends back
+[JsonConverter(typeof(JsonStringEnumConverter<OrderStatus>))]
 public enum OrderStatus
 {
     Draft,
@@ -17,6 +21,7 @@ public enum OrderStatus
     Cancelled
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter<InventoryAdjustmentType>))]
 public enum InventoryAdjustmentType
 {
     Restock,

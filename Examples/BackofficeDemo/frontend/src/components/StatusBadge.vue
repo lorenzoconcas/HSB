@@ -1,5 +1,5 @@
 <template>
-  <span class="badge-base" :class="badgeClass">{{ value }}</span>
+  <span class="badge" :class="tone">{{ value }}</span>
 </template>
 
 <script setup lang="ts">
@@ -7,18 +7,18 @@ import { computed } from 'vue'
 
 const props = defineProps<{ value: string }>()
 
-const badgeClass = computed(() => {
+const tone = computed(() => {
   switch (props.value.toLowerCase()) {
     case 'confirmed':
     case 'completed':
-      return 'bg-emerald-100 text-emerald-700'
+      return 'tone-ok'
     case 'packed':
     case 'shipped':
-      return 'bg-sky-100 text-sky-700'
+      return 'tone-info'
     case 'cancelled':
-      return 'bg-rose-100 text-rose-700'
+      return 'tone-bad'
     default:
-      return 'bg-amber-100 text-amber-700'
+      return 'tone-warn'
   }
 })
 </script>

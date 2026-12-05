@@ -42,7 +42,11 @@ export const useNotificationsStore = defineStore('notifications', {
       this.socket = socket
     },
     disconnect() {
-      this.socket?.close()
+      if (this.socket) {
+        // closing takes a moment: without this, its late onclose would forget the socket opened in the meantime
+        this.socket.onopen = this.socket.onclose = this.socket.onerror = this.socket.onmessage = null
+        this.socket.close()
+      }
       this.socket = null
       this.connected = false
     },

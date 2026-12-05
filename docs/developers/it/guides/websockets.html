@@ -107,6 +107,29 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <p><code>socket.Request</code> e <code>socket.Response</code> ti danno la richiesta di handshake: header, query string e cookie.
 <code>socket.Query</code> e <code>socket.Headers</code> sono scorciatoie.</p>
 </div>
+<h2 id="sending-from-outside">Inviare da fuori una connessione</h2>
+<p>Spesso la notizia non arriva da un socket: è stato caricato un file, è finito un lavoro. <code>config.WebSocket(...)</code> restituisce l'endpoint; per
+un controller <code>[Ws]</code> chiedilo con <code>config.GetWebSocketEndpoint(path)</code>, dove il percorso è quello completo, prefisso compreso:</p>
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/board&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">BoardController</span>
+{
+    <span class="tok-c">// nothing to do for each connection: it only listens</span>
+    [<span class="tok-a">Ws</span>(<span class="tok-s">&quot;/changes&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Changes</span>() { }
+
+    [<span class="tok-a">Post</span>(<span class="tok-s">&quot;/notes&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">async</span> <span class="tok-t">Task</span> <span class="tok-t">Add</span>(<span class="tok-t">Configuration</span> config, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-c">// ... save the note, then tell everyone who has /board/changes open</span>
+        res.<span class="tok-t">SendCode</span>(<span class="tok-n">201</span>);
+
+        <span class="tok-k">var</span> listeners = config.<span class="tok-t">GetWebSocketEndpoint</span>(<span class="tok-s">&quot;/board/changes&quot;</span>)!;
+        <span class="tok-k">await</span> listeners.<span class="tok-t">BroadcastAsync</span>(<span class="tok-s">&quot;{\&quot;type\&quot;:\&quot;notes-changed\&quot;}&quot;</span>);
+    }
+}
+</code></pre>
+<p><code>BroadcastAsync</code> invia a tutte le connessioni aperte dell'endpoint e scarta quelle che falliscono. Rispondere prima, come sopra, evita che un
+ascoltatore lento ritardi chi ha chiamato.</p>
 <h2 id="a-room-in-either-style">Una stanza, in entrambi gli stili</h2>
 <p>Tutti i connessi a <code>/room/live</code> ricevono ciò che chiunque scrive:</p>
 <div class="styles">
@@ -133,7 +156,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 </div>
 </div>
 <h2 id="authentication">Autenticazione</h2>
-<p><code>[RequireAuth]</code> viene applicato <strong>durante l'handshake</strong>: un client anonimo riceve <code>401</code> (o <code>403</code> se manca il ruolo) invece di un socket.</p>
+<p><code>[RequireAuth]</code>, su un metodo <code>[Ws]</code> o sull'handler passato a <code>config.WebSocket(...)</code>, viene applicato <strong>durante l'handshake</strong>: un client anonimo riceve <code>401</code> (o <code>403</code> se manca il ruolo) invece di un socket.</p>
 <pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/realtime&quot;</span>)]
 <span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">PrivateFeedController</span>
 {
@@ -221,10 +244,10 @@ vedi <a href="hosting.html">Hosting</a>.</li>
 <nav class="pager" aria-label="Pagina precedente e successiva"><a class="prev" href="../guides/middleware.html"><small>Precedente</small>Middleware</a><a class="next" href="../guides/streaming.html"><small>Successiva</small>Risposte in streaming</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#a-minimal-endpoint">Un endpoint minimo</a></li><li class="l2"><a href="#in-a-controller">In un controller</a></li><li class="l2"><a href="#a-room-in-either-style">Una stanza, in entrambi gli stili</a></li><li class="l2"><a href="#authentication">Autenticazione</a></li><li class="l2"><a href="#which-origins-may-connect">Quali origini possono collegarsi</a></li><li class="l2"><a href="#limits">Limiti</a></li><li class="l2"><a href="#advice">Consigli</a></li></ul></aside>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#a-minimal-endpoint">Un endpoint minimo</a></li><li class="l2"><a href="#in-a-controller">In un controller</a></li><li class="l2"><a href="#sending-from-outside">Inviare da fuori una connessione</a></li><li class="l2"><a href="#a-room-in-either-style">Una stanza, in entrambi gli stili</a></li><li class="l2"><a href="#authentication">Autenticazione</a></li><li class="l2"><a href="#which-origins-may-connect">Quali origini possono collegarsi</a></li><li class="l2"><a href="#limits">Limiti</a></li><li class="l2"><a href="#advice">Consigli</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span>HSB 0.5.4 · GPL-3.0</span>
   <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Reflection;
 
 namespace HSB.Components.WebSockets;
 
@@ -10,18 +11,19 @@ internal sealed class WebSocketRouter
     public IReadOnlyCollection<WebSocketEndpoint> Endpoints => endpoints.Values.ToArray();
     public int ConnectionCount => endpoints.Values.Sum(endpoint => endpoint.ConnectionCount);
 
-    public WebSocketEndpoint Map(string path, Action<WebSocketConnection> handler)
+    public WebSocketEndpoint Map(string path, Action<WebSocketConnection> handler, MethodInfo? method = null)
     {
         return Map(path, connection =>
         {
             handler(connection);
             return Task.CompletedTask;
-        });
+        }, method ?? handler.Method);
     }
 
-    public WebSocketEndpoint Map(string path, Func<WebSocketConnection, Task> handler)
+    public WebSocketEndpoint Map(string path, Func<WebSocketConnection, Task> handler, MethodInfo? method = null)
     {
-        var endpoint = new WebSocketEndpoint(path, handler);
+        // the method is set before the endpoint can be matched: its attributes guard every handshake
+        var endpoint = new WebSocketEndpoint(path, handler, method ?? handler.Method);
         if (!endpoints.TryAdd(endpoint.Path, endpoint))
         {
             throw new InvalidOperationException($"A WebSocket route is already registered for '{endpoint.Path}'");

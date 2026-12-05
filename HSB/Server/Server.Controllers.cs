@@ -120,8 +120,8 @@ public partial class Server
 
     private void MapControllerWebSocket(string path, RouteAction action)
     {
-        var endpoint = _config.WebSocket(path, socket =>
-            action.InvokeAsync(action.Bind(socket.Request, socket.Response, _config, socket), socket.Request, socket.Response).AsTask());
-        endpoint.HandlerMethod = action.Method;
+        _config.AddControllerWebSocket(path, socket =>
+            action.InvokeAsync(action.Bind(socket.Request, socket.Response, _config, socket), socket.Request, socket.Response).AsTask(),
+            action.Method);
     }
 }

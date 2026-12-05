@@ -146,6 +146,7 @@ sealed class HSB.CompressionOptions
 class HSB.Configuration
     HSB.Auth.AuthenticationManager Credentials { get; set; }
     HSB.Auth.AuthenticationSettings Authentication { get; set; }
+    HSB.Components.WebSockets.WebSocketEndpoint GetWebSocketEndpoint(System.String path)
     HSB.Components.WebSockets.WebSocketEndpoint WebSocket(System.String path, System.Action<HSB.Components.WebSockets.WebSocketConnection> handler)
     HSB.Components.WebSockets.WebSocketEndpoint WebSocket(System.String path, System.Func<HSB.Components.WebSockets.WebSocketConnection, System.Threading.Tasks.Task> handler)
     HSB.Components.WebSockets.WebSocketOptions WebSockets { get; }

@@ -243,8 +243,9 @@ public sealed class WebSocketEndpoint
     private readonly Func<WebSocketConnection, Task> handler;
     private readonly ConcurrentDictionary<string, WebSocketConnection> connections = new();
 
-    internal WebSocketEndpoint(string path, Func<WebSocketConnection, Task> handler)
+    internal WebSocketEndpoint(string path, Func<WebSocketConnection, Task> handler, System.Reflection.MethodInfo handlerMethod)
     {
+        HandlerMethod = handlerMethod;
         Path = WebSocketRouter.NormalizePath(path);
         this.handler = handler;
     }
@@ -252,10 +253,10 @@ public sealed class WebSocketEndpoint
     public string Path { get; }
 
     /// <summary>
-    /// The controller method this endpoint was mapped from, when declared through <c>[Ws]</c>.
-    /// Used so handler interceptors such as <c>[RequireAuth]</c> also guard the WebSocket handshake.
+    /// The method that handles new connections: the <c>[Ws]</c> method, or the delegate given to
+    /// <see cref="Configuration.WebSocket(string, Action{WebSocketConnection})"/>. <c>[RequireAuth]</c> on it guards the handshake.
     /// </summary>
-    internal System.Reflection.MethodInfo? HandlerMethod { get; set; }
+    internal System.Reflection.MethodInfo HandlerMethod { get; }
 
     public IReadOnlyCollection<WebSocketConnection> Connections => connections.Values.ToArray();
     public int ConnectionCount => connections.Count;

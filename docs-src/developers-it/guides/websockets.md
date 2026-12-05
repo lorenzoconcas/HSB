@@ -34,6 +34,16 @@ Ogni callback esiste come `Action` e come `Func<Task>` `async`; `Send` ha la gem
 > `socket.Request` e `socket.Response` ti danno la richiesta di handshake: header, query string e cookie.
 > `socket.Query` e `socket.Headers` sono scorciatoie.
 
+## Inviare da fuori una connessione {#sending-from-outside}
+
+Spesso la notizia non arriva da un socket: è stato caricato un file, è finito un lavoro. `config.WebSocket(...)` restituisce l'endpoint; per
+un controller `[Ws]` chiedilo con `config.GetWebSocketEndpoint(path)`, dove il percorso è quello completo, prefisso compreso:
+
+@sample ws-outside
+
+`BroadcastAsync` invia a tutte le connessioni aperte dell'endpoint e scarta quelle che falliscono. Rispondere prima, come sopra, evita che un
+ascoltatore lento ritardi chi ha chiamato.
+
 ## Una stanza, in entrambi gli stili {#a-room-in-either-style}
 
 Tutti i connessi a `/room/live` ricevono ciò che chiunque scrive:
@@ -42,7 +52,7 @@ Tutti i connessi a `/room/live` ricevono ciò che chiunque scrive:
 
 ## Autenticazione {#authentication}
 
-`[RequireAuth]` viene applicato **durante l'handshake**: un client anonimo riceve `401` (o `403` se manca il ruolo) invece di un socket.
+`[RequireAuth]`, su un metodo `[Ws]` o sull'handler passato a `config.WebSocket(...)`, viene applicato **durante l'handshake**: un client anonimo riceve `401` (o `403` se manca il ruolo) invece di un socket.
 
 @sample ws-auth
 

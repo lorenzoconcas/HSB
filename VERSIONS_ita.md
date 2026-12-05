@@ -4,9 +4,14 @@
 
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## Non rilasciato
+## 0.5.4
+Una correzione di sicurezza per l'autenticazione dei WebSocket, il rinnovo della sessione per il login e la guida per sviluppatori in italiano.
+
+### Sicurezza
+- `[RequireAuth]` sull'handler passato a `config.WebSocket(...)` veniva ignorato senza avvisi: chiunque poteva collegarsi. Ora viene controllato durante l'handshake, come sui metodi `[Ws]`.
 
 ### Aggiunto
+- `Configuration.GetWebSocketEndpoint(path)` restituisce un endpoint, anche quelli dei controller `[Ws]`, per inviare alle sue connessioni da fuori.
 - `Request.RegenerateSession()` dà alla sessione un id nuovo mantenendone gli attributi (per il login), e `Request.DestroySession()` la chiude e cancella il cookie (per il logout). La guida mostra un login completo con la sessione.
 
 ### Cambiato

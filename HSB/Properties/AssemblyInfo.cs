@@ -17,8 +17,8 @@ using System.Runtime.CompilerServices;
 // The form "{Major}.{Minor}.*" will automatically update the build and revision,
 // and "{Major}.{Minor}.{Build}.*" will update just the revision.
 
-[assembly: AssemblyVersion("0.5.3.*")]
-[assembly: AssemblyInformationalVersion("0.5.3")]
+[assembly: AssemblyVersion("0.5.4.*")]
+[assembly: AssemblyInformationalVersion("0.5.4")]
 [assembly: InternalsVisibleTo("HSB.Tests")]
 // first-party applications of this repository that use library internals (not part of the public API)
 [assembly: InternalsVisibleTo("Bootstrapper")]

@@ -532,6 +532,26 @@ public class PrivateFeedController
 }
 #endregion
 
+#region docs:ws-outside
+[Controller("/board")]
+public class BoardController
+{
+    // nothing to do for each connection: it only listens
+    [Ws("/changes")]
+    public void Changes() { }
+
+    [Post("/notes")]
+    public async Task Add(Configuration config, Response res)
+    {
+        // ... save the note, then tell everyone who has /board/changes open
+        res.SendCode(201);
+
+        var listeners = config.GetWebSocketEndpoint("/board/changes")!;
+        await listeners.BroadcastAsync("{\"type\":\"notes-changed\"}");
+    }
+}
+#endregion
+
 #region docs:openapi-attributes
 [Controller("/api/orders")]
 [ApiTag("Orders")]

@@ -103,8 +103,8 @@ public partial class Server
                 return;
             }
 
-            // [Ws] controller methods are protected like HTTP routes
-            if (endpoint.HandlerMethod != null && !Authenticator.Allows(req, res, endpoint.HandlerMethod))
+            // WebSocket handlers are protected like HTTP routes
+            if (!Authenticator.Allows(req, res, endpoint.HandlerMethod))
             {
                 return;
             }

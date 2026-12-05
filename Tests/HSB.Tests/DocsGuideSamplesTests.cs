@@ -140,6 +140,19 @@ public sealed class DocsGuideSamplesTests
     }
 
     [Fact]
+    public async Task WebSocketController_IsReachedFromAnHttpRoute()
+    {
+        var server = TestServer.Start(_ => { });
+        using var listener = await RawWsClient.ConnectAsync(server.Port, "/board/changes");
+        await Task.Delay(100);
+
+        var reply = await server.SendRawAsync("POST /board/notes HTTP/1.1\r\nHost: x\r\nContent-Length: 0\r\n\r\n");
+
+        Assert.StartsWith("HTTP/1.1 201", reply);
+        Assert.Equal("{\"type\":\"notes-changed\"}", System.Text.Encoding.UTF8.GetString((await listener.ReadFrameAsync())!.GetPayload()));
+    }
+
+    [Fact]
     public async Task WebSocketAuth_IsCheckedDuringTheHandshake()
     {
         var server = TestServer.Start(GuideSamples.AuthenticationSetup);

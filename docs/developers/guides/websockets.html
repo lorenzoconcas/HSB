@@ -107,6 +107,29 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <p><code>socket.Request</code> and <code>socket.Response</code> give you the handshake request: its headers, query string and cookies.
 <code>socket.Query</code> and <code>socket.Headers</code> are shortcuts.</p>
 </div>
+<h2 id="sending-from-outside">Sending from outside a connection</h2>
+<p>Often the news does not come from a socket: a file was uploaded, a job finished. <code>config.WebSocket(...)</code> returns the endpoint; for a
+<code>[Ws]</code> controller ask for it with <code>config.GetWebSocketEndpoint(path)</code>, where the path is the full one, prefix included:</p>
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/board&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">BoardController</span>
+{
+    <span class="tok-c">// nothing to do for each connection: it only listens</span>
+    [<span class="tok-a">Ws</span>(<span class="tok-s">&quot;/changes&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Changes</span>() { }
+
+    [<span class="tok-a">Post</span>(<span class="tok-s">&quot;/notes&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">async</span> <span class="tok-t">Task</span> <span class="tok-t">Add</span>(<span class="tok-t">Configuration</span> config, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-c">// ... save the note, then tell everyone who has /board/changes open</span>
+        res.<span class="tok-t">SendCode</span>(<span class="tok-n">201</span>);
+
+        <span class="tok-k">var</span> listeners = config.<span class="tok-t">GetWebSocketEndpoint</span>(<span class="tok-s">&quot;/board/changes&quot;</span>)!;
+        <span class="tok-k">await</span> listeners.<span class="tok-t">BroadcastAsync</span>(<span class="tok-s">&quot;{\&quot;type\&quot;:\&quot;notes-changed\&quot;}&quot;</span>);
+    }
+}
+</code></pre>
+<p><code>BroadcastAsync</code> sends to every open connection of the endpoint and drops the ones that fail. Answering first, as above, keeps a slow
+listener from delaying the caller.</p>
 <h2 id="a-room-in-either-style">A room, in either style</h2>
 <p>Everyone connected to <code>/room/live</code> receives what anyone says:</p>
 <div class="styles">
@@ -133,7 +156,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 </div>
 </div>
 <h2 id="authentication">Authentication</h2>
-<p><code>[RequireAuth]</code> is enforced <strong>during the handshake</strong>: an anonymous client gets <code>401</code> (or <code>403</code> for a missing role) instead of a socket.</p>
+<p><code>[RequireAuth]</code>, on a <code>[Ws]</code> method or on the handler given to <code>config.WebSocket(...)</code>, is enforced <strong>during the handshake</strong>: an anonymous client gets <code>401</code> (or <code>403</code> for a missing role) instead of a socket.</p>
 <pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/realtime&quot;</span>)]
 <span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">PrivateFeedController</span>
 {
@@ -221,10 +244,10 @@ see <a href="hosting.html">Hosting</a>.</li>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guides/middleware.html"><small>Previous</small>Middleware</a><a class="next" href="../guides/streaming.html"><small>Next</small>Streaming responses</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#a-minimal-endpoint">A minimal endpoint</a></li><li class="l2"><a href="#in-a-controller">In a controller</a></li><li class="l2"><a href="#a-room-in-either-style">A room, in either style</a></li><li class="l2"><a href="#authentication">Authentication</a></li><li class="l2"><a href="#which-origins-may-connect">Which origins may connect</a></li><li class="l2"><a href="#limits">Limits</a></li><li class="l2"><a href="#advice">Advice</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#a-minimal-endpoint">A minimal endpoint</a></li><li class="l2"><a href="#in-a-controller">In a controller</a></li><li class="l2"><a href="#sending-from-outside">Sending from outside a connection</a></li><li class="l2"><a href="#a-room-in-either-style">A room, in either style</a></li><li class="l2"><a href="#authentication">Authentication</a></li><li class="l2"><a href="#which-origins-may-connect">Which origins may connect</a></li><li class="l2"><a href="#limits">Limits</a></li><li class="l2"><a href="#advice">Advice</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span>HSB 0.5.4 · GPL-3.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

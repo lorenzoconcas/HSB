@@ -104,6 +104,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <tr><td><code>void Get(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a GET response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
 <tr><td><code>Cookie GetCustomGlobalCookie(string name)</code></td><td>Gets the value of a global cookie previously added<ul><li><code>name</code>: Name of the cookie</li></ul></td></tr>
 <tr><td><code>string GetCustomGlobalHeader(string name)</code></td><td>Gets the value of a global HTTP Response header previously added<ul><li><code>name</code>: Name of the header</li></ul></td></tr>
+<tr><td><code>WebSocketEndpoint GetWebSocketEndpoint(string path)</code></td><td>The WebSocket endpoint at a path, mapped with <code>WebSocket</code> or with <code>[Ws]</code> (the controller prefix plus the path), or null. Use it to send to its connections from outside them, for example from an HTTP route. The endpoints of controllers exist once the <code>Server</code> has been created.</td></tr>
 <tr><td><code>void Head(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a HEAD response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
 <tr><td><code>static Configuration LoadFromJson(string path)</code></td><td>Instantiate configuration from a JSON file passed as parameter<ul><li><code>path</code>: </li></ul></td></tr>
 <tr><td><code>void Options(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a OPTIONS response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
@@ -118,7 +119,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <tr><td><code>void Trace(string path, Delegate func)</code></td><td>Map a function to a path that will reply with a TRACE response<ul><li><code>path</code>: Mapping</li><li><code>func</code>: Function that will handle the request</li></ul></td></tr>
 <tr><td><code>void Use(RequestMiddleware requestMiddleware)</code></td><td></td></tr>
 <tr><td><code>void Use(Func&lt;RequestContext, MiddlewareNext, Task&gt; requestMiddleware)</code></td><td>Adds a middleware written as an <code>async</code> lambda: <code>config.Use(async (ctx, next) =&gt; { ...; await next(); })</code>. Without the priority an async lambda matches both overloads and the call does not compile.</td></tr>
-<tr><td><code>WebSocketEndpoint WebSocket(string path, Action&lt;WebSocketConnection&gt; handler)</code></td><td></td></tr>
+<tr><td><code>WebSocketEndpoint WebSocket(string path, Action&lt;WebSocketConnection&gt; handler)</code></td><td>Maps a WebSocket endpoint: <code>handler</code> runs for every new connection and registers its callbacks. A <code>[RequireAuth]</code> written on the handler is checked during the handshake.<p><b>Returns:</b> The endpoint, which can send to all its connections from anywhere.</p></td></tr>
 <tr><td><code>WebSocketEndpoint WebSocket(string path, Func&lt;WebSocketConnection, Task&gt; handler)</code></td><td></td></tr>
 </tbody></table>
 
@@ -128,7 +129,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li><li class="l2"><a href="#fields">Fields</a></li><li class="l2"><a href="#methods">Methods</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span>HSB 0.5.4 · GPL-3.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

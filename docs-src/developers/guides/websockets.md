@@ -34,6 +34,16 @@ Every callback exists as an `Action` and as an `async` `Func<Task>`; `Send` has 
 > `socket.Request` and `socket.Response` give you the handshake request: its headers, query string and cookies.
 > `socket.Query` and `socket.Headers` are shortcuts.
 
+## Sending from outside a connection {#sending-from-outside}
+
+Often the news does not come from a socket: a file was uploaded, a job finished. `config.WebSocket(...)` returns the endpoint; for a
+`[Ws]` controller ask for it with `config.GetWebSocketEndpoint(path)`, where the path is the full one, prefix included:
+
+@sample ws-outside
+
+`BroadcastAsync` sends to every open connection of the endpoint and drops the ones that fail. Answering first, as above, keeps a slow
+listener from delaying the caller.
+
 ## A room, in either style
 
 Everyone connected to `/room/live` receives what anyone says:
@@ -42,7 +52,7 @@ Everyone connected to `/room/live` receives what anyone says:
 
 ## Authentication
 
-`[RequireAuth]` is enforced **during the handshake**: an anonymous client gets `401` (or `403` for a missing role) instead of a socket.
+`[RequireAuth]`, on a `[Ws]` method or on the handler given to `config.WebSocket(...)`, is enforced **during the handshake**: an anonymous client gets `401` (or `403` for a missing role) instead of a socket.
 
 @sample ws-auth
 

@@ -431,19 +431,34 @@ public class Configuration
     /// <param name="func">Function that will handle the request</param>
     public void Query(string path, Delegate func) => AddExpressMapping(path, HttpMethod.Query, func);
 
-    public WebSocketEndpoint WebSocket(string path, Action<WebSocketConnection> handler)
+    /// <summary>
+    /// Maps a WebSocket endpoint: <paramref name="handler"/> runs for every new connection and registers its callbacks.
+    /// A <c>[RequireAuth]</c> written on the handler is checked during the handshake.
+    /// </summary>
+    /// <returns>The endpoint, which can send to all its connections from anywhere.</returns>
+    public WebSocketEndpoint WebSocket(string path, Action<WebSocketConnection> handler) =>
+        AddWebSocket(webSocketRouter.Map(path, handler, handler.Method));
+
+    /// <inheritdoc cref="WebSocket(string, Action{WebSocketConnection})"/>
+    public WebSocketEndpoint WebSocket(string path, Func<WebSocketConnection, Task> handler) =>
+        AddWebSocket(webSocketRouter.Map(path, handler, handler.Method));
+
+    /// <summary>A WebSocket endpoint whose handler is not the delegate itself: a <c>[Ws]</c> method.</summary>
+    internal void AddControllerWebSocket(string path, Func<WebSocketConnection, Task> invoke, System.Reflection.MethodInfo method) =>
+        AddWebSocket(webSocketRouter.Map(path, invoke, method));
+
+    private WebSocketEndpoint AddWebSocket(WebSocketEndpoint endpoint)
     {
-        var endpoint = webSocketRouter.Map(path, handler);
         WebSocketRouteAdded?.Invoke(endpoint);
         return endpoint;
     }
 
-    public WebSocketEndpoint WebSocket(string path, Func<WebSocketConnection, Task> handler)
-    {
-        var endpoint = webSocketRouter.Map(path, handler);
-        WebSocketRouteAdded?.Invoke(endpoint);
-        return endpoint;
-    }
+    /// <summary>
+    /// The WebSocket endpoint at a path, mapped with <see cref="WebSocket(string, Action{WebSocketConnection})"/> or with
+    /// <c>[Ws]</c> (the controller prefix plus the path), or null. Use it to send to its connections from outside them,
+    /// for example from an HTTP route. The endpoints of controllers exist once the <see cref="Server"/> has been created.
+    /// </summary>
+    public WebSocketEndpoint? GetWebSocketEndpoint(string path) => webSocketRouter.Match(path);
 
     /// <summary>
     /// Add an object shared between all servlet

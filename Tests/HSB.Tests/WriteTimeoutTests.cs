@@ -4,6 +4,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Buffers.Binary;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
@@ -25,6 +26,9 @@ public sealed class WriteTimeoutTests
         var server = TestServer.Start(config =>
         {
             config.Http.WriteTimeoutSeconds = 1;
+            // Windows can take a whole blocking write into its buffers at once: the response then counts as sent, and the
+            // connection is released by the idle timeout instead of the write timeout.
+            config.Http.KeepAliveTimeoutSeconds = 5;
             config.Http.Versions = HttpVersions.Http11 | HttpVersions.Http2;
             config.Http.AllowCleartextHttp2 = true;
             config.Get("/sync", (Request req, Response res) =>
@@ -67,7 +71,8 @@ public sealed class WriteTimeoutTests
             return;
         }
 
-        for (var i = 0; i < 100 && server.Server.OpenConnections > 0; i++)
+        var waiting = Stopwatch.StartNew();
+        while (server.Server.OpenConnections > 0 && waiting.Elapsed < TimeSpan.FromSeconds(20))
         {
             await Task.Delay(100);
         }

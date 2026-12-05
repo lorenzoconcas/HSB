@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist di produzione · HSB per sviluppatori</title>
+<meta name="description" content="Cosa controllare prima che un&#39;applicazione HSB sia raggiungibile da internet.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/it/recommendations/production-checklist.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/recommendations/production-checklist.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/recommendations/production-checklist.html">
+<meta property="og:title" content="Checklist di produzione · HSB per sviluppatori">
+<meta property="og:description" content="Cosa controllare prima che un&#39;applicazione HSB sia raggiungibile da internet.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Mostra o nascondi il menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../../favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>sviluppatori</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nella guida  ( / )" autocomplete="off" aria-label="Cerca nella documentazione">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Principale">
+    <a href="../../../">Home</a>
+    <a href="../../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../../recommendations/production-checklist.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Cambia tema">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentazione">
+<nav>
+<p class="group">Per iniziare</p><ul><li><a href="../index.html">HSB per sviluppatori</a></li><li><a href="../quickstart.html">Avvio rapido</a></li><li><a href="../concepts.html">Come funziona HSB</a></li></ul>
+<p class="group">Guide</p><ul><li><a href="../guides/configuration.html">Configurazione</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Richieste</a></li><li><a href="../guides/responses.html">Risposte</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/websockets.html">WebSocket</a></li><li><a href="../guides/streaming.html">Risposte in streaming</a></li><li><a href="../guides/uploads.html">Upload</a></li><li><a href="../guides/static-files.html">File statici e compressione</a></li><li><a href="../guides/sessions.html">Sessioni</a></li><li><a href="../guides/authentication.html">Autenticazione e autorizzazione</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Sicurezza</a></li><li><a href="../guides/tls.html">TLS e HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI e Swagger</a></li><li><a href="../guides/testing.html">Testare l&#39;applicazione</a></li><li><a href="../guides/hosting.html">Hosting e deploy</a></li><li><a href="../guides/performance.html">Prestazioni</a></li><li><a href="../guides/troubleshooting.html">Risoluzione dei problemi</a></li></ul>
+<p class="group">Riferimento</p><ul><li><a href="../reference/configuration.html">Opzioni di configurazione</a></li><li><a href="../reference/http-behavior.html">Comportamento HTTP</a></li><li><a href="../reference/upgrading.html">Versioni e aggiornamento</a></li><li><a href="../reference/compatibility.html">Compatibilit&#224;</a></li></ul>
+<p class="group">Raccomandazioni</p><ul><li><a href="../recommendations/production-checklist.html" aria-current="page">Checklist di produzione</a></li><li><a href="../recommendations/recipes.html">Ricette</a></li></ul>
+<p class="group">Riferimento API</p><ul><li><a href="../../api/index.html">Tutti i tipi (in inglese)</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Sviluppatori</a> › Raccomandazioni</p>
+<h1 id="production-checklist">Checklist di produzione</h1>
+<p>Spunta queste voci prima di andare online. Quelle marcate <strong>obbligatorio</strong> costano poco e prevengono gli incidenti più comuni.</p>
+<h2 id="network-and-tls">Rete e TLS</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <strong>Obbligatorio:</strong> HTTPS ovunque, in HSB (<a href="../guides/tls.html">TLS</a>) o su un reverse proxy (<a href="../guides/hosting.html">Hosting</a>)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> HSB ascolta solo sull'interfaccia usata dal proxy (<code>Address = &quot;127.0.0.1&quot;</code>)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> HSTS attivo quando HTTPS funziona per tutto il sito (<code>Security.Headers.AddStrictTransportSecurityHeader</code>)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>Security.Validation.AllowedHosts</code> elenca i tuoi nomi pubblici</li>
+</ul>
+<h2 id="limits">Limiti</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <strong>Obbligatorio:</strong> <code>Http.MaxBodySizeBytes</code> è ciò che serve davvero alla tua API (il default è 64 MB per richiesta, tenuti in memoria)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>Http.MaxConcurrentConnections</code> e <code>MaxRequestsPerConnection</code> sono adatti alla macchina</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Route di upload: <code>Upload.MaxFileSizeBytes</code>, <code>MaxConcurrentUploads</code> e una route autenticata</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> WebSocket: <code>AllowedOrigins</code> (o il default «stessa origine»), <code>MaxConnectionsPerIp</code>, <code>MaxMessagesPerSecond</code>, limiti di dimensione dei messaggi</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Rate limiting sul proxy, o in HSB se i client si collegano direttamente (<a href="../guides/security.html#rate-limiting">Sicurezza</a>)</li>
+</ul>
+<h2 id="authentication-and-secrets">Autenticazione e segreti</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <strong>Obbligatorio:</strong> ogni route non pubblica ha <code>[RequireAuth]</code> (controlla l'elenco su <code>/openapi.json</code> in un ambiente di test)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Token, chiavi e password vengono da un archivio di segreti o dall'ambiente, non dal sorgente né da file <code>SaveToJson</code></li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Le route di login hanno il rate limiting (non c'è blocco integrato)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Le route che modificano stato e si basano sui cookie hanno una protezione CSRF</li>
+</ul>
+<h2 id="information-leakage">Fughe di informazioni</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <strong>Obbligatorio:</strong> <code>config.Log.Enabled</code> è <strong>false</strong> (mostra ai client i dettagli delle eccezioni)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>OpenApi.Mode = Disabled</code>, oppure <code>/openapi.json</code> e <code>/api</code> sono protetti, se l'API non è pubblica</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>CustomServerName</code> è vuoto o generico; le pagine di errore non mostrano versioni</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> La cartella statica contiene solo file che intendi pubblicare (niente <code>.git</code>, <code>.env</code>, backup); gli upload stanno altrove</li>
+</ul>
+<h2 id="operations">Esercizio</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Il processo gira con un utente senza privilegi e la <code>WorkingDirectory</code> giusta (percorsi relativi!)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>SIGTERM</code> ferma il server in modo pulito (<a href="../guides/hosting.html#stop-cleanly">Hosting</a>) e l'orchestratore aspetta abbastanza</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Una route leggera <code>/health</code> è monitorata</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> I log sono raccolti da qualche parte (HSB scrive in console, e su file se imposti <code>Log.LogPath</code>) e contengono id di richiesta, non segreti</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Tieni d'occhio <code>Server.OpenConnections</code> o il conteggio delle connessioni del proxy</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> .NET e HSB sono aggiornati; leggi le novità prima di aggiornare (<a href="../reference/upgrading.html">Aggiornare</a>)</li>
+</ul>
+<h2 id="test-it">Provalo</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Un test di carico con i tuoi handler veri (<code>Scripts/benchmark.sh</code> è un punto di partenza) mostra latenza stabile e nessuna richiesta fallita</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Un riavvio sotto carico non perde richieste (ferma il server mentre gira il test)</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> Hai provato le richieste malformate che i tuoi client non dovrebbero mai inviare (<code>curl --path-as-is /../etc/passwd</code>, un body sovradimensionato, un client lento)</li>
+</ul>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers-it/recommendations/production-checklist.md" rel="noopener">Modifica questa pagina su GitHub</a></p>
+<nav class="pager" aria-label="Pagina precedente e successiva"><span></span><a class="next" href="../recommendations/recipes.html"><small>Successiva</small>Ricette</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#network-and-tls">Rete e TLS</a></li><li class="l2"><a href="#limits">Limiti</a></li><li class="l2"><a href="#authentication-and-secrets">Autenticazione e segreti</a></li><li class="l2"><a href="#information-leakage">Fughe di informazioni</a></li><li class="l2"><a href="#operations">Esercizio</a></li><li class="l2"><a href="#test-it">Provalo</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

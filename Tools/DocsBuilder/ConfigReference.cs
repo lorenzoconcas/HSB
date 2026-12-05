@@ -18,31 +18,36 @@ internal static class ConfigReference
 
     public static Page Build(Site site)
     {
+        var italian = site.Language == Language.Italian;
+        string T(string english, string translation) => italian ? translation : english;
         var configuration = new Configuration();
         var groups = new List<Group>
         {
-            new("general", "General", configuration, typeof(Configuration), "Set on `Configuration`. Options marked \u2020 can only be set from the JSON configuration file."),
-            new("http", "Http", configuration.Http, typeof(HttpOptions), "`config.Http`: limits, timeouts and persistent connections."),
-            new("upload", "Upload", configuration.Upload, typeof(UploadOptions), "`config.Upload`: multipart/form-data uploads."),
-            new("security-headers", "Security.Headers", configuration.Security.Headers, typeof(ResponseSecurityHeadersOptions), "`config.Security.Headers`: headers added to every response."),
-            new("security-validation", "Security.Validation", configuration.Security.Validation, typeof(RequestValidationOptions), "`config.Security.Validation`: checks on the request path, query, cookies and host."),
-            new("security-ratelimit", "Security.RateLimit", configuration.Security.RateLimit, typeof(RateLimitOptions), "`config.Security.RateLimit`: per-client-IP throttling. Off by default."),
-            new("websocket", "WebSocketOptions", configuration.WebSockets, typeof(HSB.Components.WebSockets.WebSocketOptions), "`config.WebSockets`: limits and origin policy of WebSocket connections."),
-            new("compression", "Compression", configuration.Compression, typeof(CompressionOptions), "`config.Compression`: gzip and Brotli. Off by default."),
-            new("ssl", "Ssl", configuration.Ssl, typeof(SslConfiguration), "`config.Ssl`: HTTPS."),
-            new("openapi", "OpenApiSettings", configuration.OpenApi, typeof(OpenApiSettings), "`config.OpenApi`: the generated API description."),
-            new("authentication", "Authentication", configuration.Authentication, typeof(AuthenticationSettings), "`config.Authentication`: how `[RequireAuth]` checks requests."),
+            new("general", "General", configuration, typeof(Configuration), T("Set on `Configuration`. Options marked \u2020 can only be set from the JSON configuration file.", "Si impostano su `Configuration`. Le opzioni segnate con \u2020 si possono impostare solo dal file di configurazione JSON.")),
+            new("http", "Http", configuration.Http, typeof(HttpOptions), T("`config.Http`: limits, timeouts and persistent connections.", "`config.Http`: limiti, timeout e connessioni persistenti.")),
+            new("upload", "Upload", configuration.Upload, typeof(UploadOptions), T("`config.Upload`: multipart/form-data uploads.", "`config.Upload`: upload multipart/form-data.")),
+            new("security-headers", "Security.Headers", configuration.Security.Headers, typeof(ResponseSecurityHeadersOptions), T("`config.Security.Headers`: headers added to every response.", "`config.Security.Headers`: header aggiunti a ogni risposta.")),
+            new("security-validation", "Security.Validation", configuration.Security.Validation, typeof(RequestValidationOptions), T("`config.Security.Validation`: checks on the request path, query, cookies and host.", "`config.Security.Validation`: controlli su percorso, query, cookie e host della richiesta.")),
+            new("security-ratelimit", "Security.RateLimit", configuration.Security.RateLimit, typeof(RateLimitOptions), T("`config.Security.RateLimit`: per-client-IP throttling. Off by default.", "`config.Security.RateLimit`: limite di frequenza per IP del client. Disattivato di default.")),
+            new("websocket", "WebSocketOptions", configuration.WebSockets, typeof(HSB.Components.WebSockets.WebSocketOptions), T("`config.WebSockets`: limits and origin policy of WebSocket connections.", "`config.WebSockets`: limiti e controllo dell'origine delle connessioni WebSocket.")),
+            new("compression", "Compression", configuration.Compression, typeof(CompressionOptions), T("`config.Compression`: gzip and Brotli. Off by default.", "`config.Compression`: gzip e Brotli. Disattivata di default.")),
+            new("ssl", "Ssl", configuration.Ssl, typeof(SslConfiguration), T("`config.Ssl`: HTTPS.", "`config.Ssl`: HTTPS.")),
+            new("openapi", "OpenApiSettings", configuration.OpenApi, typeof(OpenApiSettings), T("`config.OpenApi`: the generated API description.", "`config.OpenApi`: la descrizione delle API generata.")),
+            new("authentication", "Authentication", configuration.Authentication, typeof(AuthenticationSettings), T("`config.Authentication`: how `[RequireAuth]` checks requests.", "`config.Authentication`: come `[RequireAuth]` controlla le richieste.")),
         };
 
         var sb = new StringBuilder();
-        sb.Append("<p class=\"lead\">Every option of HSB with its type and its default value. This page is generated from the code, so the defaults are always the ones of this version.</p>\n");
-        sb.Append("<p>Sizes are bytes, times are seconds unless the name says milliseconds. In a JSON file keys are case-insensitive and optional, see <a href=\"../guides/configuration.html\">Configuration</a>.</p>\n");
+        sb.Append(T("<p class=\"lead\">Every option of HSB with its type and its default value. This page is generated from the code, so the defaults are always the ones of this version.</p>\n",
+            "<p class=\"lead\">Tutte le opzioni di HSB con tipo e valore predefinito. La pagina è generata dal codice, quindi i valori sono sempre quelli di questa versione. Le descrizioni, prese dai commenti del codice, sono in inglese.</p>\n"));
+        sb.Append(T("<p>Sizes are bytes, times are seconds unless the name says milliseconds. In a JSON file keys are case-insensitive and optional, see <a href=\"../guides/configuration.html\">Configuration</a>.</p>\n",
+            "<p>Le dimensioni sono in byte e i tempi in secondi, salvo quando il nome dice millisecondi. In un file JSON le chiavi sono facoltative e non distinguono maiuscole e minuscole, vedi <a href=\"../guides/configuration.html\">Configurazione</a>.</p>\n"));
 
         foreach (var group in groups)
         {
             sb.Append($"<h2 id=\"{group.Id}\">{WebUtility.HtmlEncode(group.Title)}</h2>\n<p>{Markdown(group.Intro)}</p>\n");
-            sb.Append("<table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>\n");
-            foreach (var row in Rows(group))
+            sb.Append(T("<table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>\n",
+                "<table><thead><tr><th>Opzione</th><th>Tipo</th><th>Predefinito</th><th>Descrizione</th></tr></thead><tbody>\n"));
+            foreach (var row in Rows(group, italian))
             {
                 sb.Append(row);
             }
@@ -53,17 +58,17 @@ internal static class ConfigReference
         var page = new Page
         {
             Slug = "reference/configuration",
-            Title = "Configuration reference",
+            Title = T("Configuration reference", "Opzioni di configurazione"),
             Section = "Reference",
             Order = 10,
-            Description = "Every HSB option with its type and default value, generated from the code.",
+            Description = T("Every HSB option with its type and default value, generated from the code.", "Tutte le opzioni di HSB con tipo e valore predefinito, generate dal codice."),
             Html = sb.ToString()
         };
         site.CollectHeadings(page);
         return page;
     }
 
-    private static IEnumerable<string> Rows(Group group)
+    private static IEnumerable<string> Rows(Group group, bool italian)
     {
         const BindingFlags flags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly;
         var members = new List<(string Name, Type Type, object? Value, bool CodeSettable, string DocId)>();
@@ -85,7 +90,7 @@ internal static class ConfigReference
         {
             var description = ApiReference.SummaryText(m.DocId);
             var mark = m.CodeSettable ? "" : " \u2020";
-            yield return $"<tr><td><code>{WebUtility.HtmlEncode(m.Name)}</code>{mark}</td><td><code>{WebUtility.HtmlEncode(TypeName(m.Type))}</code></td><td>{Format(m.Name, m.Type, m.Value)}</td><td>{description}</td></tr>\n";
+            yield return $"<tr><td><code>{WebUtility.HtmlEncode(m.Name)}</code>{mark}</td><td><code>{WebUtility.HtmlEncode(TypeName(m.Type))}</code></td><td>{Format(m.Name, m.Type, m.Value, italian)}</td><td>{description}</td></tr>\n";
         }
     }
 
@@ -115,13 +120,13 @@ internal static class ConfigReference
         return t.Name;
     }
 
-    private static string Format(string name, Type type, object? value)
+    private static string Format(string name, Type type, object? value, bool italian)
     {
         string text;
         switch (value)
         {
             case null:
-                text = "none";
+                text = italian ? "nessuno" : "none";
                 break;
             case string s:
                 text = s.Length == 0 ? "\"\"" : "\"" + s + "\"";
@@ -133,11 +138,11 @@ internal static class ConfigReference
                 text = e.ToString();
                 break;
             case IDictionary d:
-                text = d.Count == 0 ? "empty" : string.Join(", ", d.Keys.Cast<object>().Select(k => k + "=" + d[k]));
+                text = d.Count == 0 ? (italian ? "vuoto" : "empty") : string.Join(", ", d.Keys.Cast<object>().Select(k => k + "=" + d[k]));
                 break;
             case IEnumerable list:
                 var items = list.Cast<object?>().Select(i => i?.ToString() ?? "").ToList();
-                text = items.Count == 0 ? "empty" : items.Count > 6 ? $"{items.Count} entries" : string.Join(", ", items);
+                text = items.Count == 0 ? (italian ? "vuoto" : "empty") : items.Count > 6 ? $"{items.Count} {(italian ? "voci" : "entries")}" : string.Join(", ", items);
                 break;
             case int or long or ushort or uint:
                 var number = Convert.ToInt64(value);

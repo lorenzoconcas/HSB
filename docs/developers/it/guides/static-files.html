@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File statici e compressione · HSB per sviluppatori</title>
+<meta name="description" content="Servire una cartella di file con validatori di cache, range e compressione facoltativa.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/static-files.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/static-files.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/guides/static-files.html">
+<meta property="og:title" content="File statici e compressione · HSB per sviluppatori">
+<meta property="og:description" content="Servire una cartella di file con validatori di cache, range e compressione facoltativa.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Mostra o nascondi il menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../../favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>sviluppatori</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nella guida  ( / )" autocomplete="off" aria-label="Cerca nella documentazione">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Principale">
+    <a href="../../../">Home</a>
+    <a href="../../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../../guides/static-files.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Cambia tema">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentazione">
+<nav>
+<p class="group">Per iniziare</p><ul><li><a href="../index.html">HSB per sviluppatori</a></li><li><a href="../quickstart.html">Avvio rapido</a></li><li><a href="../concepts.html">Come funziona HSB</a></li></ul>
+<p class="group">Guide</p><ul><li><a href="../guides/configuration.html">Configurazione</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Richieste</a></li><li><a href="../guides/responses.html">Risposte</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/websockets.html">WebSocket</a></li><li><a href="../guides/streaming.html">Risposte in streaming</a></li><li><a href="../guides/uploads.html">Upload</a></li><li><a href="../guides/static-files.html" aria-current="page">File statici e compressione</a></li><li><a href="../guides/sessions.html">Sessioni</a></li><li><a href="../guides/authentication.html">Autenticazione e autorizzazione</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Sicurezza</a></li><li><a href="../guides/tls.html">TLS e HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI e Swagger</a></li><li><a href="../guides/testing.html">Testare l&#39;applicazione</a></li><li><a href="../guides/hosting.html">Hosting e deploy</a></li><li><a href="../guides/performance.html">Prestazioni</a></li><li><a href="../guides/troubleshooting.html">Risoluzione dei problemi</a></li></ul>
+<p class="group">Riferimento</p><ul><li><a href="../reference/configuration.html">Opzioni di configurazione</a></li><li><a href="../reference/http-behavior.html">Comportamento HTTP</a></li><li><a href="../reference/upgrading.html">Versioni e aggiornamento</a></li><li><a href="../reference/compatibility.html">Compatibilit&#224;</a></li></ul>
+<p class="group">Raccomandazioni</p><ul><li><a href="../recommendations/production-checklist.html">Checklist di produzione</a></li><li><a href="../recommendations/recipes.html">Ricette</a></li></ul>
+<p class="group">Riferimento API</p><ul><li><a href="../../api/index.html">Tutti i tipi (in inglese)</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Sviluppatori</a> › Guide</p>
+<h1 id="static-files-and-compression">File statici e compressione</h1>
+<p>Imposta <code>StaticFolderPath</code> e HSB serve i file che contiene ogni volta che nessuna route corrisponde alla richiesta.</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">StaticFolderPath</span> = <span class="tok-s">&quot;./www&quot;</span>;
+config.<span class="tok-t">StaticCacheControl</span> = <span class="tok-s">&quot;public, max-age=3600&quot;</span>;   <span class="tok-c">// optional: lets browsers reuse files without asking</span>
+config.<span class="tok-t">Compression</span>.<span class="tok-t">Enabled</span> = <span class="tok-k">true</span>;                    <span class="tok-c">// small text files are sent gzip/Brotli compressed</span>
+</code></pre>
+<ul>
+<li><code>GET /</code> serve <code>index.html</code> della cartella, se esiste (altrimenti la home di HSB).</li>
+<li>Il percorso viene risolto <strong>dentro</strong> la cartella: i segmenti <code>..</code> (anche percent-encoded) e i percorsi assoluti sono rifiutati, quindi <code>/../secret.txt</code> è un <code>404</code>.</li>
+<li>Il content type deriva dall'estensione del file.</li>
+<li>I file e la home rispondono solo a <code>GET</code> e <code>HEAD</code>; ogni altro metodo riceve un <code>405</code> con <code>Allow: GET, HEAD</code>, a meno che una route non lo gestisca.</li>
+<li>Un <code>StaticFolderPath</code> relativo è relativo alla <strong>directory corrente del processo</strong>, non al tuo eseguibile.</li>
+<li>L'elenco delle cartelle non viene servito, a meno che non sia attivo il file server di sviluppo descritto sotto.</li>
+</ul>
+<p>I nomi con spazi o lettere accentate si richiedono percent-encoded, come fanno i browser (<code>/my%20file.txt</code>). Un percorso che codifica una
+lettera, una cifra, <code>-._~</code> o una barra riceve <code>404</code>: sarebbe un secondo modo di scrivere lo stesso file, che un controllo su <code>req.Path</code> in un
+middleware non riconoscerebbe.</p>
+<h2 id="development-file-server">File server di sviluppo</h2>
+<p><code>config.ListFiles = true</code>, o l'argomento da riga di comando <code>--listFiles</code>, fa comportare HSB come <code>python -m http.server</code>:</p>
+<ul>
+<li>i file vengono serviti da <code>StaticFolderPath</code>, o dalla directory corrente se non è impostata;</li>
+<li>una cartella risponde con il suo <code>index.html</code> o <code>index.htm</code>, e con l'elenco del contenuto se non li ha;</li>
+<li>una cartella richiesta senza barra finale viene reindirizzata a quella con la barra, così i link relativi funzionano;</li>
+<li>le route registrate hanno la precedenza.</li>
+</ul>
+<div class="markdown-alert markdown-alert-warning">
+<p class="markdown-alert-title"><svg viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Attenzione</p>
+<p>Mostra e serve <strong>ogni</strong> file sotto la cartella, compresi quelli nascosti come <code>.env</code>. È uno strumento di sviluppo: non usarlo mai in
+produzione.</p>
+</div>
+<h2 id="validators-conditional-requests-and-ranges">Validatori, richieste condizionali e range</h2>
+<p>Ogni file inviato da <code>SendFile</code> (cartella statica o tuo handler) porta <code>ETag</code>, <code>Last-Modified</code> e <code>Accept-Ranges: bytes</code>, e comprende:</p>
+<table>
+<thead>
+<tr>
+<th>Header della richiesta</th>
+<th>Risposta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>If-None-Match</code>, <code>If-Modified-Since</code></td>
+<td><code>304 Not Modified</code>, senza body, quando il client ha già la versione attuale</td>
+</tr>
+<tr>
+<td><code>Range: bytes=0-99</code>, <code>bytes=100-</code>, <code>bytes=-500</code></td>
+<td><code>206 Partial Content</code> con <code>Content-Range</code> (spostarsi in un video, riprendere un download)</td>
+</tr>
+<tr>
+<td>Un range fuori dal file</td>
+<td><code>416 Range Not Satisfiable</code> con <code>Content-Range: bytes */size</code></td>
+</tr>
+<tr>
+<td><code>If-Range</code></td>
+<td>Il range si applica solo se il validatore corrisponde ancora</td>
+</tr>
+</tbody>
+</table>
+<p>Più range nello stesso header vengono ignorati (si invia l'intero file), cosa che la specifica HTTP consente.</p>
+<p><code>StaticCacheControl</code> aggiunge un valore <code>Cache-Control</code> a queste risposte. Un buon punto di partenza è <code>public, max-age=3600</code> per risorse con
+nomi versionati, oppure <code>no-cache</code> per obbligare i browser a rivalidare (economico grazie all'<code>ETag</code>).</p>
+<h2 id="compression">Compressione</h2>
+<p>Disattivata di default. Quando è attiva, i body di almeno <code>MinSizeBytes</code> (1 KB) con un tipo testuale (<code>text/*</code>, JSON, JavaScript, XML, SVG, NDJSON)
+vengono compressi con Brotli o gzip, secondo la preferenza del client in <code>Accept-Encoding</code>:</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">Compression</span>.<span class="tok-t">Enabled</span> = <span class="tok-k">true</span>;
+</code></pre>
+<ul>
+<li>Le risposte comprimibili portano <code>Vary: Accept-Encoding</code>; i file statici hanno un <code>ETag</code> distinto per codifica (<code>&quot;...-br&quot;</code>, <code>&quot;...-gzip&quot;</code>).</li>
+<li>I file statici più grandi di <code>MaxStaticFileBytes</code> (1 MB), i range, gli stream e i body che non si riducono vengono inviati così come sono.</li>
+<li>La compressione costa CPU. Per le risorse statiche di solito è meglio lasciarla a una CDN o a un reverse proxy, o distribuire file già compressi.</li>
+</ul>
+<div class="markdown-alert markdown-alert-warning">
+<p class="markdown-alert-title"><svg viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Attenzione</p>
+<p><strong>BREACH.</strong> Comprimere una pagina che contiene sia un segreto (token CSRF, dati di sessione) sia testo che l'attaccante può influenzare
+permette di ricavare il segreto dalla dimensione compressa. Usa la compressione per contenuti pubblici, o tieni i segreti fuori dalle risposte compresse.</p>
+</div>
+<h2 id="embedded-resources">Risorse incorporate</h2>
+<p>Con <code>ServeEmbeddedResource</code> e un <code>EmbeddedResourcePrefix</code>, i file incorporati nel tuo assembly vengono serviti come ultima risorsa prima del <code>404</code>.
+È così che un'applicazione a file singolo può portare con sé la propria interfaccia web.</p>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers-it/guides/static-files.md" rel="noopener">Modifica questa pagina su GitHub</a></p>
+<nav class="pager" aria-label="Pagina precedente e successiva"><a class="prev" href="../guides/uploads.html"><small>Precedente</small>Upload</a><a class="next" href="../guides/sessions.html"><small>Successiva</small>Sessioni</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#development-file-server">File server di sviluppo</a></li><li class="l2"><a href="#validators-conditional-requests-and-ranges">Validatori, richieste condizionali e range</a></li><li class="l2"><a href="#compression">Compressione</a></li><li class="l2"><a href="#embedded-resources">Risorse incorporate</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Versioni e aggiornamento · HSB per sviluppatori</title>
+<meta name="description" content="Cosa &#232; cambiato tra le release, e cosa controllare quando aggiorni.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/it/reference/upgrading.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/reference/upgrading.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/reference/upgrading.html">
+<meta property="og:title" content="Versioni e aggiornamento · HSB per sviluppatori">
+<meta property="og:description" content="Cosa &#232; cambiato tra le release, e cosa controllare quando aggiorni.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Mostra o nascondi il menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../../favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>sviluppatori</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nella guida  ( / )" autocomplete="off" aria-label="Cerca nella documentazione">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Principale">
+    <a href="../../../">Home</a>
+    <a href="../../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../../reference/upgrading.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Cambia tema">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentazione">
+<nav>
+<p class="group">Per iniziare</p><ul><li><a href="../index.html">HSB per sviluppatori</a></li><li><a href="../quickstart.html">Avvio rapido</a></li><li><a href="../concepts.html">Come funziona HSB</a></li></ul>
+<p class="group">Guide</p><ul><li><a href="../guides/configuration.html">Configurazione</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Richieste</a></li><li><a href="../guides/responses.html">Risposte</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/websockets.html">WebSocket</a></li><li><a href="../guides/streaming.html">Risposte in streaming</a></li><li><a href="../guides/uploads.html">Upload</a></li><li><a href="../guides/static-files.html">File statici e compressione</a></li><li><a href="../guides/sessions.html">Sessioni</a></li><li><a href="../guides/authentication.html">Autenticazione e autorizzazione</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Sicurezza</a></li><li><a href="../guides/tls.html">TLS e HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI e Swagger</a></li><li><a href="../guides/testing.html">Testare l&#39;applicazione</a></li><li><a href="../guides/hosting.html">Hosting e deploy</a></li><li><a href="../guides/performance.html">Prestazioni</a></li><li><a href="../guides/troubleshooting.html">Risoluzione dei problemi</a></li></ul>
+<p class="group">Riferimento</p><ul><li><a href="../reference/configuration.html">Opzioni di configurazione</a></li><li><a href="../reference/http-behavior.html">Comportamento HTTP</a></li><li><a href="../reference/upgrading.html" aria-current="page">Versioni e aggiornamento</a></li><li><a href="../reference/compatibility.html">Compatibilit&#224;</a></li></ul>
+<p class="group">Raccomandazioni</p><ul><li><a href="../recommendations/production-checklist.html">Checklist di produzione</a></li><li><a href="../recommendations/recipes.html">Ricette</a></li></ul>
+<p class="group">Riferimento API</p><ul><li><a href="../../api/index.html">Tutti i tipi (in inglese)</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Sviluppatori</a> › Riferimento</p>
+<h1 id="versions-and-upgrading">Versioni e aggiornamento</h1>
+<p>La storia completa è nelle <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">novità</a> (l'<a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">originale in
+inglese</a> sta accanto). HSB è pre-1.0: leggi le «Breaking changes» di ogni versione che attraversi.</p>
+<h2 id="coming-from-0.4">Da 0.4</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Cosa è cambiato</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sessioni, autenticazione</td>
+<td>Una per server: <code>config.Sessions</code>, <code>config.Authentication</code>, <code>config.Credentials</code> al posto delle istanze statiche</td>
+</tr>
+<tr>
+<td>Moduli</td>
+<td>Rimossi: usa i <a href="../guides/middleware.html">middleware</a>. <code>RequestInterceptor</code> diventa <code>config.Use(...)</code>; un handler interceptor diventa <code>config.Use(...)</code> che legge <code>ctx.Handler</code>; i moduli globali e di servizio diventano codice attorno a <code>new Server(config)</code>. <code>&quot;EnabledModules&quot;</code> viene ignorato</td>
+</tr>
+<tr>
+<td>Namespace</td>
+<td><code>HSB.Modules</code> (autenticazione) ora è <code>HSB.Auth</code></td>
+</tr>
+<tr>
+<td>Avvio</td>
+<td>Gli errori vengono lanciati da <code>new Server</code> e <code>Start()</code></td>
+</tr>
+<tr>
+<td>Membri interni</td>
+<td><code>Terminal</code>, gli oggetti condivisi, gli helper di debug di <code>Request</code> e pochi altri non sono più pubblici; <code>HSB.Exceptions</code> non esiste più. L'elenco completo è nelle novità</td>
+</tr>
+<tr>
+<td>Attributi</td>
+<td>Le classi terminano in <code>Attribute</code> (<code>[Get]</code> non cambia; <code>GetCustomAttribute&lt;Get&gt;()</code> diventa <code>&lt;GetAttribute&gt;</code>)</td>
+</tr>
+<tr>
+<td>Namespace</td>
+<td><code>HSB.Components.Controller</code> e <code>HSB.Components.Attributes</code> ora sono <code>HSB.Routing</code>; <code>HSB.OpenApi.models</code> è <code>HSB.OpenApi.Models</code></td>
+</tr>
+<tr>
+<td>Log</td>
+<td><code>config.Debug</code> (<code>Debugger</code>) è <code>config.Log</code> (<code>Logger</code>), con <code>Error</code>, <code>Warning</code>, <code>Info</code>, <code>Debug</code></td>
+</tr>
+<tr>
+<td>Configurazione</td>
+<td><code>SslSettings</code> → <code>Ssl</code>, <code>GlobalCors</code> → <code>Cors</code>, <code>OpenApiSettings</code> → <code>OpenApi</code>, <code>WebSocketOptions</code> → <code>WebSockets</code>. Le vecchie chiavi JSON vengono ancora lette</td>
+</tr>
+<tr>
+<td>Enum</td>
+<td><code>SSL_PORT_MODE.DUAL_PORT</code> → <code>SslPortMode.DualPort</code>, <code>BLOCK_MODE.OKLIST</code>/<code>BANLIST</code> → <code>BlockMode.AllowList</code>/<code>BanList</code>, <code>TLSVersion.TLS_1_2</code> → <code>TlsVersion.Tls12</code>, <code>HttpProtocol.HTTP1_1</code> → <code>HttpProtocol.Http11</code>, <code>CookiePriority.LOW</code> → <code>CookiePriority.Low</code>. I numeri nei file JSON mantengono il significato</td>
+</tr>
+<tr>
+<td>Risposte</td>
+<td><code>SendJson</code> → <code>Json</code>; <code>Json(string)</code> → <code>JsonText</code> (ti ferma il compilatore); <code>Json(o, status, includeFields, writeIndented)</code> e <code>Json(o, options, status)</code> → <code>Json(o, status, options)</code>; <code>Send(int)</code> ed <code>E404()</code> → <code>SendCode</code>; <code>Send(bytes)</code> → <code>SendRaw</code>; <code>SendObject</code> non esiste più</td>
+</tr>
+<tr>
+<td>Richieste</td>
+<td><code>Url</code> → <code>Path</code>; <code>Headers</code> e <code>Parameters</code> sono in sola lettura; <code>GetBasicAuthInformation()</code> restituisce <code>(User, Password)</code>; il supporto OAuth 1.0 è rimosso</td>
+</tr>
+<tr>
+<td>Sessioni</td>
+<td><code>Session.ExpirationTime</code> (tick) → <code>ExpiresAt</code> (<code>DateTimeOffset?</code>); <code>DefaultSessionExpirationTime</code> → <code>SessionLifetime</code> (<code>TimeSpan</code>; la vecchia chiave JSON viene ancora letta); <code>CreateSession(uuid, data)</code> non esiste più</td>
+</tr>
+<tr>
+<td>Server</td>
+<td><code>GetConfiguration()</code> → la proprietà <code>Configuration</code></td>
+</tr>
+<tr>
+<td>TLS sperimentale</td>
+<td>Rimosso, con <code>SslHandler</code> e <code>AllowExperimentalHsbTls</code></td>
+</tr>
+<tr>
+<td>Controller e handler</td>
+<td>Un handler che HSB non può chiamare ora ferma il server all'avvio; vedi <a href="../guides/routing.html#checked-at-start-up">Controlli all'avvio</a>. Prefisso e route sono sempre uniti con una barra e corrispondono a segmenti interi; i valori di route sono decodificati; le route letterali vincono su quelle con <code>:nome</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="coming-from-0.0.22-or-earlier">Da 0.0.22 o precedenti</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Cosa è cambiato</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default di sicurezza</td>
+<td>Gli header di sicurezza nelle risposte e la validazione delle richieste sono <strong>attivi</strong>. Le pagine incluse in <code>iframe</code> richiedono <code>Security.Headers.AddFrameOptionsHeader = false</code> o un valore diverso</td>
+</tr>
+<tr>
+<td>Analisi delle richieste</td>
+<td>Più rigorosa: richieste prima tollerate (<code>Host</code> mancante in HTTP/1.1, <code>Transfer-Encoding</code> strani, <code>Content-Length: +5</code>) ora ricevono <code>400</code> / <code>501</code> / <code>505</code></td>
+</tr>
+<tr>
+<td>WebSocket</td>
+<td>Per i browser solo stessa origine, salvo <code>AllowedOrigins</code> / <code>GlobalCors</code> / <code>AllowAnyOrigin</code>; <code>[RequireAuth]</code> ora protegge gli endpoint <code>[Ws]</code>; limiti sui messaggi per connessione</td>
+</tr>
+<tr>
+<td>Filtro IP</td>
+<td>Ora funziona davvero (prima non veniva mai eseguito), e una allow list senza il suo file rifiuta tutti</td>
+</tr>
+<tr>
+<td>Sessioni</td>
+<td>Create dal primo <code>req.GetSession()</code> invece che a ogni richiesta</td>
+</tr>
+<tr>
+<td>Connessioni</td>
+<td>Il keep-alive HTTP/1.1 è attivo; <code>Response.Send(byte[])</code> (byte grezzi) chiude la connessione</td>
+</tr>
+<tr>
+<td>Header</td>
+<td><code>SetHeader</code>, <code>AddCookie</code>, <code>Redirect</code> lanciano <code>ArgumentException</code> per valori con CR/LF/NUL</td>
+</tr>
+<tr>
+<td>Errori</td>
+<td>Le pagine <code>5xx</code> non includono più il testo dell'eccezione; attiva <code>config.Log.Enabled</code> per vederlo</td>
+</tr>
+<tr>
+<td>TLS sperimentale</td>
+<td><code>SslHandler.Hsb</code> richiede <code>AllowExperimentalHsbTls = true</code> (entrambi rimossi nella 0.5)</td>
+</tr>
+<tr>
+<td>File di configurazione</td>
+<td>Le chiavi sono facoltative e senza distinzione tra maiuscole e minuscole; un file errato lancia <code>InvalidDataException</code> invece di terminare il processo</td>
+</tr>
+</tbody>
+</table>
+<h2 id="checklist-for-any-upgrade">Checklist per ogni aggiornamento</h2>
+<ol>
+<li>Leggi le «Breaking changes» di ogni versione intermedia.</li>
+<li>Esegui i tuoi test con la nuova versione, compresi quelli con richieste grezze se dipendi dall'analisi dei casi limite.</li>
+<li>Controlla gli header <code>Set-Cookie</code> e di cache che vedono i tuoi client (sessioni, <code>ETag</code>, <code>Cache-Control</code>).</li>
+<li>Rifai il tuo benchmark: la gestione delle connessioni è dove le release cambiano di più.</li>
+</ol>
+<h2 id="distribution">Distribuzione</h2>
+<p>HSB non è pubblicato su NuGet. Usa una release con tag da GitHub (<a href="https://github.com/lorenzoconcas/HSB/tags">release e tag</a>): referenzia
+<code>HSB/HSB.csproj</code> dal tuo checkout, oppure la <code>HSB.dll</code> prodotta dalla build del tag.</p>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers-it/reference/upgrading.md" rel="noopener">Modifica questa pagina su GitHub</a></p>
+<nav class="pager" aria-label="Pagina precedente e successiva"><a class="prev" href="../reference/http-behavior.html"><small>Precedente</small>Comportamento HTTP</a><a class="next" href="../reference/compatibility.html"><small>Successiva</small>Compatibilit&#224;</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#coming-from-0.4">Da 0.4</a></li><li class="l2"><a href="#coming-from-0.0.22-or-earlier">Da 0.0.22 o precedenti</a></li><li class="l2"><a href="#checklist-for-any-upgrade">Checklist per ogni aggiornamento</a></li><li class="l2"><a href="#distribution">Distribuzione</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

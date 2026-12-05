@@ -62,7 +62,7 @@ The request head is checked before any of your code runs. These are answered by 
 * Cookies are written as `Set-Cookie`, one header per cookie. Header values with CR, LF or NUL are refused.
 * Status lines use the registered reason phrase for each code.
 * `HEAD` responses carry the `GET` headers and no body.
-* Error pages (`4xx`, `5xx`) are small HTML pages; `5xx` never contains exception details unless the debugger is enabled.
+* Error pages (`4xx`, `5xx`) are small HTML pages; `5xx` never contains exception details unless `config.Log.Enabled` is on.
 * A WebSocket upgrade answers `101` with the `Sec-WebSocket-Accept` computed from the client's key, and the first allowed subprotocol if one is negotiated.
 
 ## Pipelining and persistent connections

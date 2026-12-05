@@ -17,7 +17,7 @@ description: What HSB protects by default, what you have to turn on, and what st
 | Response headers | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` |
 | Request validation | Path ≤ 2048 characters, query ≤ 4096 characters and 128 parameters, ≤ 64 cookies, no backslash or encoded `..` in the path |
 | Safe static files | Resolved inside the folder; no directory listing |
-| Safe errors | `5xx` pages show no exception text unless the debugger is enabled; messages are HTML-encoded |
+| Safe errors | `5xx` pages show no exception text unless `config.Log.Enabled` is on; messages are HTML-encoded |
 | Header injection | A header value containing a line break throws instead of being sent |
 | Cross-site WebSocket hijacking | Same-origin only unless you configure origins |
 | Sessions | Random 128-bit ids, `HttpOnly`, `SameSite=Lax`, bounded store |

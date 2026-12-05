@@ -9,8 +9,17 @@ internal static class Template
 
     public static string Render(Site site, Page page, Page? previous, Page? next)
     {
+        var language = site.Language;
         var root = page.RootPrefix;
-        var siteRoot = root + "../";
+        var languageRoot = language.Folder.Length > 0 ? root + "../" : root;   // the folder of the English site
+        var siteRoot = languageRoot + "../";
+        var other = site.Other!;
+        var translated = other.Find(page.Slug) != null;
+        var otherUrl = languageRoot + other.Language.Folder + (translated ? page.Url : "index.html");
+        var alternates = translated
+            ? $"\n<link rel=\"alternate\" hreflang=\"{language.Code}\" href=\"{Canonical}{language.Folder}{page.Url}\">" +
+              $"\n<link rel=\"alternate\" hreflang=\"{other.Language.Code}\" href=\"{Canonical}{other.Language.Folder}{page.Url}\">"
+            : "";
         var description = page.Description.Length > 0
             ? page.Description
             : Truncate(page.PlainText, 160);
@@ -18,14 +27,14 @@ internal static class Template
 
         sb.Append($$"""
 <!doctype html>
-<html lang="en">
+<html lang="{{language.Code}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{E(page.Title)}} · HSB developers</title>
+<title>{{E(page.Title)}} · {{E(language.TitleSuffix)}}</title>
 <meta name="description" content="{{E(description)}}">
-<link rel="canonical" href="{{Canonical}}{{page.Url}}">
-<meta property="og:title" content="{{E(page.Title)}} · HSB developers">
+<link rel="canonical" href="{{Canonical}}{{language.Folder}}{{page.Url}}">{{alternates}}
+<meta property="og:title" content="{{E(page.Title)}} · {{E(language.TitleSuffix)}}">
 <meta property="og:description" content="{{E(description)}}">
 <meta property="og:type" content="article">
 <link rel="icon" type="image/svg+xml" href="{{siteRoot}}favicon.svg">
@@ -38,26 +47,27 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 </head>
 <body>
 <header class="top">
-  <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-  <a class="brand" href="{{root}}index.html"><img src="{{siteRoot}}favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <button class="icon-btn menu" id="menu" type="button" aria-label="{{E(language.ToggleNavigation)}}" aria-expanded="false">☰</button>
+  <a class="brand" href="{{root}}index.html"><img src="{{siteRoot}}favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>{{E(language.Developers.ToLowerInvariant())}}</em></a>
   <div class="search">
-    <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
+    <input id="q" type="search" placeholder="{{E(language.SearchPlaceholder)}}" autocomplete="off" aria-label="{{E(language.SearchLabel)}}">
     <div id="results" class="results" hidden></div>
   </div>
-  <nav class="links" aria-label="Main">
-    <a href="{{siteRoot}}">Home</a>
-    <a href="{{root}}api/index.html">API</a>
+  <nav class="links" aria-label="{{E(language.MainNavigation)}}">
+    <a href="{{siteRoot}}">{{E(language.Home)}}</a>
+    <a href="{{languageRoot}}api/index.html">API</a>
     <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
-    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
+    <a class="lang" id="lang" href="{{otherUrl}}" hreflang="{{other.Language.Code}}" lang="{{other.Language.Code}}" title="{{other.Language.Name}}" aria-label="{{other.Language.Name}}">{{other.Language.Code.ToUpperInvariant()}}</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="{{E(language.ToggleTheme)}}">◐</button>
   </nav>
 </header>
 <div class="layout">
-<aside class="sidebar" id="sidebar" aria-label="Documentation">
+<aside class="sidebar" id="sidebar" aria-label="{{E(language.Navigation)}}">
 {{Sidebar(site, page)}}
 </aside>
 <main>
 <article>
-<p class="crumbs"><a href="{{root}}index.html">Developers</a> › {{E(page.Section)}}</p>
+<p class="crumbs"><a href="{{root}}index.html">{{E(language.Developers)}}</a> › {{E(language.Section(page.Section))}}</p>
 
 """);
 
@@ -72,19 +82,19 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 
         if (page.SourcePath != null)
         {
-            sb.Append($"<p class=\"edit\"><a href=\"https://github.com/lorenzoconcas/HSB/edit/main/{page.SourcePath}\" rel=\"noopener\">Edit this page on GitHub</a></p>\n");
+            sb.Append($"<p class=\"edit\"><a href=\"https://github.com/lorenzoconcas/HSB/edit/main/{page.SourcePath}\" rel=\"noopener\">{E(language.EditPage)}</a></p>\n");
         }
 
-        sb.Append("<nav class=\"pager\" aria-label=\"Previous and next page\">");
-        sb.Append(previous != null ? $"<a class=\"prev\" href=\"{root}{previous.Url}\"><small>Previous</small>{E(previous.Title)}</a>" : "<span></span>");
-        sb.Append(next != null ? $"<a class=\"next\" href=\"{root}{next.Url}\"><small>Next</small>{E(next.Title)}</a>" : "<span></span>");
+        sb.Append($"<nav class=\"pager\" aria-label=\"{E(language.PagerLabel)}\">");
+        sb.Append(previous != null ? $"<a class=\"prev\" href=\"{root}{previous.Url}\"><small>{E(language.Previous)}</small>{E(previous.Title)}</a>" : "<span></span>");
+        sb.Append(next != null ? $"<a class=\"next\" href=\"{root}{next.Url}\"><small>{E(language.Next)}</small>{E(next.Title)}</a>" : "<span></span>");
         sb.Append("</nav>\n</article>\n</main>\n");
 
         var toc = page.Headings.Where(h => h.Level is 2 or 3).ToList();
-        sb.Append("<aside class=\"toc\" aria-label=\"On this page\">");
+        sb.Append($"<aside class=\"toc\" aria-label=\"{E(language.OnThisPage)}\">");
         if (toc.Count > 1)
         {
-            sb.Append("<p>On this page</p><ul>");
+            sb.Append($"<p>{E(language.OnThisPage)}</p><ul>");
             foreach (var h in toc)
             {
                 sb.Append($"<li class=\"l{h.Level}\"><a href=\"#{h.Id}\">{E(h.Text)}</a></li>");
@@ -97,7 +107,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
         sb.Append($$"""
 <footer>
   <span>HSB {{E(site.Version)}} · GPL-3.0</span>
-  <span><a href="{{siteRoot}}">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
+  <span><a href="{{siteRoot}}">{{E(language.ProjectPage)}}</a> · <a href="https://github.com/lorenzoconcas/HSB">{{E(language.Source)}}</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/{{language.ChangelogFile}}">{{E(language.Changelog)}}</a></span>
 </footer>
 <script src="{{root}}assets/docs.js" data-root="{{root}}" defer></script>
 </body>
@@ -117,12 +127,12 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
             {
                 var index = items.First(p => p.Slug == "api/index");
                 var active = current.Section == "API reference";
-                sb.Append($"<p class=\"group\">{E(group.Key)}</p><ul>");
-                sb.Append($"<li><a href=\"{current.RootPrefix}{index.Url}\"{(active ? " aria-current=\"page\"" : "")}>All types</a></li></ul>\n");
+                sb.Append($"<p class=\"group\">{E(site.Language.Section(group.Key))}</p><ul>");
+                sb.Append($"<li><a href=\"{current.RootPrefix}{index.Url}\"{(active ? " aria-current=\"page\"" : "")}>{E(site.Language.AllTypes)}</a></li></ul>\n");
                 continue;
             }
 
-            sb.Append($"<p class=\"group\">{E(group.Key)}</p><ul>");
+            sb.Append($"<p class=\"group\">{E(site.Language.Section(group.Key))}</p><ul>");
             foreach (var p in items)
             {
                 var active = p.Slug == current.Slug ? " aria-current=\"page\"" : "";
@@ -130,6 +140,13 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
             }
 
             sb.Append("</ul>\n");
+        }
+
+        // a language without an API reference of its own points to the English one
+        if (site.Language != Language.English)
+        {
+            sb.Append($"<p class=\"group\">{E(site.Language.Section("API reference"))}</p><ul>");
+            sb.Append($"<li><a href=\"{current.RootPrefix}../api/index.html\">{E(site.Language.AllTypes)}</a></li></ul>\n");
         }
 
         sb.Append("</nav>");
@@ -143,6 +160,9 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
         s = System.Text.RegularExpressions.Regex.Replace(s, @"\s+", " ").Trim();
         return s.Length <= length ? s : s[..length].TrimEnd() + "…";
     }
+
+    public static string Script(Language language) =>
+        language.Script.Aggregate(Js, (script, text) => script.Replace(text.Key, text.Value));
 
     public const string Css = """
 :root{--bg:#f8fafc;--text:#0f172a;--muted:#475569;--accent:#7c3aed;--surface:#fff;--surface-2:#f1f5f9;--border:#e2e8f0;--code-bg:#0f172a;--code-fg:#e2e8f0;--k:#c4b5fd;--s:#86efac;--c:#64748b;--n:#fdba74;--t:#7dd3fc;--p:#f9a8d4;--a:#fcd34d}
@@ -163,6 +183,7 @@ code,pre,kbd{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
 .results small{display:block;color:var(--muted);font-size:.78rem}.results p{margin:0;padding:12px 14px;color:var(--muted)}
 .links{margin-left:auto;display:flex;align-items:center;gap:4px}
 .links a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;font-size:.92rem}.links a:hover{color:var(--text);background:var(--surface-2)}
+.links a.lang{border:1px solid var(--border);padding:2px 8px;font-weight:600;font-size:.78rem;margin-left:4px}
 .icon-btn{border:0;background:none;color:var(--muted);font-size:1.15rem;width:36px;height:36px;border-radius:8px;cursor:pointer}.icon-btn:hover{background:var(--surface-2);color:var(--text)}
 .menu{display:none}
 .layout{display:grid;grid-template-columns:270px minmax(0,1fr) 230px;max-width:1380px;margin:0 auto;padding-top:60px}
@@ -189,9 +210,12 @@ th,td{text-align:left;padding:8px 12px;border:1px solid var(--border);vertical-a
 td code{white-space:nowrap}
 blockquote{margin:1.2em 0;padding:.2em 1.1em;border-left:3px solid var(--accent);color:var(--muted)}
 .markdown-alert{margin:1.4em 0;padding:.8em 1.1em;border-radius:12px;border:1px solid var(--border);border-left-width:4px;background:var(--surface)}
-.markdown-alert>p{margin:.35em 0}.markdown-alert-title{font-weight:700;font-family:"Plus Jakarta Sans",sans-serif}
-.markdown-alert-note{border-left-color:#3b82f6}.markdown-alert-tip{border-left-color:#22c55e}.markdown-alert-important{border-left-color:#a855f7}
-.markdown-alert-warning{border-left-color:#f59e0b}.markdown-alert-caution{border-left-color:#ef4444}
+.markdown-alert>p{margin:.35em 0}.markdown-alert-title{display:flex;align-items:center;gap:9px;line-height:1.3;font-weight:700;font-family:"Plus Jakarta Sans",sans-serif;color:var(--alert)}
+.markdown-alert-title svg{flex:none;width:17px;height:17px;fill:currentColor}
+.markdown-alert-note{--alert:#2563eb;border-left-color:#3b82f6}.markdown-alert-tip{--alert:#15803d;border-left-color:#22c55e}.markdown-alert-important{--alert:#7e22ce;border-left-color:#a855f7}
+.markdown-alert-warning{--alert:#b45309;border-left-color:#f59e0b}.markdown-alert-caution{--alert:#b91c1c;border-left-color:#ef4444}
+html.dark .markdown-alert-note{--alert:#60a5fa}html.dark .markdown-alert-tip{--alert:#4ade80}html.dark .markdown-alert-important{--alert:#c084fc}
+html.dark .markdown-alert-warning{--alert:#fbbf24}html.dark .markdown-alert-caution{--alert:#f87171}
 .styles{margin:1.2em 0}.style>pre{margin-top:0}
 .style-tabs{display:inline-flex;gap:4px;padding:4px;margin-bottom:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
 .style-tabs button{border:0;background:none;color:var(--muted);font:600 .82rem Inter,sans-serif;padding:5px 12px;border-radius:7px;cursor:pointer}
@@ -215,12 +239,12 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 .api-sig{font-family:"JetBrains Mono",monospace;font-size:.9rem;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;overflow:auto;white-space:pre-wrap}
 .badge{display:inline-block;font:600 .68rem Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted);margin-right:6px;vertical-align:middle}
 @media (max-width:1100px){.layout{grid-template-columns:250px minmax(0,1fr)}.toc{display:none}}
-@media (max-width:800px){.layout{grid-template-columns:1fr}.menu{display:block}.brand em{display:none}.links a:not(:last-child){display:none}
+@media (max-width:800px){.layout{grid-template-columns:1fr}.menu{display:block}.brand em{display:none}.links a:not(.lang){display:none}
 .sidebar{position:fixed;inset:60px auto 0 0;width:290px;z-index:25;background:var(--bg);transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:none;box-shadow:0 0 40px #0005}
 main{padding:24px 18px 50px}.pager{grid-template-columns:1fr}}
 """;
 
-    public const string Js = """
+    private const string Js = """
 (function () {
   var script = document.currentScript || document.querySelector('script[data-root]');
   var root = script ? script.getAttribute('data-root') || '' : '';
@@ -230,6 +254,10 @@ main{padding:24px 18px 50px}.pager{grid-template-columns:1fr}}
     var dark = html.classList.toggle('dark');
     try { localStorage.theme = dark ? 'dark' : 'light'; } catch (e) {}
   });
+
+  // headings have the same ids in every language: switching keeps the place
+  var lang = document.getElementById('lang');
+  lang.addEventListener('click', function () { lang.href = lang.href.split('#')[0] + location.hash; });
 
   var menu = document.getElementById('menu'), sidebar = document.getElementById('sidebar');
   menu.addEventListener('click', function () {

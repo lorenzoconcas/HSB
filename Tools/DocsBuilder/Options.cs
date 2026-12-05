@@ -4,6 +4,7 @@ internal sealed class Options
 {
     public string SourceDir { get; private set; } = "";
     public string OutputDir { get; private set; } = "";
+    public string ItalianSourceDir => SourceDir + "-it";
     public string SiteRoot { get; private set; } = "";
     public string SamplesDir { get; private set; } = "";
     public bool Check { get; private set; }

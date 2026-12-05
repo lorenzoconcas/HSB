@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risoluzione dei problemi · HSB per sviluppatori</title>
+<meta name="description" content="Sintomi, cause e rimedi per i problemi pi&#249; frequenti.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/troubleshooting.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/troubleshooting.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/guides/troubleshooting.html">
+<meta property="og:title" content="Risoluzione dei problemi · HSB per sviluppatori">
+<meta property="og:description" content="Sintomi, cause e rimedi per i problemi pi&#249; frequenti.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Mostra o nascondi il menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../../favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>sviluppatori</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nella guida  ( / )" autocomplete="off" aria-label="Cerca nella documentazione">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Principale">
+    <a href="../../../">Home</a>
+    <a href="../../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../../guides/troubleshooting.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Cambia tema">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentazione">
+<nav>
+<p class="group">Per iniziare</p><ul><li><a href="../index.html">HSB per sviluppatori</a></li><li><a href="../quickstart.html">Avvio rapido</a></li><li><a href="../concepts.html">Come funziona HSB</a></li></ul>
+<p class="group">Guide</p><ul><li><a href="../guides/configuration.html">Configurazione</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Richieste</a></li><li><a href="../guides/responses.html">Risposte</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/websockets.html">WebSocket</a></li><li><a href="../guides/streaming.html">Risposte in streaming</a></li><li><a href="../guides/uploads.html">Upload</a></li><li><a href="../guides/static-files.html">File statici e compressione</a></li><li><a href="../guides/sessions.html">Sessioni</a></li><li><a href="../guides/authentication.html">Autenticazione e autorizzazione</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Sicurezza</a></li><li><a href="../guides/tls.html">TLS e HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI e Swagger</a></li><li><a href="../guides/testing.html">Testare l&#39;applicazione</a></li><li><a href="../guides/hosting.html">Hosting e deploy</a></li><li><a href="../guides/performance.html">Prestazioni</a></li><li><a href="../guides/troubleshooting.html" aria-current="page">Risoluzione dei problemi</a></li></ul>
+<p class="group">Riferimento</p><ul><li><a href="../reference/configuration.html">Opzioni di configurazione</a></li><li><a href="../reference/http-behavior.html">Comportamento HTTP</a></li><li><a href="../reference/upgrading.html">Versioni e aggiornamento</a></li><li><a href="../reference/compatibility.html">Compatibilit&#224;</a></li></ul>
+<p class="group">Raccomandazioni</p><ul><li><a href="../recommendations/production-checklist.html">Checklist di produzione</a></li><li><a href="../recommendations/recipes.html">Ricette</a></li></ul>
+<p class="group">Riferimento API</p><ul><li><a href="../../api/index.html">Tutti i tipi (in inglese)</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Sviluppatori</a> › Guide</p>
+<h1 id="troubleshooting">Risoluzione dei problemi</h1>
+<h2 id="see-what-the-server-logs">Vedere cosa registra il server</h2>
+<pre data-lang="C#"><code>config.<span class="tok-t">Log</span>.<span class="tok-t">Enabled</span> = <span class="tok-k">true</span>;     <span class="tok-c">// registra in console richieste, route, rifiuti ed errori</span>
+</code></pre>
+<p>Senza, HSB stampa solo le informazioni di avvio, e i dettagli dell'eccezione di un handler non vengono inviati al client (una pagina <code>500</code> con un messaggio generico).</p>
+<h2 id="symptoms">Sintomi</h2>
+<table>
+<thead>
+<tr>
+<th>Sintomo</th>
+<th>Causa probabile e rimedio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Il client riceve una <strong>risposta vuota</strong> o «connection closed»</td>
+<td>L'handler è terminato senza inviare una risposta, o un middleware non ha chiamato <code>next()</code> e non ha inviato nulla. Ogni ramo di un handler deve chiamare un metodo <code>Send*</code></td>
+</tr>
+<tr>
+<td><strong><code>400 Missing Host header</code></strong></td>
+<td>Una richiesta HTTP/1.1 senza <code>Host</code>. Ogni client vero lo invia; aggiungilo alle richieste scritte a mano</td>
+</tr>
+<tr>
+<td><strong><code>400</code></strong> su una richiesta che «sembra giusta»</td>
+<td>Il parser è rigoroso: spazi prima di <code>:</code>, line folding obsoleto, <code>Content-Length: +5</code>, un <code>Content-Length</code> non numerico, <code>Content-Length</code> insieme a <code>Transfer-Encoding</code>, caratteri di controllo. Vedi <a href="../reference/http-behavior.html">Comportamento HTTP</a></td>
+</tr>
+<tr>
+<td><strong><code>413 Payload Too Large</code></strong></td>
+<td>Il body supera <code>Http.MaxBodySizeBytes</code> (64 MB). Per gli upload alzalo insieme a <code>Upload.MaxFileSizeBytes</code></td>
+</tr>
+<tr>
+<td><strong><code>414</code> / <code>431</code></strong></td>
+<td>Riga di richiesta oltre 8 KB, o header oltre 64 KB / 100 campi. Se serve davvero, alza <code>Http.MaxRequestLineSizeBytes</code>, <code>MaxHeaderSizeBytes</code>, <code>MaxHeaders</code></td>
+</tr>
+<tr>
+<td><strong><code>501</code></strong> su una POST</td>
+<td>Un <code>Transfer-Encoding</code> diverso dal semplice <code>chunked</code> (per esempio <code>gzip, chunked</code>) non è supportato</td>
+</tr>
+<tr>
+<td><strong><code>505</code></strong></td>
+<td>Una versione HTTP che HSB non parla. Parla HTTP/1.0 e 1.1, e HTTP/2 se <a href="http2.html">attivato</a></td>
+</tr>
+<tr>
+<td><strong><code>403</code> con un messaggio CORS</strong></td>
+<td><code>Origin</code> non è in <code>Cors.AllowedOrigins</code>, o il metodo / header non è consentito (<a href="cors.html">CORS</a>)</td>
+</tr>
+<tr>
+<td><strong>Handshake WebSocket <code>403</code></strong></td>
+<td>L'<code>Origin</code> del browser non è accettata. Configura <code>AllowedOrigins</code>, o servi la pagina dalla stessa origine (<a href="websockets.html#which-origins-may-connect">WebSocket</a>)</td>
+</tr>
+<tr>
+<td><strong>WebSocket <code>401</code></strong></td>
+<td>L'endpoint ha <code>[RequireAuth]</code>; i browser non possono inviare un header <code>Authorization</code> su un WebSocket</td>
+</tr>
+<tr>
+<td><strong><code>429</code></strong></td>
+<td>Rate limit (l'header <code>Retry-After</code> dice quando riprovare), troppi upload contemporanei, o un tetto di connessioni WebSocket</td>
+</tr>
+<tr>
+<td><strong><code>404</code> per un file che esiste</strong></td>
+<td><code>StaticFolderPath</code> è relativo alla directory di lavoro del processo, oppure il percorso contiene <code>..</code></td>
+</tr>
+<tr>
+<td><strong><code>address already in use</code></strong></td>
+<td>La porta è occupata da un altro processo. <code>Port = 0</code> ne sceglie una a caso</td>
+</tr>
+<tr>
+<td><strong>Manca il cookie di sessione</strong></td>
+<td><code>req.GetSession()</code> è stato chiamato dopo l'invio della risposta, o mai (<a href="sessions.html">Sessioni</a>)</td>
+</tr>
+<tr>
+<td><strong><code>res.Json(&quot;text&quot;)</code> non compila</strong></td>
+<td>Una stringa che è già JSON si invia con <code>res.JsonText(text)</code></td>
+</tr>
+<tr>
+<td><strong>Una route funziona con curl ma non dal browser</strong></td>
+<td>CORS (il browser blocca la risposta), contenuto misto (una pagina <code>https</code> che chiama <code>http</code>), o un service worker</td>
+</tr>
+<tr>
+<td><strong><code>Request.ClientIp</code> è sempre lo stesso indirizzo</strong></td>
+<td>Sei dietro un reverse proxy (<a href="hosting.html">Hosting</a>)</td>
+</tr>
+<tr>
+<td><strong>Lo streaming arriva tutto insieme</strong></td>
+<td>Un proxy bufferizza la risposta; disattiva il buffering per quella route</td>
+</tr>
+<tr>
+<td><strong><code>A stopped server cannot be started again</code></strong></td>
+<td>Un <code>Server</code> fermato non si può riavviare. Crea una nuova istanza</td>
+</tr>
+<tr>
+<td><strong><code>401</code> per un token che un altro server accetta</strong></td>
+<td>Ogni <code>Configuration</code> ha le proprie identità. Registrale su entrambe, oppure condividile: <code>second.Credentials = first.Credentials;</code> (<a href="authentication.html#things-to-know">Autenticazione</a>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="reporting-a-problem">Segnalare un problema</h2>
+<p>Includi la versione di HSB (<code>Server</code> la registra all'avvio), la richiesta come inviata (output di <code>curl -v</code>), gli header della risposta e ciò che
+il server ha registrato con <code>config.Log.Enabled = true</code>. Per mandare i messaggi al tuo sistema di log, imposta <code>config.Log.Sink</code>:</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">Log</span>.<span class="tok-t">Verbose</span> = <span class="tok-k">false</span>;                                     <span class="tok-c">// nothing on the console</span>
+config.<span class="tok-t">Log</span>.<span class="tok-t">Sink</span> = (level, message) =&gt; write(level.<span class="tok-t">ToString</span>(), message);
+</code></pre>
+<p>I problemi di sicurezza vanno segnalati in privato, vedi <a href="https://github.com/lorenzoconcas/HSB/blob/main/SECURITY.md"><code>SECURITY.md</code></a>.</p>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers-it/guides/troubleshooting.md" rel="noopener">Modifica questa pagina su GitHub</a></p>
+<nav class="pager" aria-label="Pagina precedente e successiva"><a class="prev" href="../guides/performance.html"><small>Precedente</small>Prestazioni</a><span></span></nav>
+</article>
+</main>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#see-what-the-server-logs">Vedere cosa registra il server</a></li><li class="l2"><a href="#symptoms">Sintomi</a></li><li class="l2"><a href="#reporting-a-problem">Segnalare un problema</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

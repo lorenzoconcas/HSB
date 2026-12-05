@@ -6,6 +6,8 @@
 <title>HTTP/2 · HSB developers</title>
 <meta name="description" content="Turn on HTTP/2, how the version is chosen, what it changes for your handlers, and its limits.">
 <link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/guides/http2.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/guides/http2.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/http2.html">
 <meta property="og:title" content="HTTP/2 · HSB developers">
 <meta property="og:description" content="Turn on HTTP/2, how the version is chosen, what it changes for your handlers, and its limits.">
 <meta property="og:type" content="article">
@@ -29,6 +31,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
     <a href="../../">Home</a>
     <a href="../api/index.html">API</a>
     <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../it/guides/http2.html" hreflang="it" lang="it" title="Italiano" aria-label="Italiano">IT</a>
     <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
   </nav>
 </header>
@@ -48,7 +51,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <h1 id="http2">HTTP/2</h1>
 <p>HTTP/2 lets a client send many requests at once over a single connection, with compressed headers. Your handlers do not change:
 <code>Request</code> and <code>Response</code> look the same whichever version the client speaks, and one server can serve both on the same port.</p>
-<p>HTTP/2 is <strong>off by default</strong> in 0.3. Switch it on in the configuration:</p>
+<p>HTTP/2 is <strong>off by default</strong>. Switch it on in the configuration:</p>
 <pre data-lang="C#"><code><span class="tok-k">var</span> config = <span class="tok-k">new</span> <span class="tok-t">Configuration</span> { <span class="tok-t">Port</span> = <span class="tok-n">8080</span> };
 config.<span class="tok-t">Http</span>.<span class="tok-t">Versions</span> = <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http11</span> | <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http2</span>;
 config.<span class="tok-t">Ssl</span> = <span class="tok-k">new</span> <span class="tok-t">SslConfiguration</span>(<span class="tok-s">&quot;cert.p12&quot;</span>, <span class="tok-s">&quot;password&quot;</span>);   <span class="tok-c">// browsers only use HTTP/2 over TLS</span>

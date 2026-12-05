@@ -56,4 +56,4 @@ description: The pieces of HSB and the life of a request, from the socket to you
 
 Anything the server rejects before your code runs is answered by HSB itself with a small HTML page (`400`, `403`, `404`, `413`, `414`,
 `429`, `431`, `500`, ...). An exception thrown by a handler becomes a `500` with a generic message; the details are logged, and shown to the client
-only when the debugger is enabled. The full list is in [HTTP behaviour](reference/http-behavior.md).
+only when `config.Log.Enabled` is on. The full list is in [HTTP behaviour](reference/http-behavior.md).

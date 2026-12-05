@@ -6,6 +6,8 @@
 <title>HTTP behaviour · HSB developers</title>
 <meta name="description" content="What HSB accepts, what it refuses and with which status, the limits and timeouts, and what is not supported.">
 <link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/reference/http-behavior.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/reference/http-behavior.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/reference/http-behavior.html">
 <meta property="og:title" content="HTTP behaviour · HSB developers">
 <meta property="og:description" content="What HSB accepts, what it refuses and with which status, the limits and timeouts, and what is not supported.">
 <meta property="og:type" content="article">
@@ -29,6 +31,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
     <a href="../../">Home</a>
     <a href="../api/index.html">API</a>
     <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../it/reference/http-behavior.html" hreflang="it" lang="it" title="Italiano" aria-label="Italiano">IT</a>
     <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
   </nav>
 </header>
@@ -218,7 +221,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <li>Cookies are written as <code>Set-Cookie</code>, one header per cookie. Header values with CR, LF or NUL are refused.</li>
 <li>Status lines use the registered reason phrase for each code.</li>
 <li><code>HEAD</code> responses carry the <code>GET</code> headers and no body.</li>
-<li>Error pages (<code>4xx</code>, <code>5xx</code>) are small HTML pages; <code>5xx</code> never contains exception details unless the debugger is enabled.</li>
+<li>Error pages (<code>4xx</code>, <code>5xx</code>) are small HTML pages; <code>5xx</code> never contains exception details unless <code>config.Log.Enabled</code> is on.</li>
 <li>A WebSocket upgrade answers <code>101</code> with the <code>Sec-WebSocket-Accept</code> computed from the client's key, and the first allowed subprotocol if one is negotiated.</li>
 </ul>
 <h2 id="pipelining-and-persistent-connections">Pipelining and persistent connections</h2>

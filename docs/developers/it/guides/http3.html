@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP/3 · HSB per sviluppatori</title>
+<meta name="description" content="HTTP/3 su QUIC: cosa serve, come attivarlo, come lo trovano i browser e i suoi limiti.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/http3.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/http3.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/guides/http3.html">
+<meta property="og:title" content="HTTP/3 · HSB per sviluppatori">
+<meta property="og:description" content="HTTP/3 su QUIC: cosa serve, come attivarlo, come lo trovano i browser e i suoi limiti.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Mostra o nascondi il menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../../favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>sviluppatori</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nella guida  ( / )" autocomplete="off" aria-label="Cerca nella documentazione">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Principale">
+    <a href="../../../">Home</a>
+    <a href="../../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../../guides/http3.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Cambia tema">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentazione">
+<nav>
+<p class="group">Per iniziare</p><ul><li><a href="../index.html">HSB per sviluppatori</a></li><li><a href="../quickstart.html">Avvio rapido</a></li><li><a href="../concepts.html">Come funziona HSB</a></li></ul>
+<p class="group">Guide</p><ul><li><a href="../guides/configuration.html">Configurazione</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Richieste</a></li><li><a href="../guides/responses.html">Risposte</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/websockets.html">WebSocket</a></li><li><a href="../guides/streaming.html">Risposte in streaming</a></li><li><a href="../guides/uploads.html">Upload</a></li><li><a href="../guides/static-files.html">File statici e compressione</a></li><li><a href="../guides/sessions.html">Sessioni</a></li><li><a href="../guides/authentication.html">Autenticazione e autorizzazione</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Sicurezza</a></li><li><a href="../guides/tls.html">TLS e HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html" aria-current="page">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI e Swagger</a></li><li><a href="../guides/testing.html">Testare l&#39;applicazione</a></li><li><a href="../guides/hosting.html">Hosting e deploy</a></li><li><a href="../guides/performance.html">Prestazioni</a></li><li><a href="../guides/troubleshooting.html">Risoluzione dei problemi</a></li></ul>
+<p class="group">Riferimento</p><ul><li><a href="../reference/configuration.html">Opzioni di configurazione</a></li><li><a href="../reference/http-behavior.html">Comportamento HTTP</a></li><li><a href="../reference/upgrading.html">Versioni e aggiornamento</a></li><li><a href="../reference/compatibility.html">Compatibilit&#224;</a></li></ul>
+<p class="group">Raccomandazioni</p><ul><li><a href="../recommendations/production-checklist.html">Checklist di produzione</a></li><li><a href="../recommendations/recipes.html">Ricette</a></li></ul>
+<p class="group">Riferimento API</p><ul><li><a href="../../api/index.html">Tutti i tipi (in inglese)</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Sviluppatori</a> › Guide</p>
+<h1 id="http3">HTTP/3</h1>
+<p>HTTP/3 è HTTP su QUIC, un trasporto basato su UDP che elimina il blocco in testa alla coda di TCP e apre le connessioni più in fretta. Come per
+<a href="http2.html">HTTP/2</a>, i tuoi handler non cambiano: la stessa <code>Request</code> e la stessa <code>Response</code> funzionano con ogni versione.</p>
+<p>HTTP/3 è <strong>disattivato di default</strong>. Richiede tre cose:</p>
+<ol>
+<li><strong>TLS.</strong> QUIC è sempre cifrato, quindi il server ha bisogno di un certificato (vedi <a href="tls.html">TLS</a>).</li>
+<li><strong>Supporto QUIC di .NET sulla tua piattaforma.</strong> Linux richiede il pacchetto <code>libmsquic</code>, Windows richiede Windows 11 o Server 2022 o
+successivi, macOS richiede il pacchetto Homebrew (vedi <a href="#macos">sotto</a>). Se la piattaforma non ha QUIC, HSB registra un avviso all'avvio e
+funziona senza HTTP/3; non fallisce mai l'avvio per questo.</li>
+<li><strong>UDP aperto.</strong> Il server ascolta sul numero di porta HTTPS, in UDP (<code>SslPort</code>, o <code>Port</code> con <code>SinglePort</code>). Apri quella porta UDP anche nel firewall.</li>
+</ol>
+<pre data-lang="C#"><code><span class="tok-k">var</span> config = <span class="tok-k">new</span> <span class="tok-t">Configuration</span> { <span class="tok-t">Port</span> = <span class="tok-n">8080</span> };
+config.<span class="tok-t">Ssl</span> = <span class="tok-k">new</span> <span class="tok-t">SslConfiguration</span>(<span class="tok-s">&quot;cert.p12&quot;</span>, <span class="tok-s">&quot;password&quot;</span>);   <span class="tok-c">// HTTPS su SslPort (8443), HTTP/3 su UDP 8443</span>
+config.<span class="tok-t">Http</span>.<span class="tok-t">Versions</span> = <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http11</span> | <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http2</span> | <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http3</span>;
+</code></pre>
+<p><code>server.Http3Port</code> è la porta UDP mentre HTTP/3 è in funzione, e 0 altrimenti: usala per controllare che sia partito davvero.</p>
+<h2 id="macos">macOS</h2>
+<p>.NET supporta QUIC su macOS solo in parte, tramite una libreria che installi tu. Usalo per lo sviluppo, e fai il deploy su Linux o Windows.</p>
+<pre data-lang="Shell"><code>brew install libmsquic
+DYLD_FALLBACK_LIBRARY_PATH=<span class="tok-s">&quot;$(brew --prefix)/lib&quot;</span> <span class="tok-k">dotnet</span> run
+</code></pre>
+<p>La variabile serve a ogni avvio dell'applicazione, e su macOS i client devono collegarsi per nome host (<code>https://localhost:8443/</code>), non per
+indirizzo IP: un handshake senza SNI fallisce. Su macOS HSB carica il certificato con la chiave privata esportabile, che QUIC lì richiede.</p>
+<h2 id="how-clients-find-it">Come lo trovano i client</h2>
+<p>I browser non partono con HTTP/3: si collegano prima con HTTP/1.1 o HTTP/2. HSB aggiunge allora alle risposte inviate su TLS un header
+<code>Alt-Svc: h3=&quot;:8443&quot;; ma=86400</code>, che dice al browser che lo stesso sito è disponibile in HTTP/3, e il browser passa a quello per le richieste
+successive. <code>config.Http.Http3.AdvertiseAltSvc</code> disattiva l'header e <code>AltSvcMaxAgeSeconds</code> imposta per quanto i client se ne ricordano.
+Prova con un client che lo parla direttamente: <code>curl --http3-only -k https://localhost:8443/</code>, oppure in .NET imposta <code>Version = HttpVersion.Version30</code>
+e <code>VersionPolicy = HttpVersionPolicy.RequestVersionExact</code>.</p>
+<h2 id="limits-and-behaviour">Limiti e comportamento</h2>
+<table>
+<thead>
+<tr>
+<th>Impostazione (<code>config.Http.Http3</code>)</th>
+<th>Default</th>
+<th>Significato</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MaxConcurrentStreams</code></td>
+<td>100</td>
+<td>Richieste in corso per connessione; QUIC fa aspettare le altre</td>
+</tr>
+<tr>
+<td><code>IdleTimeoutSeconds</code></td>
+<td>60</td>
+<td>Una connessione inattiva viene chiusa</td>
+</tr>
+<tr>
+<td><code>MaxStreamAbortsPer10Seconds</code></td>
+<td>1000</td>
+<td>Un client che continua ad abortire richieste (lo schema Rapid Reset) viene disconnesso con <code>H3_EXCESSIVE_LOAD</code></td>
+</tr>
+<tr>
+<td><code>AdvertiseAltSvc</code>, <code>AltSvcMaxAgeSeconds</code></td>
+<td>true, 86400</td>
+<td>L'annuncio <code>Alt-Svc</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>La <strong>compressione degli header (QPACK)</strong> è usata senza tabella dinamica. La controparte non può riferirne una, il che semplifica
+l'implementazione ed elimina una classe di attacchi; gli header sono comunque compressi con Huffman e i campi comuni usano la tabella statica.</li>
+<li>Come su HTTP/2, <strong>il body della richiesta viene bufferizzato per intero</strong> prima che parta l'handler (fino a <code>Http.MaxBodySizeBytes</code>), a meno
+che la route non lo <a href="uploads.html#streaming-the-body">legga in streaming</a>. La validazione delle richieste e tutti i limiti (<code>MaxHeaders</code>,
+<code>MaxHeaderSizeBytes</code>, rate limiting) sono gli stessi di HTTP/1.1, e gli header specifici della connessione vengono tolti dalle risposte.</li>
+<li>I <strong>WebSocket</strong> usano ancora HTTP/1.1. Server push, priorità e <code>CONNECT</code> non sono supportati.</li>
+<li><strong><code>req.GetSocket()</code></strong> lancia un'eccezione sulle richieste HTTP/2 e HTTP/3: non arrivano su un socket proprio.</li>
+</ul>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers-it/guides/http3.md" rel="noopener">Modifica questa pagina su GitHub</a></p>
+<nav class="pager" aria-label="Pagina precedente e successiva"><a class="prev" href="../guides/http2.html"><small>Precedente</small>HTTP/2</a><a class="next" href="../guides/openapi.html"><small>Successiva</small>OpenAPI e Swagger</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#macos">macOS</a></li><li class="l2"><a href="#how-clients-find-it">Come lo trovano i client</a></li><li class="l2"><a href="#limits-and-behaviour">Limiti e comportamento</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prestazioni · HSB per sviluppatori</title>
+<meta name="description" content="Cosa ha misurato HSB su un portatile, cosa costa tempo e come misurare la tua applicazione.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/performance.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/performance.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/guides/performance.html">
+<meta property="og:title" content="Prestazioni · HSB per sviluppatori">
+<meta property="og:description" content="Cosa ha misurato HSB su un portatile, cosa costa tempo e come misurare la tua applicazione.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Mostra o nascondi il menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../../favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>sviluppatori</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nella guida  ( / )" autocomplete="off" aria-label="Cerca nella documentazione">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Principale">
+    <a href="../../../">Home</a>
+    <a href="../../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../../guides/performance.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Cambia tema">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentazione">
+<nav>
+<p class="group">Per iniziare</p><ul><li><a href="../index.html">HSB per sviluppatori</a></li><li><a href="../quickstart.html">Avvio rapido</a></li><li><a href="../concepts.html">Come funziona HSB</a></li></ul>
+<p class="group">Guide</p><ul><li><a href="../guides/configuration.html">Configurazione</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Richieste</a></li><li><a href="../guides/responses.html">Risposte</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/websockets.html">WebSocket</a></li><li><a href="../guides/streaming.html">Risposte in streaming</a></li><li><a href="../guides/uploads.html">Upload</a></li><li><a href="../guides/static-files.html">File statici e compressione</a></li><li><a href="../guides/sessions.html">Sessioni</a></li><li><a href="../guides/authentication.html">Autenticazione e autorizzazione</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Sicurezza</a></li><li><a href="../guides/tls.html">TLS e HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI e Swagger</a></li><li><a href="../guides/testing.html">Testare l&#39;applicazione</a></li><li><a href="../guides/hosting.html">Hosting e deploy</a></li><li><a href="../guides/performance.html" aria-current="page">Prestazioni</a></li><li><a href="../guides/troubleshooting.html">Risoluzione dei problemi</a></li></ul>
+<p class="group">Riferimento</p><ul><li><a href="../reference/configuration.html">Opzioni di configurazione</a></li><li><a href="../reference/http-behavior.html">Comportamento HTTP</a></li><li><a href="../reference/upgrading.html">Versioni e aggiornamento</a></li><li><a href="../reference/compatibility.html">Compatibilit&#224;</a></li></ul>
+<p class="group">Raccomandazioni</p><ul><li><a href="../recommendations/production-checklist.html">Checklist di produzione</a></li><li><a href="../recommendations/recipes.html">Ricette</a></li></ul>
+<p class="group">Riferimento API</p><ul><li><a href="../../api/index.html">Tutti i tipi (in inglese)</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Sviluppatori</a> › Guide</p>
+<h1 id="performance-tuning">Prestazioni</h1>
+<h2 id="what-to-expect">Cosa aspettarsi</h2>
+<p><code>GET /health</code> (un piccolo oggetto JSON), 64 client contemporanei, un Apple M1 Pro, .NET 10, server e generatore di carico sulla stessa macchina:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Richieste/s</th>
+<th>Latenza mediana / p95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nuova connessione per ogni richiesta</td>
+<td>circa 2.400</td>
+<td>9 ms / 30 ms</td>
+</tr>
+<tr>
+<td>HTTP/1.1 keep-alive</td>
+<td>circa 6.400</td>
+<td>3 ms / 33 ms</td>
+</tr>
+<tr>
+<td>Keep-alive, sessioni create solo quando usate</td>
+<td><strong>circa 64.000</strong></td>
+<td>0,8 ms / 1,9 ms</td>
+</tr>
+<tr>
+<td><code>GET /users</code> (un elenco JSON), keep-alive</td>
+<td>circa 37.000</td>
+<td>1,8 ms / 2,7 ms</td>
+</tr>
+</tbody>
+</table>
+<p>Metodo e risultati grezzi sono nel repository (<code>Scripts/benchmark.sh</code>, <code>Documentation/benchmarks</code>). I tuoi numeri dipendono dal tuo hardware e dai
+tuoi handler: misura la tua applicazione con lo stesso script.</p>
+<h2 id="what-matters">Cosa conta</h2>
+<ol>
+<li><strong>Connessioni persistenti</strong> (default). Ogni nuova connessione costa un handshake TCP (e TLS). Assicurati che client e proxy riusino le
+connessioni (<code>proxy_http_version 1.1;</code> e un header <code>Connection</code> vuoto in nginx).</li>
+<li><strong>Non toccare la sessione</strong> se non serve. <code>req.GetSession()</code> crea una voce nella memoria del server e un cookie.</li>
+<li><strong>JSON compatto.</strong> <code>Json(object)</code> di default indenta; passa <code>writeIndented: false</code> o le tue opzioni (<a href="responses.html#json">Risposte</a>).</li>
+<li><strong>Non bloccare.</strong> Un handler che aspetta (database, chiamata HTTP) dovrebbe essere <code>async</code> con <code>await</code>, così i thread tornano al pool.</li>
+<li><strong>Metti in cache i file statici</strong> con <code>StaticCacheControl</code> e affidati all'<code>ETag</code>; comprimi in un proxy/CDN anziché a ogni richiesta.</li>
+<li><strong>La compressione</strong> (<code>Compression.Enabled</code>) scambia CPU con banda, utile su collegamenti lenti e risposte testuali grandi; lasciala spenta per
+risposte minuscole e contenuti già compressi.</li>
+<li><strong>I body sono bufferizzati in memoria.</strong> Un body fino a <code>Http.MaxBodySizeBytes</code> viene letto prima che parta l'handler, per ogni richiesta: con
+molti upload contemporanei la memoria è <code>connessioni × dimensione del body</code>. Abbassa il limite a ciò che ti serve.</li>
+</ol>
+<h2 id="measuring">Misurare</h2>
+<pre data-lang="Shell"><code>./Scripts/benchmark.sh /health 64 10s        <span class="tok-c"># compila Experiments/StressTest, esegue k6, salva il risultato con l&#39;ambiente</span>
+</code></pre>
+<p>Modifica <code>Experiments/StressTest</code> per chiamare il tuo handler, o punta k6 su un'istanza in esecuzione. Guarda il p95 e il tasso di richieste
+fallite, non solo la media. <code>dotnet-trace collect --profile dotnet-sampled-thread-time -p &lt;pid&gt;</code> mostra dove va il tempo di CPU.</p>
+<h2 id="limits-that-protect-you-under-load">Limiti che ti proteggono sotto carico</h2>
+<p><code>Http.MaxConcurrentConnections</code> (4096), <code>Http.MaxRequestsPerConnection</code> (1000), <code>Http.KeepAliveTimeoutSeconds</code> (30 s di inattività), il rate
+limiting e i tetti dei WebSocket limitano tutti le risorse che un client può prendere: abbassali a ciò che la tua macchina può servire.</p>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers-it/guides/performance.md" rel="noopener">Modifica questa pagina su GitHub</a></p>
+<nav class="pager" aria-label="Pagina precedente e successiva"><a class="prev" href="../guides/hosting.html"><small>Precedente</small>Hosting e deploy</a><a class="next" href="../guides/troubleshooting.html"><small>Successiva</small>Risoluzione dei problemi</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#what-to-expect">Cosa aspettarsi</a></li><li class="l2"><a href="#what-matters">Cosa conta</a></li><li class="l2"><a href="#measuring">Misurare</a></li><li class="l2"><a href="#limits-that-protect-you-under-load">Limiti che ti proteggono sotto carico</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

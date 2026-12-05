@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HSB per sviluppatori · HSB per sviluppatori</title>
+<meta name="description" content="Guide, riferimento e raccomandazioni per creare, proteggere ed eseguire applicazioni con HSB.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/it/index.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/index.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/index.html">
+<meta property="og:title" content="HSB per sviluppatori · HSB per sviluppatori">
+<meta property="og:description" content="Guide, riferimento e raccomandazioni per creare, proteggere ed eseguire applicazioni con HSB.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Mostra o nascondi il menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><img src="../../favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>sviluppatori</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nella guida  ( / )" autocomplete="off" aria-label="Cerca nella documentazione">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Principale">
+    <a href="../../">Home</a>
+    <a href="../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../index.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Cambia tema">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentazione">
+<nav>
+<p class="group">Per iniziare</p><ul><li><a href="index.html" aria-current="page">HSB per sviluppatori</a></li><li><a href="quickstart.html">Avvio rapido</a></li><li><a href="concepts.html">Come funziona HSB</a></li></ul>
+<p class="group">Guide</p><ul><li><a href="guides/configuration.html">Configurazione</a></li><li><a href="guides/routing.html">Routing</a></li><li><a href="guides/requests.html">Richieste</a></li><li><a href="guides/responses.html">Risposte</a></li><li><a href="guides/middleware.html">Middleware</a></li><li><a href="guides/websockets.html">WebSocket</a></li><li><a href="guides/streaming.html">Risposte in streaming</a></li><li><a href="guides/uploads.html">Upload</a></li><li><a href="guides/static-files.html">File statici e compressione</a></li><li><a href="guides/sessions.html">Sessioni</a></li><li><a href="guides/authentication.html">Autenticazione e autorizzazione</a></li><li><a href="guides/cors.html">CORS</a></li><li><a href="guides/security.html">Sicurezza</a></li><li><a href="guides/tls.html">TLS e HTTPS</a></li><li><a href="guides/http2.html">HTTP/2</a></li><li><a href="guides/http3.html">HTTP/3</a></li><li><a href="guides/openapi.html">OpenAPI e Swagger</a></li><li><a href="guides/testing.html">Testare l&#39;applicazione</a></li><li><a href="guides/hosting.html">Hosting e deploy</a></li><li><a href="guides/performance.html">Prestazioni</a></li><li><a href="guides/troubleshooting.html">Risoluzione dei problemi</a></li></ul>
+<p class="group">Riferimento</p><ul><li><a href="reference/configuration.html">Opzioni di configurazione</a></li><li><a href="reference/http-behavior.html">Comportamento HTTP</a></li><li><a href="reference/upgrading.html">Versioni e aggiornamento</a></li><li><a href="reference/compatibility.html">Compatibilit&#224;</a></li></ul>
+<p class="group">Raccomandazioni</p><ul><li><a href="recommendations/production-checklist.html">Checklist di produzione</a></li><li><a href="recommendations/recipes.html">Ricette</a></li></ul>
+<p class="group">Riferimento API</p><ul><li><a href="../api/index.html">Tutti i tipi (in inglese)</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="index.html">Sviluppatori</a> › Per iniziare</p>
+<div class="hero">
+<h1 id="hsb-for-developers">HSB per sviluppatori</h1>
+<p>Un server HTTP e WebSocket piccolo ed esplicito per C#. Queste pagine spiegano come funziona, come costruirci sopra, cosa fa ogni
+impostazione e cosa consigliamo per la produzione.</p>
+<div class="cta">
+<a class="btn primary" href="quickstart.html">Avvio rapido</a>
+<a class="btn" href="concepts.html">Come funziona HSB</a>
+<a class="btn" href="../api/index.html">Riferimento API</a>
+</div>
+</div>
+<h2 id="where-to-go">Dove andare</h2>
+<div class="cards">
+<a class="card" href="quickstart.html"><b>Avvio rapido</b><span>Un server funzionante in cinque minuti.</span></a>
+<a class="card" href="guides/routing.html"><b>Routing</b><span>Minimal routes, controller e parametri di route.</span></a>
+<a class="card" href="guides/websockets.html"><b>WebSocket</b><span>Endpoint, broadcast, limiti e controllo dell'origine.</span></a>
+<a class="card" href="guides/authentication.html"><b>Autenticazione</b><span>Bearer, Basic, chiavi API, ruoli.</span></a>
+<a class="card" href="guides/security.html"><b>Sicurezza</b><span>Cosa è attivo di default e cosa attivare.</span></a>
+<a class="card" href="reference/configuration.html"><b>Opzioni di configurazione</b><span>Ogni opzione con il suo valore predefinito.</span></a>
+<a class="card" href="reference/http-behavior.html"><b>Comportamento HTTP</b><span>Limiti, codici di stato, keep-alive, cosa non è supportato.</span></a>
+<a class="card" href="recommendations/production-checklist.html"><b>Checklist di produzione</b><span>Prima di esporlo su internet.</span></a>
+</div>
+<h2 id="what-hsb-is-and-is-not">Cos'è HSB, e cosa non è</h2>
+<p>HSB (<em>HttpServerBoxed</em>) implementa HTTP/1.1 e WebSocket direttamente sui socket. Non nasconde il protocollo: ricevi una
+<code>Request</code> e una <code>Response</code>, e decidi tu cosa farne.</p>
+<table>
+<thead>
+<tr>
+<th>È adatto a</th>
+<th>Non è adatto a</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server incorporati e strumenti che espongono un endpoint HTTP</td>
+<td>Grandi applicazioni che richiedono un ecosistema completo (identità, dati, template)</td>
+</tr>
+<tr>
+<td>API JSON piccole e medie, servizi WebSocket e in streaming</td>
+<td>Un fronte esposto ai browser su internet senza reverse proxy davanti (inoltre HTTP/3 non è disponibile su macOS)</td>
+</tr>
+<tr>
+<td>Imparare come funziona un server web, con codice leggibile</td>
+<td>Carichi di lavoro che richiedono un runtime supportato da un fornitore</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-alert markdown-alert-note">
+<p class="markdown-alert-title"><svg viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Nota</p>
+<p>HSB è <strong>pre-1.0</strong>: la 0.5 ha chiuso l'API che la 1.0 congelerà (<a href="reference/compatibility.html">regole di compatibilità</a>). Fino ad allora una release può ancora modificarla: fissa una release con tag e leggi le
+<a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">novità</a> prima di aggiornare.</p>
+</div>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers-it/index.md" rel="noopener">Modifica questa pagina su GitHub</a></p>
+<nav class="pager" aria-label="Pagina precedente e successiva"><span></span><a class="next" href="quickstart.html"><small>Successiva</small>Avvio rapido</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#where-to-go">Dove andare</a></li><li class="l2"><a href="#what-hsb-is-and-is-not">Cos&#39;&#232; HSB, e cosa non &#232;</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span><a href="../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
+</footer>
+<script src="assets/docs.js" data-root="" defer></script>
+</body>
+</html>

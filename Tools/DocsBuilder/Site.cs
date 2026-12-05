@@ -8,7 +8,7 @@ using Markdig.Syntax.Inlines;
 
 namespace DocsBuilder;
 
-internal sealed partial class Site(Options options)
+internal sealed partial class Site(Options options, Language language)
 {
     private static readonly string[] SectionOrder = ["Start here", "Guides", "Reference", "Recommendations", "API reference"];
 
@@ -20,6 +20,11 @@ internal sealed partial class Site(Options options)
 
     public List<Page> Pages { get; } = [];
 
+    public Language Language { get; } = language;
+
+    /// <summary>The same site in the other language, for the switch in the header.</summary>
+    public Site? Other { get; set; }
+
     /// <summary>The library version shown in the page footer (read from the compiled assembly).</summary>
     public string Version { get; } =
         (typeof(HSB.Server).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
@@ -28,9 +33,11 @@ internal sealed partial class Site(Options options)
 
     public void Load()
     {
-        foreach (var file in Directory.EnumerateFiles(options.SourceDir, "*.md", SearchOption.AllDirectories).Order())
+        var english = Language == Language.English;
+        var sourceDir = english ? options.SourceDir : options.ItalianSourceDir;
+        foreach (var file in Directory.EnumerateFiles(sourceDir, "*.md", SearchOption.AllDirectories).Order())
         {
-            var relative = Path.GetRelativePath(options.SourceDir, file).Replace('\\', '/');
+            var relative = Path.GetRelativePath(sourceDir, file).Replace('\\', '/');
             var (fields, body) = FrontMatter.Parse(File.ReadAllText(file));
             body = Samples.Expand(body, options.SamplesDir, relative);
             var slug = relative[..^3];
@@ -46,6 +53,11 @@ internal sealed partial class Site(Options options)
 
             // raw HTML in the markdown (cards, hero blocks) links to .md files as well
             var html = Highlighter.Apply(RawMarkdownHref().Replace(Markdown.ToHtml(document, pipeline), "href=\"$1.html$2\""));
+            foreach (var (from, to) in Language.Alerts)
+            {
+                html = html.Replace($"</svg>{from}</p>", $"</svg>{to}</p>");
+            }
+
             var page = new Page
             {
                 Slug = slug,
@@ -54,14 +66,15 @@ internal sealed partial class Site(Options options)
                 Order = int.TryParse(fields.GetValueOrDefault("order"), out var order) ? order : 100,
                 Description = fields.GetValueOrDefault("description") ?? "",
                 Html = html,
-                SourcePath = "docs-src/developers/" + relative
+                SourcePath = Language.SourceFolder + "/" + relative
             };
             CollectHeadings(page);
             Pages.Add(page);
         }
 
         Pages.Add(ConfigReference.Build(this));
-        Pages.AddRange(ApiReference.Build(this));
+        // the API reference comes from the XML documentation, which is in English: other languages link to it
+        if (english) Pages.AddRange(ApiReference.Build(this));
         Pages.Sort((a, b) =>
         {
             var s = SectionIndex(a.Section).CompareTo(SectionIndex(b.Section));
@@ -95,7 +108,7 @@ internal sealed partial class Site(Options options)
         Directory.CreateDirectory(Path.Combine(outputDir, "assets"));
 
         File.WriteAllText(Path.Combine(outputDir, "assets", "docs.css"), Template.Css);
-        File.WriteAllText(Path.Combine(outputDir, "assets", "docs.js"), Template.Js);
+        File.WriteAllText(Path.Combine(outputDir, "assets", "docs.js"), Template.Script(Language));
 
         for (var i = 0; i < Pages.Count; i++)
         {

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risposte in streaming · HSB per sviluppatori</title>
+<meta name="description" content="Risposte chunked per log, avanzamento e flussi NDJSON.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/streaming.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/streaming.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/guides/streaming.html">
+<meta property="og:title" content="Risposte in streaming · HSB per sviluppatori">
+<meta property="og:description" content="Risposte chunked per log, avanzamento e flussi NDJSON.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Mostra o nascondi il menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../../favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>sviluppatori</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nella guida  ( / )" autocomplete="off" aria-label="Cerca nella documentazione">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Principale">
+    <a href="../../../">Home</a>
+    <a href="../../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../../guides/streaming.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Cambia tema">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentazione">
+<nav>
+<p class="group">Per iniziare</p><ul><li><a href="../index.html">HSB per sviluppatori</a></li><li><a href="../quickstart.html">Avvio rapido</a></li><li><a href="../concepts.html">Come funziona HSB</a></li></ul>
+<p class="group">Guide</p><ul><li><a href="../guides/configuration.html">Configurazione</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Richieste</a></li><li><a href="../guides/responses.html">Risposte</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/websockets.html">WebSocket</a></li><li><a href="../guides/streaming.html" aria-current="page">Risposte in streaming</a></li><li><a href="../guides/uploads.html">Upload</a></li><li><a href="../guides/static-files.html">File statici e compressione</a></li><li><a href="../guides/sessions.html">Sessioni</a></li><li><a href="../guides/authentication.html">Autenticazione e autorizzazione</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Sicurezza</a></li><li><a href="../guides/tls.html">TLS e HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI e Swagger</a></li><li><a href="../guides/testing.html">Testare l&#39;applicazione</a></li><li><a href="../guides/hosting.html">Hosting e deploy</a></li><li><a href="../guides/performance.html">Prestazioni</a></li><li><a href="../guides/troubleshooting.html">Risoluzione dei problemi</a></li></ul>
+<p class="group">Riferimento</p><ul><li><a href="../reference/configuration.html">Opzioni di configurazione</a></li><li><a href="../reference/http-behavior.html">Comportamento HTTP</a></li><li><a href="../reference/upgrading.html">Versioni e aggiornamento</a></li><li><a href="../reference/compatibility.html">Compatibilit&#224;</a></li></ul>
+<p class="group">Raccomandazioni</p><ul><li><a href="../recommendations/production-checklist.html">Checklist di produzione</a></li><li><a href="../recommendations/recipes.html">Ricette</a></li></ul>
+<p class="group">Riferimento API</p><ul><li><a href="../../api/index.html">Tutti i tipi (in inglese)</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Sviluppatori</a> › Guide</p>
+<h1 id="streaming-responses">Risposte in streaming</h1>
+<p>Una risposta in streaming invia il body a pezzi mentre l'handler è ancora in esecuzione. HSB usa il trasferimento chunked, così il client può
+leggere ogni pezzo appena arriva.</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/events&quot;</span>, <span class="tok-k">async</span> (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">await</span> res.<span class="tok-t">InitStream</span>(<span class="tok-s">&quot;application/x-ndjson&quot;</span>);
+
+    <span class="tok-k">for</span> (<span class="tok-k">var</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">5</span>; i++)
+    {
+        <span class="tok-k">await</span> res.<span class="tok-t">AddStreamChunk</span>(<span class="tok-s">$&quot;{{\&quot;tick\&quot;:{i}}}\n&quot;</span>);
+        <span class="tok-k">await</span> <span class="tok-t">Task</span>.<span class="tok-t">Delay</span>(<span class="tok-n">100</span>);
+    }
+
+    <span class="tok-k">await</span> res.<span class="tok-t">EndStream</span>();      <span class="tok-c">// always finish a stream, it sends the terminating chunk</span>
+});
+</code></pre>
+<ol>
+<li><code>InitStream(contentType)</code> invia la riga di stato e gli header.</li>
+<li><code>AddStreamChunk(text)</code> invia un pezzo, tutte le volte che vuoi.</li>
+<li><code>EndStream()</code> invia il chunk finale. <strong>Chiamalo sempre</strong>: senza, il client resta in attesa di altri dati e la connessione non si può riusare.</li>
+</ol>
+<p><code>application/x-ndjson</code> (un oggetto JSON per riga) è un formato facile da consumare da <code>fetch</code> con uno stream reader, adatto a log, rapporti
+di avanzamento e lavori lunghi. Si usa con un normale <code>GET</code>:</p>
+<pre data-lang="Shell"><code><span class="tok-k">curl</span> <span class="tok-p">-N</span> http://localhost:8080/events
+</code></pre>
+<h2 id="details">Dettagli</h2>
+<ul>
+<li>Se il client si disconnette, le chiamate successive ad <code>AddStreamChunk</code> vengono ignorate in silenzio: non controllare nulla, concludi il ciclo.</li>
+<li>Un body in streaming <strong>non viene compresso</strong> e non supporta i range.</li>
+<li>Una richiesta <code>HEAD</code> a una route in streaming riceve solo gli header.</li>
+<li>Dietro un reverse proxy, disattiva il buffering della risposta per quella route (<code>proxy_buffering off;</code> in nginx), altrimenti i pezzi arrivano tutti insieme.</li>
+<li>Per un canale di notifiche che richiede anche messaggi <strong>dal</strong> client, usa un <a href="websockets.html">WebSocket</a>.</li>
+</ul>
+<h2 id="example-reporting-progress">Esempio: segnalare l'avanzamento</h2>
+<div class="styles">
+<div class="style style-minimal">
+<pre data-lang="C#"><code>config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/report&quot;</span>, <span class="tok-k">async</span> (<span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">await</span> res.<span class="tok-t">InitStream</span>(<span class="tok-s">&quot;text/plain&quot;</span>);
+    <span class="tok-k">for</span> (<span class="tok-k">var</span> step = <span class="tok-n">1</span>; step &lt;= <span class="tok-n">3</span>; step++)
+    {
+        <span class="tok-k">await</span> res.<span class="tok-t">AddStreamChunk</span>(<span class="tok-s">$&quot;step {step} of 3\n&quot;</span>);
+        <span class="tok-k">await</span> <span class="tok-t">Task</span>.<span class="tok-t">Delay</span>(<span class="tok-n">100</span>);                      <span class="tok-c">// the slow work</span>
+    }
+
+    <span class="tok-k">await</span> res.<span class="tok-t">EndStream</span>();
+});
+</code></pre>
+</div>
+<div class="style style-controller">
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/report&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">ReportStreamController</span>
+{
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">async</span> <span class="tok-t">Task</span> <span class="tok-t">Build</span>(<span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">await</span> res.<span class="tok-t">InitStream</span>(<span class="tok-s">&quot;text/plain&quot;</span>);
+        <span class="tok-k">for</span> (<span class="tok-k">var</span> step = <span class="tok-n">1</span>; step &lt;= <span class="tok-n">3</span>; step++)
+        {
+            <span class="tok-k">await</span> res.<span class="tok-t">AddStreamChunk</span>(<span class="tok-s">$&quot;step {step} of 3\n&quot;</span>);
+            <span class="tok-k">await</span> <span class="tok-t">Task</span>.<span class="tok-t">Delay</span>(<span class="tok-n">100</span>);                  <span class="tok-c">// the slow work</span>
+        }
+
+        <span class="tok-k">await</span> res.<span class="tok-t">EndStream</span>();
+    }
+}
+</code></pre>
+</div>
+</div>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers-it/guides/streaming.md" rel="noopener">Modifica questa pagina su GitHub</a></p>
+<nav class="pager" aria-label="Pagina precedente e successiva"><a class="prev" href="../guides/websockets.html"><small>Precedente</small>WebSocket</a><a class="next" href="../guides/uploads.html"><small>Successiva</small>Upload</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#details">Dettagli</a></li><li class="l2"><a href="#example-reporting-progress">Esempio: segnalare l&#39;avanzamento</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

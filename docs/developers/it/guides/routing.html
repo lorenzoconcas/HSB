@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routing · HSB per sviluppatori</title>
+<meta name="description" content="Minimal routes, controller, parametri di route e come viene scelto un percorso.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/routing.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/routing.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/guides/routing.html">
+<meta property="og:title" content="Routing · HSB per sviluppatori">
+<meta property="og:description" content="Minimal routes, controller, parametri di route e come viene scelto un percorso.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Mostra o nascondi il menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../../favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>sviluppatori</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nella guida  ( / )" autocomplete="off" aria-label="Cerca nella documentazione">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Principale">
+    <a href="../../../">Home</a>
+    <a href="../../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../../guides/routing.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Cambia tema">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentazione">
+<nav>
+<p class="group">Per iniziare</p><ul><li><a href="../index.html">HSB per sviluppatori</a></li><li><a href="../quickstart.html">Avvio rapido</a></li><li><a href="../concepts.html">Come funziona HSB</a></li></ul>
+<p class="group">Guide</p><ul><li><a href="../guides/configuration.html">Configurazione</a></li><li><a href="../guides/routing.html" aria-current="page">Routing</a></li><li><a href="../guides/requests.html">Richieste</a></li><li><a href="../guides/responses.html">Risposte</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/websockets.html">WebSocket</a></li><li><a href="../guides/streaming.html">Risposte in streaming</a></li><li><a href="../guides/uploads.html">Upload</a></li><li><a href="../guides/static-files.html">File statici e compressione</a></li><li><a href="../guides/sessions.html">Sessioni</a></li><li><a href="../guides/authentication.html">Autenticazione e autorizzazione</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Sicurezza</a></li><li><a href="../guides/tls.html">TLS e HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI e Swagger</a></li><li><a href="../guides/testing.html">Testare l&#39;applicazione</a></li><li><a href="../guides/hosting.html">Hosting e deploy</a></li><li><a href="../guides/performance.html">Prestazioni</a></li><li><a href="../guides/troubleshooting.html">Risoluzione dei problemi</a></li></ul>
+<p class="group">Riferimento</p><ul><li><a href="../reference/configuration.html">Opzioni di configurazione</a></li><li><a href="../reference/http-behavior.html">Comportamento HTTP</a></li><li><a href="../reference/upgrading.html">Versioni e aggiornamento</a></li><li><a href="../reference/compatibility.html">Compatibilit&#224;</a></li></ul>
+<p class="group">Raccomandazioni</p><ul><li><a href="../recommendations/production-checklist.html">Checklist di produzione</a></li><li><a href="../recommendations/recipes.html">Ricette</a></li></ul>
+<p class="group">Riferimento API</p><ul><li><a href="../../api/index.html">Tutti i tipi (in inglese)</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Sviluppatori</a> › Guide</p>
+<h1 id="routing">Routing</h1>
+<p>HSB offre due modi di definire le route, che si possono mescolare liberamente nella stessa applicazione.</p>
+<h2 id="minimal-routes">Minimal routes</h2>
+<p>Una chiamata per route sulla <code>Configuration</code>: <code>Get</code>, <code>Post</code>, <code>Put</code>, <code>Delete</code>, <code>Patch</code>, <code>Head</code>, <code>Options</code>, <code>Trace</code>, <code>Connect</code> e
+<a href="https://www.rfc-editor.org/rfc/rfc10008.html"><code>Query</code></a>.</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/health&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { status = <span class="tok-s">&quot;ok&quot;</span>, uptime = <span class="tok-t">Environment</span>.<span class="tok-t">TickCount64</span> });
+});
+
+config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/login&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">if</span> (!req.<span class="tok-t">Body</span>.<span class="tok-t">Contains</span>(<span class="tok-s">&quot;admin&quot;</span>))
+    {
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;invalid_credentials&quot;</span> }, <span class="tok-n">401</span>);
+        <span class="tok-k">return</span>;
+    }
+
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { token = <span class="tok-t">Guid</span>.<span class="tok-t">NewGuid</span>() });
+});
+
+<span class="tok-c">// an async handler: return a Task and await freely</span>
+config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/slow&quot;</span>, <span class="tok-k">async</span> (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">await</span> <span class="tok-t">Task</span>.<span class="tok-t">Delay</span>(<span class="tok-n">100</span>);
+    res.<span class="tok-t">Send</span>(<span class="tok-s">&quot;done&quot;</span>);
+});
+</code></pre>
+<p>Un handler è un delegato i cui parametri sono di solito <code>Request</code> e <code>Response</code>, in qualsiasi ordine.
+Può essere <code>async</code> (restituisci <code>Task</code>, mai <code>async void</code>). Può anche ricevere la <code>Configuration</code>, e valori
+<a href="#values-as-parameters"><code>[NamedParameter]</code></a> presi dalla route, dalla query string o dal body. I percorsi possono avere
+<a href="#route-parameters">segmenti <code>:nome</code></a>, come nei controller:</p>
+<pre data-lang="C#"><code><span class="tok-c">// the value is in req.Parameters...</span>
+config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/users/:id&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Send</span>(<span class="tok-s">$&quot;User {req.Parameters[&quot;</span>id<span class="tok-s">&quot;]}&quot;</span>));
+
+<span class="tok-c">// ...or arrives typed: /orders/abc is answered with 400 before the handler runs</span>
+config.<span class="tok-t">Delete</span>(<span class="tok-s">&quot;/orders/:id&quot;</span>, ([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;id&quot;</span>)] <span class="tok-k">int</span> id, <span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Send</span>(<span class="tok-s">$&quot;Order {id} deleted&quot;</span>));
+</code></pre>
+<h2 id="controllers">Controller</h2>
+<p>Un controller è una normale classe marcata <code>[Controller(&quot;/prefisso&quot;)]</code> con un metodo per route. Ogni controller trovato negli assembly
+caricati viene registrato alla creazione del server.</p>
+<p>Per sceglierli tu, per esempio quando un processo esegue più server, disattiva la scoperta automatica e nominali:</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">DiscoverControllers</span> = <span class="tok-k">false</span>;
+config.<span class="tok-t">AddController</span>&lt;<span class="tok-t">UsersController</span>&gt;();
+</code></pre>
+<p><code>[Controller(&quot;/x&quot;, AutoDiscover = false)]</code> esclude un controller dalla scoperta, ed <code>enabled: false</code> lo disattiva del tutto.</p>
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/api/users&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">UsersController</span>
+{
+    <span class="tok-k">private</span> <span class="tok-k">static</span> <span class="tok-k">readonly</span> <span class="tok-t">Dictionary</span>&lt;<span class="tok-k">int</span>, <span class="tok-k">string</span>&gt; <span class="tok-t">Users</span> = <span class="tok-k">new</span>() { [<span class="tok-n">1</span>] = <span class="tok-s">&quot;Ada&quot;</span>, [<span class="tok-n">2</span>] = <span class="tok-s">&quot;Grace&quot;</span> };
+
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">List</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Json</span>(<span class="tok-t">Users</span>);
+
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/:id&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">GetById</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">var</span> id = <span class="tok-k">int</span>.<span class="tok-t">Parse</span>(req.<span class="tok-t">Parameters</span>[<span class="tok-s">&quot;id&quot;</span>]);          <span class="tok-c">// route parameter</span>
+        <span class="tok-k">if</span> (!<span class="tok-t">Users</span>.<span class="tok-t">TryGetValue</span>(id, <span class="tok-k">out</span> <span class="tok-k">var</span> name))
+        {
+            res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;not found&quot;</span> }, <span class="tok-n">404</span>);
+            <span class="tok-k">return</span>;
+        }
+
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { id, name });
+    }
+
+    [<span class="tok-a">Post</span>(<span class="tok-s">&quot;/&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Create</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { created = <span class="tok-k">true</span> }, <span class="tok-n">201</span>);
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Attributo</th>
+<th>Significato</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[Controller(&quot;/path&quot;)]</code></td>
+<td>Prefisso di tutte le route della classe</td>
+</tr>
+<tr>
+<td><code>[Get(&quot;/p&quot;)]</code>, <code>[Post]</code>, <code>[Put]</code>, <code>[Delete]</code>, <code>[Patch]</code>, <code>[Head]</code>, <code>[Options]</code>, <code>[Query]</code></td>
+<td>La route di un metodo</td>
+</tr>
+<tr>
+<td><code>[Route(&quot;/p&quot;, HttpMethod.X)]</code></td>
+<td>Lo stesso, con il metodo esplicito</td>
+</tr>
+<tr>
+<td><code>[Ws(&quot;/p&quot;)]</code></td>
+<td>Un <a href="websockets.html">endpoint WebSocket</a></td>
+</tr>
+<tr>
+<td><code>[RequireAuth(...)]</code></td>
+<td><a href="authentication.html">Autenticazione e ruoli</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="field-injection">Iniezione nei campi</h3>
+<p>I campi di tipo <code>Request</code> e <code>Response</code>, anche ereditati, vengono valorizzati prima che il tuo metodo parta:</p>
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/api/reports&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">ReportsController</span>
+{
+    <span class="tok-c">// Request and Response can also be injected into fields...</span>
+    <span class="tok-k">private</span> <span class="tok-t">Request</span> req = <span class="tok-k">null</span>!;
+    <span class="tok-k">private</span> <span class="tok-t">Response</span> res = <span class="tok-k">null</span>!;
+
+    <span class="tok-c">// ...and typed route parameters into the method signature</span>
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/:year&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">ForYear</span>([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;year&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>)] <span class="tok-k">int</span> year)
+    {
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { year, requestedFrom = req.<span class="tok-t">ClientIp</span> });
+    }
+}
+</code></pre>
+<h3 id="values-as-parameters">Valori come parametri</h3>
+<p><code>[NamedParameter]</code> prende un valore della route o della query, oppure con <code>body: true</code> una proprietà di un body JSON, come parametro tipizzato:</p>
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/api/search&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">SearchController</span> : <span class="tok-t">IDisposable</span>
+{
+    <span class="tok-c">// GET /api/search/books?page=2        -&gt; category &quot;books&quot;, page 2, size 20</span>
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/:category&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Find</span>(<span class="tok-t">Response</span> res,
+        [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;category&quot;</span>)] <span class="tok-k">string</span> category,
+        [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;page&quot;</span>)] <span class="tok-k">int</span> page = <span class="tok-n">1</span>,
+        [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;size&quot;</span>)] <span class="tok-k">int</span>? size = <span class="tok-k">null</span>) =&gt;
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { category, page, size = size ?? <span class="tok-n">20</span> });
+
+    <span class="tok-c">// POST /api/search  {&quot;text&quot;:&quot;ada&quot;,&quot;tags&quot;:[&quot;a&quot;,&quot;b&quot;]}</span>
+    [<span class="tok-a">Post</span>(<span class="tok-s">&quot;/&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Save</span>(<span class="tok-t">Response</span> res,
+        [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;text&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span> text,
+        [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;tags&quot;</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span>[]? tags = <span class="tok-k">null</span>) =&gt;
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { text, tags = tags ?? [] }, <span class="tok-n">201</span>);
+
+    <span class="tok-c">// a disposable controller is disposed when its request is over</span>
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Dispose</span>()
+    {
+    }
+}
+</code></pre>
+<ul>
+<li>I valori di route e query possono essere stringhe, numeri, <code>bool</code>, enum, <code>Guid</code>, date e orari, e le rispettive forme nullable. Vengono sempre letti
+con la cultura invariante. Le proprietà del body possono essere di qualsiasi tipo che <code>System.Text.Json</code> sappia valorizzare.</li>
+<li>Un valore incompatibile, o un body che non è un oggetto JSON, riceve <code>400</code> prima che il tuo metodo parta.</li>
+<li>Un valore mancante lascia al parametro il suo default C#; con <code>required: true</code> è un <code>400</code>.</li>
+<li><code>[RequireAuth]</code> e gli altri intercettori vengono eseguiti prima, quindi un chiamante respinto non scopre nulla sui parametri.</li>
+</ul>
+<div class="markdown-alert markdown-alert-note">
+<p class="markdown-alert-title"><svg viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Nota</p>
+<p>Per <strong>ogni richiesta viene creata una nuova istanza del controller</strong>, che richiede un costruttore pubblico senza parametri e viene poi
+rilasciata se è <code>IDisposable</code> o <code>IAsyncDisposable</code>. I campi non sono condivisi tra le richieste; tieni lo stato condiviso in membri <code>static</code>
+o in un tuo servizio.</p>
+</div>
+<h3 id="checked-at-start-up">Controlli all'avvio</h3>
+<p>Il server rifiuta di avviarsi, con una <code>InvalidOperationException</code> che nomina il metodo, se un controller o un handler non potrebbe mai
+funzionare: un tipo di parametro non supportato, <code>async void</code> o un valore di ritorno, un metodo di route <code>static</code>, nessun costruttore pubblico
+senza parametri, due route di controller con lo stesso metodo e percorso, o una route <code>[StreamBody]</code> che vuole valori dal body.</p>
+<h2 id="a-complete-resource">Una risorsa completa</h2>
+<p>Elenco, lettura, creazione, modifica e cancellazione, con i valori che arrivano già tipizzati:</p>
+<div class="styles">
+<div class="style style-minimal">
+<pre data-lang="C#"><code><span class="tok-k">var</span> notes = <span class="tok-k">new</span> <span class="tok-t">ConcurrentDictionary</span>&lt;<span class="tok-k">int</span>, <span class="tok-k">string</span>&gt;();
+<span class="tok-k">var</span> lastId = <span class="tok-n">0</span>;
+
+config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/notes&quot;</span>, (<span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Json</span>(notes));
+
+config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/notes/:id&quot;</span>, ([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;id&quot;</span>)] <span class="tok-k">int</span> id, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">if</span> (notes.<span class="tok-t">TryGetValue</span>(id, <span class="tok-k">out</span> <span class="tok-k">var</span> text)) res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { id, text });
+    <span class="tok-k">else</span> res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;not found&quot;</span> }, <span class="tok-n">404</span>);
+});
+
+config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/notes&quot;</span>, ([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;text&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span> text, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">var</span> id = <span class="tok-t">Interlocked</span>.<span class="tok-t">Increment</span>(<span class="tok-k">ref</span> lastId);
+    notes[id] = text;
+    res.<span class="tok-t">SetHeader</span>(<span class="tok-s">&quot;Location&quot;</span>, <span class="tok-s">$&quot;/notes/{id}&quot;</span>);
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { id, text }, <span class="tok-n">201</span>);
+});
+
+config.<span class="tok-t">Put</span>(<span class="tok-s">&quot;/notes/:id&quot;</span>, ([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;id&quot;</span>)] <span class="tok-k">int</span> id,
+    [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;text&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span> text, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">if</span> (!notes.<span class="tok-t">ContainsKey</span>(id)) res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;not found&quot;</span> }, <span class="tok-n">404</span>);
+    <span class="tok-k">else</span> res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { id, text = notes[id] = text });
+});
+
+config.<span class="tok-t">Delete</span>(<span class="tok-s">&quot;/notes/:id&quot;</span>, ([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;id&quot;</span>)] <span class="tok-k">int</span> id, <span class="tok-t">Response</span> res) =&gt;
+    res.<span class="tok-t">SendCode</span>(notes.<span class="tok-t">TryRemove</span>(id, <span class="tok-k">out</span> _) ? <span class="tok-n">204</span> : <span class="tok-n">404</span>));
+</code></pre>
+</div>
+<div class="style style-controller">
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/notes&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">NotesController</span>
+{
+    <span class="tok-c">// a controller is created for every request: what must last is static (or lives in a service of yours)</span>
+    <span class="tok-k">private</span> <span class="tok-k">static</span> <span class="tok-k">readonly</span> <span class="tok-t">ConcurrentDictionary</span>&lt;<span class="tok-k">int</span>, <span class="tok-k">string</span>&gt; <span class="tok-t">Notes</span> = <span class="tok-k">new</span>();
+    <span class="tok-k">private</span> <span class="tok-k">static</span> <span class="tok-k">int</span> lastId;
+
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">List</span>(<span class="tok-t">Response</span> res) =&gt; res.<span class="tok-t">Json</span>(<span class="tok-t">Notes</span>);
+
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/:id&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Read</span>([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;id&quot;</span>)] <span class="tok-k">int</span> id, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">if</span> (<span class="tok-t">Notes</span>.<span class="tok-t">TryGetValue</span>(id, <span class="tok-k">out</span> <span class="tok-k">var</span> text)) res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { id, text });
+        <span class="tok-k">else</span> res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;not found&quot;</span> }, <span class="tok-n">404</span>);
+    }
+
+    [<span class="tok-a">Post</span>(<span class="tok-s">&quot;/&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Create</span>([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;text&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span> text, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">var</span> id = <span class="tok-t">Interlocked</span>.<span class="tok-t">Increment</span>(<span class="tok-k">ref</span> lastId);
+        <span class="tok-t">Notes</span>[id] = text;
+        res.<span class="tok-t">SetHeader</span>(<span class="tok-s">&quot;Location&quot;</span>, <span class="tok-s">$&quot;/notes/{id}&quot;</span>);
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { id, text }, <span class="tok-n">201</span>);
+    }
+
+    [<span class="tok-a">Put</span>(<span class="tok-s">&quot;/:id&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Update</span>([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;id&quot;</span>)] <span class="tok-k">int</span> id,
+        [<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;text&quot;</span>, <span class="tok-k">required</span>: <span class="tok-k">true</span>, body: <span class="tok-k">true</span>)] <span class="tok-k">string</span> text, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">if</span> (!<span class="tok-t">Notes</span>.<span class="tok-t">ContainsKey</span>(id)) res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;not found&quot;</span> }, <span class="tok-n">404</span>);
+        <span class="tok-k">else</span> res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { id, text = <span class="tok-t">Notes</span>[id] = text });
+    }
+
+    [<span class="tok-a">Delete</span>(<span class="tok-s">&quot;/:id&quot;</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Remove</span>([<span class="tok-a">NamedParameter</span>(<span class="tok-s">&quot;id&quot;</span>)] <span class="tok-k">int</span> id, <span class="tok-t">Response</span> res) =&gt;
+        res.<span class="tok-t">SendCode</span>(<span class="tok-t">Notes</span>.<span class="tok-t">TryRemove</span>(id, <span class="tok-k">out</span> _) ? <span class="tok-n">204</span> : <span class="tok-n">404</span>);
+}
+</code></pre>
+</div>
+</div>
+<p>Un id che non è un numero, o un <code>text</code> mancante, riceve <code>400</code> prima che parta il tuo codice.</p>
+<h2 id="route-parameters">Parametri di route</h2>
+<p>In entrambi i tipi di route un segmento <code>:nome</code> corrisponde a un segmento non vuoto del percorso e il suo valore finisce, decodificato dal
+percent-encoding, in <code>req.Parameters[&quot;nome&quot;]</code>, insieme ai parametri della query string (<code>/api/users/7?verbose=1</code> dà <code>id</code> e <code>verbose</code>). Una barra
+codificata resta <code>%2F</code>. Il valore è ciò che il client ha inviato: controllalo prima di usarlo in un percorso di file o in una query.</p>
+<h2 id="how-a-path-is-matched">Come viene scelto un percorso</h2>
+<ol>
+<li>Una route con il percorso scritto per intero vince su una con segmenti <code>:nome</code> (<code>/users/me</code> prima di <code>/users/:id</code>); tra quelle con segmenti
+da riempire vince quella che ha un segmento letterale più a sinistra.</li>
+<li>Il metodo deve corrispondere. Una richiesta <code>HEAD</code> senza una route <code>Head</code> è servita dalla route <code>Get</code>, senza body.</li>
+<li>I percorsi distinguono maiuscole e minuscole, e la barra finale non fa differenza. Il prefisso di un controller e il percorso della route
+vengono uniti con esattamente una barra, comunque tu li scriva.</li>
+<li>Se nulla corrisponde: la home per <code>/</code>, poi i <a href="static-files.html">file statici</a>, poi le risorse incorporate, poi <code>404</code>.</li>
+</ol>
+<h2 id="pitfalls">Insidie</h2>
+<ul>
+<li>Una stringa che è già JSON si invia con <code>res.JsonText(json)</code>; <code>res.Json(...)</code> serializza oggetti.</li>
+<li>Tra due minimal routes con lo stesso metodo e percorso, o tra una minimal route e una route di controller, vince la minimal registrata per
+prima; il server registra un avviso. I nomi non distinguono le route: <code>/items/:id</code> e <code>/items/:name</code> sono lo stesso percorso.</li>
+<li>Gli handler devono inviare esattamente una risposta. Vedi <a href="../concepts.html#rules-to-keep-in-mind">Come funziona HSB</a>.</li>
+</ul>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers-it/guides/routing.md" rel="noopener">Modifica questa pagina su GitHub</a></p>
+<nav class="pager" aria-label="Pagina precedente e successiva"><a class="prev" href="../guides/configuration.html"><small>Precedente</small>Configurazione</a><a class="next" href="../guides/requests.html"><small>Successiva</small>Richieste</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#minimal-routes">Minimal routes</a></li><li class="l2"><a href="#controllers">Controller</a></li><li class="l3"><a href="#field-injection">Iniezione nei campi</a></li><li class="l3"><a href="#values-as-parameters">Valori come parametri</a></li><li class="l3"><a href="#checked-at-start-up">Controlli all&#39;avvio</a></li><li class="l2"><a href="#a-complete-resource">Una risorsa completa</a></li><li class="l2"><a href="#route-parameters">Parametri di route</a></li><li class="l2"><a href="#how-a-path-is-matched">Come viene scelto un percorso</a></li><li class="l2"><a href="#pitfalls">Insidie</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

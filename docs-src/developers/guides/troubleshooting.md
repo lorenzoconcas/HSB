@@ -38,7 +38,7 @@ Without it HSB only prints start-up information, and the details of a handler ex
 | **`Request.ClientIp` is always the same address** | You are behind a reverse proxy ([Hosting](hosting.md)) |
 | **Streaming arrives all at once** | A proxy buffers the response; turn buffering off for the route |
 | **`A stopped server cannot be started again`** | A stopped `Server` cannot be restarted. Create a new instance |
-| **Authentication works in one test and not in another** | The authentication registry is process-wide and shared by parallel tests |
+| **`401` for a token that another server accepts** | Each `Configuration` has its own identities. Register them on both, or share them: `second.Credentials = first.Credentials;` ([Authentication](authentication.md#things-to-know)) |
 
 ## Reporting a problem
 

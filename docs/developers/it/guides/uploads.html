@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload · HSB per sviluppatori</title>
+<meta name="description" content="Ricevere upload multipart/form-data in sicurezza, e i limiti che si applicano.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/uploads.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/uploads.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/guides/uploads.html">
+<meta property="og:title" content="Upload · HSB per sviluppatori">
+<meta property="og:description" content="Ricevere upload multipart/form-data in sicurezza, e i limiti che si applicano.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Mostra o nascondi il menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../../favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>sviluppatori</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nella guida  ( / )" autocomplete="off" aria-label="Cerca nella documentazione">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Principale">
+    <a href="../../../">Home</a>
+    <a href="../../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../../guides/uploads.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Cambia tema">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentazione">
+<nav>
+<p class="group">Per iniziare</p><ul><li><a href="../index.html">HSB per sviluppatori</a></li><li><a href="../quickstart.html">Avvio rapido</a></li><li><a href="../concepts.html">Come funziona HSB</a></li></ul>
+<p class="group">Guide</p><ul><li><a href="../guides/configuration.html">Configurazione</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Richieste</a></li><li><a href="../guides/responses.html">Risposte</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/websockets.html">WebSocket</a></li><li><a href="../guides/streaming.html">Risposte in streaming</a></li><li><a href="../guides/uploads.html" aria-current="page">Upload</a></li><li><a href="../guides/static-files.html">File statici e compressione</a></li><li><a href="../guides/sessions.html">Sessioni</a></li><li><a href="../guides/authentication.html">Autenticazione e autorizzazione</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Sicurezza</a></li><li><a href="../guides/tls.html">TLS e HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI e Swagger</a></li><li><a href="../guides/testing.html">Testare l&#39;applicazione</a></li><li><a href="../guides/hosting.html">Hosting e deploy</a></li><li><a href="../guides/performance.html">Prestazioni</a></li><li><a href="../guides/troubleshooting.html">Risoluzione dei problemi</a></li></ul>
+<p class="group">Riferimento</p><ul><li><a href="../reference/configuration.html">Opzioni di configurazione</a></li><li><a href="../reference/http-behavior.html">Comportamento HTTP</a></li><li><a href="../reference/upgrading.html">Versioni e aggiornamento</a></li><li><a href="../reference/compatibility.html">Compatibilit&#224;</a></li></ul>
+<p class="group">Raccomandazioni</p><ul><li><a href="../recommendations/production-checklist.html">Checklist di produzione</a></li><li><a href="../recommendations/recipes.html">Ricette</a></li></ul>
+<p class="group">Riferimento API</p><ul><li><a href="../../api/index.html">Tutti i tipi (in inglese)</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Sviluppatori</a> › Guide</p>
+<h1 id="uploads">Upload</h1>
+<p>Le richieste <code>multipart/form-data</code> vengono analizzate per te. Campi e file sono disponibili tramite <code>req.GetMultiPartFormData()</code>.</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">Upload</span>.<span class="tok-t">MaxFileSizeBytes</span> = <span class="tok-n">20</span> * <span class="tok-t">Configuration</span>.MEGABYTE;
+config.<span class="tok-t">Upload</span>.<span class="tok-t">TempPath</span> = <span class="tok-s">&quot;./temp&quot;</span>;
+
+config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/upload&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-k">var</span> form = req.<span class="tok-t">GetMultiPartFormData</span>();
+    <span class="tok-k">if</span> (form <span class="tok-k">is</span> <span class="tok-k">null</span>)
+    {
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;multipart/form-data expected&quot;</span> }, <span class="tok-n">400</span>);
+        <span class="tok-k">return</span>;
+    }
+
+    <span class="tok-k">var</span> saved = <span class="tok-k">new</span> <span class="tok-t">List</span>&lt;<span class="tok-k">string</span>&gt;();
+    <span class="tok-k">foreach</span> (<span class="tok-k">var</span> file <span class="tok-k">in</span> form.<span class="tok-t">GetFiles</span>())
+    {
+        file.<span class="tok-t">SaveToDisk</span>(<span class="tok-s">&quot;./uploads&quot;</span>);       <span class="tok-c">// the client&#39;s file name is reduced to a safe one</span>
+        saved.<span class="tok-t">Add</span>(file.<span class="tok-t">FileName</span>);
+    }
+
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { saved });
+});
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Membro</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>form.GetFiles()</code></td>
+<td>Le parti che sono file</td>
+</tr>
+<tr>
+<td><code>form.GetParts()</code></td>
+<td>Tutte le parti, campi compresi</td>
+</tr>
+<tr>
+<td><code>file.FileName</code></td>
+<td>Il nome <strong>inviato dal client</strong>. Trattalo come testo non fidato</td>
+</tr>
+<tr>
+<td><code>file.ContentType</code>, <code>file.Length</code></td>
+<td>Il tipo dichiarato e la dimensione</td>
+</tr>
+<tr>
+<td><code>file.GetBytes()</code></td>
+<td>Il contenuto in memoria</td>
+</tr>
+<tr>
+<td><code>file.SaveToDisk(folder)</code></td>
+<td>Scrive il file in <code>folder</code> usando solo l'ultimo segmento del nome del client (<code>../../x</code> e percorsi assoluti non possono uscire)</td>
+</tr>
+</tbody>
+</table>
+<p><code>SaveToDisk</code> richiede che la cartella esista. Quando il nome del client è inutilizzabile (vuoto, <code>..</code>) viene usato un nome generato <code>file_&lt;hex&gt;.&lt;ext&gt;</code>.</p>
+<h2 id="streaming-the-body">Leggere il body in streaming</h2>
+<p>Di norma HSB riceve l'intero body prima di chiamare il tuo codice (i file multipart vanno in file temporanei). Per body grandi o senza una
+fine nota, marca la route con <code>[StreamBody]</code> e leggi tu <code>req.BodyStream</code>:</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/backup&quot;</span>, [<span class="tok-a">StreamBody</span>(<span class="tok-t">MaxBytes</span> = <span class="tok-n">5L</span> * <span class="tok-n">1024</span> * <span class="tok-n">1024</span> * <span class="tok-n">1024</span>)] [<span class="tok-a">RequireAuth</span>] <span class="tok-k">async</span> (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-c">// [RequireAuth] has already run: nothing of the body was received for an anonymous caller</span>
+    <span class="tok-k">await</span> <span class="tok-k">using</span> <span class="tok-k">var</span> file = <span class="tok-t">File</span>.<span class="tok-t">Create</span>(<span class="tok-t">Path</span>.<span class="tok-t">Combine</span>(<span class="tok-t">Path</span>.<span class="tok-t">GetTempPath</span>(), <span class="tok-t">Path</span>.<span class="tok-t">GetRandomFileName</span>()));
+    <span class="tok-k">await</span> req.<span class="tok-t">BodyStream</span>.<span class="tok-t">CopyToAsync</span>(file);      <span class="tok-c">// the data goes to disk as it arrives</span>
+    res.<span class="tok-t">Send</span>(<span class="tok-s">$&quot;{file.Length} bytes stored&quot;</span>, statusCode: <span class="tok-n">201</span>);
+});
+</code></pre>
+<ul>
+<li>Middleware, <code>[RequireAuth]</code> e gli altri controlli vengono eseguiti <strong>prima</strong> che il body sia ricevuto; a un client che ha inviato
+<code>Expect: 100-continue</code> si dice di procedere solo alla tua prima lettura.</li>
+<li><code>MaxBytes</code> è il limite della route; senza, si applica <code>Http.MaxBodySizeBytes</code>. Oltre il limite il client riceve <code>413</code>.</li>
+<li>Leggi in modo asincrono, una volta sola. Su queste richieste <code>req.Body</code> e <code>req.RawBody</code> lanciano un'eccezione, e i body multipart arrivano grezzi, non analizzati.</li>
+<li>Un client che si ferma per <code>Http.BodyReadTimeoutSeconds</code>, o si disconnette a metà, fa lanciare <code>IOException</code> alla lettura. Un body troncato
+non viene mai segnalato come completo. Se lasci passare l'eccezione, HSB risponde con lo stato corrispondente (<code>408</code>, <code>413</code> o <code>400</code>).</li>
+<li>Se rispondi senza aver letto tutto, la risposta viene consegnata e poi la connessione viene chiusa.</li>
+<li><code>Upload.MaxConcurrentUploads</code> e gli altri limiti di <code>Upload</code> non si applicano: appartengono all'analisi multipart. Se la route lo richiede,
+limita tu la concorrenza.</li>
+<li><strong>HTTP/2 e HTTP/3:</strong> anche qui il body è in streaming. Il client riceve nuovo credito di flow control solo man mano che leggi, quindi un
+handler lento rallenta l'upload invece di riempire la memoria. Su HTTP/3 ci pensano le finestre di QUIC; su HTTP/2 vengono bufferizzati al
+massimo <code>Http2.InitialStreamWindowSizeBytes</code> per richiesta e <code>Http2.ConnectionWindowSizeBytes</code> per connessione. Gli stream di una connessione
+condividono quest'ultima, quindi diversi upload non letti frenano gli altri.</li>
+</ul>
+<h3 id="example-a-file-sent-as-the-body">Esempio: un file inviato come body</h3>
+<p>Il client invia il file stesso (<code>curl -T photo.jpg http://localhost:8080/incoming/photo.jpg</code>), senza multipart:</p>
+<div class="styles">
+<div class="style style-minimal">
+<pre data-lang="C#"><code>config.<span class="tok-t">Put</span>(<span class="tok-s">&quot;/incoming/:name&quot;</span>, [<span class="tok-a">StreamBody</span>(<span class="tok-t">MaxBytes</span> = <span class="tok-n">100</span> * <span class="tok-n">1024</span> * <span class="tok-n">1024</span>)] <span class="tok-k">async</span> (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    <span class="tok-c">// never build a path from the client&#39;s name: here it is only reported back</span>
+    <span class="tok-k">var</span> path = <span class="tok-t">Path</span>.<span class="tok-t">Combine</span>(<span class="tok-t">Path</span>.<span class="tok-t">GetTempPath</span>(), <span class="tok-t">Path</span>.<span class="tok-t">GetRandomFileName</span>());
+    <span class="tok-k">await</span> <span class="tok-k">using</span> <span class="tok-k">var</span> file = <span class="tok-t">File</span>.<span class="tok-t">Create</span>(path);
+    <span class="tok-k">await</span> req.<span class="tok-t">BodyStream</span>.<span class="tok-t">CopyToAsync</span>(file);
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { name = req.<span class="tok-t">Parameters</span>[<span class="tok-s">&quot;name&quot;</span>], bytes = file.<span class="tok-t">Length</span> }, <span class="tok-n">201</span>);
+});
+</code></pre>
+</div>
+<div class="style style-controller">
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/incoming&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">IncomingController</span>
+{
+    [<span class="tok-a">Put</span>(<span class="tok-s">&quot;/:name&quot;</span>)]
+    [<span class="tok-a">StreamBody</span>(<span class="tok-t">MaxBytes</span> = <span class="tok-n">100</span> * <span class="tok-n">1024</span> * <span class="tok-n">1024</span>)]
+    <span class="tok-k">public</span> <span class="tok-k">async</span> <span class="tok-t">Task</span> <span class="tok-t">Receive</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-c">// never build a path from the client&#39;s name: here it is only reported back</span>
+        <span class="tok-k">var</span> path = <span class="tok-t">Path</span>.<span class="tok-t">Combine</span>(<span class="tok-t">Path</span>.<span class="tok-t">GetTempPath</span>(), <span class="tok-t">Path</span>.<span class="tok-t">GetRandomFileName</span>());
+        <span class="tok-k">await</span> <span class="tok-k">using</span> <span class="tok-k">var</span> file = <span class="tok-t">File</span>.<span class="tok-t">Create</span>(path);
+        <span class="tok-k">await</span> req.<span class="tok-t">BodyStream</span>.<span class="tok-t">CopyToAsync</span>(file);
+        res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { name = req.<span class="tok-t">Parameters</span>[<span class="tok-s">&quot;name&quot;</span>], bytes = file.<span class="tok-t">Length</span> }, <span class="tok-n">201</span>);
+    }
+}
+</code></pre>
+</div>
+</div>
+<h2 id="limits">Limiti</h2>
+<table>
+<thead>
+<tr>
+<th>Opzione</th>
+<th>Default</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Http.MaxBodySizeBytes</code></td>
+<td>64 MB</td>
+<td><strong>L'intera richiesta.</strong> Un upload più grande viene rifiutato con <code>413</code> prima di essere letto</td>
+</tr>
+<tr>
+<td><code>Upload.MaxFileSizeBytes</code></td>
+<td>2 GB</td>
+<td>Un file</td>
+</tr>
+<tr>
+<td><code>Upload.MaxFormFieldSizeBytes</code></td>
+<td>1 MB</td>
+<td>Un campo di testo</td>
+</tr>
+<tr>
+<td><code>Upload.MaxParts</code></td>
+<td>1000</td>
+<td>Campi più file (<code>413</code> oltre)</td>
+</tr>
+<tr>
+<td><code>Upload.MaxConcurrentUploads</code></td>
+<td>10</td>
+<td>Quelli in più nello stesso momento ricevono <code>429</code></td>
+</tr>
+<tr>
+<td><code>Upload.TimeoutSeconds</code></td>
+<td>300</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Upload.RejectInvalidMimeType</code></td>
+<td>true</td>
+<td>Rifiuta una parte il cui <code>Content-Type</code> dichiarato non è un media type valido</td>
+</tr>
+<tr>
+<td><code>Upload.TempPath</code></td>
+<td><code>./temp</code></td>
+<td>I dati caricati stanno qui durante la richiesta; i file vengono poi cancellati</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-alert markdown-alert-important">
+<p class="markdown-alert-title"><svg viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Importante</p>
+<p>Per accettare file più grandi di 64 MB alza <strong>entrambi</strong> <code>Http.MaxBodySizeBytes</code> e <code>Upload.MaxFileSizeBytes</code>.</p>
+</div>
+<h2 id="doing-it-safely">Farlo in sicurezza</h2>
+<ul>
+<li><strong>Non usare mai <code>FileName</code> per costruire tu un percorso.</strong> Usa <code>SaveToDisk</code>, o genera un tuo nome e conserva l'originale solo come metadato.</li>
+<li><strong>Controlla il contenuto, non solo l'estensione.</strong> <code>ContentType</code> è ciò che il client dichiara.</li>
+<li><strong>Salva gli upload fuori dalla cartella statica</strong>, altrimenti chiunque può richiedere un file che ha caricato (per esempio un HTML con uno script).</li>
+<li><strong>Limita chi può caricare</strong>: metti <code>[RequireAuth]</code> sulla route e regola <code>MaxConcurrentUploads</code> e <code>MaxBodySizeBytes</code> in base a disco e memoria.</li>
+<li><strong>Scansiona o ricodifica</strong> i file che mostrerai ad altri (immagini, documenti).</li>
+</ul>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers-it/guides/uploads.md" rel="noopener">Modifica questa pagina su GitHub</a></p>
+<nav class="pager" aria-label="Pagina precedente e successiva"><a class="prev" href="../guides/streaming.html"><small>Precedente</small>Risposte in streaming</a><a class="next" href="../guides/static-files.html"><small>Successiva</small>File statici e compressione</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#streaming-the-body">Leggere il body in streaming</a></li><li class="l3"><a href="#example-a-file-sent-as-the-body">Esempio: un file inviato come body</a></li><li class="l2"><a href="#limits">Limiti</a></li><li class="l2"><a href="#doing-it-safely">Farlo in sicurezza</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

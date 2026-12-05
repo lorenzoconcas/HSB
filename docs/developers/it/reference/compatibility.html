@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compatibilit&#224; · HSB per sviluppatori</title>
+<meta name="description" content="Cosa HSB promette di non rompere dalla 1.0, e come vengono annunciati i cambiamenti.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/it/reference/compatibility.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/reference/compatibility.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/reference/compatibility.html">
+<meta property="og:title" content="Compatibilit&#224; · HSB per sviluppatori">
+<meta property="og:description" content="Cosa HSB promette di non rompere dalla 1.0, e come vengono annunciati i cambiamenti.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Mostra o nascondi il menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../../favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>sviluppatori</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nella guida  ( / )" autocomplete="off" aria-label="Cerca nella documentazione">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Principale">
+    <a href="../../../">Home</a>
+    <a href="../../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../../reference/compatibility.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Cambia tema">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentazione">
+<nav>
+<p class="group">Per iniziare</p><ul><li><a href="../index.html">HSB per sviluppatori</a></li><li><a href="../quickstart.html">Avvio rapido</a></li><li><a href="../concepts.html">Come funziona HSB</a></li></ul>
+<p class="group">Guide</p><ul><li><a href="../guides/configuration.html">Configurazione</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Richieste</a></li><li><a href="../guides/responses.html">Risposte</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/websockets.html">WebSocket</a></li><li><a href="../guides/streaming.html">Risposte in streaming</a></li><li><a href="../guides/uploads.html">Upload</a></li><li><a href="../guides/static-files.html">File statici e compressione</a></li><li><a href="../guides/sessions.html">Sessioni</a></li><li><a href="../guides/authentication.html">Autenticazione e autorizzazione</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Sicurezza</a></li><li><a href="../guides/tls.html">TLS e HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI e Swagger</a></li><li><a href="../guides/testing.html">Testare l&#39;applicazione</a></li><li><a href="../guides/hosting.html">Hosting e deploy</a></li><li><a href="../guides/performance.html">Prestazioni</a></li><li><a href="../guides/troubleshooting.html">Risoluzione dei problemi</a></li></ul>
+<p class="group">Riferimento</p><ul><li><a href="../reference/configuration.html">Opzioni di configurazione</a></li><li><a href="../reference/http-behavior.html">Comportamento HTTP</a></li><li><a href="../reference/upgrading.html">Versioni e aggiornamento</a></li><li><a href="../reference/compatibility.html" aria-current="page">Compatibilit&#224;</a></li></ul>
+<p class="group">Raccomandazioni</p><ul><li><a href="../recommendations/production-checklist.html">Checklist di produzione</a></li><li><a href="../recommendations/recipes.html">Ricette</a></li></ul>
+<p class="group">Riferimento API</p><ul><li><a href="../../api/index.html">Tutti i tipi (in inglese)</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Sviluppatori</a> › Riferimento</p>
+<h1 id="compatibility">Compatibilità</h1>
+<p>Queste regole valgono dalla 1.0. HSB 0.5 chiude l'API che la 1.0 intende congelare; fino ad allora una release può ancora rompere qualcosa, e
+lo dichiara sotto «Breaking changes».</p>
+<h2 id="versions">Versioni</h2>
+<p>HSB segue il versionamento semantico:</p>
+<table>
+<thead>
+<tr>
+<th>Release</th>
+<th>Cosa può contenere</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Patch (1.0.<strong>1</strong>)</td>
+<td>Correzioni</td>
+</tr>
+<tr>
+<td>Minor (1.<strong>1</strong>.0)</td>
+<td>Aggiunte che lasciano funzionante il codice esistente</td>
+</tr>
+<tr>
+<td>Major (<strong>2</strong>.0.0)</td>
+<td>Cambiamenti incompatibili</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-is-covered">Cosa è coperto</h2>
+<ul>
+<li><strong>L'API pubblica</strong>: i tipi e i membri pubblici e protetti di <code>HSB.dll</code>.</li>
+<li><strong>Le chiavi della configurazione JSON.</strong></li>
+</ul>
+<p>La promessa riguarda la compatibilità del <strong>sorgente</strong>: il codice che compilava con una versione compila, e significa la stessa cosa, con ogni
+versione successiva con lo stesso numero major. HSB si usa compilandolo o referenziando la DLL di una release, quindi la compatibilità binaria
+non è promessa.</p>
+<h2 id="removing-something">Rimuovere qualcosa</h2>
+<p>Un membro destinato a sparire viene prima marcato <code>[Obsolete]</code>, con l'indicazione di cosa usare al suo posto, per almeno una release minor.
+Viene rimosso nella release major successiva.</p>
+<h2 id="what-is-not-covered">Cosa non è coperto</h2>
+<ul>
+<li>Il testo e il formato dei messaggi di log.</li>
+<li>L'aspetto delle pagine integrate (errori, home, elenco file).</li>
+<li>Tutto ciò che è <code>internal</code>, e il comportamento che raggiungi tramite reflection.</li>
+<li>L'ordine degli header di risposta.</li>
+<li>I valori predefiniti dei limiti di sicurezza, che possono diventare più severi.</li>
+</ul>
+<h2 id="security-fixes">Correzioni di sicurezza</h2>
+<p>Una correzione di sicurezza può cambiare il comportamento in qualsiasi release, patch compresa. Le novità la elencano sotto <strong>Security</strong> e dicono cosa è cambiato.</p>
+<h2 id="net">.NET</h2>
+<p>Una versione major di HSB ha come destinazione la release LTS di .NET che dichiara. Una release minor può alzarla solo quando la precedente non
+è più supportata da Microsoft.</p>
+<h2 id="how-it-is-checked">Come viene controllato</h2>
+<p>Il repository contiene l'elenco dell'API pubblica (<code>Tests/HSB.Tests/PublicApi.txt</code>), e un test fallisce quando il codice non corrisponde più.
+Ogni aggiunta o rottura compare quindi nella storia come modifica a quel file.</p>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers-it/reference/compatibility.md" rel="noopener">Modifica questa pagina su GitHub</a></p>
+<nav class="pager" aria-label="Pagina precedente e successiva"><a class="prev" href="../reference/upgrading.html"><small>Precedente</small>Versioni e aggiornamento</a><span></span></nav>
+</article>
+</main>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#versions">Versioni</a></li><li class="l2"><a href="#what-is-covered">Cosa &#232; coperto</a></li><li class="l2"><a href="#removing-something">Rimuovere qualcosa</a></li><li class="l2"><a href="#what-is-not-covered">Cosa non &#232; coperto</a></li><li class="l2"><a href="#security-fixes">Correzioni di sicurezza</a></li><li class="l2"><a href="#net">.NET</a></li><li class="l2"><a href="#how-it-is-checked">Come viene controllato</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

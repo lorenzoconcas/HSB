@@ -6,6 +6,8 @@
 <title>Security · HSB developers</title>
 <meta name="description" content="What HSB protects by default, what you have to turn on, and what stays your responsibility.">
 <link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/guides/security.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/guides/security.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/security.html">
 <meta property="og:title" content="Security · HSB developers">
 <meta property="og:description" content="What HSB protects by default, what you have to turn on, and what stays your responsibility.">
 <meta property="og:type" content="article">
@@ -29,6 +31,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
     <a href="../../">Home</a>
     <a href="../api/index.html">API</a>
     <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../it/guides/security.html" hreflang="it" lang="it" title="Italiano" aria-label="Italiano">IT</a>
     <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
   </nav>
 </header>
@@ -81,7 +84,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 </tr>
 <tr>
 <td>Safe errors</td>
-<td><code>5xx</code> pages show no exception text unless the debugger is enabled; messages are HTML-encoded</td>
+<td><code>5xx</code> pages show no exception text unless <code>config.Log.Enabled</code> is on; messages are HTML-encoded</td>
 </tr>
 <tr>
 <td>Header injection</td>

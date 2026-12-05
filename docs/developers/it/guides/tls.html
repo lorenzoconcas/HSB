@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLS e HTTPS · HSB per sviluppatori</title>
+<meta name="description" content="Servire HTTPS con un certificato, reindirizzare HTTP, e cosa aspettarsi dalla crittografia post-quantum.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/tls.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/tls.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/guides/tls.html">
+<meta property="og:title" content="TLS e HTTPS · HSB per sviluppatori">
+<meta property="og:description" content="Servire HTTPS con un certificato, reindirizzare HTTP, e cosa aspettarsi dalla crittografia post-quantum.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Mostra o nascondi il menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../../favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>sviluppatori</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nella guida  ( / )" autocomplete="off" aria-label="Cerca nella documentazione">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Principale">
+    <a href="../../../">Home</a>
+    <a href="../../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../../guides/tls.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Cambia tema">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentazione">
+<nav>
+<p class="group">Per iniziare</p><ul><li><a href="../index.html">HSB per sviluppatori</a></li><li><a href="../quickstart.html">Avvio rapido</a></li><li><a href="../concepts.html">Come funziona HSB</a></li></ul>
+<p class="group">Guide</p><ul><li><a href="../guides/configuration.html">Configurazione</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Richieste</a></li><li><a href="../guides/responses.html">Risposte</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/websockets.html">WebSocket</a></li><li><a href="../guides/streaming.html">Risposte in streaming</a></li><li><a href="../guides/uploads.html">Upload</a></li><li><a href="../guides/static-files.html">File statici e compressione</a></li><li><a href="../guides/sessions.html">Sessioni</a></li><li><a href="../guides/authentication.html">Autenticazione e autorizzazione</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Sicurezza</a></li><li><a href="../guides/tls.html" aria-current="page">TLS e HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI e Swagger</a></li><li><a href="../guides/testing.html">Testare l&#39;applicazione</a></li><li><a href="../guides/hosting.html">Hosting e deploy</a></li><li><a href="../guides/performance.html">Prestazioni</a></li><li><a href="../guides/troubleshooting.html">Risoluzione dei problemi</a></li></ul>
+<p class="group">Riferimento</p><ul><li><a href="../reference/configuration.html">Opzioni di configurazione</a></li><li><a href="../reference/http-behavior.html">Comportamento HTTP</a></li><li><a href="../reference/upgrading.html">Versioni e aggiornamento</a></li><li><a href="../reference/compatibility.html">Compatibilit&#224;</a></li></ul>
+<p class="group">Raccomandazioni</p><ul><li><a href="../recommendations/production-checklist.html">Checklist di produzione</a></li><li><a href="../recommendations/recipes.html">Ricette</a></li></ul>
+<p class="group">Riferimento API</p><ul><li><a href="../../api/index.html">Tutti i tipi (in inglese)</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Sviluppatori</a> › Guide</p>
+<h1 id="tls-and-https">TLS e HTTPS</h1>
+<p>HSB può servire HTTPS da sé, usando l'implementazione TLS di .NET, oppure puoi terminare il TLS in un reverse proxy.</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">Ssl</span> = <span class="tok-k">new</span> <span class="tok-t">SslConfiguration</span>(<span class="tok-s">&quot;certificate.p12&quot;</span>, <span class="tok-s">&quot;password&quot;</span>)
+{
+    <span class="tok-t">PortMode</span> = <span class="tok-t">SslPortMode</span>.<span class="tok-t">DualPort</span>,   <span class="tok-c">// HTTP on Port, HTTPS on SslPort</span>
+    <span class="tok-t">SslPort</span> = <span class="tok-n">8443</span>,
+    <span class="tok-t">UpgradeUnsecureRequests</span> = <span class="tok-k">true</span>        <span class="tok-c">// redirect plain HTTP requests to HTTPS</span>
+};
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Impostazione</th>
+<th>Significato</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new SslConfiguration(path, password)</code></td>
+<td>Un certificato <code>.p12</code> / <code>.pkcs12</code> con la sua chiave privata</td>
+</tr>
+<tr>
+<td><code>PortMode</code></td>
+<td><code>DualPort</code>: HTTP su <code>Port</code> e HTTPS su <code>SslPort</code>. <code>SinglePort</code>: solo HTTPS su <code>Port</code></td>
+</tr>
+<tr>
+<td><code>UpgradeUnsecureRequests</code></td>
+<td>Le richieste HTTP in chiaro ricevono un redirect all'indirizzo HTTPS</td>
+</tr>
+<tr>
+<td>il costruttore <code>SslConfiguration(path, password, tlsVersions, ...)</code></td>
+<td>Le versioni di protocollo da accettare; TLS 1.0 e 1.1 sono rifiutate</td>
+</tr>
+<tr>
+<td><code>UseDebugCertificate</code></td>
+<td>Crea con OpenSSL un certificato autofirmato per <code>localhost</code>, solo per lo sviluppo</td>
+</tr>
+</tbody>
+</table>
+<p>Con un certificato devi comunque decidere dove avviene il rinnovo. Il <code>.p12</code> viene caricato all'avvio del server: dopo il rinnovo riavvia (o
+<code>Stop()</code> e crea un nuovo server).</p>
+<h2 id="post-quantum-cryptography">Crittografia post-quantum</h2>
+<p>HSB non ha codice post-quantum proprio. Il TLS è fatto da .NET sulla libreria del sistema operativo, quindi HSB negozia algoritmi post-quantum
+dove la piattaforma lo fa, senza modifiche alla tua applicazione.</p>
+<table>
+<thead>
+<tr>
+<th>Piattaforma provata con HSB 0.4.1 su TCP</th>
+<th>Scambio chiavi <code>X25519MLKEM768</code></th>
+<th>Certificato ML-DSA-65</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ubuntu 26.04, OpenSSL 3.5.5, .NET 10.0.15</td>
+<td>Negoziato (TLS 1.3)</td>
+<td>Funziona</td>
+</tr>
+<tr>
+<td>Ubuntu 24.04, OpenSSL 3.0.13, .NET 10.0.15</td>
+<td>Non disponibile</td>
+<td>Il certificato non si carica</td>
+</tr>
+<tr>
+<td>macOS 27.2.1, .NET 10.0.0</td>
+<td>Non disponibile: il server si ferma a TLS 1.2</td>
+<td>Il certificato non si carica</td>
+</tr>
+</tbody>
+</table>
+<p>Windows non è stato provato, e nemmeno lo scambio chiavi post-quantum su HTTP/3 (dipende dalla libreria TLS usata da msquic).</p>
+<ul>
+<li><strong>Lo scambio chiavi viene prima.</strong> Il traffico registrato oggi potrebbe essere decifrato in futuro da un computer quantistico; il gruppo ibrido
+<code>X25519MLKEM768</code> risponde a questo. Su Linux usa OpenSSL 3.5 o successivo, oppure termina il TLS in un reverse proxy che supporta il gruppo.</li>
+<li><strong>I certificati sono meno urgenti.</strong> Verifica che i tuoi client e la tua autorità di certificazione accettino ML-DSA prima di usarlo su un sito pubblico.</li>
+<li><strong>HSB non può imporlo.</strong> Non c'è un'impostazione che scelga i gruppi di scambio chiavi: un client che offre solo gruppi classici viene comunque accettato.</li>
+<li>Per controllare un server (il client richiede OpenSSL 3.5 o successivo):
+<code>openssl s_client -connect example.com:443 -tls1_3 -groups X25519MLKEM768 -brief</code></li>
+<li><code>System.Security.Cryptography.MLKem.IsSupported</code> dice se la piattaforma su cui gira .NET offre ML-KEM.</li>
+</ul>
+<h2 id="a-tls-stack-of-its-own">Uno stack TLS proprio</h2>
+<p>HSB usa il TLS di .NET. L'handler sperimentale offerto dalle versioni precedenti (<code>SslHandler.Hsb</code>) è stato rimosso nella 0.5;
+un'implementazione completa di proprietà del framework è prevista per la 2.0.</p>
+<h2 id="recommendations">Raccomandazioni</h2>
+<ul>
+<li>Per un servizio pubblico, metti HSB dietro un reverse proxy (nginx, Caddy, un load balancer cloud) che gestisca certificati, rinnovo e
+impostazioni TLS, e parla HTTP in chiaro con HSB su un'interfaccia privata. Vedi <a href="hosting.html">Hosting</a>.</li>
+<li>Se è HSB a terminare il TLS, lascia attivo <code>UpgradeUnsecureRequests</code> e aggiungi l'<a href="security.html#hsts">header HSTS</a>.</li>
+<li>HTTP/2 (<a href="http2.html">HTTP/2</a>) e HTTP/3 (<a href="http3.html">HTTP/3</a>) sono disponibili su TLS.</li>
+</ul>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers-it/guides/tls.md" rel="noopener">Modifica questa pagina su GitHub</a></p>
+<nav class="pager" aria-label="Pagina precedente e successiva"><a class="prev" href="../guides/security.html"><small>Precedente</small>Sicurezza</a><a class="next" href="../guides/http2.html"><small>Successiva</small>HTTP/2</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#post-quantum-cryptography">Crittografia post-quantum</a></li><li class="l2"><a href="#a-tls-stack-of-its-own">Uno stack TLS proprio</a></li><li class="l2"><a href="#recommendations">Raccomandazioni</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

@@ -5,6 +5,7 @@ HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking cha
 
 ### Changed
 - New logo, and new built-in pages: the home page links the documentation, and error pages and the file list share its style. They carry an inline icon, unless `CustomServerName` is set. The library is about 240 KB smaller.
+- The developer guide is also available in Italian, with a language switch in the header. The icons of the note and warning boxes are aligned with their titles and take their colour.
 
 ### Fixed
 - The title of error pages read `#404`, and the pages had no viewport for phones.

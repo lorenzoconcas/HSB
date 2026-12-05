@@ -10,7 +10,7 @@ description: Turn on HTTP/2, how the version is chosen, what it changes for your
 HTTP/2 lets a client send many requests at once over a single connection, with compressed headers. Your handlers do not change:
 `Request` and `Response` look the same whichever version the client speaks, and one server can serve both on the same port.
 
-HTTP/2 is **off by default** in 0.3. Switch it on in the configuration:
+HTTP/2 is **off by default**. Switch it on in the configuration:
 
 ```csharp
 var config = new Configuration { Port = 8080 };

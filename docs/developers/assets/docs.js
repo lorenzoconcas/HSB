@@ -8,6 +8,10 @@
     try { localStorage.theme = dark ? 'dark' : 'light'; } catch (e) {}
   });
 
+  // headings have the same ids in every language: switching keeps the place
+  var lang = document.getElementById('lang');
+  lang.addEventListener('click', function () { lang.href = lang.href.split('#')[0] + location.hash; });
+
   var menu = document.getElementById('menu'), sidebar = document.getElementById('sidebar');
   menu.addEventListener('click', function () {
     var open = sidebar.classList.toggle('open');

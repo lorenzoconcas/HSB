@@ -6,6 +6,8 @@
 <title>Troubleshooting · HSB developers</title>
 <meta name="description" content="Symptoms, causes and fixes for the problems people meet most often.">
 <link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/guides/troubleshooting.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/guides/troubleshooting.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/troubleshooting.html">
 <meta property="og:title" content="Troubleshooting · HSB developers">
 <meta property="og:description" content="Symptoms, causes and fixes for the problems people meet most often.">
 <meta property="og:type" content="article">
@@ -29,6 +31,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
     <a href="../../">Home</a>
     <a href="../api/index.html">API</a>
     <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../it/guides/troubleshooting.html" hreflang="it" lang="it" title="Italiano" aria-label="Italiano">IT</a>
     <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">◐</button>
   </nav>
 </header>
@@ -136,8 +139,8 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <td>A stopped <code>Server</code> cannot be restarted. Create a new instance</td>
 </tr>
 <tr>
-<td><strong>Authentication works in one test and not in another</strong></td>
-<td>The authentication registry is process-wide and shared by parallel tests</td>
+<td><strong><code>401</code> for a token that another server accepts</strong></td>
+<td>Each <code>Configuration</code> has its own identities. Register them on both, or share them: <code>second.Credentials = first.Credentials;</code> (<a href="authentication.html#things-to-know">Authentication</a>)</td>
 </tr>
 </tbody>
 </table>

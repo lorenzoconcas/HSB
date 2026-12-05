@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ricette · HSB per sviluppatori</title>
+<meta name="description" content="Piccole soluzioni collaudate a esigenze comuni: errori in JSON, IP del client dietro un proxy, avanzamento via WebSocket.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/it/recommendations/recipes.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/recommendations/recipes.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/recommendations/recipes.html">
+<meta property="og:title" content="Ricette · HSB per sviluppatori">
+<meta property="og:description" content="Piccole soluzioni collaudate a esigenze comuni: errori in JSON, IP del client dietro un proxy, avanzamento via WebSocket.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Mostra o nascondi il menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../../favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>sviluppatori</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nella guida  ( / )" autocomplete="off" aria-label="Cerca nella documentazione">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Principale">
+    <a href="../../../">Home</a>
+    <a href="../../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../../recommendations/recipes.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Cambia tema">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentazione">
+<nav>
+<p class="group">Per iniziare</p><ul><li><a href="../index.html">HSB per sviluppatori</a></li><li><a href="../quickstart.html">Avvio rapido</a></li><li><a href="../concepts.html">Come funziona HSB</a></li></ul>
+<p class="group">Guide</p><ul><li><a href="../guides/configuration.html">Configurazione</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Richieste</a></li><li><a href="../guides/responses.html">Risposte</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/websockets.html">WebSocket</a></li><li><a href="../guides/streaming.html">Risposte in streaming</a></li><li><a href="../guides/uploads.html">Upload</a></li><li><a href="../guides/static-files.html">File statici e compressione</a></li><li><a href="../guides/sessions.html">Sessioni</a></li><li><a href="../guides/authentication.html">Autenticazione e autorizzazione</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Sicurezza</a></li><li><a href="../guides/tls.html">TLS e HTTPS</a></li><li><a href="../guides/http2.html">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI e Swagger</a></li><li><a href="../guides/testing.html">Testare l&#39;applicazione</a></li><li><a href="../guides/hosting.html">Hosting e deploy</a></li><li><a href="../guides/performance.html">Prestazioni</a></li><li><a href="../guides/troubleshooting.html">Risoluzione dei problemi</a></li></ul>
+<p class="group">Riferimento</p><ul><li><a href="../reference/configuration.html">Opzioni di configurazione</a></li><li><a href="../reference/http-behavior.html">Comportamento HTTP</a></li><li><a href="../reference/upgrading.html">Versioni e aggiornamento</a></li><li><a href="../reference/compatibility.html">Compatibilit&#224;</a></li></ul>
+<p class="group">Raccomandazioni</p><ul><li><a href="../recommendations/production-checklist.html">Checklist di produzione</a></li><li><a href="../recommendations/recipes.html" aria-current="page">Ricette</a></li></ul>
+<p class="group">Riferimento API</p><ul><li><a href="../../api/index.html">Tutti i tipi (in inglese)</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Sviluppatori</a> › Raccomandazioni</p>
+<h1 id="recipes">Ricette</h1>
+<p>Ogni ricetta qui sotto è compilata ed esercitata dalla suite di test del repository.</p>
+<h2 id="one-json-error-format-for-every-failure">Un unico formato JSON per ogni errore</h2>
+<p>Un'eccezione non gestita diventa una pagina <code>500</code>. Un middleware può trasformarla in JSON con un id che scrivi anche nei log, senza far
+trapelare l'eccezione al client:</p>
+<pre data-lang="C#"><code><span class="tok-c">// one place that turns any unhandled exception into a JSON error, with an id to find it in the logs</span>
+config.<span class="tok-t">Use</span>(<span class="tok-k">async</span> (<span class="tok-t">RequestContext</span> ctx, <span class="tok-t">MiddlewareNext</span> next) =&gt;
+{
+    <span class="tok-k">try</span>
+    {
+        <span class="tok-k">await</span> next();
+    }
+    <span class="tok-k">catch</span> (<span class="tok-t">Exception</span> e)
+    {
+        <span class="tok-k">var</span> id = <span class="tok-t">Guid</span>.<span class="tok-t">NewGuid</span>().<span class="tok-t">ToString</span>(<span class="tok-s">&quot;N&quot;</span>)[..<span class="tok-n">8</span>];
+        log(<span class="tok-k">new</span> <span class="tok-t">InvalidOperationException</span>(<span class="tok-s">$&quot;error {id} on {ctx.Request.Path}&quot;</span>, e));
+        ctx.<span class="tok-t">Response</span>.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { error = <span class="tok-s">&quot;internal_error&quot;</span>, id }, <span class="tok-n">500</span>);
+    }
+});
+</code></pre>
+<p>Per gli errori previsti (non trovato, input non valido) restituisci tu lo stato con <code>res.Json(new { error = &quot;...&quot; }, 404)</code>, così i client vedono la stessa forma.</p>
+<h2 id="the-real-client-ip-behind-a-proxy">Il vero IP del client dietro un proxy</h2>
+<p>Il <code>ClientIp</code> di HSB è il proxy. Leggi <code>X-Forwarded-For</code> solo quando la richiesta arriva davvero da un proxy gestito da te, e conserva il
+risultato negli items della richiesta:</p>
+<pre data-lang="C#"><code><span class="tok-k">var</span> trustedProxies = <span class="tok-k">new</span> <span class="tok-t">HashSet</span>&lt;<span class="tok-k">string</span>&gt; { <span class="tok-s">&quot;127.0.0.1&quot;</span>, <span class="tok-s">&quot;::1&quot;</span>, <span class="tok-s">&quot;::ffff:127.0.0.1&quot;</span> };
+
+config.<span class="tok-t">Use</span>(<span class="tok-k">async</span> (<span class="tok-t">RequestContext</span> ctx, <span class="tok-t">MiddlewareNext</span> next) =&gt;
+{
+    <span class="tok-k">var</span> request = ctx.<span class="tok-t">Request</span>;
+    <span class="tok-k">var</span> clientIp = request.<span class="tok-t">ClientIp</span>;
+
+    <span class="tok-c">// X-Forwarded-For is only meaningful when it comes from a proxy you run</span>
+    <span class="tok-k">if</span> (trustedProxies.<span class="tok-t">Contains</span>(clientIp) &amp;&amp; request.<span class="tok-t">Headers</span>.<span class="tok-t">TryGetValue</span>(<span class="tok-s">&quot;X-Forwarded-For&quot;</span>, <span class="tok-k">out</span> <span class="tok-k">var</span> forwarded))
+    {
+        clientIp = forwarded.<span class="tok-t">Split</span>(<span class="tok-s">&#39;,&#39;</span>)[<span class="tok-n">0</span>].<span class="tok-t">Trim</span>();   <span class="tok-c">// the first entry is the original client</span>
+    }
+
+    request.<span class="tok-t">SetItem</span>(<span class="tok-s">&quot;client-ip&quot;</span>, clientIp);
+    <span class="tok-k">await</span> next();
+});
+
+config.<span class="tok-t">Get</span>(<span class="tok-s">&quot;/ip&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    req.<span class="tok-t">TryGetItem</span>&lt;<span class="tok-k">string</span>&gt;(<span class="tok-s">&quot;client-ip&quot;</span>, <span class="tok-k">out</span> <span class="tok-k">var</span> ip);
+    res.<span class="tok-t">Send</span>(ip ?? req.<span class="tok-t">ClientIp</span>);
+});
+</code></pre>
+<p>Nel tuo codice usa il valore preso da <code>Items</code>. Nota che il rate limiter e il filtro IP di HSB continuano a usare l'indirizzo TCP.</p>
+<h2 id="progress-and-notifications-over-websocket">Avanzamento e notifiche via WebSocket</h2>
+<p><code>config.WebSocket(...)</code> restituisce l'endpoint, e l'endpoint può fare broadcast da qualsiasi punto (un job in background, un timer, un'altra richiesta):</p>
+<pre data-lang="C#"><code><span class="tok-c">// every connected client receives what the job reports, from outside any connection</span>
+<span class="tok-k">var</span> feed = config.<span class="tok-t">WebSocket</span>(<span class="tok-s">&quot;/progress&quot;</span>, socket =&gt; socket.<span class="tok-t">OnOpen</span>(() =&gt; socket.<span class="tok-t">Send</span>(<span class="tok-s">&quot;subscribed&quot;</span>)));
+
+config.<span class="tok-t">Post</span>(<span class="tok-s">&quot;/jobs&quot;</span>, (<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res) =&gt;
+{
+    _ = <span class="tok-t">Task</span>.<span class="tok-t">Run</span>(<span class="tok-k">async</span> () =&gt;
+    {
+        <span class="tok-k">for</span> (<span class="tok-k">var</span> percent = <span class="tok-n">25</span>; percent &lt;= <span class="tok-n">100</span>; percent += <span class="tok-n">25</span>)
+        {
+            <span class="tok-k">await</span> <span class="tok-t">Task</span>.<span class="tok-t">Delay</span>(<span class="tok-n">50</span>);
+            <span class="tok-k">await</span> feed.<span class="tok-t">BroadcastAsync</span>(<span class="tok-s">$&quot;{{\&quot;progress\&quot;:{percent}}}&quot;</span>);
+        }
+    });
+
+    res.<span class="tok-t">Json</span>(<span class="tok-k">new</span> { started = <span class="tok-k">true</span> }, <span class="tok-n">202</span>);
+});
+</code></pre>
+<h2 id="protect-a-download">Proteggere un download</h2>
+<p>Metti <code>[RequireAuth]</code> su un metodo di controller e invia il file con <code>SendFile</code>: la gestione di <code>ETag</code>, <code>Range</code> e richieste condizionali dei
+<a href="../guides/static-files.html">file statici</a> vale anche per lui, quindi i download grandi si possono riprendere.</p>
+<pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/files&quot;</span>)]
+<span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">DownloadsController</span>
+{
+    <span class="tok-c">// the folder is an example: tests point it at a temporary directory</span>
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">string</span> <span class="tok-t">ReportsFolder</span> = <span class="tok-s">&quot;/var/reports&quot;</span>;
+
+    [<span class="tok-a">Get</span>(<span class="tok-s">&quot;/reports/:name&quot;</span>)]
+    [<span class="tok-a">RequireAuth</span>(<span class="tok-t">AuthType</span>.<span class="tok-t">Bearer</span>, <span class="tok-t">Roles</span> = [<span class="tok-s">&quot;finance&quot;</span>])]
+    <span class="tok-k">public</span> <span class="tok-k">void</span> <span class="tok-t">Report</span>(<span class="tok-t">Request</span> req, <span class="tok-t">Response</span> res)
+    {
+        <span class="tok-k">var</span> name = <span class="tok-t">Path</span>.<span class="tok-t">GetFileName</span>(req.<span class="tok-t">Parameters</span>[<span class="tok-s">&quot;name&quot;</span>]);        <span class="tok-c">// never use the raw value as a path</span>
+        <span class="tok-k">var</span> path = <span class="tok-t">Path</span>.<span class="tok-t">Combine</span>(<span class="tok-t">ReportsFolder</span>, name);
+        <span class="tok-k">if</span> (!<span class="tok-t">File</span>.<span class="tok-t">Exists</span>(path)) { res.<span class="tok-t">SendCode</span>(<span class="tok-t">HttpCodes</span>.<span class="tok-t">NOT_FOUND</span>); <span class="tok-k">return</span>; }
+
+        res.<span class="tok-t">SendFile</span>(path);                                          <span class="tok-c">// ETag, Range and 304 come for free</span>
+    }
+}
+</code></pre>
+<h2 id="checklist-for-new-code">Checklist per il codice nuovo</h2>
+<ul>
+<li>Ogni ramo dell'handler invia esattamente una risposta?</li>
+<li>Ogni valore preso dalla richiesta è validato prima di finire in un percorso, in una query, in una pagina HTML o in un header?</li>
+<li>La route è protetta, e richiede un ruolo?</li>
+<li>Qual è il body più grande che accetta, e quel limite è configurato?</li>
+</ul>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers-it/recommendations/recipes.md" rel="noopener">Modifica questa pagina su GitHub</a></p>
+<nav class="pager" aria-label="Pagina precedente e successiva"><a class="prev" href="../recommendations/production-checklist.html"><small>Precedente</small>Checklist di produzione</a><span></span></nav>
+</article>
+</main>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#one-json-error-format-for-every-failure">Un unico formato JSON per ogni errore</a></li><li class="l2"><a href="#the-real-client-ip-behind-a-proxy">Il vero IP del client dietro un proxy</a></li><li class="l2"><a href="#progress-and-notifications-over-websocket">Avanzamento e notifiche via WebSocket</a></li><li class="l2"><a href="#protect-a-download">Proteggere un download</a></li><li class="l2"><a href="#checklist-for-new-code">Checklist per il codice nuovo</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

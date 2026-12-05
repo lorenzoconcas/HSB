@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP/2 · HSB per sviluppatori</title>
+<meta name="description" content="Attivare HTTP/2, come viene scelta la versione, cosa cambia per i tuoi handler e i suoi limiti.">
+<link rel="canonical" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/http2.html">
+<link rel="alternate" hreflang="it" href="https://lorenzoconcas.github.io/HSB/developers/it/guides/http2.html">
+<link rel="alternate" hreflang="en" href="https://lorenzoconcas.github.io/HSB/developers/guides/http2.html">
+<meta property="og:title" content="HTTP/2 · HSB per sviluppatori">
+<meta property="og:description" content="Attivare HTTP/2, come viene scelta la versione, cosa cambia per i tuoi handler e i suoi limiti.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.theme;if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}
+document.documentElement.classList.add('pref-'+(function(){try{return localStorage.style==='controller'?'controller':'minimal'}catch(e){return 'minimal'} })())</script>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn menu" id="menu" type="button" aria-label="Mostra o nascondi il menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html"><img src="../../../favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>sviluppatori</em></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nella guida  ( / )" autocomplete="off" aria-label="Cerca nella documentazione">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links" aria-label="Principale">
+    <a href="../../../">Home</a>
+    <a href="../../api/index.html">API</a>
+    <a href="https://github.com/lorenzoconcas/HSB" rel="noopener">GitHub</a>
+    <a class="lang" id="lang" href="../../guides/http2.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Cambia tema">◐</button>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Documentazione">
+<nav>
+<p class="group">Per iniziare</p><ul><li><a href="../index.html">HSB per sviluppatori</a></li><li><a href="../quickstart.html">Avvio rapido</a></li><li><a href="../concepts.html">Come funziona HSB</a></li></ul>
+<p class="group">Guide</p><ul><li><a href="../guides/configuration.html">Configurazione</a></li><li><a href="../guides/routing.html">Routing</a></li><li><a href="../guides/requests.html">Richieste</a></li><li><a href="../guides/responses.html">Risposte</a></li><li><a href="../guides/middleware.html">Middleware</a></li><li><a href="../guides/websockets.html">WebSocket</a></li><li><a href="../guides/streaming.html">Risposte in streaming</a></li><li><a href="../guides/uploads.html">Upload</a></li><li><a href="../guides/static-files.html">File statici e compressione</a></li><li><a href="../guides/sessions.html">Sessioni</a></li><li><a href="../guides/authentication.html">Autenticazione e autorizzazione</a></li><li><a href="../guides/cors.html">CORS</a></li><li><a href="../guides/security.html">Sicurezza</a></li><li><a href="../guides/tls.html">TLS e HTTPS</a></li><li><a href="../guides/http2.html" aria-current="page">HTTP/2</a></li><li><a href="../guides/http3.html">HTTP/3</a></li><li><a href="../guides/openapi.html">OpenAPI e Swagger</a></li><li><a href="../guides/testing.html">Testare l&#39;applicazione</a></li><li><a href="../guides/hosting.html">Hosting e deploy</a></li><li><a href="../guides/performance.html">Prestazioni</a></li><li><a href="../guides/troubleshooting.html">Risoluzione dei problemi</a></li></ul>
+<p class="group">Riferimento</p><ul><li><a href="../reference/configuration.html">Opzioni di configurazione</a></li><li><a href="../reference/http-behavior.html">Comportamento HTTP</a></li><li><a href="../reference/upgrading.html">Versioni e aggiornamento</a></li><li><a href="../reference/compatibility.html">Compatibilit&#224;</a></li></ul>
+<p class="group">Raccomandazioni</p><ul><li><a href="../recommendations/production-checklist.html">Checklist di produzione</a></li><li><a href="../recommendations/recipes.html">Ricette</a></li></ul>
+<p class="group">Riferimento API</p><ul><li><a href="../../api/index.html">Tutti i tipi (in inglese)</a></li></ul>
+</nav>
+</aside>
+<main>
+<article>
+<p class="crumbs"><a href="../index.html">Sviluppatori</a> › Guide</p>
+<h1 id="http2">HTTP/2</h1>
+<p>HTTP/2 permette a un client di inviare molte richieste insieme su una sola connessione, con header compressi. I tuoi handler non cambiano:
+<code>Request</code> e <code>Response</code> hanno lo stesso aspetto qualunque versione parli il client, e un server può servire entrambe sulla stessa porta.</p>
+<p>HTTP/2 è <strong>disattivato di default</strong>. Si attiva nella configurazione:</p>
+<pre data-lang="C#"><code><span class="tok-k">var</span> config = <span class="tok-k">new</span> <span class="tok-t">Configuration</span> { <span class="tok-t">Port</span> = <span class="tok-n">8080</span> };
+config.<span class="tok-t">Http</span>.<span class="tok-t">Versions</span> = <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http11</span> | <span class="tok-t">HttpVersions</span>.<span class="tok-t">Http2</span>;
+config.<span class="tok-t">Ssl</span> = <span class="tok-k">new</span> <span class="tok-t">SslConfiguration</span>(<span class="tok-s">&quot;cert.p12&quot;</span>, <span class="tok-s">&quot;password&quot;</span>);   <span class="tok-c">// i browser usano HTTP/2 solo su TLS</span>
+</code></pre>
+<h2 id="how-the-version-is-chosen">Come viene scelta la versione</h2>
+<ul>
+<li><strong>Su TLS</strong> client e server si accordano con ALPN, durante l'handshake TLS. Un client che non parla HTTP/2 riceve semplicemente HTTP/1.1
+dalla stessa porta.</li>
+<li><strong>Senza TLS</strong> i browser non usano mai HTTP/2. HSB può comunque accettarlo da strumenti e proxy che aprono la connessione con il preambolo
+HTTP/2 («prior knowledge», detto anche h2c) se imposti <code>config.Http.AllowCleartextHttp2 = true</code>. Lascialo spento se non ti serve:
+un client di una rete non fidata non ne ricava nulla.</li>
+<li><code>HttpVersions.Http11</code> non si può togliere; è il ripiego che ogni client comprende.</li>
+</ul>
+<h2 id="what-changes-for-your-code">Cosa cambia per il tuo codice</h2>
+<p>Nulla nell'API, ma è utile sapere alcune cose:</p>
+<ul>
+<li><strong>Il body della richiesta viene bufferizzato per intero prima che parta il tuo handler</strong> (fino a <code>Http.MaxBodySizeBytes</code>, in totale per la
+connessione). I body oltre il limite ricevono <code>413</code>. Per leggere un body mentre sta ancora arrivando, marca la route
+<a href="uploads.html#streaming-the-body"><code>[StreamBody]</code></a>.</li>
+<li><strong>I nomi degli header sono minuscoli</strong> e quelli vietati da HTTP/2 (<code>Connection</code>, <code>Keep-Alive</code>, <code>Transfer-Encoding</code>, <code>Upgrade</code>) non vengono
+inviati; HSB li toglie per te. Il tuo codice può continuare a impostare <code>Content-Type</code>, cookie, header CORS e così via.</li>
+<li><strong>Risposte in streaming, Server-Sent Events, compressione, range e file statici</strong> funzionano come su HTTP/1.1.</li>
+<li>Le connessioni <strong>WebSocket</strong> usano ancora HTTP/1.1 (il browser apre una connessione separata).</li>
+<li>Una richiesta può essere <strong>annullata dal client</strong> in qualsiasi momento. Scrivere su una risposta annullata lancia <code>IOException</code>, che termina il tuo handler.</li>
+<li><code>CONNECT</code>, server push e priorità HTTP/2 non sono supportati. Vedi anche <a href="http3.html">HTTP/3</a>.</li>
+</ul>
+<h2 id="limits-and-protection">Limiti e protezioni</h2>
+<p>Ogni impostazione è in <code>config.Http.Http2</code> e nelle <a href="../reference/configuration.html">opzioni di configurazione</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Impostazione</th>
+<th>Default</th>
+<th>Perché</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MaxConcurrentStreams</code></td>
+<td>100</td>
+<td>Richieste che un client può avere in corso; quelle in più sono rifiutate con <code>REFUSED_STREAM</code></td>
+</tr>
+<tr>
+<td><code>InitialStreamWindowSizeBytes</code> / <code>ConnectionWindowSizeBytes</code></td>
+<td>1 MiB / 4 MiB</td>
+<td>Flow control: quanto un client può inviare prima che HSB confermi</td>
+</tr>
+<tr>
+<td><code>MaxFrameSizeBytes</code></td>
+<td>16384</td>
+<td>Frame più grande accettato</td>
+</tr>
+<tr>
+<td><code>MaxHeaderBlockBytes</code></td>
+<td>128 KiB</td>
+<td>Interrompe un blocco di header che non finisce mai (CONTINUATION flood)</td>
+</tr>
+<tr>
+<td><code>MaxStreamResetsPer10Seconds</code></td>
+<td>1000</td>
+<td>Ferma l'attacco Rapid Reset (apri uno stream, annullalo, ripeti)</td>
+</tr>
+<tr>
+<td><code>MaxControlFramesPer10Seconds</code></td>
+<td>10000</td>
+<td>Ferma i flood di PING, SETTINGS, PRIORITY, WINDOW_UPDATE e frame DATA vuoti</td>
+</tr>
+</tbody>
+</table>
+<p>Una connessione che supera un limite anti-abuso viene chiusa con <code>GOAWAY ENHANCE_YOUR_CALM</code>. Gli stream annullati dal client continuano a contare
+per <code>MaxConcurrentStreams</code> finché il loro handler non è davvero terminato, quindi annullare non regala al client altro lavoro.
+Header di richiesta, limiti di dimensione (<code>MaxHeaders</code>, <code>MaxHeaderSizeBytes</code>) e rate limiter delle <a href="security.html">opzioni di sicurezza</a> si
+applicano alle richieste HTTP/2 esattamente come a quelle HTTP/1.1.</p>
+<h2 id="testing-it">Provarlo</h2>
+<p><code>curl --http2-prior-knowledge http://localhost:8080/</code> parla con un server con <code>AllowCleartextHttp2</code>, e <code>curl --http2 -k https://localhost:8443/</code>
+lo negozia su TLS. In .NET imposta sulla richiesta <code>Version = HttpVersion.Version20</code> e <code>VersionPolicy = HttpVersionPolicy.RequestVersionExact</code>.</p>
+
+<p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers-it/guides/http2.md" rel="noopener">Modifica questa pagina su GitHub</a></p>
+<nav class="pager" aria-label="Pagina precedente e successiva"><a class="prev" href="../guides/tls.html"><small>Precedente</small>TLS e HTTPS</a><a class="next" href="../guides/http3.html"><small>Successiva</small>HTTP/3</a></nav>
+</article>
+</main>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#how-the-version-is-chosen">Come viene scelta la versione</a></li><li class="l2"><a href="#what-changes-for-your-code">Cosa cambia per il tuo codice</a></li><li class="l2"><a href="#limits-and-protection">Limiti e protezioni</a></li><li class="l2"><a href="#testing-it">Provarlo</a></li></ul></aside>
+</div>
+<footer>
+  <span>HSB 0.5.3 · GPL-3.0</span>
+  <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
+</footer>
+<script src="../assets/docs.js" data-root="../" defer></script>
+</body>
+</html>

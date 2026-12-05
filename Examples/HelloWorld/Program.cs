@@ -18,4 +18,4 @@ c.Get("/", (Request req, Response res) =>
 });
 
 
-new Server(c).Start(true);
+new Server(c).Start();

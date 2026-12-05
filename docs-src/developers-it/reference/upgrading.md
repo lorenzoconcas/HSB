@@ -10,6 +10,11 @@ description: Cosa è cambiato tra le release, e cosa controllare quando aggiorni
 La storia completa è nelle [novità](https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md) (l'[originale in
 inglese](https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md) sta accanto). HSB è pre-1.0: leggi le «Breaking changes» di ogni versione che attraversi.
 
+## Passare dalla 0.5.4 {#coming-from-0-5-4}
+
+`Start` e `StartAsync` non hanno più il parametro `openInBrowser`, che non funzionava: si scrive `Start()`. Per aprire
+una pagina dal programma, passare l'indirizzo a `Process.Start` (con `UseShellExecute`) dopo `StartAsync()`.
+
 ## Da 0.4 {#coming-from-0.4}
 
 | Area | Cosa è cambiato |

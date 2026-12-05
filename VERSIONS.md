@@ -1,17 +1,25 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
-## Unreleased
+## 0.5.5
+Correct HTTP dates, a documented example for every feature including the new FileDrop, and a refreshed BackofficeDemo.
 
-### Changed
-- `BackofficeDemo`: frontend dependencies updated (two security advisories closed, Tailwind CSS 4) and redesigned like the HSB site, with a light and a dark theme. Fixed: order statuses were sent as numbers, which broke the dashboard; the CSV export did not send the token; moving between pages multiplied the live notifications.
+### Breaking changes
+- `Server.Start` and `Server.StartAsync` no longer take `openInBrowser`. It did not work: the address it handed to the system was malformed.
+
+### Migration notes
+- Replace `Start(true)` with `Start()` (and `StartAsync(true)` with `StartAsync()`). To open a page from your program, call `Process.Start(new ProcessStartInfo("http://localhost:8080/") { UseShellExecute = true })` after `StartAsync()`.
 
 ### Fixed
 - The `Date` and default `Last-Modified` headers carried the local time of the machine labelled `GMT`; they are now UTC.
 - Examples: `FormHandling` no longer puts the submitted text into the page without encoding it, and `AjaxRequest` serves only its `wwwroot` folder instead of the current one, source code included.
+- `BackofficeDemo`: order statuses were sent as numbers, which broke the dashboard; the CSV export did not send the token; moving between pages multiplied the live notifications.
 
 ### Added
 - The `FileDrop` example (session login, roles, streaming uploads, live updates over WebSocket) and a README for every example, with an index in `Examples/`.
+
+### Changed
+- `BackofficeDemo`: frontend dependencies updated (two security advisories closed, Tailwind CSS 4) and redesigned like the HSB site, with a light and a dark theme.
 
 ## 0.5.4
 A security fix for WebSocket authentication, session renewal for logins, and the developer guide in Italian.

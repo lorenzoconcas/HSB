@@ -11,6 +11,11 @@ The complete history is in the [changelog](https://github.com/lorenzoconcas/HSB/
 [Italian translation](https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md) is kept next to it). HSB is pre-1.0: read the
 "Breaking changes" of each version you cross.
 
+## Coming from 0.5.4 {#coming-from-0-5-4}
+
+`Start` and `StartAsync` no longer take `openInBrowser`, which did not work: write `Start()`. To open a page from your
+program, hand its address to `Process.Start` (with `UseShellExecute`) after `StartAsync()`.
+
 ## Coming from 0.4
 
 | Area | What changed |

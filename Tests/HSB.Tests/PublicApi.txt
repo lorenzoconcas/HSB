@@ -608,10 +608,10 @@ class HSB.Server : System.IDisposable
     System.Boolean IsRunning { get; }
     System.Int32 Http3Port { get; }
     System.Int32 OpenConnections { get; }
-    System.Threading.Tasks.Task StartAsync(System.Boolean openInBrowser = optional)
+    System.Threading.Tasks.Task StartAsync()
     System.Threading.Tasks.Task StopAsync(System.Nullable<System.TimeSpan> drainTimeout = optional)
     System.Void Dispose()
-    System.Void Start(System.Boolean openInBrowser = optional)
+    System.Void Start()
     System.Void Stop(System.Nullable<System.TimeSpan> drainTimeout = optional)
     new(HSB.Configuration config = optional)
 class HSB.Session

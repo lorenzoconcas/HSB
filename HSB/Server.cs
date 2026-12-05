@@ -268,9 +268,9 @@ public partial class Server : IDisposable
     /// Starts the server and blocks until <see cref="Stop"/> (or <see cref="Dispose"/>) is called from another thread.
     /// Start-up errors, such as a port that is already in use, are thrown.
     /// </summary>
-    public void Start(bool openInBrowser = false)
+    public void Start()
     {
-        StartListening(openInBrowser);
+        StartListening();
         _stopped.Task.GetAwaiter().GetResult();
     }
 
@@ -278,11 +278,11 @@ public partial class Server : IDisposable
     /// Starts the server in the background: the returned task completes once the sockets are listening, and
     /// failures (port in use, ...) are thrown. Use <see cref="StopAsync"/> to shut it down.
     /// </summary>
-    public Task StartAsync(bool openInBrowser = false)
+    public Task StartAsync()
     {
         try
         {
-            StartListening(openInBrowser);
+            StartListening();
             return Task.CompletedTask;
         }
         catch (Exception e)
@@ -291,7 +291,7 @@ public partial class Server : IDisposable
         }
     }
 
-    private void StartListening(bool openInBrowser)
+    private void StartListening()
     {
         if (_localEndPoint == null)
         {
@@ -322,9 +322,6 @@ public partial class Server : IDisposable
                     _sslListener.Listen(ListenBacklog);
                 }
             }
-
-            OpenInBrowserIfSet(openInBrowser, sslConf.IsEnabled(),
-                sslConf.PortMode == SslPortMode.DualPort ? _sslLocalEndPoint! : _localEndPoint);
 
             //this makes the second port listen to SSL requests
             if ((sslConf.IsEnabled() || sslConf.IsDebugModeEnabled()) && sslConf.PortMode == SslPortMode.DualPort)
@@ -444,17 +441,6 @@ public partial class Server : IDisposable
                 // ignored
             }
         }
-    }
-
-    private static void OpenInBrowserIfSet(bool openInBrowser, bool ssl, IPEndPoint endpoint)
-    {
-        if (!openInBrowser) return;
-        var psi = new ProcessStartInfo
-        {
-            FileName = $"http{(ssl ? "s" : "")}:{endpoint}",
-            UseShellExecute = true
-        };
-        System.Diagnostics.Process.Start(psi);
     }
 
     private readonly object _webSocketAdmissionLock = new();

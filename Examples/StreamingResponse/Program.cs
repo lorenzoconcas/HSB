@@ -198,4 +198,4 @@ c.Post("/streaming_service", async (Request req, Response res) =>
 });
 
 
-new Server(c).Start(true);
+new Server(c).Start();

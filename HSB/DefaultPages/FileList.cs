@@ -81,7 +81,7 @@ internal class FileList(Request req, Response res, Configuration configuration)
         var title = $"Directory listing for {WebUtility.HtmlEncode(url)}";
         var builder = new PageBuilder(title);
         builder.AddCard(title, $"<div class=\"scrollable-list\">{rows}</div>", PageBuilder.GetFooterString(configuration));
-        return builder.Render();
+        return builder.Render(PageBuilder.GetFaviconLink(configuration));
     }
 
     private static void Row(StringBuilder rows, string href, string name) =>

@@ -4,6 +4,14 @@
 
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
+## Non rilasciato
+
+### Cambiato
+- Nuovo logo e nuove pagine integrate: la home rimanda alla documentazione, e le pagine di errore e l'elenco dei file ne condividono lo stile. Portano un'icona incorporata, salvo che sia impostato `CustomServerName`. La libreria pesa circa 240 KB in meno.
+
+### Corretto
+- Il titolo delle pagine di errore era `#404`, e mancava il viewport per i telefoni.
+
 ## 0.5.3
 Correzioni per le pagine statiche: il charset che dichiarano e i metodi che accettano.
 

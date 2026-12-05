@@ -37,9 +37,7 @@ internal class PageBuilder(string title)
                      </div>
 
                      <div class="content">
-                         <div id="routePath" class="route-box">
-                             {content}
-                         </div>
+                         {content}
                      </div>
 
                      <div class="footer">
@@ -68,6 +66,40 @@ internal class PageBuilder(string title)
                 """;
     }
 
+    /// <summary>
+    /// The icon of the built-in pages, inline so that they need no file. A server with its own name shows no HSB icon, and
+    /// the browser keeps asking the application for its <c>favicon.ico</c>.
+    /// </summary>
+    public static string GetFaviconLink(Configuration c)
+    {
+        if (c.CustomServerName != null)
+        {
+            return "";
+        }
+
+        var svg = ResourceUtils.LoadResource<string>("favicon.svg", "HSB.Resources") ?? "";
+        return $"<link rel=\"icon\" type=\"image/svg+xml\" href=\"data:image/svg+xml,{Uri.EscapeDataString(svg.Trim())}\">";
+    }
+
+    /// <summary>The card of an error page: the status, what it means, an optional detail (already encoded) and a way home.</summary>
+    public void AddErrorCard(int code, string reason, string message, string footer)
+    {
+        var detail = message.Length == 0 ? "" : $"<div class=\"route-box\">{message}</div>";
+        body += $"""
+                 <main class="card error-card">
+                     <div class="header">
+                         <div class="code">{code}</div>
+                         <h1 class="title">{reason}</h1>
+                     </div>
+                     <div class="content">
+                         {detail}
+                         <a class="btn btn-primary" href="/">Home</a>
+                     </div>
+                     <div class="footer">{footer}</div>
+                 </main>
+                 """;
+    }
+
     public static string GetFooterString(Configuration c)
     {
         // The exact version is only shown when debugging: it tells an attacker which known issues apply.
@@ -75,17 +107,20 @@ internal class PageBuilder(string title)
             ? $" v{Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "1.0.0"}"
             : "";
         return c.CustomServerName ??
-               $"HSB{version} &bull; Copyright &copy 2021-{DateTime.Now.Year} HSB Team";
+               $"HSB{version} &bull; Copyright &copy 2021-{DateTime.Now.Year} Lorenzo Concas";
     }
 
-    public string Render()
+    public string Render(string head = "")
     {
         return $"""
                 <!DOCTYPE html>
                 <html lang="en">
 
                 <head>
-                    <title>#{Title}</title>
+                    <meta charset="utf-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1">
+                    <title>{Title}</title>
+                    {head}
                     <style>
                         {style}
                     </style>

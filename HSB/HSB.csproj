@@ -41,12 +41,11 @@
 		<None Remove="TLS\Certificates\key.pem" />
 		<None Remove="TLS\Certificates\cert.pem" />
 		<None Remove="Components\" />
-		<None Remove="DefaultPages\logo_b64" />
 	</ItemGroup>
 	<ItemGroup>
 		<EmbeddedResource Include="DefaultPages\html\index.html" />
 		<EmbeddedResource Include="Resources\common.css" />
-		<EmbeddedResource Include="Resources\logo_b64" />
+		<EmbeddedResource Include="Resources\favicon.svg" />
 		<None Remove="Utils\HtmlUtils\common.css" />
 	</ItemGroup>
 	<ItemGroup>

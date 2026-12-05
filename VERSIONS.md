@@ -1,6 +1,14 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
+## Unreleased
+
+### Changed
+- New logo, and new built-in pages: the home page links the documentation, and error pages and the file list share its style. They carry an inline icon, unless `CustomServerName` is set. The library is about 240 KB smaller.
+
+### Fixed
+- The title of error pages read `#404`, and the pages had no viewport for phones.
+
 ## 0.5.3
 Fixes for static pages: the charset they declare, and the methods they accept.
 

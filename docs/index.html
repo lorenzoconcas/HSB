@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://lorenzoconcas.github.io/HSB/icon.png">
   <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://lorenzoconcas.github.io/HSB/">
-  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -72,7 +72,7 @@
     .hero .wrap { position: relative; max-width: 860px; }
     .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: .78rem; font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .05); }
     .pill i { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
-    .hero img.logo { width: 96px; height: 96px; border-radius: 24px; margin: 26px 0 8px; box-shadow: 0 16px 44px color-mix(in srgb, var(--accent) 40%, transparent); }
+    .hero img.logo { width: 128px; height: 128px; margin: 20px 0 4px; filter: drop-shadow(0 0 28px color-mix(in srgb, var(--accent) 55%, transparent)); }
     .hero h1 { font-size: clamp(2.2rem, 6vw, 3.9rem); font-weight: 800; margin: 12px 0 18px; }
     .grad { background: linear-gradient(90deg, #7c3aed, #4f46e5 60%, #0ea5e9); -webkit-background-clip: text; background-clip: text; color: transparent; }
     html.dark .grad { background-image: linear-gradient(90deg, #c4b5fd, #a5b4fc 60%, #7dd3fc); }
@@ -141,7 +141,7 @@
 <body>
   <header class="nav">
     <div class="wrap">
-      <a class="brand" href="#top"><img src="icon.png" alt="" width="34" height="34">HSB</a>
+      <a class="brand" href="#top"><img src="favicon.svg" alt="" width="34" height="34">HSB</a>
       <nav class="links" aria-label="Main">
         <a class="hide-s" href="#features">Features</a>
         <a class="hide-s" href="#quickstart">Quick start</a>
@@ -160,7 +160,7 @@
     <div class="hero">
       <div class="wrap">
         <span class="pill"><i></i>v0.5.3 · .NET 10 · 1.0 candidate</span>
-        <div><img class="logo" src="icon.png" alt="HSB logo" width="96" height="96"></div>
+        <div><img class="logo" src="logo.svg" alt="HSB logo" width="128" height="128"></div>
         <h1>A small, explicit <span class="grad">HTTP &amp; WebSocket</span> server for C#</h1>
         <p class="lead">HSB (Http Server Boxed) is a lightweight framework for APIs, real-time WebSocket, streaming and embedded servers. It doesn't hide the HTTP lifecycle: you stay close to the protocol.</p>
         <div class="cta">

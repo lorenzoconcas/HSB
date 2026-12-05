@@ -28,7 +28,7 @@ internal static class Template
 <meta property="og:title" content="{{E(page.Title)}} · HSB developers">
 <meta property="og:description" content="{{E(description)}}">
 <meta property="og:type" content="article">
-<link rel="icon" type="image/png" href="{{siteRoot}}icon.png">
+<link rel="icon" type="image/svg+xml" href="{{siteRoot}}favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -39,7 +39,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <body>
 <header class="top">
   <button class="icon-btn menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-  <a class="brand" href="{{root}}index.html"><img src="{{siteRoot}}icon.png" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
+  <a class="brand" href="{{root}}index.html"><img src="{{siteRoot}}favicon.svg" alt="" width="28" height="28"><span>HSB</span><em>developers</em></a>
   <div class="search">
     <input id="q" type="search" placeholder="Search the docs  ( / )" autocomplete="off" aria-label="Search the documentation">
     <div id="results" class="results" hidden></div>
@@ -61,7 +61,8 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 
 """);
 
-        if (!page.Html.TrimStart().StartsWith("<h1", StringComparison.Ordinal))
+        // a page may place its own heading further down, inside a block of its own
+        if (!page.Html.Contains("<h1", StringComparison.Ordinal))
         {
             sb.Append($"<h1>{E(page.Title)}</h1>\n");
         }
@@ -153,7 +154,7 @@ code,pre,kbd{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 .top{position:fixed;inset:0 0 auto;height:60px;z-index:30;display:flex;align-items:center;gap:14px;padding:0 18px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--text);font:800 1.1rem "Plus Jakarta Sans",sans-serif;white-space:nowrap}
-.brand img{border-radius:7px}.brand em{font:500 .85rem Inter,sans-serif;color:var(--muted);font-style:normal;padding-left:8px;border-left:1px solid var(--border)}
+.brand em{font:500 .85rem Inter,sans-serif;color:var(--muted);font-style:normal;padding-left:8px;border-left:1px solid var(--border)}
 .search{position:relative;flex:1;max-width:460px;margin-left:12px}
 .search input{width:100%;height:38px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);padding:0 12px;font:inherit;font-size:.92rem}
 .results{position:absolute;top:44px;left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 18px 40px #0003;max-height:70vh;overflow:auto}

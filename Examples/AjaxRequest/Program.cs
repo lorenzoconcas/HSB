@@ -5,7 +5,8 @@ Configuration c = new()
 {
     Port = 8080,
     Address = "",
-    StaticFolderPath = "./"
+    //only the files of this folder are public; it is found next to the program, wherever it is started from
+    StaticFolderPath = Path.Combine(AppContext.BaseDirectory, "wwwroot")
 };
 
 var ajaxHandler = (Request req, Response res) =>

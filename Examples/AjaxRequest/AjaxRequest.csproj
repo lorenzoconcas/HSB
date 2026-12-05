@@ -7,14 +7,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <None Remove="index.html" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\..\HSB\HSB.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="index.html">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
+    <None Update="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

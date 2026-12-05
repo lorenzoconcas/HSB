@@ -6,6 +6,10 @@ This file documents the evolution of the HSB framework. Recent versions are desc
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
 ## Non rilasciato
 
+### Corretto
+- Le intestazioni `Date` e `Last-Modified` predefinita riportavano l'ora locale della macchina dichiarandola `GMT`; ora sono in UTC.
+- Esempi: `FormHandling` non inserisce più nella pagina il testo inviato senza codificarlo, e `AjaxRequest` serve solo la propria cartella `wwwroot` invece di quella corrente, sorgenti compresi.
+
 ### Aggiunto
 - L'esempio `FileDrop` (login con sessione, ruoli, upload in streaming, aggiornamenti in tempo reale via WebSocket) e un README per ogni esempio, con un indice in `Examples/`.
 

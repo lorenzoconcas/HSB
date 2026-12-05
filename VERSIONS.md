@@ -3,6 +3,10 @@ This file documents the evolution of the HSB framework. Recent versions are desc
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
 ## Unreleased
 
+### Fixed
+- The `Date` and default `Last-Modified` headers carried the local time of the machine labelled `GMT`; they are now UTC.
+- Examples: `FormHandling` no longer puts the submitted text into the page without encoding it, and `AjaxRequest` serves only its `wwwroot` folder instead of the current one, source code included.
+
 ### Added
 - The `FileDrop` example (session login, roles, streaming uploads, live updates over WebSocket) and a README for every example, with an index in `Examples/`.
 

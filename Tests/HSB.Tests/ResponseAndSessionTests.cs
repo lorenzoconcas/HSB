@@ -39,6 +39,27 @@ public sealed class HeaderInjectionTests
     }
 }
 
+public sealed class HttpDateTests
+{
+    private static readonly TestServer Server = TestServer.Start(config =>
+        config.Get("/now", (Request req, Response res) => res.Send("ok")));
+
+    [Theory]
+    [InlineData("Date")]
+    [InlineData("Last-Modified")]
+    public async Task DatesOfAResponse_AreInUtc(string header)
+    {
+        var response = await Server.SendRawAsync("GET /now HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n");
+        var value = Regex.Match(response, $"\r\n{header}: ([^\r]*)\r\n").Groups[1].Value;
+
+        // "R" is the HTTP date format; it says GMT, so the time has to be GMT whatever the zone of the machine
+        var date = DateTime.ParseExact(value, "R", CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+
+        Assert.InRange(date, DateTime.UtcNow.AddMinutes(-1), DateTime.UtcNow.AddMinutes(1));
+    }
+}
+
 public sealed class SessionTests
 {
     private static Session Live() => new(DateTimeOffset.UtcNow.AddHours(1));

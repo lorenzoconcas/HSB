@@ -51,8 +51,6 @@ public partial class Response
         Dictionary<string, string>? customHeaders = null)
     {
         headersWritten = true;
-        CultureInfo ci = new("en-US");
-
         var globalHeadersSnapshot = config.CustomGlobalHeaders.ToArray();
         var globalCookiesSnapshot = config.CustomGlobalCookies.ToArray();
         KeyValuePair<string, string>[] responseHeadersSnapshot;
@@ -93,7 +91,7 @@ public partial class Response
         var hasTransferEncodingHeader = mergedHeaders.ContainsKey("Transfer-Encoding");
         var hasContentTypeHeader = mergedHeaders.ContainsKey("Content-Type");
 
-        var currentTime = DateTime.Now.ToString("ddd, dd MMM yyy HH:mm:ss ", ci) + "GMT";
+        var currentTime = FormatHttpDate(DateTime.UtcNow);
 
         var headers = $"{HttpUtils.ProtocolAsString(request.Protocol)} {responseCode} {HttpUtils.StatusCodeAsString(responseCode)}{NewLine}";
         headers += "Date: " + currentTime + NewLine;

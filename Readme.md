@@ -55,9 +55,10 @@ The core project is `HSB/HSB.csproj` and currently targets `net10.0`.
 
 To get started quickly you can use:
 
+* [`Examples/`](Examples/README.md): small programs, one feature each, and two complete applications
 * `Examples/HelloWorld`
 * `Examples/ControllerExample`
-* `Examples/StreamingResponse`
+* `Examples/FileDrop`: session login, roles, streaming uploads and WebSocket updates
 * `Experiments/StressTest`
 * `Runner` to test many features together
 

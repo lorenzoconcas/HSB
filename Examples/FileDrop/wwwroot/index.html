@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>FileDrop</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <strong class="brand">FileDrop</strong>
+    <div id="account" hidden>
+      <span id="live" class="dot" title="Live updates off"></span>
+      <span id="who"></span>
+      <span id="role" class="badge"></span>
+      <button id="logout" type="button" class="ghost">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="auth" class="card narrow" hidden>
+      <h1 id="auth-title">Log in</h1>
+      <form id="auth-form">
+        <label>User name
+          <input name="username" autocomplete="username" required maxlength="40">
+        </label>
+        <label>Password
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p id="auth-error" class="error" role="alert" hidden></p>
+        <button id="auth-submit">Log in</button>
+      </form>
+      <p class="muted"><span id="auth-question">No account yet?</span>
+        <button id="auth-switch" type="button" class="link">Register</button></p>
+    </section>
+
+    <section id="drive" hidden>
+      <div id="dropzone" class="card dropzone" hidden>
+        <p><b>Drop your files here</b></p>
+        <p class="muted">or</p>
+        <label class="button">Choose files<input id="picker" type="file" multiple class="visually-hidden"></label>
+      </div>
+      <p id="readonly" class="muted" hidden>Your role allows you to see and download the files.</p>
+
+      <ul id="uploads" class="list" aria-live="polite"></ul>
+
+      <div class="toolbar">
+        <h2>Files <span id="count" class="muted"></span></h2>
+        <input id="filter" type="search" placeholder="Search by name" aria-label="Search by name">
+        <button id="reload" type="button" class="ghost">Refresh</button>
+      </div>
+      <p id="drive-error" class="error" role="alert" hidden></p>
+      <ul id="files" class="list"></ul>
+      <p id="empty" class="muted empty" hidden></p>
+    </section>
+  </main>
+
+  <div id="toast" role="status" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

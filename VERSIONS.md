@@ -1,6 +1,25 @@
 # HSB Versions
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
+## 1.0.0-beta.2
+Safer defaults, and a response can no longer be kept open forever by a client that stops reading.
+
+### Breaking changes
+- `OpenApi.Mode` is `Disabled` by default (it was `Full`): no `/openapi.json`, no Swagger page at `/api` and no `openapi.json` file unless asked for.
+- Bearer tokens expire 24 hours after they are registered (they never did).
+
+### Migration notes
+- To keep the API description, set `config.OpenApi.Mode = Mode.SwaggerOnly`, or `Mode.Full` to write the file too.
+- For a token registered once at start-up, pass `lifetime: Timeout.InfiniteTimeSpan` to `AddBearerToken`, or set `config.Credentials.BearerTokenLifetime`.
+
+### Security
+- The write timeout only applied to blocking writes. A client that stopped reading a streamed response (`InitStream`/`AddStreamChunk`), or any HTTP/2 response, or that granted no HTTP/2 flow-control window, kept the handler and the connection forever. Such connections, or streams, are now dropped; HTTP/3 responses have the same limit.
+
+### Added
+- `Credentials.BearerTokenLifetime`, the `lifetime` parameter of `AddBearerToken` and `AuthContext.ExpiresAt`.
+- `Http.WriteTimeoutSeconds` (30 s), used for writes instead of `Http.KeepAliveTimeoutSeconds`.
+- A JSON configuration can set `OpenApi.Mode`, `Path` and `FilePath`.
+
 ## 1.0.0-beta.1
 The first beta of 1.0: a new license, and the library ready to be packaged.
 

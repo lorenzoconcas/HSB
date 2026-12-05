@@ -36,6 +36,8 @@ internal sealed class Http3Connection
     private long windowStart = Environment.TickCount64;
     private int aborts;
 
+    private TimeSpan WriteTimeout => TimeSpan.FromSeconds(http.WriteTimeoutSeconds);
+
     public Http3Connection(QuicConnection connection, HttpOptions http, Func<Http2Request, StreamResponseTransport, Task> handler,
         CancellationToken shutdown, Func<string, string, long?>? streamedBodyLimit = null)
     {
@@ -320,7 +322,7 @@ internal sealed class Http3Connection
             }
 
             var live = request.LiveBody;
-            var sink = new Http3StreamSink(stream, () => live?.IsComplete ?? true);
+            var sink = new Http3StreamSink(stream, WriteTimeout, () => live?.IsComplete ?? true);
             var transport = new StreamResponseTransport(sink, string.Equals(request.Method, "HEAD", StringComparison.Ordinal));
             try
             {
@@ -529,14 +531,14 @@ internal sealed class Http3Connection
 
     private async Task RejectTooLargeAsync(QuicStream stream)
     {
-        var sink = new Http3StreamSink(stream);
+        var sink = new Http3StreamSink(stream, WriteTimeout);
         await sink.SendHeadersAsync([(":status", "413"), ("content-length", "0")], endStream: true);
         stream.Abort(QuicAbortDirection.Read, Http3Error.NoError); // ask the client to stop sending the body
     }
 }
 
 /// <summary>The response side of one HTTP/3 request stream.</summary>
-internal sealed class Http3StreamSink(QuicStream stream, Func<bool>? requestEnded = null) : IStreamResponseSink
+internal sealed class Http3StreamSink(QuicStream stream, TimeSpan writeTimeout, Func<bool>? requestEnded = null) : IStreamResponseSink
 {
     private const int MaxDataFrame = 16 * 1024;
 
@@ -632,7 +634,25 @@ internal sealed class Http3StreamSink(QuicStream stream, Func<bool>? requestEnde
     {
         try
         {
-            await stream.WriteAsync(data, completeWrites);
+            var write = stream.WriteAsync(data, completeWrites);
+            if (write.IsCompleted)
+            {
+                await write;
+                return;
+            }
+
+            var pending = write.AsTask();
+            try
+            {
+                await pending.WaitAsync(writeTimeout);
+            }
+            catch (TimeoutException)
+            {
+                IsReset = true;
+                stream.Abort(QuicAbortDirection.Write, Http3Error.RequestCancelled);
+                _ = pending.ContinueWith(static t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+                throw new IOException($"The client accepted no data for {writeTimeout.TotalSeconds:0} seconds: the stream was reset");
+            }
         }
         catch (Exception e) when (e is QuicException or ObjectDisposedException)
         {

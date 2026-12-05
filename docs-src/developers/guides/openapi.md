@@ -7,17 +7,24 @@ description: The API description HSB generates from your routes, and how to enri
 
 # OpenAPI and Swagger
 
-At start-up HSB reads your routes and builds an OpenAPI 3.2 document. It is served at **`/openapi.json`**, a Swagger UI page is served at
-**`/api`**, and a copy is written to `openapi.json` in the working directory (a failure to write that file only logs a warning).
+HSB can read your routes at start-up and build an OpenAPI 3.2 document. It is **off by default**, because the document lists every route
+of the server. Turn it on with one line:
+
+```csharp
+config.OpenApi.Mode = HSB.OpenApi.Mode.SwaggerOnly;
+```
+
+The document is then served at **`/openapi.json`** and a Swagger UI page at **`/api`**. With `Full` a copy is also written to `openapi.json`
+in the working directory (a failure to write that file only logs a warning). In a JSON configuration: `"openApi": { "mode": "swaggerOnly" }`.
 
 @sample openapi-info
 
 | `Mode` | Effect |
 |---|---|
-| `Full` (default) | Document, Swagger page and the file |
+| `Full` | Document, Swagger page and the file |
 | `SwaggerOnly` | Document and Swagger page, no file |
 | `FileOnly` | Only the file |
-| `Disabled` | Nothing, and the routes `/openapi.json` and `/api` are free for you |
+| `Disabled` (default) | Nothing, and the routes `/openapi.json` and `/api` are free for you |
 
 ## Enrich the document
 
@@ -55,7 +62,7 @@ Nothing to configure: routes with [`[RequireAuth]`](authentication.md) are descr
 
 ## Advice
 
-* The document describes **your routes**, including the ones you would rather not publish. Set `Mode = Disabled` on a public server, or protect
+* The document describes **your routes**, including the ones you would rather not publish. Leave `Mode = Disabled` on a public server, or protect
   `/openapi.json` and the Swagger path with a [middleware](middleware.md) that checks credentials.
 * Request and response bodies are only described when you annotate them (`[ApiResponse]`, `[ApiResponseModel]`); routes you do not annotate
   show `No summary provided`.

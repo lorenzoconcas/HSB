@@ -25,7 +25,7 @@ Produce `HSB.<versione>.nupkg` e il pacchetto dei simboli `.snupkg`. La versione
 ## Pubblicare una versione
 
 1. Impostare `<Version>` e le note in `VERSIONS.md` e `VERSIONS_ita.md`; commit, push, CI verde.
-2. Creare e inviare il tag (`v1.0.0-beta.1`).
+2. Creare e inviare il tag (`v1.0.0-beta.2`).
 3. In *Actions > NuGet package > Run workflow*, scegliere **il tag**. Senza la spunta *publish* il workflow esegue i
    test e lascia il pacchetto tra gli artifact; con la spunta lo pubblica.
 

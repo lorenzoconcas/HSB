@@ -98,7 +98,7 @@ public partial class Server
     {
         socket.NoDelay = true;
         socket.ReceiveTimeout = _config.Http.HeaderReadTimeoutSeconds * 1000;
-        socket.SendTimeout = _config.Http.KeepAliveTimeoutSeconds * 1000;
+        socket.SendTimeout = _config.Http.WriteTimeoutSeconds * 1000;
 
         SslStream? sslStream = null;
         Request? req = null;

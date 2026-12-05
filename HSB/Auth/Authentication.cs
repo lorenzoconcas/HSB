@@ -130,6 +130,10 @@ public class AuthContext
     public string? ApiKey { get; set; }
     public AuthType AuthType { get; set; }
     public List<string> Roles { get; set; } = [];
+
+    /// <summary>When the bearer token stops being accepted; null when it does not expire, and for the other schemes.</summary>
+    public DateTimeOffset? ExpiresAt { get; set; }
+
     public Dictionary<string, string> Claims { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     public bool HasAnyRole(IEnumerable<string> roles)
@@ -147,6 +151,7 @@ public class AuthContext
             ApiKey = ApiKey,
             AuthType = AuthType,
             Roles = [.. Roles],
+            ExpiresAt = ExpiresAt,
             Claims = new Dictionary<string, string>(Claims, StringComparer.OrdinalIgnoreCase)
         };
     }
@@ -178,8 +183,10 @@ public static class AuthenticationRequestExtensions
 /// </summary>
 public sealed class AuthenticationManager
 {
-    private readonly ConcurrentDictionary<string, AuthContext> _validBearerTokens =
+    private readonly ConcurrentDictionary<string, BearerToken> _validBearerTokens =
         new(StringComparer.Ordinal);
+    private TimeSpan _bearerTokenLifetime = TimeSpan.FromHours(24);
+    private long _nextPurgeTicks;
     private readonly ConcurrentDictionary<string, BasicCredential> _basicUsers =
         new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, AuthContext> _apiKeys =
@@ -196,7 +203,17 @@ public sealed class AuthenticationManager
     public Func<Request, bool>? CustomValidator { get; set; }
 
     /// <summary>
-    /// Registers a valid bearer token.
+    /// How long a bearer token is accepted after it is registered, unless <c>AddBearerToken</c> was given its own
+    /// <c>lifetime</c>: 24 hours by default, <see cref="Timeout.InfiniteTimeSpan"/> for tokens that never expire.
+    /// </summary>
+    public TimeSpan BearerTokenLifetime
+    {
+        get => _bearerTokenLifetime;
+        set => _bearerTokenLifetime = ValidLifetime(value, nameof(value));
+    }
+
+    /// <summary>
+    /// Registers a valid bearer token, accepted for <see cref="BearerTokenLifetime"/>.
     /// </summary>
     public void AddBearerToken(string token)
     {
@@ -206,11 +223,26 @@ public sealed class AuthenticationManager
     /// <summary>
     /// Registers a valid bearer token with associated identity data.
     /// </summary>
+    /// <param name="token">The token the client sends.</param>
+    /// <param name="username">Who the token identifies.</param>
+    /// <param name="roles">Roles checked by <c>[RequireAuth(Roles = [...])]</c>.</param>
+    /// <param name="claims">Further data about the caller.</param>
+    /// <param name="lifetime">
+    /// How long this token is accepted from now; null follows <see cref="BearerTokenLifetime"/>,
+    /// <see cref="Timeout.InfiniteTimeSpan"/> never expires. Registering the token again starts a new period.
+    /// </param>
     public void AddBearerToken(string token, string? username, IEnumerable<string>? roles = null,
-        IDictionary<string, string>? claims = null)
+        IDictionary<string, string>? claims = null, TimeSpan? lifetime = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(token);
-        _validBearerTokens[token] = BuildContext(AuthType.Bearer, username, token, null, roles, claims);
+        if (lifetime is { } own)
+        {
+            ValidLifetime(own, nameof(lifetime));
+        }
+
+        PurgeExpiredTokens();
+        _validBearerTokens[token] = new BearerToken(
+            BuildContext(AuthType.Bearer, username, token, null, roles, claims), DateTimeOffset.UtcNow, lifetime);
     }
 
     public bool RemoveBearerToken(string token)
@@ -292,14 +324,60 @@ public sealed class AuthenticationManager
 
     internal bool TryValidateBearer(string token, out AuthContext? context)
     {
-        if (_validBearerTokens.TryGetValue(token, out var storedContext))
+        context = null;
+        if (!_validBearerTokens.TryGetValue(token, out var stored))
         {
-            context = storedContext.Clone();
-            return true;
+            return false;
         }
 
-        context = null;
-        return false;
+        var expiresAt = ExpiryOf(stored);
+        if (expiresAt <= DateTimeOffset.UtcNow)
+        {
+            // only this registration: the same token may just have been registered again
+            _validBearerTokens.TryRemove(KeyValuePair.Create(token, stored));
+            return false;
+        }
+
+        context = stored.Context.Clone();
+        context.ExpiresAt = expiresAt;
+        return true;
+    }
+
+    private DateTimeOffset? ExpiryOf(BearerToken token)
+    {
+        var lifetime = token.Lifetime ?? BearerTokenLifetime;
+        return lifetime == Timeout.InfiniteTimeSpan || lifetime >= DateTimeOffset.MaxValue - token.IssuedAt
+            ? null
+            : token.IssuedAt + lifetime;
+    }
+
+    /// <summary>Forgets expired tokens that were never presented again; at most once a minute.</summary>
+    private void PurgeExpiredTokens()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var due = Interlocked.Read(ref _nextPurgeTicks);
+        if (now.UtcTicks < due || Interlocked.CompareExchange(ref _nextPurgeTicks, now.UtcTicks + TimeSpan.TicksPerMinute, due) != due)
+        {
+            return;
+        }
+
+        foreach (var pair in _validBearerTokens)
+        {
+            if (ExpiryOf(pair.Value) <= now)
+            {
+                _validBearerTokens.TryRemove(pair);
+            }
+        }
+    }
+
+    private static TimeSpan ValidLifetime(TimeSpan lifetime, string parameter)
+    {
+        if (lifetime <= TimeSpan.Zero && lifetime != Timeout.InfiniteTimeSpan)
+        {
+            throw new ArgumentOutOfRangeException(parameter, lifetime, "A token lifetime is positive, or Timeout.InfiniteTimeSpan");
+        }
+
+        return lifetime;
     }
 
     internal bool TryValidateApiKey(string apiKey, out AuthContext? context)
@@ -370,6 +448,8 @@ public sealed class AuthenticationManager
     }
 
     private sealed record BasicCredential(string Password, AuthContext Context);
+
+    private sealed record BearerToken(AuthContext Context, DateTimeOffset IssuedAt, TimeSpan? Lifetime);
 }
 
 /// <summary>

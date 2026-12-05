@@ -95,6 +95,37 @@ esecuzione (per esempio da un endpoint di login) usa <code>req.Credentials</code
 </tbody>
 </table>
 <p>Un'identità è un nome più ruoli ed eventuali claim: <code>AddBearerToken(token, username, roles, claims)</code>, <code>AddApiKey(...)</code>, <code>AddBasicUser(user, password, roles)</code>.</p>
+<h3 id="token-lifetime">Durata dei token</h3>
+<p>Un token Bearer è accettato per <strong>24 ore</strong> da quando viene registrato; poi il client riceve <code>401</code> e deve rifare il login.</p>
+<table>
+<thead>
+<tr>
+<th>Per ottenere</th>
+<th>Scrivi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un'altra durata predefinita per il server</td>
+<td><code>config.Credentials.BearerTokenLifetime = TimeSpan.FromHours(1)</code></td>
+</tr>
+<tr>
+<td>La durata di un singolo token</td>
+<td><code>AddBearerToken(token, username, roles, lifetime: TimeSpan.FromMinutes(15))</code></td>
+</tr>
+<tr>
+<td>Un token che non scade mai</td>
+<td><code>lifetime: Timeout.InfiniteTimeSpan</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Il periodo parte dalla registrazione e non si allunga con l'uso. Registrare di nuovo il token ne apre uno nuovo.</li>
+<li><code>req.GetAuthContext()!.ExpiresAt</code> dice fino a quando il token del chiamante è accettato.</li>
+<li><code>RemoveBearerToken</code> revoca subito un token, per esempio al logout.</li>
+<li>Un WebSocket è controllato all'handshake: una connessione già aperta non viene chiusa quando il token scade.</li>
+<li>Chiavi API e utenti Basic non scadono; rimuovili quando devono smettere di funzionare.</li>
+</ul>
 <h2 id="protect-routes">2. Proteggere le route</h2>
 <pre data-lang="C#"><code>[<span class="tok-a">Controller</span>(<span class="tok-s">&quot;/api/admin&quot;</span>)]
 <span class="tok-k">public</span> <span class="tok-k">class</span> <span class="tok-t">AdminController</span>
@@ -199,10 +230,10 @@ Per condividerli, dillo: <code>second.Credentials = first.Credentials;</code>.</
 <nav class="pager" aria-label="Pagina precedente e successiva"><a class="prev" href="../guides/sessions.html"><small>Precedente</small>Sessioni</a><a class="next" href="../guides/cors.html"><small>Successiva</small>CORS</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#register-identities">1. Registrare le identit&#224;</a></li><li class="l2"><a href="#protect-routes">2. Proteggere le route</a></li><li class="l2"><a href="#the-caller-and-its-roles">Il chiamante e i suoi ruoli</a></li><li class="l2"><a href="#custom-validation">Validazione personalizzata</a></li><li class="l2"><a href="#things-to-know">Cose da sapere</a></li></ul></aside>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#register-identities">1. Registrare le identit&#224;</a></li><li class="l3"><a href="#token-lifetime">Durata dei token</a></li><li class="l2"><a href="#protect-routes">2. Proteggere le route</a></li><li class="l2"><a href="#the-caller-and-its-roles">Il chiamante e i suoi ruoli</a></li><li class="l2"><a href="#custom-validation">Validazione personalizzata</a></li><li class="l2"><a href="#things-to-know">Cose da sapere</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 1.0.0-beta.1 · MPL-2.0</span>
+  <span>HSB 1.0.0-beta.2 · MPL-2.0</span>
   <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

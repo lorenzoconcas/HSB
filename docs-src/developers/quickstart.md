@@ -57,7 +57,6 @@ using HSB.OpenApi.Attributes;       // [ApiSummary], [ApiResponse]
 * HTTP/1.1 with persistent connections, pipelining and `Expect: 100-continue`
 * A strict request parser with size and time limits
 * Security headers (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`) and request validation
-* An OpenAPI document at `/openapi.json` and a Swagger page at `/api`
 * Static files from `StaticFolderPath`, when you set it, with `ETag`, `Range` and conditional requests
 
 ## Next steps

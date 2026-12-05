@@ -66,6 +66,12 @@ public sealed class HttpOptions
     public int MaxRequestLineSizeBytes { get; set; } = 8 * Configuration.KILOBYTE;
     /// <summary>Seconds an idle persistent connection waits for the next request before it is closed.</summary>
     public int KeepAliveTimeoutSeconds { get; set; } = 30;
+    /// <summary>
+    /// Seconds the client may accept no data of a response (it stopped reading, or grants no HTTP/2 flow-control window)
+    /// before the connection, or the stream, is dropped. It limits each piece of at most 64 KB, not the whole response.
+    /// WebSocket connections use <c>WebSockets.IdleTimeoutMilliseconds</c> instead.
+    /// </summary>
+    public int WriteTimeoutSeconds { get; set; } = 30;
     /// <summary>Total seconds the client has to send the complete request head (a deadline for the whole head, not per read); late gets 408.</summary>
     public int HeaderReadTimeoutSeconds { get; set; } = 15;
     /// <summary>Seconds allowed between reads while a request body is being received.</summary>
@@ -118,6 +124,11 @@ public sealed class HttpOptions
         if (TryGetProperty(json, "keepAliveTimeout", out var keepAliveTimeoutElement))
         {
             options.KeepAliveTimeoutSeconds = keepAliveTimeoutElement.GetInt32();
+        }
+
+        if (TryGetProperty(json, "writeTimeout", out var writeTimeoutElement))
+        {
+            options.WriteTimeoutSeconds = writeTimeoutElement.GetInt32();
         }
 
         if (TryGetProperty(json, "headerReadTimeout", out var headerReadTimeoutElement))
@@ -217,6 +228,7 @@ public sealed class HttpOptions
         MaxHeaderSizeBytes = Math.Max(1024, MaxHeaderSizeBytes);
         MaxRequestLineSizeBytes = Math.Max(256, MaxRequestLineSizeBytes);
         KeepAliveTimeoutSeconds = Math.Max(5, KeepAliveTimeoutSeconds);
+        WriteTimeoutSeconds = Math.Max(1, WriteTimeoutSeconds);
         HeaderReadTimeoutSeconds = Math.Max(1, HeaderReadTimeoutSeconds);
         BodyReadTimeoutSeconds = Math.Max(HeaderReadTimeoutSeconds, BodyReadTimeoutSeconds);
         ReadBufferSizeBytes = Math.Max(1024, ReadBufferSizeBytes);

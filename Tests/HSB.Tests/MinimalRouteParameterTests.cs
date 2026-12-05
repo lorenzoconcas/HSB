@@ -53,7 +53,11 @@ public sealed class MinimalRouteParameterTests
     [Fact]
     public async Task TheOpenApiDocument_DeclaresThem()
     {
-        var server = TestServer.Start(config => config.Get("/items/:id", (Response res) => res.Send("")));
+        var server = TestServer.Start(config =>
+        {
+            config.OpenApi.Mode = HSB.OpenApi.Mode.SwaggerOnly;
+            config.Get("/items/:id", (Response res) => res.Send(""));
+        });
 
         var (status, document) = await Send(server, "GET", "/openapi.json");
 

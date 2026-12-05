@@ -5,6 +5,7 @@
 
 using System.Net.Security;
 using System.Net.Sockets;
+using HSB.Http;
 
 namespace HSB;
 
@@ -57,22 +58,7 @@ internal sealed class ConnectionResponseTransport(Socket socket, SslStream? sslS
         }
     }
 
-    public async ValueTask WriteAsync(ReadOnlyMemory<byte> data)
-    {
-        if (sslStream != null)
-        {
-            await sslStream.WriteAsync(data);
-            await sslStream.FlushAsync();
-        }
-        else
-        {
-            var sent = 0;
-            while (sent < data.Length)
-            {
-                sent += await socket.SendAsync(data[sent..], SocketFlags.None);
-            }
-        }
-    }
+    public ValueTask WriteAsync(ReadOnlyMemory<byte> data) => StalledWrites.WriteAsync(socket, sslStream, data);
 
     public int Read(byte[] buffer, int offset, int count)
     {

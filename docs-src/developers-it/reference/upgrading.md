@@ -10,6 +10,14 @@ description: Cosa è cambiato tra le release, e cosa controllare quando aggiorni
 La storia completa è nelle [novità](https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md) (l'[originale in
 inglese](https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md) sta accanto). HSB è pre-1.0: leggi le «Breaking changes» di ogni versione che attraversi.
 
+## Passare dalla 1.0.0-beta.1 o dalla 0.5 {#coming-from-1-0-0-beta-1}
+
+| Cambiamento | Cosa fare |
+|---|---|
+| OpenAPI è **spento** di default | Per mantenere `/openapi.json` e `/api`, imposta `config.OpenApi.Mode = Mode.SwaggerOnly` (o `Full`, che scrive anche il file) |
+| I token Bearer **scadono dopo 24 ore** | Per i token registrati una volta all'avvio passa `lifetime: Timeout.InfiniteTimeSpan` o imposta `config.Credentials.BearerTokenLifetime` ([Durata dei token](../guides/authentication.md#token-lifetime)) |
+| Le risposte hanno un proprio timeout di scrittura | Le scritture seguono `Http.WriteTimeoutSeconds` (30 s) invece di `Http.KeepAliveTimeoutSeconds`, e ora vale anche per streaming, HTTP/2 e HTTP/3 |
+
 ## Passare dalla 0.5.4 {#coming-from-0-5-4}
 
 `Start` e `StartAsync` non hanno più il parametro `openInBrowser`, che non funzionava: si scrive `Start()`. Per aprire

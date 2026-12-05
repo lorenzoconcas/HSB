@@ -3,12 +3,12 @@
 ![HSB banner](banner.png)
 
 [![.NET](https://img.shields.io/badge/.NET-net10.0-512BD4)](https://dotnet.microsoft.com/)
-[![Version](https://img.shields.io/badge/version-1.0.0--beta.1-blue)](./VERSIONS.md)
+[![Version](https://img.shields.io/badge/version-1.0.0--beta.2-blue)](./VERSIONS.md)
 [![License](https://img.shields.io/badge/license-MPL--2.0-blue)](./LICENSE.md)
 
 HSB, historically short for *HttpServerBoxed*, is an HTTP and WebSocket web/server framework written in C#. It started as a study project focused on understanding how a web server works, and has evolved into a lightweight framework for HTTP APIs, WebSocket communication, streaming, and embedded servers.
 
-> **Status: 1.0.0-beta.1.** The public API is closed; until 1.0.0 a release can still correct it. For stable projects, pin a tagged release (see the repository's tags and GitHub Releases) and read [VERSIONS.md](./VERSIONS.md) before upgrading.
+> **Status: 1.0.0-beta.2.** The public API is closed; until 1.0.0 a release can still correct it. For stable projects, pin a tagged release (see the repository's tags and GitHub Releases) and read [VERSIONS.md](./VERSIONS.md) before upgrading.
 
 > **License:** [Mozilla Public License 2.0](./LICENSE.md). See [License, name and logo](#license-name-and-logo).
 
@@ -26,7 +26,7 @@ HSB currently provides:
 | Security | Header/request limits, timeouts, anti-Slowloris hardening, CORS, IP filters, TLS |
 | Middleware | `config.Use(...)` around every request, with access to the handler that will answer |
 | TLS | `SslConfiguration`, `.p12`/`.pkcs12` certificates, TLS provided by .NET |
-| OpenAPI | Attributes and dedicated handlers for API documentation |
+| OpenAPI | Document and Swagger page built from your routes, off until `config.OpenApi.Mode` turns it on |
 | Runtime hardening | Optional middleware pipeline, security headers, request validation, rate limiting, stricter WebSocket admission controls |
 
 ## Philosophy
@@ -450,7 +450,7 @@ using HSB.Auth;
 using HSB.Routing;
 
 var config = new Configuration();
-config.Credentials.AddBearerToken("dev-token");   // identities belong to this server
+config.Credentials.AddBearerToken("dev-token");   // identities belong to this server; tokens expire after 24 hours
 
 [Controller("/admin")]
 public class AdminController

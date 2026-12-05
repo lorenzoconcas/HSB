@@ -49,6 +49,7 @@ L'intestazione della richiesta viene controllata prima che parta il tuo codice. 
 | Inattività tra le richieste su una connessione | 30 s | `Http.KeepAliveTimeoutSeconds` |
 | Tempo per ricevere l'intestazione | 15 s in totale | `Http.HeaderReadTimeoutSeconds` |
 | Tempo tra due letture di un body | 300 s | `Http.BodyReadTimeoutSeconds` |
+| Tempo in cui un client può non accettare dati di una risposta (poi la connessione, o lo stream HTTP/2 o HTTP/3, viene chiuso) | 30 s | `Http.WriteTimeoutSeconds` (WebSocket: `WebSockets.IdleTimeoutMilliseconds`) |
 | Body della richiesta | 64 MB | `Http.MaxBodySizeBytes` |
 | Riga di richiesta / intestazione / numero di header | 8 KB / 64 KB / 100 | `Http.MaxRequestLineSizeBytes`, `MaxHeaderSizeBytes`, `MaxHeaders` |
 | Parti multipart / file / campo | 1000 / 2 GB / 1 MB | `Upload.*` |

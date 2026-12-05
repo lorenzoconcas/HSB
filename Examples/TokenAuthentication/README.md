@@ -14,5 +14,6 @@ curl -i -H 'Authorization: Bearer demo-admin-token' http://localhost:8080/admin 
 * `POST /login` checks name and password with `req.Credentials.ValidateBasic` and answers with the token.
 * `[RequireAuth(Roles = ["admin"])]` protects `/admin`; `req.GetAuthContext()` says who is calling.
 
-It is deliberately minimal: the password and the token are fixed in the source, and the token never expires. A real
-application creates a token for each login. For logins kept in a session cookie see [FileDrop](../FileDrop/).
+It is deliberately minimal: the password and the token are fixed in the source, and the token is registered with
+`lifetime: Timeout.InfiniteTimeSpan`. A real application creates a token for each login and lets it expire
+(24 hours by default, see `config.Credentials.BearerTokenLifetime`). For logins kept in a session cookie see [FileDrop](../FileDrop/).

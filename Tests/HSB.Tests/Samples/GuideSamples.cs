@@ -303,8 +303,8 @@ public static class GuideSamples
     {
         #region docs:openapi-info
         config.OpenApi.Info = new Info("Orders API", "Create and query orders") { Version = "1.2.0" };
+        config.OpenApi.Mode = Mode.Full;                  // Disabled (default) | SwaggerOnly | FileOnly | Full
         config.OpenApi.Path = "/docs";                    // Swagger page (default: /api)
-        config.OpenApi.Mode = Mode.Full;                  // Disabled | SwaggerOnly | FileOnly | Full
         #endregion
     }
 

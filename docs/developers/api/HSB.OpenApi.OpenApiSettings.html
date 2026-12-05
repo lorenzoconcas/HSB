@@ -57,7 +57,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>string FilePath { get; set; }</code></td><td>Path of the openapi.json file. This is the path on disk where the file will be saved</td></tr>
 <tr><td><code>Info Info { get; set; }</code></td><td>Basic info about the Backend</td></tr>
-<tr><td><code>Mode Mode { get; set; }</code></td><td>Set OpenApi mode. This determines how and if the OpenAPI documentation will be generated and served.</td></tr>
+<tr><td><code>Mode Mode { get; set; }</code></td><td>Whether the OpenAPI document is generated, served and written to disk. Off by default, because it lists every route of the server: <code>SwaggerOnly</code> serves it with a Swagger page, <code>Full</code> also writes the file.</td></tr>
 <tr><td><code>string Path { get; set; }</code></td><td>Path to access the Swagger Page. This is the path where the OpenAPI JSON will be served.</td></tr>
 </tbody></table>
 
@@ -67,7 +67,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 1.0.0-beta.1 · MPL-2.0</span>
+  <span>HSB 1.0.0-beta.2 · MPL-2.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

@@ -3,6 +3,7 @@ class HSB.Auth.AuthContext
     System.Boolean HasAnyRole(System.Collections.Generic.IEnumerable<System.String> roles)
     System.Collections.Generic.Dictionary<System.String, System.String> Claims { get; set; }
     System.Collections.Generic.List<System.String> Roles { get; set; }
+    System.Nullable<System.DateTimeOffset> ExpiresAt { get; set; }
     System.String ApiKey { get; set; }
     System.String Token { get; set; }
     System.String Username { get; set; }
@@ -23,12 +24,13 @@ sealed class HSB.Auth.AuthenticationManager
     System.Boolean ValidateBearer(System.String token)
     System.Func<HSB.Request, HSB.Auth.AuthContext> CustomContextValidator { get; set; }
     System.Func<HSB.Request, System.Boolean> CustomValidator { get; set; }
+    System.TimeSpan BearerTokenLifetime { get; set; }
     System.Void AddApiKey(System.String apiKey)
     System.Void AddApiKey(System.String apiKey, System.String username, System.Collections.Generic.IEnumerable<System.String> roles = optional, System.Collections.Generic.IDictionary<System.String, System.String> claims = optional)
     System.Void AddBasicUser(System.String username, System.String password)
     System.Void AddBasicUser(System.String username, System.String password, System.Collections.Generic.IEnumerable<System.String> roles, System.Collections.Generic.IDictionary<System.String, System.String> claims = optional)
     System.Void AddBearerToken(System.String token)
-    System.Void AddBearerToken(System.String token, System.String username, System.Collections.Generic.IEnumerable<System.String> roles = optional, System.Collections.Generic.IDictionary<System.String, System.String> claims = optional)
+    System.Void AddBearerToken(System.String token, System.String username, System.Collections.Generic.IEnumerable<System.String> roles = optional, System.Collections.Generic.IDictionary<System.String, System.String> claims = optional, System.Nullable<System.TimeSpan> lifetime = optional)
     new()
 static class HSB.Auth.AuthenticationRequestExtensions
     const System.String AuthContextItemKey
@@ -375,6 +377,7 @@ sealed class HSB.HttpOptions
     System.Int32 MaxRequestLineSizeBytes { get; set; }
     System.Int32 MaxRequestsPerConnection { get; set; }
     System.Int32 ReadBufferSizeBytes { get; set; }
+    System.Int32 WriteTimeoutSeconds { get; set; }
     System.Int64 MaxBodySizeBytes { get; set; }
     new()
 enum HSB.HttpVersions

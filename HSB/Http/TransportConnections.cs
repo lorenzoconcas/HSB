@@ -44,7 +44,7 @@ internal sealed class SocketTransportConnection : ITransportConnection
 
     public ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
     {
-        return WriteAllAsync(buffer, cancellationToken);
+        return StalledWrites.WriteAsync(socket, null, buffer, cancellationToken);
     }
 
     public void SetTimeouts(int receiveTimeoutMilliseconds, int sendTimeoutMilliseconds)
@@ -83,15 +83,6 @@ internal sealed class SocketTransportConnection : ITransportConnection
     {
         Close();
     }
-
-    private async ValueTask WriteAllAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken)
-    {
-        var totalSent = 0;
-        while (totalSent < buffer.Length)
-        {
-            totalSent += await socket.SendAsync(buffer[totalSent..], SocketFlags.None, cancellationToken);
-        }
-    }
 }
 
 internal sealed class SslTransportConnection : ITransportConnection
@@ -114,10 +105,9 @@ internal sealed class SslTransportConnection : ITransportConnection
         return sslStream.ReadAsync(buffer, cancellationToken);
     }
 
-    public async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+    public ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
     {
-        await sslStream.WriteAsync(buffer, cancellationToken);
-        await sslStream.FlushAsync(cancellationToken);
+        return StalledWrites.WriteAsync(socket, sslStream, buffer, cancellationToken);
     }
 
     public void SetTimeouts(int receiveTimeoutMilliseconds, int sendTimeoutMilliseconds)

@@ -26,6 +26,22 @@ esecuzione (per esempio da un endpoint di login) usa `req.Credentials`.
 
 Un'identità è un nome più ruoli ed eventuali claim: `AddBearerToken(token, username, roles, claims)`, `AddApiKey(...)`, `AddBasicUser(user, password, roles)`.
 
+### Durata dei token {#token-lifetime}
+
+Un token Bearer è accettato per **24 ore** da quando viene registrato; poi il client riceve `401` e deve rifare il login.
+
+| Per ottenere | Scrivi |
+|---|---|
+| Un'altra durata predefinita per il server | `config.Credentials.BearerTokenLifetime = TimeSpan.FromHours(1)` |
+| La durata di un singolo token | `AddBearerToken(token, username, roles, lifetime: TimeSpan.FromMinutes(15))` |
+| Un token che non scade mai | `lifetime: Timeout.InfiniteTimeSpan` |
+
+* Il periodo parte dalla registrazione e non si allunga con l'uso. Registrare di nuovo il token ne apre uno nuovo.
+* `req.GetAuthContext()!.ExpiresAt` dice fino a quando il token del chiamante è accettato.
+* `RemoveBearerToken` revoca subito un token, per esempio al logout.
+* Un WebSocket è controllato all'handshake: una connessione già aperta non viene chiusa quando il token scade.
+* Chiavi API e utenti Basic non scadono; rimuovili quando devono smettere di funzionare.
+
 ## 2. Proteggere le route {#protect-routes}
 
 @sample auth-controller

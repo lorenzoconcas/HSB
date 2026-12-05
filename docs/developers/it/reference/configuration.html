@@ -85,6 +85,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <tr><td><code>MaxRequestsPerConnection</code></td><td><code>int</code></td><td><code>1000</code></td><td>Requests served on one persistent connection before it is closed (0 = unlimited).</td></tr>
 <tr><td><code>ReadBufferSizeBytes</code></td><td><code>int</code></td><td><code>16384 (16 KB)</code></td><td>Size of the buffer used to read from a connection, in bytes.</td></tr>
 <tr><td><code>Versions</code></td><td><code>HttpVersions</code></td><td><code>Http11</code></td><td>Protocol versions the server accepts. Over TLS the version is negotiated with ALPN, so clients that do not speak a version simply use another one. HTTP/1.1 is always on.</td></tr>
+<tr><td><code>WriteTimeoutSeconds</code></td><td><code>int</code></td><td><code>30</code></td><td>Seconds the client may accept no data of a response (it stopped reading, or grants no HTTP/2 flow-control window) before the connection, or the stream, is dropped. It limits each piece of at most 64 KB, not the whole response. WebSocket connections use <code>WebSockets.IdleTimeoutMilliseconds</code> instead.</td></tr>
 </tbody></table>
 <h2 id="upload">Upload</h2>
 <p><code>config.Upload</code>: upload multipart/form-data.</p>
@@ -189,7 +190,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <p><code>config.OpenApi</code>: la descrizione delle API generata.</p>
 <table><thead><tr><th>Opzione</th><th>Tipo</th><th>Predefinito</th><th>Descrizione</th></tr></thead><tbody>
 <tr><td><code>FilePath</code></td><td><code>string</code></td><td><code>&quot;openapi.json&quot;</code></td><td>Path of the openapi.json file. This is the path on disk where the file will be saved</td></tr>
-<tr><td><code>Mode</code></td><td><code>Mode</code></td><td><code>Full</code></td><td>Set OpenApi mode. This determines how and if the OpenAPI documentation will be generated and served.</td></tr>
+<tr><td><code>Mode</code></td><td><code>Mode</code></td><td><code>Disabled</code></td><td>Whether the OpenAPI document is generated, served and written to disk. Off by default, because it lists every route of the server: <code>SwaggerOnly</code> serves it with a Swagger page, <code>Full</code> also writes the file.</td></tr>
 <tr><td><code>Path</code></td><td><code>string</code></td><td><code>&quot;/api&quot;</code></td><td>Path to access the Swagger Page. This is the path where the OpenAPI JSON will be served.</td></tr>
 </tbody></table>
 <h2 id="authentication">Authentication</h2>
@@ -212,7 +213,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#general">General</a></li><li class="l2"><a href="#http">Http</a></li><li class="l2"><a href="#upload">Upload</a></li><li class="l2"><a href="#security-headers">Security.Headers</a></li><li class="l2"><a href="#security-validation">Security.Validation</a></li><li class="l2"><a href="#security-ratelimit">Security.RateLimit</a></li><li class="l2"><a href="#websocket">WebSocketOptions</a></li><li class="l2"><a href="#compression">Compression</a></li><li class="l2"><a href="#ssl">Ssl</a></li><li class="l2"><a href="#openapi">OpenApiSettings</a></li><li class="l2"><a href="#authentication">Authentication</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 1.0.0-beta.1 · MPL-2.0</span>
+  <span>HSB 1.0.0-beta.2 · MPL-2.0</span>
   <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

@@ -74,7 +74,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <tr><td><code>IpMode ListeningMode { get; set; }</code></td><td>Set server listening mode to any, only ipv4 or only ipv6. This is valid only if the address is set to &quot;&quot;</td></tr>
 <tr><td><code>bool ListFiles { get; set; }</code></td><td>Development file server, like <code>python -m http.server</code>: files come from <code>StaticFolderPath</code> (or the current directory), and a folder without <code>index.html</code> or <code>index.htm</code> answers with the list of its files. Registered routes come first. Also switched on by the <code>--listFiles</code> command line argument. Never enable it in production.</td></tr>
 <tr><td><code>Logger Log { get; set; }</code></td><td>Holds all debug information and routines</td></tr>
-<tr><td><code>OpenApiSettings OpenApi { get; set; }</code></td><td>Contains all the settings related to OpenApi, if OpenApiSettings.IsEnabled is set to true, the server will automatically generate an OpenApi specification and serve it at the path specified in OpenApiSettings.FilePath, also a documentation page will be served at OpenApiSettings.Path</td></tr>
+<tr><td><code>OpenApiSettings OpenApi { get; set; }</code></td><td>OpenAPI settings. Nothing is generated or served until <code>OpenApi.Mode</code> is changed from <code>Disabled</code>: the document is then served at <code>/openapi.json</code> and the Swagger page at <code>OpenApi.Path</code>.</td></tr>
 <tr><td><code>List&lt;string&gt; PermanentIpList { get; }</code></td><td>This list contains all the IP addresses that will be allowed/denied to access the server, it&#39;s behavior depends on the blockMode If BlockMode is set to BlockMode.AllowList, only the IP addresses in this list will be allowed to access the server If BlockMode is set to BlockMode.BanList, the IP addresses in this list will be banned from accessing the server</td></tr>
 <tr><td><code>ushort Port { get; set; }</code></td><td>The server listening port</td></tr>
 <tr><td><code>string PublicUrl { get; set; }</code></td><td>When this field is set, it will be used for Unsecure SSL requests upgrade</td></tr>
@@ -129,7 +129,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li><li class="l2"><a href="#fields">Fields</a></li><li class="l2"><a href="#methods">Methods</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 1.0.0-beta.1 · MPL-2.0</span>
+  <span>HSB 1.0.0-beta.2 · MPL-2.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

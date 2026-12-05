@@ -34,7 +34,7 @@ Spunta queste voci prima di andare online. Quelle marcate **obbligatorio** costa
 ## Fughe di informazioni {#information-leakage}
 
 - [ ] **Obbligatorio:** `config.Log.Enabled` è **false** (mostra ai client i dettagli delle eccezioni)
-- [ ] `OpenApi.Mode = Disabled`, oppure `/openapi.json` e `/api` sono protetti, se l'API non è pubblica
+- [ ] `OpenApi.Mode` è lasciato su `Disabled`, oppure `/openapi.json` e `/api` sono protetti, se l'API non è pubblica
 - [ ] `CustomServerName` è vuoto o generico; le pagine di errore non mostrano versioni
 - [ ] La cartella statica contiene solo file che intendi pubblicare (niente `.git`, `.env`, backup); gli upload stanno altrove
 

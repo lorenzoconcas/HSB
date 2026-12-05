@@ -70,6 +70,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <tr><td><code>int MaxRequestsPerConnection { get; set; }</code></td><td>Requests served on one persistent connection before it is closed (0 = unlimited).</td></tr>
 <tr><td><code>int ReadBufferSizeBytes { get; set; }</code></td><td>Size of the buffer used to read from a connection, in bytes.</td></tr>
 <tr><td><code>HttpVersions Versions { get; set; }</code></td><td>Protocol versions the server accepts. Over TLS the version is negotiated with ALPN, so clients that do not speak a version simply use another one. HTTP/1.1 is always on.</td></tr>
+<tr><td><code>int WriteTimeoutSeconds { get; set; }</code></td><td>Seconds the client may accept no data of a response (it stopped reading, or grants no HTTP/2 flow-control window) before the connection, or the stream, is dropped. It limits each piece of at most 64 KB, not the whole response. WebSocket connections use <code>WebSockets.IdleTimeoutMilliseconds</code> instead.</td></tr>
 </tbody></table>
 
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../api/HSB.Constants.HttpMethod.html"><small>Previous</small>HttpMethod</a><a class="next" href="../api/HSB.Constants.HttpProtocol.html"><small>Next</small>HttpProtocol</a></nav>
@@ -78,7 +79,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 1.0.0-beta.1 · MPL-2.0</span>
+  <span>HSB 1.0.0-beta.2 · MPL-2.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

@@ -57,7 +57,6 @@ using HSB.OpenApi.Attributes;       // [ApiSummary], [ApiResponse]
 * HTTP/1.1 con connessioni persistenti, pipelining ed `Expect: 100-continue`
 * Un parser delle richieste rigoroso, con limiti di dimensione e di tempo
 * Header di sicurezza (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`) e validazione delle richieste
-* Un documento OpenAPI su `/openapi.json` e una pagina Swagger su `/api`
 * File statici da `StaticFolderPath`, quando la imposti, con `ETag`, `Range` e richieste condizionali
 
 ## Passi successivi {#next-steps}

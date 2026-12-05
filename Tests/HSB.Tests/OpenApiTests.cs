@@ -27,6 +27,7 @@ public sealed class OpenApiTests
 {
     private static readonly TestServer Server = TestServer.Start(config =>
     {
+        config.OpenApi.Mode = HSB.OpenApi.Mode.SwaggerOnly;
         config.Get("/plain", (Request req, Response res) => res.Send("ok"));
         config.Query("/search", (Request req, Response res) => res.Send("found"));
     });
@@ -87,6 +88,7 @@ public sealed class SamePathDifferentMethodsTests
         // A very common REST layout; registering it used to throw "An item with the same key has already been added".
         var server = TestServer.Start(config =>
         {
+            config.OpenApi.Mode = HSB.OpenApi.Mode.SwaggerOnly;
             config.Get("/things", (Request req, Response res) => res.Send("list"));
             config.Post("/things", (Request req, Response res) => res.Send("created"));
             config.Head("/things", (Request req, Response res) => res.SendCode(200));
@@ -101,5 +103,41 @@ public sealed class SamePathDifferentMethodsTests
         Assert.True(item.TryGetProperty("get", out _));
         Assert.True(item.TryGetProperty("post", out _));
         Assert.True(item.TryGetProperty("head", out _));
+    }
+}
+
+public sealed class OpenApiDefaultTests
+{
+    [Fact]
+    public async Task NothingIsPublished_UnlessAskedFor()
+    {
+        var file = Path.Combine(Path.GetTempPath(), $"hsb-openapi-{Guid.NewGuid():N}.json");
+        var server = TestServer.Start(config =>
+        {
+            config.OpenApi.FilePath = file;
+            config.Get("/secret", (Response res) => res.Send(""));
+        });
+
+        Assert.Equal(HSB.OpenApi.Mode.Disabled, server.Config.OpenApi.Mode);
+        Assert.Equal(404, TestServer.StatusOf(await server.SendRawAsync("GET /openapi.json HTTP/1.1\r\nHost: x\r\n\r\n")));
+        Assert.Equal(404, TestServer.StatusOf(await server.SendRawAsync("GET /api HTTP/1.1\r\nHost: x\r\n\r\n")));
+        Assert.False(File.Exists(file));
+    }
+
+    [Theory]
+    [InlineData("""{"OpenApi":{"Mode":"swaggerOnly","Path":"/docs"}}""")]
+    [InlineData("""{"openApi":{"mode":1,"path":"/docs"}}""")]
+    public void ItCanBeTurnedOn_FromAJsonConfiguration(string json)
+    {
+        var config = new Configuration(json);
+
+        Assert.Equal(HSB.OpenApi.Mode.SwaggerOnly, config.OpenApi.Mode);
+        Assert.Equal("/docs", config.OpenApi.Path);
+    }
+
+    [Fact]
+    public void AnUnknownMode_IsAnError()
+    {
+        Assert.Throws<InvalidDataException>(() => new Configuration("""{"OpenApi":{"Mode":"sometimes"}}"""));
     }
 }

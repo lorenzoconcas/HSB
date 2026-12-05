@@ -11,8 +11,7 @@ dotnet run
 Unless its page says otherwise, an example listens on port `8080` of every network interface: other machines of your
 network can reach it. Set `Address = "127.0.0.1"` to keep it to your own.
 
-With the default settings HSB also serves an API page at `/api` and writes `openapi.json` in the current folder; set
-`config.OpenApi.Mode` to change that.
+OpenAPI is off by default; the examples that show it set `config.OpenApi.Mode`.
 
 ## Where to start
 

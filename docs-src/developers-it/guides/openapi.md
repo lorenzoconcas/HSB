@@ -7,17 +7,25 @@ description: La descrizione delle API che HSB genera dalle tue route, e come arr
 
 # OpenAPI e Swagger {#openapi-and-swagger}
 
-All'avvio HSB legge le tue route e costruisce un documento OpenAPI 3.2. È servito su **`/openapi.json`**, una pagina Swagger UI è servita su
-**`/api`**, e una copia viene scritta in `openapi.json` nella directory di lavoro (se la scrittura del file fallisce viene solo registrato un avviso).
+All'avvio HSB può leggere le tue route e costruire un documento OpenAPI 3.2. È **spento di default**, perché il documento elenca tutte le
+route del server. Si accende con una riga:
+
+```csharp
+config.OpenApi.Mode = HSB.OpenApi.Mode.SwaggerOnly;
+```
+
+Il documento è allora servito su **`/openapi.json`** e una pagina Swagger UI su **`/api`**. Con `Full` ne viene anche scritta una copia in
+`openapi.json` nella directory di lavoro (se la scrittura del file fallisce viene solo registrato un avviso). In una configurazione JSON:
+`"openApi": { "mode": "swaggerOnly" }`.
 
 @sample openapi-info
 
 | `Mode` | Effetto |
 |---|---|
-| `Full` (default) | Documento, pagina Swagger e file |
+| `Full` | Documento, pagina Swagger e file |
 | `SwaggerOnly` | Documento e pagina Swagger, niente file |
 | `FileOnly` | Solo il file |
-| `Disabled` | Nulla, e le route `/openapi.json` e `/api` sono libere per te |
+| `Disabled` (default) | Nulla, e le route `/openapi.json` e `/api` sono libere per te |
 
 ## Arricchire il documento {#enrich-the-document}
 
@@ -54,7 +62,7 @@ Non c'è nulla da configurare: le route con [`[RequireAuth]`](authentication.md)
 
 ## Consigli {#advice}
 
-* Il documento descrive **le tue route**, comprese quelle che preferiresti non pubblicare. Su un server pubblico imposta `Mode = Disabled`,
+* Il documento descrive **le tue route**, comprese quelle che preferiresti non pubblicare. Su un server pubblico lascia `Mode = Disabled`,
   oppure proteggi `/openapi.json` e il percorso di Swagger con un [middleware](middleware.md) che controlla le credenziali.
 * I body di richiesta e risposta sono descritti solo se li annoti (`[ApiResponse]`, `[ApiResponseModel]`); le route non annotate mostrano
   `No summary provided`.

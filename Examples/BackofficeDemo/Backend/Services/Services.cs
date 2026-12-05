@@ -118,6 +118,13 @@ public sealed class AuthService(BackofficeState state, AuthenticationManager cre
     {
         lock (sync)
         {
+            // the token may have expired since the login
+            if (!credentials.ValidateBearer(token))
+            {
+                activeTokens.Remove(token);
+                return null;
+            }
+
             return activeTokens.TryGetValue(token, out var session)
                 ? new LoginResponse
                 {

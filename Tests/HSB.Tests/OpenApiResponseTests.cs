@@ -35,6 +35,7 @@ public sealed class OpenApiResponseTests
     {
         var server = TestServer.Start(config =>
         {
+            config.OpenApi.Mode = HSB.OpenApi.Mode.SwaggerOnly;
             config.Get("/orders/:id",
                 [ApiParameter("id", "The order", true, "int")]
                 [ApiResponse(200, "The order", typeof(Order))]

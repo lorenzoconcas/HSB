@@ -158,7 +158,7 @@ public partial class Server
     private async Task<byte[]?> ReadRequestBodyIntoMemoryAsync(Stream bodyStream, HttpRequestHead headInfo,
         ITransportConnection transport)
     {
-        transport.SetTimeouts(_config.Http.BodyReadTimeoutSeconds * 1000, _config.Http.KeepAliveTimeoutSeconds * 1000);
+        transport.SetTimeouts(_config.Http.BodyReadTimeoutSeconds * 1000, _config.Http.WriteTimeoutSeconds * 1000);
 
         var readBuffer = new byte[_config.Http.ReadBufferSizeBytes];
         var expectedLength = headInfo.ContentLength;
@@ -300,7 +300,7 @@ public partial class Server
             return null;
         }
 
-        transport.SetTimeouts(_config.Upload.TimeoutSeconds * 1000, _config.Http.KeepAliveTimeoutSeconds * 1000);
+        transport.SetTimeouts(_config.Upload.TimeoutSeconds * 1000, _config.Http.WriteTimeoutSeconds * 1000);
 
         var clientIp = transport.RemoteEndPoint is IPEndPoint endpoint ? endpoint.Address.ToString() : "unknown";
         var startedAt = Stopwatch.StartNew();

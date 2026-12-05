@@ -56,6 +56,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 </tbody></table>
 <h2 id="properties">Properties</h2>
 <table><thead><tr><th>Member</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>TimeSpan BearerTokenLifetime { get; set; }</code></td><td>How long a bearer token is accepted after it is registered, unless <code>AddBearerToken</code> was given its own <code>lifetime</code>: 24 hours by default, <code>InfiniteTimeSpan</code> for tokens that never expire.</td></tr>
 <tr><td><code>Func&lt;Request, AuthContext&gt; CustomContextValidator { get; set; }</code></td><td>Optional custom validator returning a fully populated context.</td></tr>
 <tr><td><code>Func&lt;Request, bool&gt; CustomValidator { get; set; }</code></td><td>Backward-compatible custom validator. Prefer <code>CustomContextValidator</code>.</td></tr>
 </tbody></table>
@@ -65,8 +66,8 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <tr><td><code>void AddApiKey(string apiKey, string username, IEnumerable&lt;string&gt; roles = null, IDictionary&lt;string, string&gt; claims = null)</code></td><td>Registers a valid API key with associated identity data.</td></tr>
 <tr><td><code>void AddBasicUser(string username, string password)</code></td><td>Registers a valid username/password pair.</td></tr>
 <tr><td><code>void AddBasicUser(string username, string password, IEnumerable&lt;string&gt; roles, IDictionary&lt;string, string&gt; claims = null)</code></td><td>Registers a valid username/password pair with associated roles and claims.</td></tr>
-<tr><td><code>void AddBearerToken(string token)</code></td><td>Registers a valid bearer token.</td></tr>
-<tr><td><code>void AddBearerToken(string token, string username, IEnumerable&lt;string&gt; roles = null, IDictionary&lt;string, string&gt; claims = null)</code></td><td>Registers a valid bearer token with associated identity data.</td></tr>
+<tr><td><code>void AddBearerToken(string token)</code></td><td>Registers a valid bearer token, accepted for <code>BearerTokenLifetime</code>.</td></tr>
+<tr><td><code>void AddBearerToken(string token, string username, IEnumerable&lt;string&gt; roles = null, IDictionary&lt;string, string&gt; claims = null, TimeSpan? lifetime = null)</code></td><td>Registers a valid bearer token with associated identity data.<ul><li><code>token</code>: The token the client sends.</li><li><code>username</code>: Who the token identifies.</li><li><code>roles</code>: Roles checked by <code>[RequireAuth(Roles = [...])]</code>.</li><li><code>claims</code>: Further data about the caller.</li><li><code>lifetime</code>: How long this token is accepted from now; null follows <code>BearerTokenLifetime</code>, <code>InfiniteTimeSpan</code> never expires. Registering the token again starts a new period.</li></ul></td></tr>
 <tr><td><code>bool RemoveApiKey(string apiKey)</code></td><td></td></tr>
 <tr><td><code>bool RemoveBasicUser(string username)</code></td><td></td></tr>
 <tr><td><code>bool RemoveBearerToken(string token)</code></td><td></td></tr>
@@ -81,7 +82,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#constructors">Constructors</a></li><li class="l2"><a href="#properties">Properties</a></li><li class="l2"><a href="#methods">Methods</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 1.0.0-beta.1 · MPL-2.0</span>
+  <span>HSB 1.0.0-beta.2 · MPL-2.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

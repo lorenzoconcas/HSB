@@ -16,6 +16,7 @@ public sealed class OpenApiSecurityTests
         var server = TestServer.Start(config =>
         {
             config.DiscoverControllers = false;   // only the routes of the test
+            config.OpenApi.Mode = HSB.OpenApi.Mode.SwaggerOnly;
             configure(config);
         });
         var reply = await server.SendRawAsync("GET /openapi.json HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n");

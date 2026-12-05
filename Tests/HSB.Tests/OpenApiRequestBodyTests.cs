@@ -17,6 +17,7 @@ public sealed class OpenApiRequestBodyTests
         var server = TestServer.Start(config =>
         {
             config.DiscoverControllers = false;
+            config.OpenApi.Mode = HSB.OpenApi.Mode.SwaggerOnly;
             config.Post("/login", ([NamedParameter("username", required: true, body: true)] string username,
                 [NamedParameter("remember", body: true)] bool remember,
                 [NamedParameter("tags", body: true)] string[]? tags, Response res) => res.Send(""));

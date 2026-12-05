@@ -51,6 +51,29 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <h1 id="versions-and-upgrading">Versioni e aggiornamento</h1>
 <p>La storia completa è nelle <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">novità</a> (l'<a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">originale in
 inglese</a> sta accanto). HSB è pre-1.0: leggi le «Breaking changes» di ogni versione che attraversi.</p>
+<h2 id="coming-from-1-0-0-beta-1">Passare dalla 1.0.0-beta.1 o dalla 0.5</h2>
+<table>
+<thead>
+<tr>
+<th>Cambiamento</th>
+<th>Cosa fare</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenAPI è <strong>spento</strong> di default</td>
+<td>Per mantenere <code>/openapi.json</code> e <code>/api</code>, imposta <code>config.OpenApi.Mode = Mode.SwaggerOnly</code> (o <code>Full</code>, che scrive anche il file)</td>
+</tr>
+<tr>
+<td>I token Bearer <strong>scadono dopo 24 ore</strong></td>
+<td>Per i token registrati una volta all'avvio passa <code>lifetime: Timeout.InfiniteTimeSpan</code> o imposta <code>config.Credentials.BearerTokenLifetime</code> (<a href="../guides/authentication.html#token-lifetime">Durata dei token</a>)</td>
+</tr>
+<tr>
+<td>Le risposte hanno un proprio timeout di scrittura</td>
+<td>Le scritture seguono <code>Http.WriteTimeoutSeconds</code> (30 s) invece di <code>Http.KeepAliveTimeoutSeconds</code>, e ora vale anche per streaming, HTTP/2 e HTTP/3</td>
+</tr>
+</tbody>
+</table>
 <h2 id="coming-from-0-5-4">Passare dalla 0.5.4</h2>
 <p><code>Start</code> e <code>StartAsync</code> non hanno più il parametro <code>openInBrowser</code>, che non funzionava: si scrive <code>Start()</code>. Per aprire
 una pagina dal programma, passare l'indirizzo a <code>Process.Start</code> (con <code>UseShellExecute</code>) dopo <code>StartAsync()</code>.</p>
@@ -195,10 +218,10 @@ una pagina dal programma, passare l'indirizzo a <code>Process.Start</code> (con 
 <nav class="pager" aria-label="Pagina precedente e successiva"><a class="prev" href="../reference/http-behavior.html"><small>Precedente</small>Comportamento HTTP</a><a class="next" href="../reference/compatibility.html"><small>Successiva</small>Compatibilit&#224;</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#coming-from-0-5-4">Passare dalla 0.5.4</a></li><li class="l2"><a href="#coming-from-0.4">Da 0.4</a></li><li class="l2"><a href="#coming-from-0.0.22-or-earlier">Da 0.0.22 o precedenti</a></li><li class="l2"><a href="#checklist-for-any-upgrade">Checklist per ogni aggiornamento</a></li><li class="l2"><a href="#distribution">Distribuzione</a></li></ul></aside>
+<aside class="toc" aria-label="In questa pagina"><p>In questa pagina</p><ul><li class="l2"><a href="#coming-from-1-0-0-beta-1">Passare dalla 1.0.0-beta.1 o dalla 0.5</a></li><li class="l2"><a href="#coming-from-0-5-4">Passare dalla 0.5.4</a></li><li class="l2"><a href="#coming-from-0.4">Da 0.4</a></li><li class="l2"><a href="#coming-from-0.0.22-or-earlier">Da 0.0.22 o precedenti</a></li><li class="l2"><a href="#checklist-for-any-upgrade">Checklist per ogni aggiornamento</a></li><li class="l2"><a href="#distribution">Distribuzione</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 1.0.0-beta.1 · MPL-2.0</span>
+  <span>HSB 1.0.0-beta.2 · MPL-2.0</span>
   <span><a href="../../../">Pagina del progetto</a> · <a href="https://github.com/lorenzoconcas/HSB">Sorgenti</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS_ita.md">Novit&#224;</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

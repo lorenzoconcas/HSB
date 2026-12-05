@@ -75,7 +75,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <h2 id="information-leakage">Information leakage</h2>
 <ul class="contains-task-list">
 <li class="task-list-item"><input disabled="disabled" type="checkbox" /> <strong>Must:</strong> <code>config.Log.Enabled</code> is <strong>false</strong> (it shows exception details to clients)</li>
-<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>OpenApi.Mode = Disabled</code>, or <code>/openapi.json</code> and <code>/api</code> are protected, if the API is not public</li>
+<li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>OpenApi.Mode</code> is left <code>Disabled</code>, or <code>/openapi.json</code> and <code>/api</code> are protected, if the API is not public</li>
 <li class="task-list-item"><input disabled="disabled" type="checkbox" /> <code>CustomServerName</code> is empty or generic; error pages do not show versions</li>
 <li class="task-list-item"><input disabled="disabled" type="checkbox" /> The static folder contains only files you intend to publish (no <code>.git</code>, <code>.env</code>, backups); uploads are stored elsewhere</li>
 </ul>
@@ -102,7 +102,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#network-and-tls">Network and TLS</a></li><li class="l2"><a href="#limits">Limits</a></li><li class="l2"><a href="#authentication-and-secrets">Authentication and secrets</a></li><li class="l2"><a href="#information-leakage">Information leakage</a></li><li class="l2"><a href="#operations">Operations</a></li><li class="l2"><a href="#test-it">Test it</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 1.0.0-beta.1 · MPL-2.0</span>
+  <span>HSB 1.0.0-beta.2 · MPL-2.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

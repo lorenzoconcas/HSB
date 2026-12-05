@@ -49,11 +49,15 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <article>
 <p class="crumbs"><a href="../index.html">Developers</a> › Guides</p>
 <h1 id="openapi-and-swagger">OpenAPI and Swagger</h1>
-<p>At start-up HSB reads your routes and builds an OpenAPI 3.2 document. It is served at <strong><code>/openapi.json</code></strong>, a Swagger UI page is served at
-<strong><code>/api</code></strong>, and a copy is written to <code>openapi.json</code> in the working directory (a failure to write that file only logs a warning).</p>
+<p>HSB can read your routes at start-up and build an OpenAPI 3.2 document. It is <strong>off by default</strong>, because the document lists every route
+of the server. Turn it on with one line:</p>
+<pre data-lang="C#"><code>config.<span class="tok-t">OpenApi</span>.<span class="tok-t">Mode</span> = HSB.<span class="tok-t">OpenApi</span>.<span class="tok-t">Mode</span>.<span class="tok-t">SwaggerOnly</span>;
+</code></pre>
+<p>The document is then served at <strong><code>/openapi.json</code></strong> and a Swagger UI page at <strong><code>/api</code></strong>. With <code>Full</code> a copy is also written to <code>openapi.json</code>
+in the working directory (a failure to write that file only logs a warning). In a JSON configuration: <code>&quot;openApi&quot;: { &quot;mode&quot;: &quot;swaggerOnly&quot; }</code>.</p>
 <pre data-lang="C#"><code>config.<span class="tok-t">OpenApi</span>.<span class="tok-t">Info</span> = <span class="tok-k">new</span> <span class="tok-t">Info</span>(<span class="tok-s">&quot;Orders API&quot;</span>, <span class="tok-s">&quot;Create and query orders&quot;</span>) { <span class="tok-t">Version</span> = <span class="tok-s">&quot;1.2.0&quot;</span> };
+config.<span class="tok-t">OpenApi</span>.<span class="tok-t">Mode</span> = <span class="tok-t">Mode</span>.<span class="tok-t">Full</span>;                  <span class="tok-c">// Disabled (default) | SwaggerOnly | FileOnly | Full</span>
 config.<span class="tok-t">OpenApi</span>.<span class="tok-t">Path</span> = <span class="tok-s">&quot;/docs&quot;</span>;                    <span class="tok-c">// Swagger page (default: /api)</span>
-config.<span class="tok-t">OpenApi</span>.<span class="tok-t">Mode</span> = <span class="tok-t">Mode</span>.<span class="tok-t">Full</span>;                  <span class="tok-c">// Disabled | SwaggerOnly | FileOnly | Full</span>
 </code></pre>
 <table>
 <thead>
@@ -64,7 +68,7 @@ config.<span class="tok-t">OpenApi</span>.<span class="tok-t">Mode</span> = <spa
 </thead>
 <tbody>
 <tr>
-<td><code>Full</code> (default)</td>
+<td><code>Full</code></td>
 <td>Document, Swagger page and the file</td>
 </tr>
 <tr>
@@ -76,7 +80,7 @@ config.<span class="tok-t">OpenApi</span>.<span class="tok-t">Mode</span> = <spa
 <td>Only the file</td>
 </tr>
 <tr>
-<td><code>Disabled</code></td>
+<td><code>Disabled</code> (default)</td>
 <td>Nothing, and the routes <code>/openapi.json</code> and <code>/api</code> are free for you</td>
 </tr>
 </tbody>
@@ -147,7 +151,7 @@ browser sends it on its own.</li>
 </ul>
 <h2 id="advice">Advice</h2>
 <ul>
-<li>The document describes <strong>your routes</strong>, including the ones you would rather not publish. Set <code>Mode = Disabled</code> on a public server, or protect
+<li>The document describes <strong>your routes</strong>, including the ones you would rather not publish. Leave <code>Mode = Disabled</code> on a public server, or protect
 <code>/openapi.json</code> and the Swagger path with a <a href="middleware.html">middleware</a> that checks credentials.</li>
 <li>Request and response bodies are only described when you annotate them (<code>[ApiResponse]</code>, <code>[ApiResponseModel]</code>); routes you do not annotate
 show <code>No summary provided</code>.</li>
@@ -161,7 +165,7 @@ show <code>No summary provided</code>.</li>
 <aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#enrich-the-document">Enrich the document</a></li><li class="l3"><a href="#documented-responses">Documented responses</a></li><li class="l2"><a href="#request-bodies">Request bodies</a></li><li class="l2"><a href="#authorization-in-swagger-ui">Authorization in Swagger UI</a></li><li class="l2"><a href="#advice">Advice</a></li></ul></aside>
 </div>
 <footer>
-  <span>HSB 1.0.0-beta.1 · MPL-2.0</span>
+  <span>HSB 1.0.0-beta.2 · MPL-2.0</span>
   <span><a href="../../">Project page</a> · <a href="https://github.com/lorenzoconcas/HSB">Source</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/VERSIONS.md">Changelog</a></span>
 </footer>
 <script src="../assets/docs.js" data-root="../" defer></script>

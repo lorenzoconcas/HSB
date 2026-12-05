@@ -27,7 +27,7 @@ internal sealed class HttpRequestReader(HttpOptions options)
 
     public async Task<HttpRequestReadResult?> ReadAsync(ITransportConnection transport, CancellationToken cancellationToken = default)
     {
-        transport.SetTimeouts(options.HeaderReadTimeoutSeconds * 1000, options.KeepAliveTimeoutSeconds * 1000);
+        transport.SetTimeouts(options.HeaderReadTimeoutSeconds * 1000, options.WriteTimeoutSeconds * 1000);
 
         var pool = ArrayPool<byte>.Shared;
         var buffer = pool.Rent(options.ReadBufferSizeBytes);

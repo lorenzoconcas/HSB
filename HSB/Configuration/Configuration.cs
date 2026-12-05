@@ -157,10 +157,8 @@ public class Configuration
     public Cors? Cors { get; set; }
     
     /// <summary>
-    /// Contains all the settings related to OpenApi,
-    /// if OpenApiSettings.IsEnabled is set to true, the server will automatically generate an OpenApi specification
-    /// and serve it at the path specified in OpenApiSettings.FilePath,
-    /// also a documentation page will be served at OpenApiSettings.Path
+    /// OpenAPI settings. Nothing is generated or served until <c>OpenApi.Mode</c> is changed from <c>Disabled</c>:
+    /// the document is then served at <c>/openapi.json</c> and the Swagger page at <c>OpenApi.Path</c>.
     /// </summary>
     public OpenApiSettings OpenApi { get; set; } = new();
     public WebSocketOptions WebSockets { get; } = new();
@@ -308,6 +306,7 @@ public class Configuration
             if (Has("Security", out v)) Security = SecurityOptions.FromJson(v);
             if (Has("Compression", out v)) Compression = CompressionOptions.FromJson(v);
             if (Has("Authentication", out v)) Authentication = AuthenticationSettings.FromJson(v);
+            if (Has("OpenApi", out v) || Has("OpenApiSettings", out v)) OpenApi = OpenApiSettings.FromJson(v);
         }
         catch (Exception e)
         {

@@ -49,6 +49,7 @@ The request head is checked before any of your code runs. These are answered by 
 | Idle time between requests on a connection | 30 s | `Http.KeepAliveTimeoutSeconds` |
 | Time to receive the request head | 15 s in total | `Http.HeaderReadTimeoutSeconds` |
 | Time between reads of a body | 300 s | `Http.BodyReadTimeoutSeconds` |
+| Time a client may accept no data of a response (then the connection, or the HTTP/2 or HTTP/3 stream, is dropped) | 30 s | `Http.WriteTimeoutSeconds` (WebSockets: `WebSockets.IdleTimeoutMilliseconds`) |
 | Request body | 64 MB | `Http.MaxBodySizeBytes` |
 | Request line / head / header count | 8 KB / 64 KB / 100 | `Http.MaxRequestLineSizeBytes`, `MaxHeaderSizeBytes`, `MaxHeaders` |
 | Multipart parts / file / field | 1000 / 2 GB / 1 MB | `Upload.*` |

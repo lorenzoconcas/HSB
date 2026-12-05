@@ -1325,6 +1325,7 @@ internal sealed class Http2Connection
     /// <summary>Sends body bytes, waiting for the peer's flow-control windows; optionally ends the stream.</summary>
     internal async Task SendDataAsync(Http2Stream stream, ReadOnlyMemory<byte> data, bool endStream)
     {
+        long? blockedSince = null;
         while (true)
         {
             ThrowIfStreamClosed(stream);
@@ -1362,9 +1363,23 @@ internal sealed class Http2Connection
 
             if (chunk < 0)
             {
-                await wait.WaitAsync(Lifetime);
+                // The deadline runs from the first refusal: window updates for other streams do not extend it.
+                blockedSince ??= Environment.TickCount64;
+                var left = http.WriteTimeoutSeconds * 1000L - (Environment.TickCount64 - blockedSince.Value);
+                try
+                {
+                    await wait.WaitAsync(TimeSpan.FromMilliseconds(Math.Max(0, left)), Lifetime);
+                }
+                catch (TimeoutException)
+                {
+                    await AbortStreamAsync(stream, Http2Error.Cancel);
+                    throw new IOException($"The client granted no flow-control window for {http.WriteTimeoutSeconds} seconds: the stream was reset");
+                }
+
                 continue;
             }
+
+            blockedSince = null;
 
             var last = chunk == data.Length;
             await writeLock.WaitAsync(Lifetime);

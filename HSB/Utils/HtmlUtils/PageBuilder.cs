@@ -1,3 +1,8 @@
+// Copyright (c) 2021-2026 Lorenzo Concas
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 using System.Reflection;
 using System.Xml;
 
@@ -104,7 +109,7 @@ internal class PageBuilder(string title)
     {
         // The exact version is only shown when debugging: it tells an attacker which known issues apply.
         var version = c.Log.Enabled
-            ? $" v{Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "1.0.0"}"
+            ? $" v{VersionInfo.Current}"
             : "";
         return c.CustomServerName ??
                $"HSB{version} &bull; Copyright &copy 2021-{DateTime.Now.Year} Lorenzo Concas";

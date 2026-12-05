@@ -4,6 +4,17 @@
 
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
+## 1.0.0-beta.1
+La prima beta della 1.0: una nuova licenza e la libreria pronta per essere impacchettata.
+
+### Cambiato
+- Licenza: HSB passa dalla GNU GPL v3 alla [Mozilla Public License 2.0](./LICENSE.md). Le applicazioni che usano HSB non devono più essere rilasciate sotto GPL; i file di HSB, modificati o no, restano aperti. Le versioni precedenti restano sotto GPL v3. Il nome e il logo non sono coperti dalla licenza (si veda il readme).
+- La versione si imposta in `HSB/HSB.csproj` (`Properties/AssemblyInfo.cs` non esiste più). La versione dell'assembly è `1.0.0.0`; il banner di avvio, l'intestazione `Server` e il piè delle pagine integrate mostrano `1.0.0-beta.1`.
+- Le build Release sono deterministiche e hanno i simboli.
+
+### Aggiunto
+- Metadati del pacchetto NuGet (readme, icona, licenza, collegamento ai sorgenti, pacchetto dei simboli) e un workflow che crea il pacchetto e lo pubblica solo su richiesta. Nulla è ancora stato pubblicato.
+
 ## 0.5.5
 Date HTTP corrette, un README per ogni esempio compreso il nuovo FileDrop, e BackofficeDemo rinnovato.
 

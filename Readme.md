@@ -3,14 +3,14 @@
 ![HSB banner](banner.png)
 
 [![.NET](https://img.shields.io/badge/.NET-net10.0-512BD4)](https://dotnet.microsoft.com/)
-[![Version](https://img.shields.io/badge/version-0.5.2-blue)](./VERSIONS.md)
-[![License](https://img.shields.io/badge/license-GPL--3.0-blue)](./LICENSE.md)
+[![Version](https://img.shields.io/badge/version-1.0.0--beta.1-blue)](./VERSIONS.md)
+[![License](https://img.shields.io/badge/license-MPL--2.0-blue)](./LICENSE.md)
 
 HSB, historically short for *HttpServerBoxed*, is an HTTP and WebSocket web/server framework written in C#. It started as a study project focused on understanding how a web server works, and has evolved into a lightweight framework for HTTP APIs, WebSocket communication, streaming, and embedded servers.
 
-> **Status: 0.5.2, the candidate for 1.0.** The public API is closed; until 1.0 a release can still correct it. For stable projects, pin a tagged release (see the repository's tags and GitHub Releases) and read [VERSIONS.md](./VERSIONS.md) before upgrading.
+> **Status: 1.0.0-beta.1.** The public API is closed; until 1.0.0 a release can still correct it. For stable projects, pin a tagged release (see the repository's tags and GitHub Releases) and read [VERSIONS.md](./VERSIONS.md) before upgrading.
 
-> **License:** HSB is released under the [GNU GPL v3](./LICENSE.md). Applications that link HSB and are distributed must comply with its copyleft terms.
+> **License:** [Mozilla Public License 2.0](./LICENSE.md). See [License, name and logo](#license-name-and-logo).
 
 ## Introduction
 
@@ -651,3 +651,20 @@ HTTP/1.1 keep-alive, CORS preflight, OpenAPI conformance tests.
 * [Developer documentation](https://lorenzoconcas.github.io/HSB/developers/) (guides, reference, recommendations, API reference)
 * [Versions and migrations](./VERSIONS.md)
 * [Compatibility rules](https://lorenzoconcas.github.io/HSB/developers/reference/compatibility.html)
+
+## License, name and logo
+
+HSB is released under the [Mozilla Public License 2.0](./LICENSE.md), Copyright (c) 2021-2026 Lorenzo Concas. In short
+(the license is what counts):
+
+* you can use HSB in any application, commercial and closed ones included: your own files stay yours;
+* the files of HSB stay under the MPL, changed or not: whoever distributes them says where their source can be obtained;
+* the copyright and license notices in the source files cannot be removed.
+
+Releases up to 0.5.5 were published under the GNU GPL v3 and remain available under it.
+
+**The name "HSB" and its logo are not covered by the license.** Forks are welcome, but must use a name and a logo of
+their own and must not present themselves as HSB or as endorsed by it. Saying that a project is based on HSB, or works
+with it, is fine.
+
+Contributions are welcome: see [CONTRIBUTING.md](./CONTRIBUTING.md).

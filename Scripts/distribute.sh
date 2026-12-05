@@ -10,7 +10,7 @@ if [ "$1" == "-h" ] || [ "$1" == "--help" ]; then
   echo "./distribute.sh -o otherValues"
   echo "./distribute.sh -p hsbPath"
   echo "./distribute.sh"
-  echo "versionName: The version name (string) of the build. If not passed, the version name will be detected from ./HSB/Properties/AssemblyInfo.cs"
+  echo "versionName: The version name (string) of the build. If not passed, the version name will be detected from HSB/HSB.csproj"
   echo "otherValues: Other string values to be appended to the zip file name. If not passed, the zip file name will be HSB_v{versionName}_DEBUG.zip and HSB_v{versionName}_RELEASE.zip"
   echo "hsbPath: The path to the HSB source. If not passed, the default path is ../HSB"
   echo "If no arguments are passed, the script will use the default values"
@@ -107,21 +107,13 @@ if [ ! -d "HSB" ]; then
 fi
 
 
-#check if version name is passed, if not detect from ./HSB/Properties/AssemblyInfo.cs
+#check if version name is passed, if not detect from HSB/HSB.csproj
 versionName=$(getFlagValue "-v" "$@")
 
-#if version name is not passed, detect from {hsbPath}/HSB/Properties/AssemblyInfo.cs
+#if version name is not passed, detect from the project file
 if [ "$versionName" == "" ]; then
-  echo Version name not passed. Using version name from HSB/Properties/AssemblyInfo.cs
-  #check if AssemblyInfo.cs exists
-  if [ ! -f "HSB/Properties/AssemblyInfo.cs" ]; then
-    echo "AssemblyInfo.cs not found. Make sure that the HSB source is the root path of the folder this script is in"
-    exit 1
-  fi
-  #get version name from AssemblyInfo.cs
-  versionName=$(grep -oE '\[assembly: AssemblyVersion\(\"(\d+.\d+.\d+)' HSB/Properties/AssemblyInfo.cs)
-  #cut after [assembly: AssemblyVersion(" 
-  versionName=${versionName:28}
+  echo Version name not passed. Using the version in HSB/HSB.csproj
+  versionName=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' HSB/HSB.csproj)
 fi
 echo Version name: $versionName
 echo Other values: $otherValues

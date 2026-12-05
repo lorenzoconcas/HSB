@@ -86,7 +86,7 @@ Rinominare ora è l'ultima occasione. D1 non cambia il codice che usa gli attrib
 
 1. **Versionamento semantico.** Patch: correzioni. Minor: aggiunte compatibili. Major: rotture.
 2. **API pubblica** = tipi e membri pubblici di `HSB.dll`, più le chiavi della configurazione JSON.
-3. La compatibilità promessa è **sui sorgenti** (HSB si usa compilandolo o con il `.dll` della release, senza NuGet).
+3. La compatibilità promessa è **sui sorgenti** (compilandolo, con il `.dll` della release o, una volta pubblicato, con il pacchetto NuGet).
 4. Un membro da rimuovere viene prima segnato `[Obsolete]` per almeno una minor; la rimozione avviene nella major successiva.
 5. **Non coperti:** testi dei log, aspetto delle pagine di errore, tipi interni, ordine delle intestazioni, valori predefiniti dei
    limiti di sicurezza.

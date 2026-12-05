@@ -1,4 +1,9 @@
-﻿/*
+﻿// Copyright (c) 2021-2026 Lorenzo Concas
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+/*
  * The goal of this program is to provide a launcher that makes possible to
  * launch your HSB server implementation without the need to compile for all 
  * possible platforms, will require just the library

@@ -1,0 +1,78 @@
+name: NuGet package
+
+# Started by hand only (Actions > NuGet package > Run workflow): pushing a tag publishes nothing.
+# See Documentation/Publishing_NuGet_ita.md for what nuget.org needs before the first publication.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to nuget.org (only from a tag; a published version cannot be replaced or deleted)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    name: Test and pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install libmsquic (HTTP/3 tests)
+        run: |
+          curl -sSL https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb -o packages-microsoft-prod.deb
+          sudo dpkg -i packages-microsoft-prod.deb
+          sudo apt-get update
+          sudo apt-get install -y libmsquic
+
+      - name: Test
+        run: dotnet test Tests/HSB.Tests/HSB.Tests.csproj --configuration Release --blame-hang-timeout 4m --blame-hang-dump-type none
+
+      - name: Pack
+        run: dotnet pack HSB/HSB.csproj --configuration Release --output packages
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuget-package
+          path: packages/
+          if-no-files-found: error
+
+  publish:
+    name: Publish to nuget.org
+    needs: pack
+    if: ${{ inputs.publish }}
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      id-token: write # trusted publishing: a short-lived key in exchange for this token, no stored secret
+    steps:
+      - name: Only tagged versions are published
+        if: ${{ github.ref_type != 'tag' }}
+        run: |
+          echo "::error::Run the workflow on a tag, not on a branch"
+          exit 1
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuget-package
+          path: packages
+
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      # the symbol package next to it is pushed along with it
+      - name: Push
+        run: dotnet nuget push "packages/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json

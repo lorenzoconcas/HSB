@@ -1,3 +1,8 @@
+// Copyright (c) 2021-2026 Lorenzo Concas
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 using System.Net;
 using System.Text;
 
@@ -106,7 +111,7 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
         sb.Append("</aside>\n</div>\n");
         sb.Append($$"""
 <footer>
-  <span>HSB {{E(site.Version)}} · GPL-3.0</span>
+  <span>HSB {{E(site.Version)}} · MPL-2.0</span>
   <span><a href="{{siteRoot}}">{{E(language.ProjectPage)}}</a> · <a href="https://github.com/lorenzoconcas/HSB">{{E(language.Source)}}</a> · <a href="https://github.com/lorenzoconcas/HSB/blob/main/{{language.ChangelogFile}}">{{E(language.Changelog)}}</a></span>
 </footer>
 <script src="{{root}}assets/docs.js" data-root="{{root}}" defer></script>

@@ -212,8 +212,10 @@ program, hand its address to <code>Process.Start</code> (with <code>UseShellExec
 <li>Re-run your benchmark: connection handling is where releases change the most.</li>
 </ol>
 <h2 id="distribution">Distribution</h2>
-<p>HSB is not published on NuGet. Use a tagged release from GitHub (<a href="https://github.com/lorenzoconcas/HSB/tags">releases and tags</a>): reference
-<code>HSB/HSB.csproj</code> from your checkout, or the <code>HSB.dll</code> produced by the tag build.</p>
+<p>HSB is published on <a href="https://www.nuget.org/packages/HSB">NuGet</a>, starting with 1.0.0-beta.2; earlier releases are only
+<a href="https://github.com/lorenzoconcas/HSB/tags">tags on GitHub</a>. Reference an exact version, and change it when you have read what changed:</p>
+<pre data-lang="Shell"><code><span class="tok-k">dotnet</span> add package HSB <span class="tok-p">--version</span> 1.0.0-beta.2
+</code></pre>
 
 <p class="edit"><a href="https://github.com/lorenzoconcas/HSB/edit/main/docs-src/developers/reference/upgrading.md" rel="noopener">Edit this page on GitHub</a></p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../reference/http-behavior.html"><small>Previous</small>HTTP behaviour</a><a class="next" href="../reference/compatibility.html"><small>Next</small>Compatibility</a></nav>

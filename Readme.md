@@ -4,6 +4,7 @@
 
 [![.NET](https://img.shields.io/badge/.NET-net10.0-512BD4)](https://dotnet.microsoft.com/)
 [![Version](https://img.shields.io/badge/version-1.0.0--beta.2-blue)](./VERSIONS.md)
+[![NuGet](https://img.shields.io/nuget/vpre/HSB)](https://www.nuget.org/packages/HSB)
 [![License](https://img.shields.io/badge/license-MPL--2.0-blue)](./LICENSE.md)
 
 HSB, historically short for *HttpServerBoxed*, is an HTTP and WebSocket web/server framework written in C#. It started as a study project focused on understanding how a web server works, and has evolved into a lightweight framework for HTTP APIs, WebSocket communication, streaming, and embedded servers.
@@ -43,7 +44,13 @@ The old `Servlet` and `[Binding]` model has been removed: routes are now defined
 
 ## Installation
 
-Clone the repository and build the solution:
+HSB is a [NuGet package](https://www.nuget.org/packages/HSB). While it is in beta, ask for pre-release versions:
+
+```bash
+dotnet add package HSB --prerelease
+```
+
+To work from the source, clone the repository and build the solution:
 
 ```bash
 git clone https://github.com/lorenzoconcas/HSB.git

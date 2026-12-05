@@ -10,16 +10,23 @@ description: Install HSB, run a server and add your first routes.
 ## Requirements
 
 * .NET 10 SDK
-* Git, to get the source (there is no NuGet package: HSB is used as a project reference or as the compiled `HSB.dll` from a
-  [release](https://github.com/lorenzoconcas/HSB/releases) or a tag build artifact)
+* The ASP.NET Core runtime on the machines that run your program (it comes with the SDK)
 
-## Get HSB and reference it
+## Add HSB to a project
+
+HSB is a [NuGet package](https://www.nuget.org/packages/HSB). While it is in beta, ask for pre-release versions:
+
+```bash
+dotnet new console -o MyApp
+cd MyApp
+dotnet add package HSB --prerelease
+```
+
+To work from the source instead, to try changes not released yet or to modify HSB, clone the repository and reference the project:
 
 ```bash
 git clone https://github.com/lorenzoconcas/HSB.git
-dotnet new console -o MyApp
-cd MyApp
-dotnet add reference ../HSB/HSB/HSB.csproj
+dotnet add reference ../HSB/HSB/HSB.csproj       # from the folder of your project
 ```
 
 ## A first server

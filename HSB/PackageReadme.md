@@ -3,6 +3,10 @@
 HSB (*Http Server Boxed*) is a small, explicit HTTP and WebSocket server for C# on .NET 10: attribute-based
 controllers and minimal API mappings, streaming, HTTP/2, HTTP/3, TLS and security settings.
 
+```bash
+dotnet add package HSB --prerelease
+```
+
 ```csharp
 using HSB;
 

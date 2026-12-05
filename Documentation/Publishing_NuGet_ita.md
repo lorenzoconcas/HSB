@@ -1,7 +1,8 @@
 # Pubblicare HSB su NuGet
 
-Il pacchetto è pronto ma **non è ancora stato pubblicato**. Una versione pubblicata non si può cancellare né
-sostituire: si può solo nascondere dalla ricerca.
+Il pacchetto è su <https://www.nuget.org/packages/HSB> dalla 1.0.0-beta.2. Una versione pubblicata non si può cancellare né
+sostituire: si può solo nascondere dalla ricerca. Ogni pubblicazione manda due email, una per il pacchetto e una per i
+simboli.
 
 ## Provare il pacchetto in locale
 
@@ -28,9 +29,3 @@ Produce `HSB.<versione>.nupkg` e il pacchetto dei simboli `.snupkg`. La versione
 2. Creare e inviare il tag (`v1.0.0-beta.2`).
 3. In *Actions > NuGet package > Run workflow*, scegliere **il tag**. Senza la spunta *publish* il workflow esegue i
    test e lascia il pacchetto tra gli artifact; con la spunta lo pubblica.
-
-## Dopo la prima pubblicazione
-
-Aggiornare le frasi che dicono che HSB non è su NuGet: `quickstart.md` e `reference/upgrading.md` in
-`docs-src/developers` e `docs-src/developers-it`, poi rigenerare la documentazione. Aggiungere al readme
-`dotnet add package HSB --prerelease` (`--prerelease` serve finché è una beta).

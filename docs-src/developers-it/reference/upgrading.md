@@ -68,5 +68,9 @@ una pagina dal programma, passare l'indirizzo a `Process.Start` (con `UseShellEx
 
 ## Distribuzione {#distribution}
 
-HSB non è pubblicato su NuGet. Usa una release con tag da GitHub ([release e tag](https://github.com/lorenzoconcas/HSB/tags)): referenzia
-`HSB/HSB.csproj` dal tuo checkout, oppure la `HSB.dll` prodotta dalla build del tag.
+HSB è pubblicato su [NuGet](https://www.nuget.org/packages/HSB) a partire dalla 1.0.0-beta.2; le release precedenti sono solo
+[tag su GitHub](https://github.com/lorenzoconcas/HSB/tags). Referenzia una versione precisa, e cambiala dopo aver letto cosa è cambiato:
+
+```bash
+dotnet add package HSB --version 1.0.0-beta.2
+```

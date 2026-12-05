@@ -52,14 +52,17 @@ document.documentElement.classList.add('pref-'+(function(){try{return localStora
 <h2 id="requirements">Requirements</h2>
 <ul>
 <li>.NET 10 SDK</li>
-<li>Git, to get the source (there is no NuGet package: HSB is used as a project reference or as the compiled <code>HSB.dll</code> from a
-<a href="https://github.com/lorenzoconcas/HSB/releases">release</a> or a tag build artifact)</li>
+<li>The ASP.NET Core runtime on the machines that run your program (it comes with the SDK)</li>
 </ul>
-<h2 id="get-hsb-and-reference-it">Get HSB and reference it</h2>
-<pre data-lang="Shell"><code><span class="tok-k">git</span> clone https://github.com/lorenzoconcas/HSB.<span class="tok-k">git</span>
-<span class="tok-k">dotnet</span> new console <span class="tok-p">-o</span> MyApp
+<h2 id="add-hsb-to-a-project">Add HSB to a project</h2>
+<p>HSB is a <a href="https://www.nuget.org/packages/HSB">NuGet package</a>. While it is in beta, ask for pre-release versions:</p>
+<pre data-lang="Shell"><code><span class="tok-k">dotnet</span> new console <span class="tok-p">-o</span> MyApp
 <span class="tok-k">cd</span> MyApp
-<span class="tok-k">dotnet</span> add reference ../HSB/HSB/HSB.csproj
+<span class="tok-k">dotnet</span> add package HSB <span class="tok-p">--prerelease</span>
+</code></pre>
+<p>To work from the source instead, to try changes not released yet or to modify HSB, clone the repository and reference the project:</p>
+<pre data-lang="Shell"><code><span class="tok-k">git</span> clone https://github.com/lorenzoconcas/HSB.<span class="tok-k">git</span>
+<span class="tok-k">dotnet</span> add reference ../HSB/HSB/HSB.csproj       <span class="tok-c"># from the folder of your project</span>
 </code></pre>
 <h2 id="a-first-server">A first server</h2>
 <pre data-lang="C#"><code><span class="tok-k">var</span> config = <span class="tok-k">new</span> <span class="tok-t">Configuration</span> { <span class="tok-t">Port</span> = <span class="tok-n">8080</span> };
@@ -133,7 +136,7 @@ the examples marked with this switch, here and in the guides, follow your choice
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><small>Previous</small>HSB for developers</a><a class="next" href="concepts.html"><small>Next</small>How HSB works</a></nav>
 </article>
 </main>
-<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#requirements">Requirements</a></li><li class="l2"><a href="#get-hsb-and-reference-it">Get HSB and reference it</a></li><li class="l2"><a href="#a-first-server">A first server</a></li><li class="l2"><a href="#the-same-route-in-two-styles">The same route in two styles</a></li><li class="l2"><a href="#what-you-get-without-configuring-anything">What you get without configuring anything</a></li><li class="l2"><a href="#next-steps">Next steps</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#requirements">Requirements</a></li><li class="l2"><a href="#add-hsb-to-a-project">Add HSB to a project</a></li><li class="l2"><a href="#a-first-server">A first server</a></li><li class="l2"><a href="#the-same-route-in-two-styles">The same route in two styles</a></li><li class="l2"><a href="#what-you-get-without-configuring-anything">What you get without configuring anything</a></li><li class="l2"><a href="#next-steps">Next steps</a></li></ul></aside>
 </div>
 <footer>
   <span>HSB 1.0.0-beta.2 · MPL-2.0</span>

@@ -10,16 +10,23 @@ description: Installa HSB, avvia un server e aggiungi le prime route.
 ## Requisiti {#requirements}
 
 * SDK .NET 10
-* Git, per ottenere i sorgenti (non esiste un pacchetto NuGet: HSB si usa come riferimento a progetto o come `HSB.dll` compilata presa da una
-  [release](https://github.com/lorenzoconcas/HSB/releases) o dall'artefatto della build di un tag)
+* Il runtime ASP.NET Core sulle macchine che eseguono il programma (è compreso nell'SDK)
 
-## Ottenere HSB e referenziarlo {#get-hsb-and-reference-it}
+## Aggiungere HSB a un progetto {#get-hsb-and-reference-it}
+
+HSB è un [pacchetto NuGet](https://www.nuget.org/packages/HSB). Finché è in beta vanno richieste le versioni preliminari:
+
+```bash
+dotnet new console -o MyApp
+cd MyApp
+dotnet add package HSB --prerelease
+```
+
+Per lavorare invece dai sorgenti, per provare modifiche non ancora rilasciate o per modificare HSB, clona il repository e referenzia il progetto:
 
 ```bash
 git clone https://github.com/lorenzoconcas/HSB.git
-dotnet new console -o MyApp
-cd MyApp
-dotnet add reference ../HSB/HSB/HSB.csproj
+dotnet add reference ../HSB/HSB/HSB.csproj       # dalla cartella del tuo progetto
 ```
 
 ## Il primo server {#a-first-server}

@@ -69,5 +69,9 @@ program, hand its address to `Process.Start` (with `UseShellExecute`) after `Sta
 
 ## Distribution
 
-HSB is not published on NuGet. Use a tagged release from GitHub ([releases and tags](https://github.com/lorenzoconcas/HSB/tags)): reference
-`HSB/HSB.csproj` from your checkout, or the `HSB.dll` produced by the tag build.
+HSB is published on [NuGet](https://www.nuget.org/packages/HSB), starting with 1.0.0-beta.2; earlier releases are only
+[tags on GitHub](https://github.com/lorenzoconcas/HSB/tags). Reference an exact version, and change it when you have read what changed:
+
+```bash
+dotnet add package HSB --version 1.0.0-beta.2
+```

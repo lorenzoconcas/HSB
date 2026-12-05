@@ -2,7 +2,7 @@
 This file documents the evolution of the HSB framework. Recent versions are described in detail to support migrations and maintenance; historical versions are summarized from the information available in the repository, examples, and previous roadmap.
 HSB is still pre-1.0: until a stable release, APIs may change. The "Breaking changes" and "Migration notes" sections should always be checked before upgrading.
 ## 1.0.0-beta.2
-Safer defaults, and a response can no longer be kept open forever by a client that stops reading.
+Safer defaults, and a response can no longer be kept open forever by a client that stops reading. The first version published on [NuGet](https://www.nuget.org/packages/HSB).
 
 ### Breaking changes
 - `OpenApi.Mode` is `Disabled` by default (it was `Full`): no `/openapi.json`, no Swagger page at `/api` and no `openapi.json` file unless asked for.
@@ -29,7 +29,7 @@ The first beta of 1.0: a new license, and the library ready to be packaged.
 - Release builds are deterministic and have symbols.
 
 ### Added
-- NuGet package metadata (readme, icon, license, source link, symbol package) and a workflow that builds the package and publishes it only when asked. Nothing has been published yet.
+- NuGet package metadata (readme, icon, license, source link, symbol package) and a workflow that builds the package and publishes it only when asked. This version was not published on NuGet.
 
 ## 0.5.5
 Correct HTTP dates, a documented example for every feature including the new FileDrop, and a refreshed BackofficeDemo.
